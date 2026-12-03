@@ -1,0 +1,54 @@
+name: Bug
+description: Reportar un fallo confirmado
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Gracias por reportar. No incluyas credenciales ni datos reales de bases.
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Motor de base de datos
+      options:
+        - PostgreSQL
+        - SQL Server
+        - SQLite
+        - MySQL
+        - MariaDB
+        - Oracle
+        - DuckDB
+        - CockroachDB
+        - Firebird
+        - No aplica
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó
+      description: Comportamiento observado y esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. applydb preview --provider ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Salida de consola con datos sensibles reemplazados.
+      render: shell

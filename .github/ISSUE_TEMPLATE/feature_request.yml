@@ -1,0 +1,39 @@
+name: Mejora
+description: Proponer funcionalidad nueva
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema que resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - CLI
+        - API / Swagger
+        - Motores de base de datos
+        - Orígenes de código
+        - IA
+        - UI / temas
+        - Documentación
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterio de aceptación
+      description: Cómo se verifica que la mejora está lista.
+    validations:
+      required: true
