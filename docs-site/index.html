@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mapa técnico completo de RewindDB: arquitectura, motores, orígenes, flujos, IA, API y puertas de calidad.">
+  <title>RewindDB — Mapa técnico</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">RW</div>
+      <div>
+        <div class="brand-name">RewindDB</div>
+        <div class="brand-sub">MAPA TÉCNICO v0.1.0</div>
+      </div>
+    </div>
+    <h2>General</h2>
+    <nav>
+      <a href="#resumen">Resumen</a>
+      <a href="#instalacion">Instalación</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#estructura">Estructura</a>
+      <a href="#dominio">Dominio y puertos</a>
+    </nav>
+    <h2>Adaptadores</h2>
+    <nav>
+      <a href="#motores">Motores de BD</a>
+      <a href="#origenes">Orígenes de código</a>
+      <a href="#ia">IA para rollbacks</a>
+      <a href="#api">API y Swagger</a>
+    </nav>
+    <h2>Flujos</h2>
+    <nav>
+      <a href="#plan">Plan</a>
+      <a href="#impacto">Impact preview</a>
+      <a href="#trial">Modo prueba</a>
+      <a href="#apply">Apply y journal</a>
+      <a href="#undo">Undo</a>
+    </nav>
+    <h2>Operación</h2>
+    <nav>
+      <a href="#cli">Referencia CLI</a>
+      <a href="#i18n">Idioma y temas</a>
+      <a href="#calidad">Calidad y CI</a>
+      <a href="#seguridad">Seguridad</a>
+      <a href="#extensiones">Cómo extender</a>
+      <a href="#estado">Estado y roadmap</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button">Tema: oscuro</button>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <p class="eyebrow">DOCUMENTACIÓN TÉCNICA · .NET 10</p>
+      <h1>RewindDB</h1>
+      <p class="lead">Aplicá. Probá. Deshacé. Mapa completo de la aplicación: cómo está armada, cómo funciona internamente cada funcionalidad y cómo usarla en la práctica.</p>
+      <p>
+        <span class="badge info">9 motores</span>
+        <span class="badge info">6 orígenes</span>
+        <span class="badge ok">40 tests</span>
+        <span class="badge ok">v0.1.0 publicado</span>
+      </p>
+    </header>
+
+    <section id="resumen">
+      <h2>1. Resumen</h2>
+      <p>RewindDB es un aplicador de scripts SQL multi-motor con foco en la reversibilidad. No reemplaza a Flyway, DbUp ni Liquibase: ellos versionan migraciones; RewindDB opera sobre el <strong>cambio de código</strong> que tenés entre manos —un shelveset, una rama, un PR o una carpeta— y lo lleva a la base con preview, prueba y deshacer.</p>
+      <div class="flow">
+        <span class="step">Origen</span><span class="arrow">→</span>
+        <span class="step">Scripts .sql</span><span class="arrow">→</span>
+        <span class="step">Plan</span><span class="arrow">→</span>
+        <span class="step">Preview</span><span class="arrow">→</span>
+        <span class="step">Trial</span><span class="arrow">→</span>
+        <span class="step">Apply</span><span class="arrow">→</span>
+        <span class="step">Journal</span><span class="arrow">→</span>
+        <span class="step">Undo</span>
+      </div>
+      <div class="grid grid-3">
+        <div class="card"><span class="tag">MISIÓN</span><h3>Seguridad</h3><p>Avisar antes de ejecutar DDL no reversible y detectar escrituras sin <code>WHERE</code>.</p></div>
+        <div class="card"><span class="tag">DIFERENCIAL</span><h3>Deshacer</h3><p>Un comando ejecuta el rollback, borra el journal y deja el script listo para reaplicar.</p></div>
+        <div class="card"><span class="tag">INTEGRACIÓN</span><h3>Complemento</h3><p>Trae cambios desde Azure, GitHub, GitLab o git local al mismo plan.</p></div>
+      </div>
+      <div class="note ok">Toda la ejecución se registra con trazabilidad: origen → script → ejecución → rollback → journal.</div>
+    </section>
+
+    <section id="instalacion">
+      <h2>2. Instalación</h2>
+      <h3>Como dotnet tool</h3>
+      <pre><code>dotnet tool install --global DamianGuidone.RewindDB
+rewind --help</code></pre>
+      <h3>Desde el release</h3>
+      <pre><code>dotnet tool install --global --add-source ./carpeta-del-nupkg DamianGuidone.RewindDB</code></pre>
+      <h3>Entornos de base de datos con Docker</h3>
+      <pre><code>cp .env.example .env
+docker compose --profile full up -d
+bash scripts/dev-env.sh status</code></pre>
+      <p>El compose levanta PostgreSQL, SQL Server, MySQL, MariaDB, Oracle XE, CockroachDB y Firebird. SQLite y DuckDB funcionan en proceso con <code>:memory:</code> o un archivo.</p>
+      <h3>Variables de entorno</h3>
+      <table>
+        <thead><tr><th>Variable</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td><code>REWINDDB_DB_USER</code> / <code>REWINDDB_DB_PASSWORD</code></td><td>Credenciales de la base destino</td></tr>
+          <tr><td><code>REWINDDB_AZURE_ORG</code> / <code>REWINDDB_AZURE_PAT</code></td><td>Shelvesets TFVC y PRs de Git</td></tr>
+          <tr><td><code>REWINDDB_GITHUB_TOKEN</code></td><td>Ramas y PRs de GitHub</td></tr>
+          <tr><td><code>REWINDDB_GITLAB_TOKEN</code> / <code>REWINDDB_GITLAB_HOST</code></td><td>Merge Requests</td></tr>
+          <tr><td><code>REWINDDB_AI_KEY</code> / <code>REWINDDB_AI_MODEL</code></td><td>Gemini (opt-in)</td></tr>
+          <tr><td><code>REWINDDB_OLLAMA_ENDPOINT</code> / <code>REWINDDB_OLLAMA_MODEL</code></td><td>Ollama local (default)</td></tr>
+          <tr><td><code>REWINDDB_CULTURE</code></td><td>Idioma: <code>es-AR</code> o <code>en</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note">Las contraseñas <strong>nunca</strong> se pasan como argumento ni se guardan en el repo; se resuelven del entorno al ejecutar.</div>
+    </section>
+
+    <section id="arquitectura">
+      <h2>3. Arquitectura</h2>
+      <p>Arquitectura limpia con dependencias hacia adentro. El dominio no conoce Avalonia, ASP.NET, Npgsql ni proveedores de IA.</p>
+      <div class="layers">
+        <div class="layer"><div class="name">RewindDB.Domain</div><div class="desc">Entidades y puertos. Sin dependencias de framework ni de base de datos.</div></div>
+        <div class="layer"><div class="name">RewindDB.Application</div><div class="desc">Casos de uso y servicios: plan, ejecución, trial, preview, undo, IA. Depende sólo de puertos.</div></div>
+        <div class="layer"><div class="name">RewindDB.Infrastructure</div><div class="desc">Adaptadores: 9 motores, 6 orígenes, IA, localización, persistencia y reloj.</div></div>
+        <div class="layer"><div class="name">RewindDB.Cli</div><div class="desc"><code>dotnet tool</code> con comando <code>rewind</code>. Compone dependencias y formatea salida.</div></div>
+        <div class="layer"><div class="name">RewindDB.Api</div><div class="desc">Minimal APIs + OpenAPI 3.1 + Swagger UI.</div></div>
+        <div class="layer"><div class="name">RewindDB.Ui</div><div class="desc">Avalonia con FluentTheme, cambio de idioma y tema en caliente.</div></div>
+        <div class="layer"><div class="name">RewindDB.Tests</div><div class="desc">36 tests funcionales + 4 de rendimiento con fakes, sin red real.</div></div>
+      </div>
+      <h3>Reglas de dependencia</h3>
+      <ul>
+        <li><code>Domain</code> no referencia a <code>Infrastructure</code>.</li>
+        <li>Los casos de uso inyectan interfaces: <code>IDbProvider</code>, <code>IScriptRepository</code>, <code>IClock</code>, <code>IProgressReporter</code>, <code>ITextLocalizer</code>.</li>
+        <li>Cada motor implementa <code>IDbProvider</code> y una sesión <code>IDbSession</code> sobre <code>RelationalSessionBase</code>.</li>
+        <li>Cada origen implementa <code>ISourceChangeProvider</code> y entrega <code>SourceChangeSet</code>.</li>
+        <li>Cada generador de IA implementa <code>IRollbackGenerator</code>.</li>
+      </ul>
+      <h3>Decisiones de diseño</h3>
+      <table>
+        <thead><tr><th>Decisión</th><th>Motivo</th></tr></thead>
+        <tbody>
+          <tr><td>Reescritura limpia</td><td>El programa original se conserva como referencia de comportamiento; no se copia código con datos de cliente.</td></tr>
+          <tr><td>REST para Azure</td><td>El NuGet oficial arrastraba dependencias con vulnerabilidades altas.</td></tr>
+          <tr><td>Sesiones ADO.NET compartidas</td><td>El journal y el SQL de cada motor se definen una sola vez por proveedor.</td></tr>
+          <tr><td>Cancelación con <code>CancellationToken</code></td><td>Reemplaza flags globales con mutex del monolito original.</td></tr>
+          <tr><td>IA como sugerencia</td><td>Nunca aplica sola; requiere revisión humana.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="estructura">
+      <h2>4. Estructura de carpetas</h2>
+      <pre><code>RewindDB.slnx
+docker-compose.yml
+src/
+  RewindDB.Domain/
+    Entities/     ScriptFile, ScriptGroup, ExecutionPlan, ExecutionReport,
+                  ConnectionProfile, ProviderCapabilities, SourceChange,
+                  Trial, ImpactReport, RollbackSuggestion
+    Ports/        IDbProvider, IDbSession, IScriptRepository, IProjectRepository,
+                  IProgressReporter, IClock, ISourceChangeProvider,
+                  IRollbackGenerator, ITextLocalizer
+  RewindDB.Application/
+    UseCases/     LoadScripts, BuildExecutionPlan, ExecutePlan, ExecuteRollback,
+                  CreateRollback, UndoApplied, SuggestRollback
+    Services/     RollbackRunner, TrialService, TrialRegistry, PreviewImpact,
+                  CountRewrite, SqlScriptClassifier, RollbackPrompt,
+                  PassthroughTextLocalizer, SourceChangeMaterializer
+  RewindDB.Infrastructure/
+    Providers/    9 motores + StatementSplitter + RelationalSessionBase
+    Sources/      Azure, GitHub, GitLab, Local
+    Ai/           Ollama, Gemini, RollbackGeneratorResolver
+    Localization/ Messages.resx, Messages.en.resx, ResourceTextLocalizer
+    Persistence/  FileSystemScriptRepository, JsonProjectRepository
+    Time/         SystemClock
+  RewindDB.Cli/   Program.cs, ConsoleReporter.cs
+  RewindDB.Api/   Program.cs, Dtos.cs, Endpoints/
+  RewindDB.Ui/    App.axaml, MainWindow.axaml, ThemeService.cs
+tests/RewindDB.Tests/
+docs/             Manual, mapa, cola, calidad, licencias, Docker, prompts
+docs-site/        Este sitio</code></pre>
+    </section>
+
+    <section id="dominio">
+      <h2>5. Dominio y puertos</h2>
+      <h3>Entidades clave</h3>
+      <table>
+        <thead><tr><th>Entidad</th><th>Responsabilidad</th></tr></thead>
+        <tbody>
+          <tr><td><code>ScriptFile</code></td><td>Ruta opaca, estado, tiempo, mensaje, ruta de rollback y origen</td></tr>
+          <tr><td><code>ScriptGroup</code></td><td>Árbol de scripts con orden, selección y rollback links</td></tr>
+          <tr><td><code>ExecutionPlan</code></td><td>Scripts ordenados + opciones (commit por script, stop on error, dry run)</td></tr>
+          <tr><td><code>ExecutionReport</code></td><td>Resultados, ejecutados, errores y tiempo</td></tr>
+          <tr><td><code>ConnectionProfile</code></td><td>Motor, servidor, base, autenticación y timeouts. Sin contraseñas</td></tr>
+          <tr><td><code>ProviderCapabilities</code></td><td>DDL transaccional, savepoints, terminador y notas</td></tr>
+          <tr><td><code>SourceChangeSet</code></td><td>Cambios de un shelveset, rama, PR o commit</td></tr>
+          <tr><td><code>Trial</code></td><td>Sesión de prueba con advertencias y sentencias ejecutadas</td></tr>
+          <tr><td><code>ImpactItem</code></td><td>Sentencia, categoría, reversibilidad, filas estimadas y avisos</td></tr>
+          <tr><td><code>RollbackSuggestion</code></td><td>SQL sugerido, proveedor, modelo y nota de no verificación</td></tr>
+        </tbody>
+      </table>
+      <h3>Puertos</h3>
+      <pre><code>IDbProvider        → SplitStatements, OpenAsync, Keywords, Capabilities
+IDbSession         → Verify, Execute, Query, Journal(Read/Write/Delete), Commit, Rollback
+IScriptRepository  → Load, Read, Save, CreateRollback
+IProjectRepository → projects, profiles, options
+IProgressReporter  → Report, ReportMessage, ReportSummary
+IClock             → UtcNow (tests deterministas)
+ISourceChangeProvider → List, Get
+IRollbackGenerator → Suggest
+ITextLocalizer     → Get(key, args)</code></pre>
+    </section>
+
+    <section id="motores">
+      <h2>6. Motores de base de datos</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Proveedor</th><th>Separador</th><th>DDL reversible</th></tr></thead>
+        <tbody>
+          <tr><td><code>postgresql</code></td><td>PostgresProvider</td><td><code>;</code> con <code>$$</code></td><td><span class="badge ok">Sí</span></td></tr>
+          <tr><td><code>cockroachdb</code></td><td>CockroachProvider (hereda)</td><td><code>;</code></td><td><span class="badge ok">Sí*</span></td></tr>
+          <tr><td><code>sql-server</code></td><td>SqlServerProvider</td><td><code>GO</code></td><td><span class="badge ok">Sí*</span></td></tr>
+          <tr><td><code>sqlite</code></td><td>SqliteProvider</td><td><code>;</code></td><td><span class="badge ok">Sí</span></td></tr>
+          <tr><td><code>mysql</code></td><td>MySqlProvider</td><td><code>;</code> + <code>DELIMITER</code></td><td><span class="badge warn">No</span></td></tr>
+          <tr><td><code>mariadb</code></td><td>MySqlProvider(mariaDb)</td><td><code>;</code> + <code>DELIMITER</code></td><td><span class="badge warn">No</span></td></tr>
+          <tr><td><code>oracle</code></td><td>OracleProvider</td><td><code>/</code> + <code>;</code></td><td><span class="badge warn">No</span></td></tr>
+          <tr><td><code>duckdb</code></td><td>DuckDbProvider</td><td><code>;</code></td><td><span class="badge ok">Sí</span></td></tr>
+          <tr><td><code>firebird</code></td><td>FirebirdProvider</td><td><code>;</code></td><td><span class="badge ok">Sí*</span></td></tr>
+        </tbody>
+      </table>
+      <p>* Con excepciones propias del motor, documentadas en <code>ProviderCapabilities.Notes</code>.</p>
+      <h3>Cómo funciona internamente</h3>
+      <p><code>RelationalSessionBase</code> implementa <code>IDbSession</code> sobre ADO.NET. Cada proveedor aporta:</p>
+      <ul>
+        <li>la creación del comando con su tipo concreto (<code>NpgsqlCommand</code>, <code>SqlCommand</code>, <code>FbCommand</code>…);</li>
+        <li>el SQL del journal: <code>CREATE</code>, <code>SELECT</code>, <code>INSERT</code> y <code>DELETE</code> en el dialecto correspondiente;</li>
+        <li>el prefijo de parámetro (<code>@key</code> o <code>:key</code>);</li>
+        <li>el separador de sentencias de <code>StatementSplitter</code>.</li>
+      </ul>
+      <p>La tabla <code>rewinddb_journal</code> se crea automáticamente al verificar la conexión. Si el usuario no tiene permisos de DDL, debe precrearla.</p>
+      <div class="note">Oracle usa términos de distribución no OSI. Ver <code>docs/THIRD_PARTY_LICENSES.md</code>.</div>
+    </section>
+
+    <section id="origenes">
+      <h2>7. Orígenes de código</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Origen</th><th>Mecanismo</th></tr></thead>
+        <tbody>
+          <tr><td><code>azure-shelveset</code></td><td>Shelvesets TFVC</td><td>REST API 7.1 con PAT</td></tr>
+          <tr><td><code>azure-git-pr</code></td><td>PRs de Git de Azure</td><td>REST API 7.1 (iterations + changes)</td></tr>
+          <tr><td><code>github-branch</code></td><td>Ramas de GitHub</td><td>Octokit <code>Commit.Compare</code></td></tr>
+          <tr><td><code>github-pr</code></td><td>PRs de GitHub</td><td>Octokit <code>PullRequest.Files</code></td></tr>
+          <tr><td><code>gitlab-mr</code></td><td>Merge Requests</td><td>REST v4 (<code>/changes</code> + <code>/raw</code>)</td></tr>
+          <tr><td><code>git-local</code></td><td>Git local</td><td>LibGit2Sharp <code>TreeChanges</code></td></tr>
+        </tbody>
+      </table>
+      <h3>Cómo funciona internamente</h3>
+      <p>Todos los proveedores entregan <code>SourceChangeSet</code> con cambios <code>Added</code>, <code>Modified</code>, <code>Removed</code> y <code>Renamed</code>. <code>SourceChangeMaterializer</code> filtra <code>*.sql</code>, los escribe en una carpeta con prefijo numérico y conserva el origen en cada <code>ScriptFile</code>. A partir de ahí, el flujo es idéntico al de una carpeta local.</p>
+      <pre><code>source &lt;origen&gt; use &lt;id&gt; --out ./scripts
+plan --scripts ./scripts
+apply --provider ... --scripts ./scripts</code></pre>
+      <div class="note">Azure usa HTTP básico con PAT. GitHub y GitLab usan tokens por entorno. Ninguno persiste credenciales.</div>
+    </section>
+
+    <section id="plan">
+      <h2>8. Plan</h2>
+      <p><code>FileSystemScriptRepository.LoadAsync</code> recorre la carpeta de forma recursiva, ignora los archivos <code>_VOLVER.sql</code> como scripts principales y empareja cada apply con su rollback por convención de sufijo. <code>BuildExecutionPlan</code> aplica los links, reinicia estados y respeta selección y orden.</p>
+      <pre><code>rewind plan --scripts ./scripts [--rollback ./rollbacks] [--dry-run]</code></pre>
+      <p>La salida muestra orden, ruta, selección, ruta de rollback y origen.</p>
+    </section>
+
+    <section id="impacto">
+      <h2>9. Impact preview</h2>
+      <p><code>PreviewImpact</code> abre una sesión de sólo lectura y analiza cada sentencia del plan:</p>
+      <ul>
+        <li><code>SqlScriptClassifier.CategoryOf</code> clasifica en <code>Ddl</code>, <code>Read</code>, <code>Write</code> u <code>Other</code>.</li>
+        <li>Si es DDL y <code>SupportsTransactionalDdl</code> es falso, agrega una advertencia.</li>
+        <li>Si es escritura sin <code>WHERE</code>, advierte que puede afectar toda la tabla.</li>
+        <li><code>CountRewrite.TryBuild</code> reescribe <code>DELETE/UPDATE … WHERE</code> como <code>SELECT COUNT(*)</code> y lo ejecuta con <code>QueryAsync</code> para estimar filas.</li>
+      </ul>
+      <p>Si la estimación falla, el preview sigue: nunca bloquea por un <code>COUNT</code> inválido. No ejecuta escrituras.</p>
+    </section>
+
+    <section id="trial">
+      <h2>10. Modo prueba</h2>
+      <p><code>TrialService</code> mantiene un <code>TrialRegistry</code> en memoria con las sesiones abiertas:</p>
+      <ol>
+        <li><code>BeginAsync</code> abre la sesión, verifica el journal y crea un <code>Trial</code> con id, motor y capacidades.</li>
+        <li><code>ExecuteAsync</code> separa sentencias: <code>SELECT</code> usa <code>QueryAsync</code> y devuelve filas; las escrituras quedan sin confirmar.</li>
+        <li><code>CommitAsync</code> confirma y cierra; <code>RollbackAsync</code> descarta y cierra.</li>
+        <li><code>RollbackAllAsync</code> revierte todo al cerrar el proceso: lo no confirmado se pierde solo.</li>
+      </ol>
+      <p>Por defecto, <code>rewind trial</code> descarta. <code>--commit</code> confirma explícitamente.</p>
+    </section>
+
+    <section id="apply">
+      <h2>11. Apply y journal</h2>
+      <p><code>ExecutePlan</code> es el corazón de la ejecución:</p>
+      <ol>
+        <li>Chequea cancelación antes de abrir la sesión.</li>
+        <li>Condición <code>DryRun</code>: marca todo como omitido y no toca la base.</li>
+        <li>Abre sesión y verifica; luego, por cada script:</li>
+          <li>cancelación,</li>
+          <li>consulta al journal: si ya está aplicado, se omite,</li>
+          <li>lectura del archivo y separación de sentencias,</li>
+          <li>ejecución y commit por script (o commit final si es transacción única),</li>
+          <li>escritura en el journal y marcado del estado.</li>
+        <li>En error: rollback si es transacción única; con <code>--stop-on-error</code>, <code>RollbackRunner</code> revierte los scripts exitosos en orden inverso cuando el motor lo permite.</li>
+      </ol>
+      <p>El journal garantiza idempotencia: volver a correr el mismo plan omite lo ya aplicado.</p>
+    </section>
+
+    <section id="undo">
+      <h2>12. Undo</h2>
+      <p><code>UndoApplied</code> recibe un <code>ScriptFile</code> aplicado con su ruta de rollback:</p>
+      <ol>
+        <li>abre sesión;</li>
+        <li>lee y ejecuta el <code>_VOLVER.sql</code> emparejado;</li>
+        <li>llama a <code>DeleteJournalAsync</code> con la clave original;</li>
+        <li>confirma y marca el rollback como exitoso.</li>
+      </ol>
+      <pre><code>rewind undo --provider postgresql --server localhost --database db \
+  --scripts ./scripts --journal 01_create.sql</code></pre>
+      <div class="note ok">Borrar la entrada del journal es lo que permite reaplicar el script después. Sin ese paso, quedaría omitido.</div>
+    </section>
+
+    <section id="ia">
+      <h2>13. IA gratuita para rollbacks</h2>
+      <p>Extra opcional. <code>SuggestRollback</code> pasa el contenido por <code>RollbackPrompt.Sanitize</code> —quita comentarios y reemplaza literales por <code>'?'</code>— y llama a un <code>IRollbackGenerator</code>.</p>
+      <table>
+        <thead><tr><th>Proveedor</th><th>ID</th><th>Costo</th><th>Privacidad</th></tr></thead>
+        <tbody>
+          <tr><td>Ollama local</td><td><code>ollama</code></td><td>Gratis</td><td>El código no sale de la máquina</td></tr>
+          <tr><td>Gemini</td><td><code>gemini</code></td><td>Capa gratuita</td><td>Opt-in, con sanitización previa</td></tr>
+        </tbody>
+      </table>
+      <p>El prompt versionado vive en <code>docs/prompts/rollback-v1.txt</code>. Pide SQL crudo, sin explicaciones, y <code>CANNOT_REVERSE</code> si no se puede revertir.</p>
+      <div class="note">Toda salida se marca como <strong>no verificada</strong>: requiere revisión humana y nunca se aplica automáticamente. Los tests usan modelos y HTTP falsos; la CI no llama a ningún modelo real.</div>
+    </section>
+
+    <section id="api">
+      <h2>14. API y Swagger</h2>
+      <p><code>RewindDB.Api</code> expone los casos de uso como Minimal APIs. Documento OpenAPI 3.1 en <code>/openapi/v1.json</code> y Swagger UI en <code>/swagger</code>.</p>
+      <table>
+        <thead><tr><th>Recurso</th><th>Método</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/health</code></td><td>GET</td><td>Estado y cantidad de motores/orígenes</td></tr>
+          <tr><td><code>/api/engines</code></td><td>GET</td><td>Motores y capacidades</td></tr>
+          <tr><td><code>/api/sources</code></td><td>GET</td><td>Orígenes disponibles</td></tr>
+          <tr><td><code>/api/plans</code></td><td>POST</td><td>Calcula un plan</td></tr>
+          <tr><td><code>/api/preview</code></td><td>POST</td><td>Impacto sin escrituras</td></tr>
+          <tr><td><code>/api/apply</code></td><td>POST</td><td>Aplica un plan</td></tr>
+          <tr><td><code>/api/rollback</code></td><td>POST</td><td>Ejecuta rollbacks</td></tr>
+          <tr><td><code>/api/trials</code></td><td>POST</td><td>Abre una prueba</td></tr>
+          <tr><td><code>/api/trials/{id}/execute</code></td><td>POST</td><td>Ejecuta y devuelve filas</td></tr>
+          <tr><td><code>/api/trials/{id}/commit</code></td><td>POST</td><td>Confirma</td></tr>
+          <tr><td><code>/api/trials/{id}/rollback</code></td><td>POST</td><td>Descarta</td></tr>
+          <tr><td><code>/api/undo</code></td><td>POST</td><td>Deshace por clave de journal</td></tr>
+          <tr><td><code>/api/rollback-suggest</code></td><td>POST</td><td>Sugerencia de rollback con IA</td></tr>
+        </tbody>
+      </table>
+      <pre><code>curl -X POST http://localhost:5036/api/preview \
+  -H 'Content-Type: application/json' \
+  -d '{"connection":{"providerId":"sqlite","server":"local","database":":memory:"},"scriptsFolder":"./scripts"}'</code></pre>
+      <p>Un <code>ApiProgressReporter</code> acumula mensajes en una cola thread-safe y los devuelve en la respuesta.</p>
+    </section>
+
+    <section id="cli">
+      <h2>15. Referencia CLI</h2>
+      <table>
+        <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>rewind help</code></td><td>Ayuda (acepta <code>--culture en</code>)</td></tr>
+          <tr><td><code>rewind providers</code></td><td>Lista motores y capacidades</td></tr>
+          <tr><td><code>rewind source providers</code></td><td>Lista orígenes</td></tr>
+          <tr><td><code>rewind plan</code></td><td>Muestra el orden del plan</td></tr>
+          <tr><td><code>rewind preview</code></td><td>Estima impacto y avisos</td></tr>
+          <tr><td><code>rewind trial</code></td><td>Prueba y descarta por defecto</td></tr>
+          <tr><td><code>rewind apply</code></td><td>Aplica el plan</td></tr>
+          <tr><td><code>rewind rollback</code></td><td>Ejecuta rollbacks emparejados</td></tr>
+          <tr><td><code>rewind undo</code></td><td>Deshace por clave de journal</td></tr>
+          <tr><td><code>rewind rollback-suggest</code></td><td>Sugiere rollback con IA</td></tr>
+          <tr><td><code>rewind profiles</code></td><td>Lista perfiles y proyectos guardados</td></tr>
+          <tr><td><code>rewind source …</code></td><td>Lista y materializa cambios de orígenes</td></tr>
+        </tbody>
+      </table>
+      <p>Opciones comunes: <code>--provider</code>, <code>--server</code>, <code>--database</code>, <code>--user</code>, <code>--scripts</code>, <code>--rollback</code>, <code>--out</code>, <code>--dry-run</code>, <code>--stop-on-error</code>, <code>--single-transaction</code>, <code>--commit</code>, <code>--journal</code>, <code>--no-encrypt</code>, <code>--culture</code>.</p>
+    </section>
+
+    <section id="i18n">
+      <h2>16. Idioma y temas</h2>
+      <p><code>ITextLocalizer</code> resuelve textos desde <code>Messages.resx</code> (es-AR) y <code>Messages.en.resx</code> (en). La cultura se elige con <code>REWINDDB_CULTURE</code> o <code>--culture</code> y el formato usa <code>CultureInfo.InvariantCulture</code> para que los números no cambien con el idioma.</p>
+      <p>La GUI usa <code>ThemeService</code> con <code>Light</code>, <code>Dark</code> y <code>HighContrast</code>; <code>App.axaml.cs</code> aplica el <code>ThemeVariant</code> correspondiente sin reiniciar. El servicio es puro y testeable sin UI.</p>
+    </section>
+
+    <section id="calidad">
+      <h2>17. Calidad y CI</h2>
+      <table>
+        <thead><tr><th>Puerta</th><th>Comando</th><th>Criterio</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Secretos</td><td><code>bash scripts/audit-secrets.sh</code></td><td>Sin tokens ni <code>.db</code> trackeadas</td></tr>
+          <tr><td>2 · Build</td><td><code>dotnet build -c Release -warnaserror</code></td><td>0 errores, 0 advertencias</td></tr>
+          <tr><td>3 · Funcionales</td><td><code>dotnet test --filter "Category!=Performance"</code></td><td>36 tests</td></tr>
+          <tr><td>4 · Presupuestos</td><td><code>dotnet test --filter "Category=Performance"</code></td><td>4 umbrales</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Escenario</th><th>Límite</th></tr></thead>
+        <tbody>
+          <tr><td>5.000 scripts cargados</td><td>&lt; 2 s</td></tr>
+          <tr><td>Plan dry-run</td><td>&lt; 500 ms</td></tr>
+          <tr><td>1.000 scripts aplicados</td><td>&lt; 60 s</td></tr>
+          <tr><td>Cancelación</td><td>&lt; 100 ms</td></tr>
+        </tbody>
+      </table>
+      <p>Los tests de rendimiento corren secuencialmente para evitar ruido de <code>Stopwatch</code>. El workflow de Pages publica este sitio en cada push a <code>main</code>.</p>
+    </section>
+
+    <section id="seguridad">
+      <h2>18. Seguridad y licencias</h2>
+      <ul>
+        <li>Credenciales sólo por variables de entorno; nunca en el repo ni en el body de la API.</li>
+        <li><code>.env</code>, <code>*.db</code>, <code>*.nupkg</code> y <code>artifacts/</code> en <code>.gitignore</code>.</li>
+        <li>Sanitización de scripts antes de enviarlos a un proveedor de IA remoto.</li>
+        <li>Licencia MIT; dependencias MIT/Apache-2.0/PostgreSQL/IDPL. Oracle usa términos no OSI y está documentado.</li>
+      </ul>
+    </section>
+
+    <section id="extensiones">
+      <h2>19. Cómo extender el sistema</h2>
+      <h3>Nuevo motor</h3>
+      <ol>
+        <li>Implementar <code>IDbProvider</code> con su <code>IDbSession</code> (oderivar de <code>RelationalSessionBase</code> y definir el SQL del journal).</li>
+        <li>Agregar el separador de sentencias en <code>StatementSplitter</code> si hace falta.</li>
+        <li>Registrarlo en <code>DbProviderRegistry.CreateDefault()</code>.</li>
+      </ol>
+      <h3>Nuevo origen</h3>
+      <ol>
+        <li>Implementar <code>ISourceChangeProvider</code> entregando <code>SourceChangeSet</code>.</li>
+        <li>Registrarlo en <code>SourceProviderRegistry</code> y agregar el comando <code>source</code>.</li>
+      </ol>
+      <h3>Nuevo generador de IA</h3>
+      <ol>
+        <li>Implementar <code>IRollbackGenerator</code>.</li>
+        <li>Registrarlo en <code>RollbackGeneratorResolver.CreateDefault()</code>.</li>
+        <li>Mantener la salida como sugerencia no verificada.</li>
+      </ol>
+    </section>
+
+    <section id="estado">
+      <h2>20. Estado y roadmap</h2>
+      <p>Release <strong>v0.1.0</strong> publicado con 9 motores, 6 orígenes, preview, undo, IA, API y localización. 40 tests verdes y CI con cuatro puertas.</p>
+      <p>Pendiente en la <a href="https://github.com/DamianGuidone/RewindDB/issues">cola pública de issues</a>:</p>
+      <ul>
+        <li>Conectar la GUI real con diff, editor y resultados.</li>
+        <li>Tests de integración opcionales contra los contenedores Docker.</li>
+        <li>Extraer el cliente Azure compartido.</li>
+        <li>Revisar el proveedor Oracle por sus términos de licencia.</li>
+      </ul>
+      <p>Repositorio: <a href="https://github.com/DamianGuidone/RewindDB">DamianGuidone/RewindDB</a> · Manual de usuario en <code>docs/MANUAL_USUARIO.md</code>.</p>
+    </section>
+
+    <footer>
+      RewindDB — documentación técnica generada con ayuda de IA · MIT · v0.1.0
+    </footer>
+  </main>
+</div>
+<script src="./js/main.js"></script>
+</body>
+</html>

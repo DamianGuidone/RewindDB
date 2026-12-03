@@ -35,6 +35,8 @@ rewind --help
 
 **Manual completo:** [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md) — instalación, flujo paso a paso, orígenes, IA, API y solución de problemas.
 
+**Mapa técnico en GitHub Pages:** https://damian-guidone.github.io/RewindDB/ — arquitectura, motores, orígenes y funcionamiento interno de cada funcionalidad.
+
 ## Quickstart
 
 ```bash
