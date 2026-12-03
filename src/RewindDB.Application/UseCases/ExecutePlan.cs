@@ -23,6 +23,8 @@ public sealed class ExecutePlan(
         ExecutionPlan plan,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var report = new ExecutionReport();
         var started = clock.UtcNow;
 

@@ -119,6 +119,14 @@ public class PerformanceTests
                 provider, scripts, reporter, clock,
                 new RollbackRunner(provider, scripts, reporter, clock));
 
+            // Warm-up: la primera apertura de SQLite crea el journal y mide el arranque frío,
+            // no la respuesta a la cancelación.
+            await using (var warmUp = await provider.OpenAsync(
+                new ConnectionProfile("perf", "sqlite", "local"), ":memory:", CancellationToken.None))
+            {
+                await warmUp.VerifyAsync(CancellationToken.None);
+            }
+
             using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(20));
             var timer = Stopwatch.StartNew();
             await Assert.ThrowsAsync<OperationCanceledException>(() =>

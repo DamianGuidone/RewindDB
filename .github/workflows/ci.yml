@@ -7,15 +7,26 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  quality-gates:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Auditoría de secretos
+
+      - name: Puerta 1 - Auditoria de secretos
         run: bash scripts/audit-secrets.sh
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore RewindDB.slnx
-      - run: dotnet build RewindDB.slnx --no-restore -c Release
-      - run: dotnet test RewindDB.slnx --no-build -c Release --verbosity normal
+
+      - name: Restore
+        run: dotnet restore RewindDB.slnx
+
+      - name: Puerta 2 - Build sin advertencias
+        run: dotnet build RewindDB.slnx --no-restore -c Release -warnaserror
+
+      - name: Puerta 3 - Tests funcionales
+        run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category!=Performance" --verbosity normal
+
+      - name: Puerta 4 - Presupuestos de rendimiento
+        run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category=Performance" --verbosity normal
