@@ -14,6 +14,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore ApplyDB.slnx
-      - run: dotnet build ApplyDB.slnx --no-restore -c Release
-      - run: dotnet test ApplyDB.slnx --no-build -c Release --verbosity normal
+      - run: dotnet restore RewindDB.slnx
+      - run: dotnet build RewindDB.slnx --no-restore -c Release
+      - run: dotnet test RewindDB.slnx --no-build -c Release --verbosity normal

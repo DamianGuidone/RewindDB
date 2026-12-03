@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RewindDB.Api/RewindDB.Api.csproj" />
+    <Project Path="src/RewindDB.Application/RewindDB.Application.csproj" />
+    <Project Path="src/RewindDB.Cli/RewindDB.Cli.csproj" />
+    <Project Path="src/RewindDB.Domain/RewindDB.Domain.csproj" />
+    <Project Path="src/RewindDB.Infrastructure/RewindDB.Infrastructure.csproj" />
+    <Project Path="src/RewindDB.Ui/RewindDB.Ui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RewindDB.Tests/RewindDB.Tests.csproj" />
+  </Folder>
+</Solution>

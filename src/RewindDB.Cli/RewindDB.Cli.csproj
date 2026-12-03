@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\RewindDB.Domain\RewindDB.Domain.csproj" />
+    <ProjectReference Include="..\RewindDB.Application\RewindDB.Application.csproj" />
+    <ProjectReference Include="..\RewindDB.Infrastructure\RewindDB.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>rewind</ToolCommandName>
+    <PackageId>DamianGuidone.RewindDB</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Damián Guidone</Authors>
+    <Description>Aplicador seguro de scripts multi-motor con rollback y modo prueba.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+</Project>

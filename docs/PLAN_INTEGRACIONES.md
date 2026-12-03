@@ -1,4 +1,4 @@
-# Plan de integraciones — ApplyDB v1
+# Plan de integraciones — RewindDB v1
 
 Plan en **interacciones numeradas**. Cada interacción se ejecuta sola, deja un artefacto verificable y no depende de la siguiente. Se puede reordenar salvo donde se indica dependencia explícita.
 
@@ -18,12 +18,12 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
 **Tareas**:
 1. Nuevo puerto `IRollbackGenerator` en `Domain/Ports`: `Task<RollbackSuggestion> SuggestAsync(ScriptFile script, CancellationToken ct)`.
 2. Adaptador `OllamaRollbackGenerator` (default) y `GeminiRollbackGenerator` (opt-in explícito).
-3. Claves **sólo** por variable de entorno (`APPLYDB_AI_KEY`), nunca en archivos ni en el repo.
+3. Claves **sólo** por variable de entorno (`REWINDDB_AI_KEY`), nunca en archivos ni en el repo.
 4. Sanitización previa: quitar literales y valores sensibles antes de enviar a un proveedor remoto.
 5. Prompt versionado en `docs/prompts/` y tests con respuestas *fixture*: la CI **nunca** llama a un modelo real.
 6. Resultado siempre marcado como **sugerencia**: requiere revisión humana y se muestra en el diff lado a lado del monolito recuperado.
 
-**Criterio de aceptación**: `applydb rollback-suggest --script <archivo>` imprime una sugerencia, la marca como no verificada y no ejecuta nada. **Implementado** con Ollama por defecto y Gemini opt-in, sanitización y prompt `rollback-v1.md`, 4 tests con HTTP/modelos falsos. Si el proveedor remoto falla, devuelve error sin tocar la base. Falta probarlo contra Ollama real.
+**Criterio de aceptación**: `rewind rollback-suggest --script <archivo>` imprime una sugerencia, la marca como no verificada y no ejecuta nada. **Implementado** con Ollama por defecto y Gemini opt-in, sanitización y prompt `rollback-v1.md`, 4 tests con HTTP/modelos falsos. Si el proveedor remoto falla, devuelve error sin tocar la base. Falta probarlo contra Ollama real.
 
 **Artefacto**: `IRollbackGenerator`, dos adaptadores, tests con fixture.
 
@@ -36,11 +36,11 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
 **Tareas**:
 1. Archivos `.resx` por cultura: `es-AR` (default) e `en`; after, `pt-BR` si se suma Firebird en LATAM.
 2. `IStringLocalizer` o `ResourceManager` centralizado; en CLI, mensajes de `Program.cs` y `ConsoleReporter.cs` pasan por él.
-3. Cultura configurable por `--culture` y variable `APPLYDB_CULTURE`; por defecto, la del sistema.
+3. Cultura configurable por `--culture` y variable `REWINDDB_CULTURE`; por defecto, la del sistema.
 4. Mensajes con parámetros (`{0}`, `{1}`) en vez de concatenación, para que se puedan reordenar por idioma.
 5. Test que cambia la cultura y verifica un mensaje traducido.
 
-**Criterio de aceptación**: `applydb providers` imprime igual en `es-AR` y `en`, y el test de cultura pasa en CI. **Implementado**: `ITextLocalizer`, `Messages.resx` (es-AR) y `Messages.en.resx`, `ResourceTextLocalizer`, 4 tests y comando `help --culture en`. Los mensajes de `Program.cs`, `ConsoleReporter` y `TrialService` pasan por el localizador. Deuda menor: los mensajes internos de `ExecutePlan` y `RollbackRunner` siguen en español y se localizarán al conectar la GUI real.
+**Criterio de aceptación**: `rewind providers` imprime igual en `es-AR` y `en`, y el test de cultura pasa en CI. **Implementado**: `ITextLocalizer`, `Messages.resx` (es-AR) y `Messages.en.resx`, `ResourceTextLocalizer`, 4 tests y comando `help --culture en`. Los mensajes de `Program.cs`, `ConsoleReporter` y `TrialService` pasan por el localizador. Deuda menor: los mensajes internos de `ExecutePlan` y `RollbackRunner` siguen en español y se localizarán al conectar la GUI real.
 
 ---
 
@@ -51,12 +51,12 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
 **Decisión recomendada**: **Avalonia 11** con `FluentTheme`, multiplataforma y con `ThemeVariant.Light/Dark/HighContrast` nativo (ver documentación de Avalonia: *Setting theme variants* y *How to switch between light and dark themes*). `ResourceDictionary.ThemeDictionaries` con claves `Light` y `Dark` permite concentrar los colores propios. MAUI es alternativa, pero su theming es más propenso a aplicar parcialmente los recursos.
 
 **Tareas**:
-1. Proyecto `ApplyDB.Ui` (Avalonia) que consuma **sólo casos de uso**, nunca Infrastructure directo.
+1. Proyecto `RewindDB.Ui` (Avalonia) que consuma **sólo casos de uso**, nunca Infrastructure directo.
 2. `ThemeService` con preferencia persistida y detección del tema del sistema; alto contraste como tercer modo.
 3. Diff lado a lado, minimapa y resaltado por proveedor (los `Keywords` ya están en `IDbProvider`).
 4. CLI: respetar `NO_COLOR` y usar salida con colores opcional; no es "tema" pero evita sorpresas.
 
-**Criterio de aceptación**: cambiar de tema en caliente sin reiniciar y sin perder la sesión de prueba activa. **Implementado**: proyecto `ApplyDB.Ui` con Avalonia 12.2.1, `FluentTheme`, `ThemeService` puro y testeable, `ThemeVariant` Light/Dark y variante `HighContrast` derivada de Dark. Botones de tema e idioma en `MainWindow`. Falta conectar la ventana al diff y al editor reales (trabajo de UI, no de arquitectura).
+**Criterio de aceptación**: cambiar de tema en caliente sin reiniciar y sin perder la sesión de prueba activa. **Implementado**: proyecto `RewindDB.Ui` con Avalonia 12.2.1, `FluentTheme`, `ThemeService` puro y testeable, `ThemeVariant` Light/Dark y variante `HighContrast` derivada de Dark. Botones de tema e idioma en `MainWindow`. Falta conectar la ventana al diff y al editor reales (trabajo de UI, no de arquitectura).
 
 **Dependencia**: Interacción 2 (i18n), ya resuelta.
 
@@ -78,12 +78,12 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
 **Tareas**:
 1. Nuevo puerto `ISourceChangeProvider`: `Task<IReadOnlyList<SourceChange>> ListAsync(...)`, `Task<SourceChangeSet> GetAsync(string id, ...)`.
 2. `AzureShelvesetProvider`: lista shelvesets, trae cambios, filtra `*.sql`, descarga contenido.
-3. Autenticación con PAT **só** por variable de entorno (`APPLYDB_AZURE_PAT`); organización y proyecto por `--org`/`--project`; nada de URLs ni nombres de servidores en el repo.
+3. Autenticación con PAT **só** por variable de entorno (`REWINDDB_AZURE_PAT`); organización y proyecto por `--org`/`--project`; nada de URLs ni nombres de servidores en el repo.
 4. Mapear `SourceChange` → `ScriptFile`, con el id del shelveset como etiqueta del plan.
 5. Paginación y manejo de permisos: un shelveset de otro usuario puede no ser legible.
-6. Comando: `applydb source azure list` / `applydb source azure use <id>`.
+6. Comando: `rewind source azure list` / `rewind source azure use <id>`.
 
-**Criterio de aceptación**: con un PAT de prueba, `applydb source azure list` muestra shelvesets y `source azure use <id> --out <carpeta>` materializa los `.sql` para que `plan` arme el orden. **Implementado con tests con `HttpMessageHandler` falso**; queda pendiente la prueba contra un tenant real.
+**Criterio de aceptación**: con un PAT de prueba, `rewind source azure list` muestra shelvesets y `source azure use <id> --out <carpeta>` materializa los `.sql` para que `plan` arme el orden. **Implementado con tests con `HttpMessageHandler` falso**; queda pendiente la prueba contra un tenant real.
 
 **Decisión tomada**: se descartó `Microsoft.TeamFoundationServer.Client`. Aunque es el cliente oficial, arrastra `System.Security.Cryptography.Xml` con vulnerabilidades de gravedad alta que no se resuelven con las versiones disponibles, y `System.Drawing.Common` con una crítica. Para una herramienta pública no es aceptable: se usa la REST API 7.1 documentada con `HttpClient`. No es reinventar: son endpoints oficiales.
 
@@ -99,9 +99,9 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
 
 **Tareas**:
 1. `GitHubBranchProvider : ISourceChangeProvider`: elegir repo, base y head, listar archivos modificados, descargar el contenido del head por `Repository.Content.GetAllContentsByRef`.
-2. Token por `APPLYDB_GITHUB_TOKEN`; respetar rate limits y paginación.
+2. Token por `REWINDDB_GITHUB_TOKEN`; respetar rate limits y paginación.
 3. Filtrar `.sql`, respetar `Added`/`Modified` y marcar `Removed` para no aplicar.
-4. Comando: `applydb source github --owner <o> --repo <r> --base <b> --head <h>`.
+4. Comando: `rewind source github --owner <o> --repo <r> --base <b> --head <h>`.
 
 **Criterio de aceptación**: el plan resultante tiene los mismos campos que el de Azure, y un test con respuestas fixture no necesita red. **Implementado** con `IGitHubGateway` fachada, `OctokitGitHubGateway` y tests con gateway falso. CLI: `source github list|use`. Queda pendiente la prueba contra un repo real; Octokit 14.0.0 no introdujo avisos de vulnerabilidad.
 
@@ -137,7 +137,7 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
    - detección de DDL no reversible según `ProviderCapabilities`,
    - aviso de `DELETE`/`UPDATE` sin `WHERE`,
    - duración estimada de bloqueo en base a ejecuciones anteriores del journal.
-2. `Undo` de un solo comando: `applydb undo --journal <clave>` busca la entrada, ejecuta el rollback emparejado o la sugerencia de IA revisada, y verifica que la tabla quedó como estaba.
+2. `Undo` de un solo comando: `rewind undo --journal <clave>` busca la entrada, ejecuta el rollback emparejado o la sugerencia de IA revisada, y verifica que la tabla quedó como estaba.
 3. Trazabilidad completa en el reporte: **origen (shelveset/rama/commit) → script → ejecución → rollback → journal**.
 4. `TrialService` ya cubre el "probar"; esta interacción lo conecta con el origen del cambio.
 
@@ -157,7 +157,7 @@ Estado inicial: dominio, aplicación, 9 motores, repositorios, CLI y 18 tests (1
 3. `dotnet pack` del tool, firma si aplica, primer release `v0.1.0`.
 4. Licencia MIT ya presente; verificar que las dependencias (Npgsql, MySqlConnector, Oracle, Firebird, DuckDB, Octokit, TFS client) sean compatibles con MIT.
 
-**Criterio de aceptación**: `dotnet tool install -g DamianGuidone.ApplyDB` y `applydb providers` desde una máquina limpia.
+**Criterio de aceptación**: `dotnet tool install -g DamianGuidone.RewindDB` y `rewind providers` desde una máquina limpia.
 
 ---
 

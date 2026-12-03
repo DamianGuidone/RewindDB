@@ -8,8 +8,8 @@
 
 ## Cómo se verificó
 
-- [ ] `dotnet build ApplyDB.slnx` sin errores ni advertencias
-- [ ] `dotnet test ApplyDB.slnx` en verde
+- [ ] `dotnet build RewindDB.slnx` sin errores ni advertencias
+- [ ] `dotnet test RewindDB.slnx` en verde
 - [ ] Comandos de la CLI probados si aplica
 - [ ] Swagger actualizado si hay endpoints nuevos
 

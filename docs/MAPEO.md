@@ -1,4 +1,4 @@
-# Mapa: de `ApplyDB.py` a arquitectura limpia
+# Mapa: de `RewindDB.py` a arquitectura limpia
 
 El archivo original tiene 6.189 líneas y 393 definiciones. No se copia: se relee el **comportamiento** y se reescribe. Esta tabla es el contrato de migración.
 

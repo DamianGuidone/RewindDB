@@ -1,4 +1,4 @@
-# Cola de ejecución — ApplyDB v1
+# Cola de ejecución — RewindDB v1
 
 Documento de trabajo. Aquí queda volcada **toda la planificación hasta hoy** con su estado real y el orden de ejecución pendiente. Se actualiza al cerrar cada item.
 
@@ -10,7 +10,7 @@ Documento de trabajo. Aquí queda volcada **toda la planificación hasta hoy** c
 
 | Aspecto | Estado |
 | --- | --- |
-| Solución | `ApplyDB.slnx`, .NET 10, 6 proyectos (Domain, Application, Infrastructure, Cli, Ui, Tests) |
+| Solución | `RewindDB.slnx`, .NET 10, 6 proyectos (Domain, Application, Infrastructure, Cli, Ui, Tests) |
 | Build | Correcto, **0 errores, 0 advertencias** |
 | Tests | **40 pasando** (36 funcionales + 4 de rendimiento) |
 | Motores de BD | 9: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle, DuckDB, CockroachDB, Firebird |
@@ -18,8 +18,8 @@ Documento de trabajo. Aquí queda volcada **toda la planificación hasta hoy** c
 | Persistencia | `FileSystemScriptRepository`, `JsonProjectRepository` (sin contraseñas) |
 | Modo prueba | `TrialService`: ejecuta, devuelve filas, confirma o descarta; `DryRun`, `Undo` por journal |
 | CLI | `providers`, `plan`, `apply`, `rollback`, `trial`, `profiles`, `source ...`, `preview`, `undo`, `rollback-suggest`, `help` |
-| API | `ApplyDB.Api` con OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger`; endpoints de catálogo, planes, ejecución, trials, impacto, undo e IA |
-| i18n | es-AR por defecto + en; `APPLYDB_CULTURE` / `--culture` |
+| API | `RewindDB.Api` con OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger`; endpoints de catálogo, planes, ejecución, trials, impacto, undo e IA |
+| i18n | es-AR por defecto + en; `REWINDDB_CULTURE` / `--culture` |
 | Temas | Avalonia 12.2.1, FluentTheme, Light / Dark / HighContrast |
 | Seguridad | Sin datos reales ni nombres de cliente; PAT/tokens sólo por entorno; licencia MIT |
 
@@ -33,7 +33,7 @@ Documentos relacionados: `README.md`, `docs/MAPEO.md`, `docs/PLAN_INTEGRACIONES.
 | --- | --- | --- | --- |
 | 1 | IA gratuita para rollbacks | ✅ HECHA | `IRollbackGenerator`, Ollama local + Gemini opt-in, sanitización, prompt v1, 4 tests |
 | 2 | Internacionalización | ✅ HECHA | `ITextLocalizer`, `Messages.resx`, `Messages.en.resx`, 4 tests |
-| 3 | Tema claro / oscuro / alto contraste | ✅ HECHA | `ApplyDB.Ui`, `ThemeService`, 2 tests |
+| 3 | Tema claro / oscuro / alto contraste | ✅ HECHA | `RewindDB.Ui`, `ThemeService`, 2 tests |
 | 4 | Azure DevOps shelvesets (TFVC) | ✅ HECHA | `AzureShelvesetProvider`, REST 7.1, 2 tests |
 | 5 | GitHub por rama | ✅ HECHA | `GitHubBranchProvider`, Octokit 14, 2 tests |
 | 6 | Más orígenes | ✅ HECHA | GitHub PR, Azure Git PR, GitLab MR, Git local; 4 tests |
@@ -55,7 +55,7 @@ Documentos relacionados: `README.md`, `docs/MAPEO.md`, `docs/PLAN_INTEGRACIONES.
   - [ ] aviso de DDL no reversible según `ProviderCapabilities.SupportsTransactionalDdl`,
   - [ ] detección de `DELETE`/`UPDATE` sin `WHERE`,
   - [ ] estimación de bloqueo a partir del historial del journal.
-- [ ] `Undo` de un comando: `applydb undo --journal <clave>`:
+- [ ] `Undo` de un comando: `rewind undo --journal <clave>`:
   - [ ] busca la entrada del journal,
   - [ ] ejecuta el rollback emparejado o la sugerencia de IA revisada,
   - [ ] verifica que el estado quedó como antes.
@@ -66,16 +66,16 @@ Documentos relacionados: `README.md`, `docs/MAPEO.md`, `docs/PLAN_INTEGRACIONES.
 
 ### Q2 — Interacción 1: IA gratuita para rollbacks (extra) — ✅ HECHA
 
-**Cerrada**: `IRollbackGenerator`, `OllamaRollbackGenerator` (local, por defecto), `GeminiRollbackGenerator` (opt-in con `APPLYDB_AI_KEY`), `RollbackPrompt` con sanitización y prompt versionado, `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, 4 tests con modelos falsos. Ninguna prueba llama a un modelo real.
+**Cerrada**: `IRollbackGenerator`, `OllamaRollbackGenerator` (local, por defecto), `GeminiRollbackGenerator` (opt-in con `REWINDDB_AI_KEY`), `RollbackPrompt` con sanitización y prompt versionado, `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, 4 tests con modelos falsos. Ninguna prueba llama a un modelo real.
 
 - [ ] Puerto `IRollbackGenerator`: `Task<RollbackSuggestion> SuggestAsync(ScriptFile script, CancellationToken ct)`.
 - [ ] Adaptador `OllamaRollbackGenerator` (default, sin clave, sin salida de datos).
-- [ ] Adaptador `GeminiRollbackGenerator` (opt-in explícito, clave por `APPLYDB_AI_KEY`).
+- [ ] Adaptador `GeminiRollbackGenerator` (opt-in explícito, clave por `REWINDDB_AI_KEY`).
 - [ ] Sanitización de literales/valores sensibles antes de enviar a la nube.
 - [ ] Prompt versionado en `docs/prompts/`.
 - [ ] Tests con respuestas *fixture*: la CI **nunca** llama a un modelo real.
 - [ ] Salida siempre marcada como **sugerencia**, requiere revisión humana y se muestra en el diff.
-- [ ] **Aceptación**: `applydb rollback-suggest --script <archivo>` imprime una sugerencia no verificada y no ejecuta nada; sin provider disponible degrada sin romper.
+- [ ] **Aceptación**: `rewind rollback-suggest --script <archivo>` imprime una sugerencia no verificada y no ejecuta nada; sin provider disponible degrada sin romper.
 
 ### Q3 — Deuda técnica acumulada (siguiente)
 
@@ -91,7 +91,7 @@ Documentos relacionados: `README.md`, `docs/MAPEO.md`, `docs/PLAN_INTEGRACIONES.
 - [ ] README público con quickstart, capturas con datos sintéticos y GIF del flujo `trial`.
 - [ ] `dotnet pack` del tool, primer release `v0.1.0`.
 - [ ] Verificar compatibilidad de licencias de dependencias (Npgsql, MySqlConnector, Oracle, Firebird, DuckDB, Octokit, Avalonia, LibGit2Sharp) con MIT.
-- [ ] **Aceptación**: `dotnet tool install -g DamianGuidone.ApplyDB` y `applydb providers` desde máquina limpia.
+- [ ] **Aceptación**: `dotnet tool install -g DamianGuidone.RewindDB` y `rewind providers` desde máquina limpia.
 
 ### Q5 — Interacción 9: Puertas de calidad
 
@@ -119,12 +119,12 @@ Documentos relacionados: `README.md`, `docs/MAPEO.md`, `docs/PLAN_INTEGRACIONES.
 ## 5. Verificación rápida
 
 ```bash
-dotnet build ApplyDB.slnx --nologo
-dotnet test ApplyDB.slnx --nologo
-dotnet test ApplyDB.slnx --filter Category=Performance --nologo
-dotnet src/ApplyDB.Cli/bin/Debug/net10.0/ApplyDB.Cli.dll help --culture en
-dotnet src/ApplyDB.Cli/bin/Debug/net10.0/ApplyDB.Cli.dll source providers
-dotnet src/ApplyDB.Cli/bin/Debug/net10.0/ApplyDB.Cli.dll trial --provider sqlite --script "SELECT 1;"
+dotnet build RewindDB.slnx --nologo
+dotnet test RewindDB.slnx --nologo
+dotnet test RewindDB.slnx --filter Category=Performance --nologo
+dotnet src/RewindDB.Cli/bin/Debug/net10.0/RewindDB.Cli.dll help --culture en
+dotnet src/RewindDB.Cli/bin/Debug/net10.0/RewindDB.Cli.dll source providers
+dotnet src/RewindDB.Cli/bin/Debug/net10.0/RewindDB.Cli.dll trial --provider sqlite --script "SELECT 1;"
 ```
 
 Estado esperado hoy: **build 0/0, 32 tests verdes, 6 orígenes listados, ayuda en inglés disponible**.

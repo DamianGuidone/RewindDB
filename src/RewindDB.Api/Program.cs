@@ -1,0 +1,55 @@
+using RewindDB.Api;
+using RewindDB.Api.Endpoints;
+using RewindDB.Application.Services;
+using RewindDB.Application.UseCases;
+using RewindDB.Domain.Ports;
+using RewindDB.Infrastructure.Ai;
+using RewindDB.Infrastructure.Localization;
+using RewindDB.Infrastructure.Persistence;
+using RewindDB.Infrastructure.Providers;
+using RewindDB.Infrastructure.Sources;
+using RewindDB.Infrastructure.Time;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "RewindDB API";
+        document.Info.Version = "v1";
+        document.Info.Description =
+            "Aplicador seguro de scripts multi-motor con rollback, modo prueba, " +
+            "trazabilidad de origen y preview de impacto. Los secretos nunca viajan en el body.";
+        return Task.CompletedTask;
+    });
+});
+
+builder.Services.AddSingleton<IDbProviderResolver>(_ => DbProviderRegistry.CreateDefault());
+builder.Services.AddSingleton<ISourceProviderResolver>(_ => SourceProviderRegistry.CreateDefault());
+builder.Services.AddSingleton<IRollbackGeneratorResolver>(_ => RollbackGeneratorResolver.CreateDefault());
+builder.Services.AddSingleton<IScriptRepository, FileSystemScriptRepository>();
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSingleton<ITextLocalizer, ResourceTextLocalizer>();
+builder.Services.AddSingleton<ApiProgressReporter>();
+builder.Services.AddSingleton<IProgressReporter>(sp => sp.GetRequiredService<ApiProgressReporter>());
+builder.Services.AddSingleton<RollbackRunner>();
+builder.Services.AddSingleton<ExecutePlan>();
+builder.Services.AddSingleton<ExecuteRollback>();
+builder.Services.AddSingleton<BuildExecutionPlan>();
+builder.Services.AddSingleton<PreviewImpact>();
+builder.Services.AddSingleton<UndoApplied>();
+builder.Services.AddSingleton<TrialService>();
+
+var app = builder.Build();
+
+app.MapOpenApi();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/openapi/v1.json", "RewindDB v1");
+    options.RoutePrefix = "swagger";
+});
+
+app.MapApiEndpoints();
+
+app.Run();

@@ -1,52 +1,109 @@
-# ApplyDB v1
+# RewindDB
 
-Reescritura limpia del programa recuperado en `ApplyDB.py`. Este directorio es **código nuevo**: el archivo original se conserva como referencia de comportamiento y no se modifica, se ejecuta ni se conecta a nada.
+**Aplicá. Probá. Deshacé.**
 
-## Objetivo
+[![CI](https://github.com/DamianGuidone/RewindDB/actions/workflows/ci.yml/badge.svg)](https://github.com/DamianGuidone/RewindDB/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Aplicar un conjunto ordenado de scripts a una base de datos **de forma segura**, con rollback emparejado, cancelación, journal de idempotencia y tiempos por script. Rápido para cualquier motor.
+Herramienta de línea de comandos y API para **aplicar scripts SQL a una base de datos y poder tirarlos atrás con una sola orden**. No compite con Flyway, DbUp ni Liquibase: ellos versionan migraciones; RewindDB trabaja con el **cambio de código** que tenés entre manos —un shelveset, una rama, un PR— y lo lleva a la base con preview, prueba y deshacer.
 
-## Decisiones
+## Por qué existe
 
-- **Arquitectura limpia**: `Domain` → `Application` → `Infrastructure` → `Cli` (después, GUI).
-- **Nueve motores**: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle (PL/SQL), DuckDB, CockroachDB y Firebird, todos detrás de `IDbProvider`.
-- **Capacidades explícitas**: cada proveedor declara si su DDL es transaccional. MySQL, MariaDB y Oracle avisan que no se puede tirar atrás.
-- **Modo prueba**: `TrialService` abre una transacción, ejecuta y muestra resultados (incluidas filas de `SELECT`), y permite confirmar o descartar con un comando. Al cerrar el proceso, lo no confirmado se revierte solo.
-- **Sin datos reales ni nombres de cliente**: configuración en archivos del usuario, ejemplos sintéticos.
-- **Licencia, `.gitignore`, tests y CI desde el primer commit.**
+Prob una consulta, un `UPDATE` o un procedure directamente contra la base y después querés volver al estado anterior sin reconstruir nada a mano. Los motores no ayudan por igual: PostgreSQL y SQL Server revierten DDL, MySQL, MariaDB y Oracle no. RewindDB hace visible esa diferencia **antes** de ejecutar, y te deja un `undo` que además limpia el journal para que el script pueda reaplicarse.
 
-## Comportamiento heredado del programa original
+## Funcionalidades
 
-Ver [`docs/MAPEO.md`](docs/MAPEO.md). En resumen: commit por script o transacción única, detener al primer error con rollback inverso, cancelación en caliente, timeouts configurables, emparejamiento apply/rollback, diff y reordenamiento.
+- **9 motores**: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle (PL/SQL), DuckDB, CockroachDB y Firebird.
+- **6 orígenes de código**: shelvesets TFVC de Azure DevOps, PRs de Git de Azure, ramas y PRs de GitHub, MRs de GitLab y diff de git local (offline, con LibGit2Sharp).
+- **Modo prueba**: `BeginAsync` abre una transacción, ejecuta sentencias y devuelve filas de `SELECT`; por defecto **descarta**, y `--commit` confirma explícitamente.
+- **Impact Preview**: detecta DDL no reversible, escrituras sin `WHERE` y estima filas afectadas con `COUNT(*)` derivado.
+- **Undo**: ejecuta el rollback emparejado, borra la entrada del journal y confirma. Trazabilidad completa: origen → script → ejecución → rollback → journal.
+- **IA gratuita opcional**: Ollama local por defecto (sin clave, sin salida de datos) o Gemini con capa gratuita. La sugerencia de rollback **nunca se aplica sola** y se marca como no verificada.
+- **Idempotencia**: tabla `rewinddb_journal` en la base destino; los scripts ya aplicados se omiten.
+- **API con Swagger**: OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger`.
+- **Internacionalización**: español (es-AR, por defecto) e inglés, con `REWINDDB_CULTURE`.
+- **Temas**: claro, oscuro y alto contraste en la GUI Avalonia.
 
-## Estructura
+## Instalación
+
+```bash
+dotnet pack src/RewindDB.Cli/RewindDB.Cli.csproj -c Release
+dotnet tool install --global --add-source ./src/RewindDB.Cli/bin/Release DamianGuidone.RewindDB
+rewind --help
+```
+
+## Quickstart
+
+```bash
+# Motores y orígenes disponibles
+rewind providers
+rewind source providers
+
+# Traer los .sql de un shelveset o de una rama a una carpeta
+rewind source azure use <id> --out ./scripts
+rewind source github use <rama> --owner <o> --repo <r> --out ./scripts
+
+# Ver el orden del plan sin tocar la base
+rewind plan --scripts ./scripts
+
+# Ver impacto antes de aplicar
+rewind preview --provider postgresql --server localhost --database db --scripts ./scripts
+
+# Probar y descartar (por defecto)
+rewind trial --provider sqlite --script "SELECT 1;"
+
+# Aplicar con commit por script
+rewind apply --provider postgresql --server localhost --database db --scripts ./scripts
+
+# Deshacer un script aplicado
+rewind undo --provider postgresql --server localhost --database db --scripts ./scripts --journal 01_create.sql
+
+# Sugerencia de rollback (no verificada)
+rewind rollback-suggest --script ./scripts/01_create.sql
+```
+
+### API
+
+```bash
+dotnet run --project src/RewindDB.Api
+# Swagger UI:  http://localhost:<puerto>/swagger
+# OpenAPI:     http://localhost:<puerto>/openapi/v1.json
+```
+
+## Seguridad y privacidad
+
+- Las credenciales **nunca** se guardan en el repositorio ni viajan en el body de la API: se resuelven de variables de entorno (`REWINDDB_AZURE_PAT`, `REWINDDB_GITHUB_TOKEN`, `REWINDDB_GITLAB_TOKEN`, `REWINDDB_AI_KEY`).
+- Los scripts se sanitizan (literales y comentarios) antes de enviarlos a un proveedor de IA remoto. Ollama local es el valor por defecto y no envía nada a ningún servidor.
+- Los ejemplos y capturas usan datos sintéticos. No hay nombres de clientes ni servidores internos en el código.
+
+## Arquitectura
 
 ```
 src/
-  ApplyDB.Domain/         Entidades y puertos. Sin dependencias de framework ni de BD.
-  ApplyDB.Application/    Casos de uso.
-  ApplyDB.Infrastructure/ Proveedores (9 motores), repositorios, journal.
-  ApplyDB.Cli/            Comando dotnet tool: providers, plan, apply, rollback, trial, profiles.
-docs/
-  MAPEO.md                Mapa del monolito a las capas.
+  RewindDB.Domain          Entidades y puertos. Sin dependencias de framework ni de BD.
+  RewindDB.Application     Casos de uso: planes, ejecución, trial, preview, undo, sugerencias.
+  RewindDB.Infrastructure  Adaptadores: 9 motores, 6 orígenes, IA, i18n, persistencia.
+  RewindDB.Cli             dotnet tool (`rewind`).
+  RewindDB.Api             Minimal APIs + OpenAPI + Swagger UI.
+  RewindDB.Ui              Avalonia: temas e idioma.
+tests/
+  RewindDB.Tests           40 tests: dominio, motores, orígenes, rendimiento e IA sin red.
 ```
 
-## Estado
+El dominio no conoce React, Avalonia, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.
 
-Solución completa: `Domain`, `Application`, nueve motores, seis orígenes, repositorios, modo prueba, i18n, temas, **API con Swagger**, **Impact Preview + Undo** e **IA gratuita para rollbacks**. **40 tests pasando** (36 funcionales + 4 de rendimiento), build sin advertencias. Pendiente: deuda técnica, publicación y pruebas contra servicios reales — ver [`docs/COLA_EJECUCION.md`](docs/COLA_EJECUCION.md).
+## Estado del proyecto
 
-API: `dotnet run --project src/ApplyDB.Api` → Swagger UI en `/swagger` y OpenAPI en `/openapi/v1.json`.
+Ver [`docs/COLA_EJECUCION.md`](docs/COLA_EJECUCION.md): qué está cerrado y qué queda en cola.
+El mapa del monolito original está en [`docs/MAPEO.md`](docs/MAPEO.md) y el plan de integraciones en [`docs/PLAN_INTEGRACIONES.md`](docs/PLAN_INTEGRACIONES.md).
 
-Idioma: `APPLYDB_CULTURE=en` o `applydb help --culture en`. Tema: `ApplyDB.Ui` con `FluentTheme`; el servicio de tema es testeable sin UI.
+## Contribuir
 
-Orígenes (`applydb source providers`): `azure-shelveset` (TFVC), `azure-git-pr`, `github-branch`, `github-pr`, `gitlab-mr` y `git-local` (offline, con LibGit2Sharp). Todos alimentan el mismo `ISourceChangeProvider` y terminan en `source <origen> use <id> --out <carpeta>` → `plan` → `apply`. Credenciales por variables de entorno, nunca en el repo.
+- Issues: usar las plantillas de `.github/ISSUE_TEMPLATE/`. El borrador de pendientes está en [`docs/ISSUES_BORRADOR.md`](docs/ISSUES_BORRADOR.md).
+- PRs: completar `.github/pull_request_template.md` y correr `dotnet build` + `dotnet test`.
+- Setup completo del repositorio (labels, milestones, Projects, protección de `main`): [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md).
 
-Instalación local del tool:
+## Licencia
 
-```bash
-dotnet pack src/ApplyDB.Cli/ApplyDB.Cli.csproj -c Release
-dotnet tool install --global --add-source ./src/ApplyDB.Cli/bin/Release DamianGuidone.ApplyDB
-applydb providers
-```
-
-Por defecto `trial` **descarta** la transacción; `--commit` la confirma explícitamente.
+MIT — ver [LICENSE](LICENSE).

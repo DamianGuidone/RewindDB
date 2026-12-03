@@ -14,7 +14,7 @@ git remote add origin https://github.com/DamianGuidone/<nombre>.git
 git push -u origin main
 ```
 
-> El repo local ya tiene 13 commits con historial limpio. No pushear desde el repo `ApplyDB` padre: ahí está el historial con datos de cliente.
+> El repo local ya tiene 13 commits con historial limpio. No pushear desde el repo `RewindDB` padre: ahí está el historial con datos de cliente.
 
 ## 2. Proteger `main`
 

@@ -15,7 +15,7 @@ La CLI y `TrialService` ya usan `ITextLocalizer`, pero los mensajes internos de 
 Tareas:
 - [ ] Inyectar `ITextLocalizer` (opcional, con `PassthroughTextLocalizer` por defecto).
 - [ ] Agregar claves a `Messages.resx` y `Messages.en.resx`.
-- [ ] Verificar `applydb apply --culture en` y `applydb rollback --culture en`.
+- [ ] Verificar `rewind apply --culture en` y `rewind rollback --culture en`.
 
 Criterio de aceptación: no queden literales de UI en `Application`, y los tests de localización sigan pasando.
 
@@ -48,7 +48,7 @@ Los proveedores REST/Octokit se probaron con respuestas falsas; sólo SQLite y g
 
 Tareas:
 - [ ] Marcar con `Trait Category=Integration`.
-- [ ] Habilitarlos sólo con variables de entorno (`APPLYDB_AZURE_ORG`, `APPLYDB_GITHUB_TOKEN`, etc.).
+- [ ] Habilitarlos sólo con variables de entorno (`REWINDDB_AZURE_ORG`, `REWINDDB_GITHUB_TOKEN`, etc.).
 - [ ] Ningún test de integración corre en CI por defecto.
 
 Criterio de aceptación: `dotnet test` sigue verde sin credenciales; con credenciales, los tests de integración ejecutan y fallan con mensaje claro si el servicio no responde.
@@ -61,7 +61,7 @@ Criterio de aceptación: `dotnet test` sigue verde sin credenciales; con credenc
 
 **Cuerpo:**
 
-`ApplyDB.Ui` hoy es una carcasa que cambia tema e idioma. Los casos de uso ya existen.
+`RewindDB.Ui` hoy es una carcasa que cambia tema e idioma. Los casos de uso ya existen.
 
 Tareas:
 - [ ] Diff lado a lado con minimapa (del programa original).
@@ -101,7 +101,7 @@ Tareas:
 - [ ] `dotnet pack` del tool y release `v0.1.0`.
 - [ ] Verificar licencias de dependencias (Npgsql, MySqlConnector, Oracle, Firebird, DuckDB, Octokit, Avalonia, LibGit2Sharp, Swashbuckle) contra MIT.
 
-Criterio de aceptación: `dotnet tool install -g DamianGuidone.ApplyDB` y `applydb providers` desde máquina limpia.
+Criterio de aceptación: `dotnet tool install -g DamianGuidone.RewindDB` y `rewind providers` desde máquina limpia.
 
 ---
 
