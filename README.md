@@ -33,6 +33,8 @@ dotnet tool install --global --add-source ./src/RewindDB.Cli/bin/Release DamianG
 rewind --help
 ```
 
+**Manual completo:** [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md) — instalación, flujo paso a paso, orígenes, IA, API y solución de problemas.
+
 ## Quickstart
 
 ```bash
