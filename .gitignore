@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Datos y secretos
+*.db
+*.sqlite
+*.env
+.env
+.env.*
+appsettings.Development.json
+secrets.json
+connections.json
+
+# Artefactos del programa anterior (nunca en v1)
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+venv/
+.venv/
+logs/
+uploads/
+
+# Editores / SO
+.idea/
+.DS_Store
+Thumbs.db
