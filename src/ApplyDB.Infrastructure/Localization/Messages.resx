@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ErrorPrefix"><value>ERROR: {0}</value></data>
+  <data name="Summary"><value>Resumen: ejecutados {0}, errores {1}, tiempo {2:F2}s</value></data>
+  <data name="WarningPrefix"><value>AVISO: {0}</value></data>
+  <data name="WarningSingleTransaction"><value>AVISO: este motor no revierte DDL; 'single-transaction' no protege CREATE/ALTER/DROP.</value></data>
+  <data name="PlanHeader"><value>Plan: {0} scripts</value></data>
+  <data name="Confirmed"><value>Transacción confirmada.</value></data>
+  <data name="Discarded"><value>Transacción descartada (comportamiento por defecto).</value></data>
+  <data name="ProfilesHeader"><value>Perfiles:</value></data>
+  <data name="ProjectsHeader"><value>Proyectos:</value></data>
+  <data name="MissingOption"><value>Falta --{0}</value></data>
+  <data name="UnknownCommand"><value>Comando desconocido: {0}</value></data>
+  <data name="UnknownAction"><value>Acción desconocida: {0}. Usá list o use.</value></data>
+  <data name="UnknownSource"><value>Orígenes: providers, azure, github, github-pr, azure-pr, gitlab, git</value></data>
+  <data name="MissingId"><value>Falta el id del cambio (shelveset o rama)</value></data>
+  <data name="ScriptsWritten"><value>{0} scripts SQL en {1}</value></data>
+  <data name="NextStep"><value>Siguiente paso: applydb plan --scripts {0}</value></data>
+  <data name="Usage"><value>applydb &lt;comando&gt; [opciones]
+  providers                       Lista los motores y sus capacidades
+  plan --scripts &lt;carpeta&gt; [--rollback &lt;carpeta&gt;]
+  apply --provider &lt;id&gt; --server &lt;host&gt; --database &lt;bd&gt; --scripts &lt;carpeta&gt; [opciones]
+  rollback --provider &lt;id&gt; --server &lt;host&gt; --database &lt;bd&gt; --scripts &lt;carpeta&gt;
+  trial --provider &lt;id&gt; --server &lt;host&gt; --database &lt;bd&gt; --script "..." [--commit]
+  profiles [--folder &lt;carpeta&gt;]
+  source providers | source azure list | source azure use &lt;id&gt; --out &lt;carpeta&gt;
+  source github list|use &lt;rama&gt; --owner &lt;o&gt; --repo &lt;r&gt; [--base &lt;rama&gt;] --out &lt;carpeta&gt;
+  source github-pr list|use &lt;numero&gt; --owner &lt;o&gt; --repo &lt;r&gt; --out &lt;carpeta&gt;
+  source azure-pr list|use &lt;numero&gt; --project &lt;p&gt; --repo &lt;r&gt; --out &lt;carpeta&gt;
+  source gitlab list|use &lt;numero&gt; --project &lt;p&gt; [--host &lt;url&gt;] --out &lt;carpeta&gt;
+  source git list|use &lt;rama&gt; --path &lt;repo&gt; [--base &lt;rama&gt;] --out &lt;carpeta&gt;
+Entorno: APPLYDB_AZURE_ORG/PAT/PROJECT/REPOSITORY, APPLYDB_GITHUB_TOKEN, APPLYDB_GITLAB_HOST/PROJECT/TOKEN, APPLYDB_GIT_PATH/BASE
+Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --login-timeout, --query-timeout</value></data>
+  <data name="Suggest_Header"><value>Sugerencia de {0} ({1})</value></data>
+  <data name="Suggest_Unverified"><value>Sugerencia NO verificada: requiere revisión humana antes de aplicarse.</value></data>
+  <data name="Suggest_Cannot"><value>El modelo indicó que no se puede revertir automáticamente.</value></data>
+  <data name="Usage_Suggest"><value>  rollback-suggest --script &lt;archivo&gt; [--ai-provider ollama|gemini]</value></data>
+  <data name="Impact_DdlNotReversible"><value>DDL no reversible en este motor: se aplicará fuera de la transacción.</value></data>
+  <data name="Impact_NoWhere"><value>Escritura sin WHERE: puede afectar toda la tabla.</value></data>
+  <data name="Preview_Header"><value>Impacto: {0} sentencias, {1} avisos</value></data>
+  <data name="Undo_NoRollback"><value>El script {0} no tiene rollback asociado.</value></data>
+  <data name="Undo_NotFound"><value>No hay un script aplicado con clave {0}.</value></data>
+  <data name="Undo_Done"><value>Deshecho {0}</value></data>
+  <data name="Usage_Preview"><value>  preview --provider &lt;id&gt; --server &lt;host&gt; --database &lt;bd&gt; --scripts &lt;carpeta&gt;</value></data>
+  <data name="Usage_Undo"><value>  undo --provider &lt;id&gt; --server &lt;host&gt; --database &lt;bd&gt; --scripts &lt;carpeta&gt; --journal &lt;clave&gt;</value></data>
+  <data name="Trial_DdlWarning"><value>DDL no es transaccional en este motor: no se puede tirar atrás.</value></data>
+  <data name="Trial_Executing"><value>Ejecutando {0}</value></data>
+  <data name="Trial_Skipped"><value>Omitido {0}: ya aplicado</value></data>
+  <data name="Trial_Error"><value>ERROR {0}: {1}</value></data>
+  <data name="Trial_Rollback"><value>Rollback {0}</value></data>
+  <data name="Trial_RollbackError"><value>ERROR rollback {0}: {1}</value></data>
+  <data name="Trial_Confirmed"><value>confirmado</value></data>
+  <data name="Trial_Discarded"><value>descartado</value></data>
+  <data name="UiTitle"><value>ApplyDB</value></data>
+  <data name="UiTheme"><value>Tema</value></data>
+  <data name="UiLanguage"><value>Idioma</value></data>
+  <data name="UiLight"><value>Claro</value></data>
+  <data name="UiDark"><value>Oscuro</value></data>
+  <data name="UiHighContrast"><value>Alto contraste</value></data>
+</root>

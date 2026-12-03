@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ErrorPrefix"><value>ERROR: {0}</value></data>
+  <data name="Summary"><value>Summary: applied {0}, errors {1}, time {2:F2}s</value></data>
+  <data name="WarningPrefix"><value>WARNING: {0}</value></data>
+  <data name="WarningSingleTransaction"><value>WARNING: this engine cannot roll back DDL; 'single-transaction' does not protect CREATE/ALTER/DROP.</value></data>
+  <data name="PlanHeader"><value>Plan: {0} scripts</value></data>
+  <data name="Confirmed"><value>Transaction committed.</value></data>
+  <data name="Discarded"><value>Transaction rolled back (default behavior).</value></data>
+  <data name="ProfilesHeader"><value>Profiles:</value></data>
+  <data name="ProjectsHeader"><value>Projects:</value></data>
+  <data name="MissingOption"><value>Missing --{0}</value></data>
+  <data name="UnknownCommand"><value>Unknown command: {0}</value></data>
+  <data name="UnknownAction"><value>Unknown action: {0}. Use list or use.</value></data>
+  <data name="UnknownSource"><value>Sources: providers, azure, github, github-pr, azure-pr, gitlab, git</value></data>
+  <data name="MissingId"><value>Missing change id (shelveset or branch)</value></data>
+  <data name="ScriptsWritten"><value>{0} SQL scripts in {1}</value></data>
+  <data name="NextStep"><value>Next step: applydb plan --scripts {0}</value></data>
+  <data name="Usage"><value>applydb &lt;command&gt; [options]
+  providers                       List engines and their capabilities
+  plan --scripts &lt;folder&gt; [--rollback &lt;folder&gt;]
+  apply --provider &lt;id&gt; --server &lt;host&gt; --database &lt;db&gt; --scripts &lt;folder&gt; [options]
+  rollback --provider &lt;id&gt; --server &lt;host&gt; --database &lt;db&gt; --scripts &lt;folder&gt;
+  trial --provider &lt;id&gt; --server &lt;host&gt; --database &lt;db&gt; --script "..." [--commit]
+  profiles [--folder &lt;folder&gt;]
+  source providers | source azure list | source azure use &lt;id&gt; --out &lt;folder&gt;
+  source github list|use &lt;branch&gt; --owner &lt;o&gt; --repo &lt;r&gt; [--base &lt;branch&gt;] --out &lt;folder&gt;
+  source github-pr list|use &lt;number&gt; --owner &lt;o&gt; --repo &lt;r&gt; --out &lt;folder&gt;
+  source azure-pr list|use &lt;number&gt; --project &lt;p&gt; --repo &lt;r&gt; --out &lt;folder&gt;
+  source gitlab list|use &lt;number&gt; --project &lt;p&gt; [--host &lt;url&gt;] --out &lt;folder&gt;
+  source git list|use &lt;branch&gt; --path &lt;repo&gt; [--base &lt;branch&gt;] --out &lt;folder&gt;
+Environment: APPLYDB_AZURE_ORG/PAT/PROJECT/REPOSITORY, APPLYDB_GITHUB_TOKEN, APPLYDB_GITLAB_HOST/PROJECT/TOKEN, APPLYDB_GIT_PATH/BASE
+Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --login-timeout, --query-timeout</value></data>
+  <data name="Suggest_Header"><value>Suggestion from {0} ({1})</value></data>
+  <data name="Suggest_Unverified"><value>UNVERIFIED suggestion: human review required before applying.</value></data>
+  <data name="Suggest_Cannot"><value>The model reported that it cannot be reverted automatically.</value></data>
+  <data name="Usage_Suggest"><value>  rollback-suggest --script &lt;file&gt; [--ai-provider ollama|gemini]</value></data>
+  <data name="Impact_DdlNotReversible"><value>DDL cannot be rolled back on this engine: it will run outside the transaction.</value></data>
+  <data name="Impact_NoWhere"><value>Write without WHERE: it may affect every row in the table.</value></data>
+  <data name="Preview_Header"><value>Impact: {0} statements, {1} warnings</value></data>
+  <data name="Undo_NoRollback"><value>Script {0} has no associated rollback.</value></data>
+  <data name="Undo_NotFound"><value>No applied script found with key {0}.</value></data>
+  <data name="Undo_Done"><value>Undone {0}</value></data>
+  <data name="Usage_Preview"><value>  preview --provider &lt;id&gt; --server &lt;host&gt; --database &lt;db&gt; --scripts &lt;folder&gt;</value></data>
+  <data name="Usage_Undo"><value>  undo --provider &lt;id&gt; --server &lt;host&gt; --database &lt;db&gt; --scripts &lt;folder&gt; --journal &lt;key&gt;</value></data>
+  <data name="Trial_DdlWarning"><value>DDL is not transactional on this engine: it cannot be rolled back.</value></data>
+  <data name="Trial_Executing"><value>Executing {0}</value></data>
+  <data name="Trial_Skipped"><value>Skipped {0}: already applied</value></data>
+  <data name="Trial_Error"><value>ERROR {0}: {1}</value></data>
+  <data name="Trial_Rollback"><value>Rollback {0}</value></data>
+  <data name="Trial_RollbackError"><value>ROLLBACK ERROR {0}: {1}</value></data>
+  <data name="Trial_Confirmed"><value>committed</value></data>
+  <data name="Trial_Discarded"><value>rolled back</value></data>
+  <data name="UiTitle"><value>ApplyDB</value></data>
+  <data name="UiTheme"><value>Theme</value></data>
+  <data name="UiLanguage"><value>Language</value></data>
+  <data name="UiLight"><value>Light</value></data>
+  <data name="UiDark"><value>Dark</value></data>
+  <data name="UiHighContrast"><value>High contrast</value></data>
+</root>
