@@ -10,7 +10,7 @@ Guía para dejar el proyecto bien armado. Los archivos de templates ya están in
 2. En el directorio `v1/`:
 
 ```bash
-git remote add origin https://github.com/DamianGuidone/<nombre>.git
+git remote add origin https://github.com/DamianGuidone/RewindDB.git
 git push -u origin main
 ```
 
@@ -93,7 +93,7 @@ Agregar los issues del borrador arrastrándolos desde *Issues*.
 El workflow `ci.yml` ya corre `restore → build → test`. Después del rename, verificar que siga apuntando al `.slnx` correcto y que el badge del README use el nuevo nombre:
 
 ```md
-[![CI](https://github.com/DamianGuidone/<nombre>/actions/workflows/ci.yml/badge.svg)](...)
+[![CI](https://github.com/DamianGuidone/RewindDB/actions/workflows/ci.yml/badge.svg)](...)
 ```
 
 ## 9. Seguridad

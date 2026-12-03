@@ -1,6 +1,18 @@
 # Borrador de issues para GitHub
 
-Listo para copiar/pegar. Generado desde `COLA_EJECUCION.md` (items Q3, Q4 y Q5 pendientes). No se crearon en GitHub: no hay `gh` ni token autenticado en este entorno.
+Generado desde `COLA_EJECUCION.md` (items Q3, Q4 y Q5). **Los 7 issues ya están creados** en https://github.com/DamianGuidone/RewindDB/issues con sus etiquetas y milestones:
+
+| # en GitHub | Contenido |
+| --- | --- |
+| 3 | Issue 1 — Localizar mensajes internos de `ExecutePlan` y `RollbackRunner` |
+| 4 | Issue 2 — Extraer `AzureDevOpsRestClient` compartido |
+| 5 | Issue 3 — Tests de integración opcionales |
+| 7 | Issue 4 — Conectar la GUI real |
+| 6 | Issue 5 — Ajustar alto contraste de Avalonia |
+| 1 | Issue 6 — Auditoría de secretos y publicación v0.1.0 |
+| 2 | Issue 7 — Puertas de calidad en CI |
+
+Milestones asignados: borrador 1-3 (GitHub #3, #4, #5) → **Backlog**; borrador 4-5 (GitHub #7, #6) → **v0.2.0 - GUI real**; borrador 6-7 (GitHub #1, #2) → **v0.1.0 - Publicación**. Para recrearlos: `scripts/create-issues.ps1`.
 
 ---
 
