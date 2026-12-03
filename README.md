@@ -65,6 +65,15 @@ rewind undo --provider postgresql --server localhost --database db --scripts ./s
 rewind rollback-suggest --script ./scripts/01_create.sql
 ```
 
+### Entornos de prueba con Docker
+
+```bash
+cp .env.example .env
+docker compose --profile full up -d
+```
+
+Siete motores contenedorizados para verificar funcionalidades. Guía completa en [`docs/DOCKER_ENVIRONMENTS.md`](docs/DOCKER_ENVIRONMENTS.md).
+
 ### API
 
 ```bash

@@ -376,6 +376,8 @@ internal static class Program
             Database = options.GetValueOrDefault("database", string.Empty),
             Authentication = hasUser ? AuthenticationMode.UserPassword : AuthenticationMode.Integrated,
             UserName = options.TryGetValue("user", out var user) ? user : null,
+            Encrypt = !options.ContainsKey("no-encrypt"),
+            TrustServerCertificate = !options.ContainsKey("no-trust"),
             LoginTimeoutSeconds = int.Parse(options.GetValueOrDefault("login-timeout", "5")),
             QueryTimeoutSeconds = int.Parse(options.GetValueOrDefault("query-timeout", "600"))
         };
