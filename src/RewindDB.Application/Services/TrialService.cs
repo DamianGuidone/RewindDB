@@ -75,7 +75,7 @@ public sealed class TrialService(
             var result = new TrialStatementResult(statement, clock.UtcNow - started, error, rows);
             results.Add(result);
             trial.Statements.Add(result);
-            reporter.ReportMessage($"[{trialId}] {statement} → {error ?? "OK"}");
+            reporter.ReportMessage($"[{trialId}] {_text.Get("Trial_Result", statement, error ?? "OK")}");
         }
 
         return results;

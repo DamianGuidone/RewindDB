@@ -10,8 +10,10 @@ public sealed class RollbackRunner(
     IDbProvider provider,
     IScriptRepository scripts,
     IProgressReporter reporter,
-    IClock clock)
+    IClock clock,
+    ITextLocalizer? text = null)
 {
+    private readonly ITextLocalizer _text = text ?? new PassthroughTextLocalizer();
     public async Task ExecuteAsync(
         IDbSession session,
         IEnumerable<ScriptFile> scriptsToRollback,
@@ -25,7 +27,7 @@ public sealed class RollbackRunner(
                 continue;
 
             var started = clock.UtcNow;
-            reporter.Report(script, $"Rollback {script.Name}");
+            reporter.Report(script, _text.Get("Rollback_Running", script.Name));
 
             try
             {
@@ -48,7 +50,7 @@ public sealed class RollbackRunner(
                 await session.RollbackAsync(cancellationToken);
                 script.MarkRollbackError(ex.Message);
                 report.AddRollback(script.Name, script.RollbackStatus, ex.Message);
-                reporter.Report(script, $"ERROR rollback {script.Name}: {ex.Message}");
+                reporter.Report(script, _text.Get("Rollback_Error", script.Name, ex.Message));
             }
         }
     }

@@ -35,6 +35,12 @@
   source git list|use &lt;rama&gt; --path &lt;repo&gt; [--base &lt;rama&gt;] --out &lt;carpeta&gt;
 Entorno: REWINDDB_AZURE_ORG/PAT/PROJECT/REPOSITORY, REWINDDB_GITHUB_TOKEN, REWINDDB_GITLAB_HOST/PROJECT/TOKEN, REWINDDB_GIT_PATH/BASE
 Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --login-timeout, --query-timeout</value></data>
+  <data name="Exec_Skipped"><value>Omitido {0}: ya aplicado</value></data>
+  <data name="Exec_Running"><value>Ejecutando {0}</value></data>
+  <data name="Exec_Error"><value>ERROR {0}: {1}</value></data>
+  <data name="Rollback_Running"><value>Rollback {0}</value></data>
+  <data name="Rollback_Error"><value>ERROR rollback {0}: {1}</value></data>
+  <data name="Trial_Result"><value>{0} → {1}</value></data>
   <data name="Suggest_Header"><value>Sugerencia de {0} ({1})</value></data>
   <data name="Suggest_Unverified"><value>Sugerencia NO verificada: requiere revisión humana antes de aplicarse.</value></data>
   <data name="Suggest_Cannot"><value>El modelo indicó que no se puede revertir automáticamente.</value></data>

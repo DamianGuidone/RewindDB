@@ -121,7 +121,8 @@ internal static class Program
             scripts,
             reporter,
             clock,
-            new RollbackRunner(provider, scripts, reporter, clock));
+            new RollbackRunner(provider, scripts, reporter, clock, Loc),
+            Loc);
 
         var report = await useCase.ExecuteAsync(profile, profile.Database, plan, CancellationToken.None);
         return report.Success ? 0 : 3;
@@ -146,7 +147,7 @@ internal static class Program
 
         var useCase = new ExecuteRollback(
             provider,
-            new RollbackRunner(provider, scripts, reporter, clock),
+            new RollbackRunner(provider, scripts, reporter, clock, Loc),
             reporter,
             clock);
 

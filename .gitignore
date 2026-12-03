@@ -5,6 +5,10 @@ obj/
 *.suo
 .vs/
 
+# Paquetes generados
+*.nupkg
+artifacts/
+
 # Datos y secretos
 *.db
 *.sqlite

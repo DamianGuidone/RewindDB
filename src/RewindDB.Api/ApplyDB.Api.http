@@ -1,6 +1,0 @@
-@ApplyDB.Api_HostAddress = http://localhost:5036
-
-GET {{ApplyDB.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

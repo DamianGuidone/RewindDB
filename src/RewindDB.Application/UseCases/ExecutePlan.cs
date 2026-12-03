@@ -13,8 +13,10 @@ public sealed class ExecutePlan(
     IScriptRepository scripts,
     IProgressReporter reporter,
     IClock clock,
-    RollbackRunner rollbackRunner)
+    RollbackRunner rollbackRunner,
+    ITextLocalizer? text = null)
 {
+    private readonly ITextLocalizer _text = text ?? new PassthroughTextLocalizer();
     public async Task<ExecutionReport> ExecuteAsync(
         ConnectionProfile profile,
         string database,
@@ -50,13 +52,13 @@ public sealed class ExecutePlan(
             {
                 script.MarkSkipped();
                 report.Add(script);
-                reporter.Report(script, $"Omitido {script.Name}: ya aplicado");
+                reporter.Report(script, _text.Get("Exec_Skipped", script.Name));
                 continue;
             }
 
             var stepStarted = clock.UtcNow;
             script.MarkRunning();
-            reporter.Report(script, $"Ejecutando {script.Name}");
+            reporter.Report(script, _text.Get("Exec_Running", script.Name));
 
             try
             {
@@ -84,7 +86,7 @@ public sealed class ExecutePlan(
 
                 script.MarkError(clock.UtcNow - stepStarted, ex.Message);
                 report.Add(script);
-                reporter.Report(script, $"ERROR {script.Name}: {ex.Message}");
+                reporter.Report(script, _text.Get("Exec_Error", script.Name, ex.Message));
 
                 if (plan.Options.StopOnFirstError)
                 {

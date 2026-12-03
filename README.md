@@ -104,6 +104,12 @@ El mapa del monolito original está en [`docs/MAPEO.md`](docs/MAPEO.md) y el pla
 - PRs: completar `.github/pull_request_template.md` y correr `dotnet build` + `dotnet test`.
 - Setup completo del repositorio (labels, milestones, Projects, protección de `main`): [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md).
 
-## Licencia
+## Licencia y seguridad
 
-MIT — ver [LICENSE](LICENSE).
+MIT — ver [LICENSE](LICENSE) y el detalle de dependencias en [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md). El proveedor Oracle usa términos no OSI: revisar ese documento antes de redistribuir.
+
+La CI ejecuta `scripts/audit-secrets.sh`, que falla si hay tokens o bases de datos trackeadas.
+
+## Release
+
+Notas de la versión 0.1.0 en [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md).

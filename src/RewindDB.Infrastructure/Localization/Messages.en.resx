@@ -35,6 +35,12 @@
   source git list|use &lt;branch&gt; --path &lt;repo&gt; [--base &lt;branch&gt;] --out &lt;folder&gt;
 Environment: REWINDDB_AZURE_ORG/PAT/PROJECT/REPOSITORY, REWINDDB_GITHUB_TOKEN, REWINDDB_GITLAB_HOST/PROJECT/TOKEN, REWINDDB_GIT_PATH/BASE
 Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --login-timeout, --query-timeout</value></data>
+  <data name="Exec_Skipped"><value>Skipped {0}: already applied</value></data>
+  <data name="Exec_Running"><value>Executing {0}</value></data>
+  <data name="Exec_Error"><value>ERROR {0}: {1}</value></data>
+  <data name="Rollback_Running"><value>Rollback {0}</value></data>
+  <data name="Rollback_Error"><value>ROLLBACK ERROR {0}: {1}</value></data>
+  <data name="Trial_Result"><value>{0} → {1}</value></data>
   <data name="Suggest_Header"><value>Suggestion from {0} ({1})</value></data>
   <data name="Suggest_Unverified"><value>UNVERIFIED suggestion: human review required before applying.</value></data>
   <data name="Suggest_Cannot"><value>The model reported that it cannot be reverted automatically.</value></data>
