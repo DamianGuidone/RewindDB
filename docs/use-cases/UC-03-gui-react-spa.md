@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: por crear en GitHub · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fase 1 completada**
+- Issue: por crear en GitHub · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1 y 2 completadas**
 
 ## Objetivo
 
@@ -116,8 +116,10 @@ sequenceDiagram
   OpenAPI, Vitest + Testing Library, proxy de desarrollo, servir `wwwroot` desde la API, CI con Node.
   Verificación: `npm test` 2/2, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 45/45 y smoke HTTP
   (SPA, health, planes, apply dry-run, 404 de `/api/*` y fallback SPA).
-- [ ] **Fase 2 — Paquete `db-connection-panel`:** props tipadas, estados (carga/error/deshabilitado),
-  historias de Storybook, README con tabla de props y tests Vitest.
+- [x] **Fase 2 — Paquete `db-connection-panel`:** props tipadas, estados (carga/error/deshabilitado),
+  historias de Storybook, README con tabla de props y tests Vitest. Verificación: 8 tests, build con
+  `.d.ts`, `npm pack --dry-run` (10 kB) y Storybook compila. La SPA consume el paquete por `file:`
+  con `resolve.dedupe` para evitar dos copias de React.
 - [ ] **Fase 3 — Endpoints lectores:** contenido de script, listado/uso de cambios de origen,
   perfiles/proyectos; validación de rutas permitidas y TTL de trials.
 - [ ] **Fase 4 — Paridad de pantallas:** origen, plan, conexión, editor Monaco con diff/minimap,

@@ -45,9 +45,11 @@ it('muestra el catálogo devuelto por la API', async () => {
 
   render(<App />);
 
-  expect(await screen.findByText(/PostgreSQL/)).toBeInTheDocument();
+  expect((await screen.findAllByText(/PostgreSQL/)).length).toBeGreaterThan(0);
   expect(screen.getByText(/GitHub/)).toBeInTheDocument();
   expect(screen.getByText(/9 motores/)).toBeInTheDocument();
+  expect(screen.getByRole('form', { name: 'Conexión a base de datos' })).toBeInTheDocument();
+  expect(screen.getByLabelText(/Servidor/)).toBeInTheDocument();
 });
 
 it('muestra el error de la API y ofrece reintentar', async () => {

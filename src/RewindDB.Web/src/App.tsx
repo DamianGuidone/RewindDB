@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react';
+import {
+  ConnectionPanel,
+  emptyConnectionValue,
+  type ConnectionValue,
+} from '@rewinddb/db-connection-panel';
+import '@rewinddb/db-connection-panel/styles.css';
 import { ApiError, api, type Engine, type Health, type Source } from './api/client';
 
 type Catalog = {
@@ -11,6 +17,8 @@ export default function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [connection, setConnection] = useState<ConnectionValue>(emptyConnectionValue);
+  const [submitted, setSubmitted] = useState<ConnectionValue | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,6 +40,13 @@ export default function App() {
     return () => controller.abort();
   }, [attempt]);
 
+  const engineOptions =
+    catalog?.engines.map((engine) => ({
+      id: engine.id,
+      displayName: engine.displayName,
+      supportsTransactionalDdl: engine.supportsTransactionalDdl,
+    })) ?? [];
+
   return (
     <div className="app">
       <header className="topbar">
@@ -39,7 +54,7 @@ export default function App() {
           <h1>RewindDB</h1>
           <p className="tagline">Aplicador seguro de scripts multi-motor</p>
         </div>
-        <span className="badge">GUI web · UC-03 Fase 1</span>
+        <span className="badge">GUI web · UC-03 Fase 2</span>
       </header>
 
       <main className="content">
@@ -66,6 +81,22 @@ export default function App() {
                 <strong>{catalog.health.status}</strong> · {catalog.health.engines} motores ·{' '}
                 {catalog.health.sources} orígenes
               </p>
+            </section>
+
+            <section className="card connection">
+              <h2>Conexión</h2>
+              <ConnectionPanel
+                engines={engineOptions}
+                value={connection}
+                onChange={setConnection}
+                onSubmit={setSubmitted}
+              />
+              {submitted ? (
+                <p className="status">
+                  Valor listo para la API: <code>{submitted.providerId}</code> /{' '}
+                  <code>{submitted.database}</code>
+                </p>
+              ) : null}
             </section>
 
             <div className="grid">

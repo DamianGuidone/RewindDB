@@ -2,6 +2,15 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-04 — UC-03 Fase 2: paquete reutilizable `db-connection-panel`
+
+- `feat(package)`: `packages/db-connection-panel` — panel de conexión React publicable (`npm pack`: 27 archivos, 10,2 kB) con React como *peer dependency*, sin `fetch`, sin secretos y sin dependencia de RewindDB. Contratos: `EngineOption`, `ConnectionValue`, `ConnectionField`, `ConnectionPanelProps`, `ConnectionFieldView`, `defaultConnectionFields`, `emptyConnectionValue`, `defaultLabels` y `validateConnection` (función pura).
+- `feat(i18n/a11y)`: etiquetas traducibles por `labels`, CSS opcional y temable con variables `--db-panel-*`, `aria-*`, `role="alert"` y `fieldset disabled` para estados de carga/deshabilitado.
+- `docs(storybook)`: 7 historias, incluida `OtroProyecto` con esquema y etiquetas propios para demostrar el reuso; README con tabla de props, tipos, validación, temas y checklist de copia/publicación.
+- `feat(web)`: la SPA consume el paquete por `file:` en el panel "Conexión"; `resolve.dedupe: ['react','react-dom']` corrige el error de *Invalid hook call* por doble copia de React. CI: Puerta 2a (paquete + Storybook) antes de la 2b (SPA).
+- `test`: 8 tests Vitest del paquete, 2 de la SPA; `npm run build` genera JS + `.d.ts` + CSS; Storybook compila. Sin cambios en .NET (build 0/0, 45/45 en la Fase 1).
+- Rama `feat/gui-react-spa` activa; Avalonia sigue vigente hasta la Fase 6.
+
 ## 2026-12-04 — UC-03 Fase 1: cimientos de la GUI web (`feat/gui-react-spa`)
 
 - `feat(web)`: `src/RewindDB.Web` con Vite 7, React 19, TypeScript 5.9, Vitest + Testing Library; `App` consume `/api/health`, `/api/engines` y `/api/sources` con estados de carga y error. Cliente tipado en `src/api/client.ts` generado desde `openapi/v1.json` con `openapi-typescript`.

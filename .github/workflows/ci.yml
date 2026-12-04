@@ -20,7 +20,15 @@ jobs:
           cache: npm
           cache-dependency-path: src/RewindDB.Web/package-lock.json
 
-      - name: Puerta 2 - Web: tests y build de la SPA
+      - name: Puerta 2a - Paquete db-connection-panel: tests, build y Storybook
+        working-directory: packages/db-connection-panel
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run build-storybook
+
+      - name: Puerta 2b - Web: tests y build de la SPA
         working-directory: src/RewindDB.Web
         run: |
           npm ci

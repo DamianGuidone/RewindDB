@@ -94,12 +94,29 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 | `CopyWebDistToWwwroot` | Target MSBuild copia `RewindDB.Web/dist/**` a `RewindDB.Api/wwwroot/` si existe | `UseStaticFiles` + `MapFallbackToFile("index.html")` |
 | `/api/{**path}` → 404 | Evita que rutas API desconocidas caigan en la SPA | Host API |
 
+### Fase 2 — implementada (paquete reutilizable)
+
+**Archivos tocados:** `packages/db-connection-panel/` (nuevo: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`, `README.md`, `.storybook/`, `scripts/copy-styles.mjs`, `src/{types.ts,schema.ts,validate.ts,ConnectionPanel.tsx,ConnectionField.tsx,index.ts,styles.css,ConnectionPanel.test.tsx,ConnectionPanel.stories.tsx,test/setup.ts}`), `src/RewindDB.Web/package.json`, `App.tsx`, `App.test.tsx`, `styles.css`, `vite.config.ts`, `.github/workflows/ci.yml`, `.gitignore`, `docs/use-cases/UC-03-gui-react-spa.md`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `EngineOption` / `ConnectionValue` | Tipos estructurales; `ConnectionValue` tiene índice abierto para campos propios, sin dependencia de `RewindDB.Domain` ni DTOs | `ConnectionPanel`, SPA, otros proyectos |
+| `ConnectionField` / `defaultConnectionFields` | Esquema: `text`/`number`/`select`, `required`, `min`/`max`, `options`, `helpText` | `ConnectionPanel`, `validateConnection` |
+| `ConnectionPanelProps` | `engines`, `value`, `onChange`, `onSubmit?`, `errors?`, `disabled?`, `loading?`, `fields?`, `submitLabel?`, `title?`, `className?`, `id?`, `labels?` | SPA, Storybook, otros proyectos |
+| `ConnectionFieldView` | Campo controlado y accesible (`aria-invalid`, `aria-describedby`, `role="alert"`) | `ConnectionPanel`; reutilizable por separado |
+| `validateConnection` | Función pura: motor válido, requeridos y números en rango; mensajes de `PanelLabels` | `ConnectionPanel`; cualquier framework |
+| `defaultLabels` / `labels` | Español por defecto; sobreescribible para i18n del consumidor | `ConnectionPanel` |
+| `@rewinddb/db-connection-panel/styles.css` | CSS opcional con variables `--db-panel-*`; temable sin editar el paquete | Consumidor |
+| `exports` / `files` | Subpaths `.` y `./styles.css`; el tarball publicable incluye `dist/` + `README.md` | `npm pack`, otros proyectos |
+
+**Decisiones de reuso:** React y React DOM son *peer dependencies* (`^18 || ^19`); el paquete no hace `fetch`, no guarda secretos y no incluye campo de contraseña. La SPA lo consume por `file:../../packages/db-connection-panel` y declara `resolve.dedupe: ['react','react-dom']` para evitar dos copias de React (error de hooks detectado y corregido). CI: Puerta 2a construye y documenta el paquete antes de la 2b de la SPA.
+
+**Verificación:** 8 tests Vitest; `npm run build` genera JS + `.d.ts` + CSS; `npm pack --dry-run` → 27 archivos / 10.2 kB; Storybook compila con 7 historias (incluye `OtroProyecto`); SPA: 2 tests y build OK.
+
 **Contratos previstos para fases posteriores:**
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
-| `EngineOption` / `ConnectionValue` (TS, en `db-connection-panel`) | Tipos estructurales derivados de `EngineDto` / `ConnectionDto`, sin dependencia de `RewindDB.Domain` | `ConnectionPanel`, SPA |
-| `ConnectionPanel` props | `{ engines, value, onChange, onSubmit, errors?, disabled? }`; no hace fetch ni guarda secretos | SPA, Storybook, otros proyectos |
 | Endpoints lectores nuevos | contenido de script, listado/uso de cambios de origen, perfiles/proyectos; validación de rutas permitidas | SPA (editor + origen) |
 | `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
 | i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
