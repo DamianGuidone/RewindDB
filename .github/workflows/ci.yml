@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -10,23 +9,23 @@ jobs:
   quality-gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Puerta 1 - Auditoria de secretos
         run: bash scripts/audit-secrets.sh
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
       - name: Restore
         run: dotnet restore RewindDB.slnx
 
-      - name: Puerta 2 - Build sin advertencias
+      - name: Puerta 3 - Build sin advertencias
         run: dotnet build RewindDB.slnx --no-restore -c Release -warnaserror
 
-      - name: Puerta 3 - Tests funcionales
+      - name: Puerta 4 - Tests funcionales
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category!=Performance" --verbosity normal
 
-      - name: Puerta 4 - Presupuestos de rendimiento
+      - name: Puerta 5 - Presupuestos de rendimiento
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category=Performance" --verbosity normal

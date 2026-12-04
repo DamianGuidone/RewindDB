@@ -10,6 +10,10 @@ public sealed record EngineDto(
 
 public sealed record SourceDto(string Id, string DisplayName);
 
+public sealed record HealthDto(string Status, int Engines, int Sources);
+
+public sealed record TrialStatusDto(string Id, string Status);
+
 public sealed record PlanRequest(
     string ScriptsFolder,
     string? RollbackFolder,

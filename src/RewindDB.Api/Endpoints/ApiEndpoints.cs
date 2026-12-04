@@ -10,22 +10,25 @@ public static class ApiEndpoints
     public static WebApplication MapApiEndpoints(this WebApplication app)
     {
         app.MapGet("/api/health", (IDbProviderResolver engines, ISourceProviderResolver sources) =>
-                Results.Ok(new { status = "ok", engines = engines.All.Count, sources = sources.All.Count }))
+                Results.Ok(new HealthDto("ok", engines.All.Count, sources.All.Count)))
             .WithName("Health")
             .WithTags("Meta")
-            .WithSummary("Estado del servicio y cantidad de proveedores");
+            .WithSummary("Estado del servicio y cantidad de proveedores")
+            .Produces<HealthDto>();
 
         app.MapGet("/api/engines", (IDbProviderResolver resolver) =>
                 Results.Ok(resolver.All.Select(ToDto).ToArray()))
             .WithName("ListEngines")
             .WithTags("Catalog")
-            .WithSummary("Motores de base de datos soportados y sus capacidades");
+            .WithSummary("Motores de base de datos soportados y sus capacidades")
+            .Produces<EngineDto[]>();
 
         app.MapGet("/api/sources", (ISourceProviderResolver resolver) =>
                 Results.Ok(resolver.All.Select(p => new SourceDto(p.Id, p.DisplayName)).ToArray()))
             .WithName("ListSources")
             .WithTags("Catalog")
-            .WithSummary("Sistemas de origen de código soportados");
+            .WithSummary("Sistemas de origen de código soportados")
+            .Produces<SourceDto[]>();
 
         app.MapPost("/api/plans", async (
                 PlanRequest request,
@@ -50,19 +53,24 @@ public static class ApiEndpoints
             })
             .WithName("BuildPlan")
             .WithTags("Plans")
-            .WithSummary("Calcula el orden de scripts y sus rollbacks sin ejecutarlos");
+            .WithSummary("Calcula el orden de scripts y sus rollbacks sin ejecutarlos")
+            .Produces<PlanDto>();
 
         app.MapPost("/api/apply", async (
                 ApplyRequest request,
                 IDbProviderResolver resolver,
                 IScriptRepository repository,
                 BuildExecutionPlan builder,
-                ExecutePlan executor,
-                ApiProgressReporter reporter) =>
+                ApiProgressReporter reporter,
+                IClock clock,
+                ITextLocalizer text) =>
             {
                 try
                 {
                     reporter.Clear();
+                    var provider = resolver.Get(request.Connection.ProviderId);
+                    var runner = new RollbackRunner(provider, repository, reporter, clock, text);
+                    var executor = new ExecutePlan(provider, repository, reporter, clock, runner, text);
                     var options = request.Options ?? new ExecutionOptionsDto();
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
@@ -84,18 +92,23 @@ public static class ApiEndpoints
             })
             .WithName("ApplyPlan")
             .WithTags("Execution")
-            .WithSummary("Aplica el plan con commit por script o transacción única");
+            .WithSummary("Aplica el plan con commit por script o transacción única")
+            .Produces<ExecutionResultDto>();
 
         app.MapPost("/api/rollback", async (
                 RollbackRequest request,
                 IDbProviderResolver resolver,
                 IScriptRepository repository,
-                ExecuteRollback executor,
-                ApiProgressReporter reporter) =>
+                ApiProgressReporter reporter,
+                IClock clock,
+                ITextLocalizer text) =>
             {
                 try
                 {
                     reporter.Clear();
+                    var provider = resolver.Get(request.Connection.ProviderId);
+                    var runner = new RollbackRunner(provider, repository, reporter, clock, text);
+                    var executor = new ExecuteRollback(provider, runner, reporter, clock);
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
                     var scripts = root.AllScripts()
@@ -113,7 +126,8 @@ public static class ApiEndpoints
             })
             .WithName("RollbackScripts")
             .WithTags("Execution")
-            .WithSummary("Ejecuta los rollbacks emparejados en orden inverso");
+            .WithSummary("Ejecuta los rollbacks emparejados en orden inverso")
+            .Produces<ExecutionResultDto>();
 
         app.MapPost("/api/rollback-suggest", async (
                 SuggestRequest request,
@@ -135,17 +149,20 @@ public static class ApiEndpoints
             })
             .WithName("SuggestRollback")
             .WithTags("AI")
-            .WithSummary("Sugiere un rollback sin aplicarlo; requiere revisión humana");
+            .WithSummary("Sugiere un rollback sin aplicarlo; requiere revisión humana")
+            .Produces<SuggestDto>();
 
         app.MapPost("/api/preview", async (
                 PreviewRequest request,
                 IDbProviderResolver resolver,
                 IScriptRepository repository,
                 BuildExecutionPlan builder,
-                PreviewImpact preview) =>
+                ITextLocalizer text) =>
             {
                 try
                 {
+                    var provider = resolver.Get(request.Connection.ProviderId);
+                    var preview = new PreviewImpact(provider, repository, text);
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
                     var plan = builder.Execute(root, new ExecutionOptions(DryRun: true));
@@ -166,18 +183,22 @@ public static class ApiEndpoints
             })
             .WithName("PreviewImpact")
             .WithTags("Impact")
-            .WithSummary("Estima impacto y avisos sin ejecutar escrituras");
+            .WithSummary("Estima impacto y avisos sin ejecutar escrituras")
+            .Produces<ImpactReportDto>();
 
         app.MapPost("/api/undo", async (
                 UndoRequest request,
                 IDbProviderResolver resolver,
                 IScriptRepository repository,
-                UndoApplied undo,
-                ApiProgressReporter reporter) =>
+                ApiProgressReporter reporter,
+                IClock clock,
+                ITextLocalizer text) =>
             {
                 try
                 {
                     reporter.Clear();
+                    var provider = resolver.Get(request.Connection.ProviderId);
+                    var undo = new UndoApplied(provider, repository, reporter, clock, text);
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
                     var applied = root.AllScripts().FirstOrDefault(s =>
@@ -197,7 +218,8 @@ public static class ApiEndpoints
             })
             .WithName("UndoApplied")
             .WithTags("Impact")
-            .WithSummary("Deshace un script aplicado y borra su entrada del journal");
+            .WithSummary("Deshace un script aplicado y borra su entrada del journal")
+            .Produces<ExecutionResultDto>();
 
         app.MapPost("/api/trials", async (
                 TrialStartRequest request,
@@ -218,7 +240,8 @@ public static class ApiEndpoints
             })
             .WithName("BeginTrial")
             .WithTags("Trials")
-            .WithSummary("Abre una transacción de prueba");
+            .WithSummary("Abre una transacción de prueba")
+            .Produces<TrialDto>();
 
         app.MapPost("/api/trials/{id}/execute", async (
                 string id,
@@ -245,14 +268,15 @@ public static class ApiEndpoints
             })
             .WithName("ExecuteInTrial")
             .WithTags("Trials")
-            .WithSummary("Ejecuta sentencias en la prueba y devuelve filas de consultas");
+            .WithSummary("Ejecuta sentencias en la prueba y devuelve filas de consultas")
+            .Produces<TrialResultDto>();
 
         app.MapPost("/api/trials/{id}/commit", async (string id, TrialService trials) =>
             {
                 try
                 {
                     await trials.CommitAsync(id, CancellationToken.None);
-                    return Results.Ok(new { id, status = "committed" });
+                    return Results.Ok(new TrialStatusDto(id, "committed"));
                 }
                 catch (KeyNotFoundException)
                 {
@@ -261,14 +285,15 @@ public static class ApiEndpoints
             })
             .WithName("CommitTrial")
             .WithTags("Trials")
-            .WithSummary("Confirma la transacción de prueba");
+            .WithSummary("Confirma la transacción de prueba")
+            .Produces<TrialStatusDto>();
 
         app.MapPost("/api/trials/{id}/rollback", async (string id, TrialService trials) =>
             {
                 try
                 {
                     await trials.RollbackAsync(id, CancellationToken.None);
-                    return Results.Ok(new { id, status = "rolled back" });
+                    return Results.Ok(new TrialStatusDto(id, "rolled back"));
                 }
                 catch (KeyNotFoundException)
                 {
@@ -277,7 +302,8 @@ public static class ApiEndpoints
             })
             .WithName("RollbackTrial")
             .WithTags("Trials")
-            .WithSummary("Descarta la transacción de prueba");
+            .WithSummary("Descarta la transacción de prueba")
+            .Produces<TrialStatusDto>();
 
         return app;
     }

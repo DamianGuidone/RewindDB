@@ -2,7 +2,7 @@
 
 Documento de trabajo. Aquí queda volcada **toda la planificación hasta hoy** con su estado real y el orden de ejecución pendiente. Se actualiza al cerrar cada item.
 
-Última actualización: 2026-12-02.
+Última actualización: 2026-12-04.
 
 ---
 
@@ -83,7 +83,7 @@ Documentos relacionados: `README.md`, `docs/MAPEO.md`, `docs/PLAN_INTEGRACIONES.
 - [ ] Extraer `AzureDevOpsRestClient` compartido: hoy la autenticación Basic está duplicada entre `AzureShelvesetProvider` y `AzureGitPullRequestProvider`.
 - [ ] Tests de integración **opcionales** (`Trait Category=Integration`), habilitados sólo por variables de entorno, contra motores y orígenes reales. Nada de esto por defecto.
 - [ ] Ajustar los recursos de alto contraste de Avalonia si la variante derivada de Dark no alcanza.
-- [ ] Conectar la GUI real: diff lado a lado, editor y resultados en `MainWindow`, usando sólo casos de uso.
+- [x] Conectar la GUI real: diff lado a lado, editor y resultados en `MainWindow`, usando sólo casos de uso — **UC-01, Issue #7, rama `feat/gui-real`** (2026-12-04).
 
 ### Q4 — Interacción 8: Seguridad, licencias y publicación
 
@@ -143,3 +143,4 @@ Estado esperado hoy: **build 0/0, 32 tests verdes, 6 orígenes listados, ayuda e
 | 2026-12-02 | Seis orígenes + 22 tests |
 | 2026-12-02 | i18n + temas + 32 tests. Estado volcado en `COLA_EJECUCION.md` |
 | 2026-12-02 | API con OpenAPI + Swagger UI; Q1 Impact Preview + Undo; Q2 IA gratuita; 40 tests |
+| 2026-12-04 | Documentos vivos (`AGENT`, `TASKS`, `MIDDLE`, `CHANGELOG`, `use-cases`); UC-01 e Issue #7: GUI real conectada en `feat/gui-real`, build 0/0, 40/40 tests |

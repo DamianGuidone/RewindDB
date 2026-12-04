@@ -33,15 +33,16 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ITextLocalizer, ResourceTextLocalizer>();
 builder.Services.AddSingleton<ApiProgressReporter>();
 builder.Services.AddSingleton<IProgressReporter>(sp => sp.GetRequiredService<ApiProgressReporter>());
-builder.Services.AddSingleton<RollbackRunner>();
-builder.Services.AddSingleton<ExecutePlan>();
-builder.Services.AddSingleton<ExecuteRollback>();
 builder.Services.AddSingleton<BuildExecutionPlan>();
-builder.Services.AddSingleton<PreviewImpact>();
-builder.Services.AddSingleton<UndoApplied>();
 builder.Services.AddSingleton<TrialService>();
 
+// Los casos de uso que toman IDbProvider se componen por request en los endpoints:
+// el proveedor depende de Connection.ProviderId, no existe un IDbProvider singleton.
+// Registrarlos aquí hacía que la validación de DI fallara al arrancar la API.
+
 var app = builder.Build();
+
+app.UseStaticFiles();
 
 app.MapOpenApi();
 app.UseSwaggerUI(options =>
@@ -51,5 +52,10 @@ app.UseSwaggerUI(options =>
 });
 
 app.MapApiEndpoints();
+
+// SPA servida por la API (UC-03). Las rutas /api/* desconocidas deben seguir
+// respondiendo 404 en vez de devolver index.html.
+app.Map("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();

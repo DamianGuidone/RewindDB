@@ -2,6 +2,12 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
+using RewindDB.Infrastructure.Ai;
+using RewindDB.Infrastructure.Localization;
+using RewindDB.Infrastructure.Persistence;
+using RewindDB.Infrastructure.Providers;
+using RewindDB.Infrastructure.Sources;
+using RewindDB.Infrastructure.Time;
 
 namespace RewindDB.Ui;
 
@@ -19,7 +25,18 @@ public partial class App : Avalonia.Application
         Themes.Changed += ApplyTheme;
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new MainWindow();
+        {
+            // Composition root: los adaptadores concretos se crean aquí, nunca en MainWindow.
+            var dependencies = new UiDependencies(
+                SourceProviderRegistry.CreateDefault(),
+                DbProviderRegistry.CreateDefault(),
+                RollbackGeneratorResolver.CreateDefault(),
+                new FileSystemScriptRepository(),
+                new SystemClock(),
+                new UiTextLocalizer(culture => new ResourceTextLocalizer(culture), "es-AR"));
+
+            desktop.MainWindow = new MainWindow(dependencies);
+        }
 
         base.OnFrameworkInitializationCompleted();
     }

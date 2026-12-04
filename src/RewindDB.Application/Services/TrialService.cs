@@ -14,7 +14,7 @@ public sealed class TrialService(
     IProgressReporter reporter,
     ITextLocalizer? text = null)
 {
-    private readonly TrialRegistry _registry = new();
+    private readonly TrialRegistry _registry = new(text);
     private readonly ITextLocalizer _text = text ?? new PassthroughTextLocalizer();
 
     public Trial Get(string id) => _registry.Get(id).Trial;
@@ -75,7 +75,7 @@ public sealed class TrialService(
             var result = new TrialStatementResult(statement, clock.UtcNow - started, error, rows);
             results.Add(result);
             trial.Statements.Add(result);
-            reporter.ReportMessage($"[{trialId}] {_text.Get("Trial_Result", statement, error ?? "OK")}");
+            reporter.ReportMessage($"[{trialId}] {_text.Get("Trial_Result", statement, error ?? _text.Get("Trial_Ok"))}");
         }
 
         return results;
@@ -115,9 +115,9 @@ public sealed class TrialService(
         }
     }
 
-    private static void EnsureOpen(Trial trial)
+    private void EnsureOpen(Trial trial)
     {
         if (trial.Status != TrialStatus.Open)
-            throw new InvalidOperationException("La prueba ya fue confirmada o descartada.");
+            throw new InvalidOperationException(_text.Get("Trial_AlreadyClosed"));
     }
 }
