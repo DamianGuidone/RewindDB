@@ -19,6 +19,12 @@ appsettings.Development.json
 secrets.json
 connections.json
 
+# Node / SPA (UC-03)
+node_modules/
+coverage/
+storybook-static/
+src/RewindDB.Api/wwwroot/
+
 # Artefactos del programa anterior (nunca en v1)
 dist/
 build/

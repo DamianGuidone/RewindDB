@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -22,11 +21,11 @@ jobs:
       - name: Restore
         run: dotnet restore RewindDB.slnx
 
-      - name: Puerta 2 - Build sin advertencias
+      - name: Puerta 3 - Build sin advertencias
         run: dotnet build RewindDB.slnx --no-restore -c Release -warnaserror
 
-      - name: Puerta 3 - Tests funcionales
+      - name: Puerta 4 - Tests funcionales
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category!=Performance" --verbosity normal
 
-      - name: Puerta 4 - Presupuestos de rendimiento
+      - name: Puerta 5 - Presupuestos de rendimiento
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category=Performance" --verbosity normal

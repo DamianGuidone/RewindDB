@@ -11,6 +11,18 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- UC-03: la API sirve el build de la SPA. Si no hay dist, la API funciona
+       igual (sólo HTTP). Orden recomendado: npm run build && dotnet build. -->
+  <Target Name="CopyWebDistToWwwroot" BeforeTargets="Build"
+          Condition="Exists('..\RewindDB.Web\dist\index.html')">
+    <ItemGroup>
+      <WebDistFiles Include="..\RewindDB.Web\dist\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WebDistFiles)"
+          DestinationFiles="@(WebDistFiles->'wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\RewindDB.Domain\RewindDB.Domain.csproj" />
     <ProjectReference Include="..\RewindDB.Application\RewindDB.Application.csproj" />

@@ -1,0 +1,82 @@
+# CHANGELOG / HISTORY — RewindDB v1
+
+Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
+
+## 2026-12-04 — UC-03 Fase 2: paquete reutilizable `db-connection-panel`
+
+- `feat(package)`: `packages/db-connection-panel` — panel de conexión React publicable (`npm pack`: 27 archivos, 10,2 kB) con React como *peer dependency*, sin `fetch`, sin secretos y sin dependencia de RewindDB. Contratos: `EngineOption`, `ConnectionValue`, `ConnectionField`, `ConnectionPanelProps`, `ConnectionFieldView`, `defaultConnectionFields`, `emptyConnectionValue`, `defaultLabels` y `validateConnection` (función pura).
+- `feat(i18n/a11y)`: etiquetas traducibles por `labels`, CSS opcional y temable con variables `--db-panel-*`, `aria-*`, `role="alert"` y `fieldset disabled` para estados de carga/deshabilitado.
+- `docs(storybook)`: 7 historias, incluida `OtroProyecto` con esquema y etiquetas propios para demostrar el reuso; README con tabla de props, tipos, validación, temas y checklist de copia/publicación.
+- `feat(web)`: la SPA consume el paquete por `file:` en el panel "Conexión"; `resolve.dedupe: ['react','react-dom']` corrige el error de *Invalid hook call* por doble copia de React. CI: Puerta 2a (paquete + Storybook) antes de la 2b (SPA).
+- `test`: 8 tests Vitest del paquete, 2 de la SPA; `npm run build` genera JS + `.d.ts` + CSS; Storybook compila. Sin cambios en .NET (build 0/0, 45/45 en la Fase 1).
+- Rama `feat/gui-react-spa` activa; Avalonia sigue vigente hasta la Fase 6.
+
+## 2026-12-04 — UC-03 Fase 1: cimientos de la GUI web (`feat/gui-react-spa`)
+
+- `feat(web)`: `src/RewindDB.Web` con Vite 7, React 19, TypeScript 5.9, Vitest + Testing Library; `App` consume `/api/health`, `/api/engines` y `/api/sources` con estados de carga y error. Cliente tipado en `src/api/client.ts` generado desde `openapi/v1.json` con `openapi-typescript`.
+- `fix(api)`: la API no arrancaba en Development por DI inválido (`IDbProvider` sin registrar). Los casos de uso con proveedor se componen ahora **por request** en cada endpoint, usando `resolver.Get(Connection.ProviderId)`; esto corrige además la selección del motor (antes el singleton no seguía al request).
+- `feat(api)`: `.Produces<T>()` en los 13 endpoints y DTOs `HealthDto`/`TrialStatusDto`, para que el OpenAPI 3.1 incluya esquemas de respuesta y el cliente TS se genere con tipos reales.
+- `feat(web/api)`: target MSBuild `CopyWebDistToWwwroot`, `UseStaticFiles`, `MapFallbackToFile("index.html")` y 404 explícito para `/api/*` desconocido; proxy Vite→API en desarrollo. CI con Node 24 (Puerta 2) y `.gitignore` para `node_modules`, `coverage` y `wwwroot`.
+- `test`: 2 tests de la SPA y smoke HTTP completo (SPA, health, planes, apply dry-run, 404 API, fallback SPA). Verificación: `npm test` 2/2, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 45/45.
+- Rama `feat/gui-react-spa` activa: Avalonia sigue vigente hasta la Fase 6. Limitación documentada: `ApiProgressReporter` es singleton y mezclaría mensajes con requests concurrentes (uso local monousuario).
+
+## 2026-12-04 — Decisión de arquitectura: GUI web React/TypeScript (UC-03)
+
+- El usuario revisó la GUI de Avalonia y aprobó migrarla a **Vite + React + TypeScript**, SPA servida por la API, con Avalonia conviviendo hasta paridad. Fundamento: componentes reutilizables y editor Monaco/CodeMirror; **sin fundamentos de rendimiento en contra** (carga I/O-bound).
+- `docs(uc)`: **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) con 6 fases, diagrama de secuencia y criterios de aceptación; se especificó antes de escribir código de producción.
+- `docs`: se reabre y registra la decisión "Avalonia para GUI" en `AGENT.md`; `TASKS.md` incorpora la Etapa 3; `MIDDLE.md` documenta los contratos previstos (props de `ConnectionPanel`, endpoints lectores, TTL de trials, i18n JSON).
+- Alcance confirmado por el usuario: SPA servida por la API, GUI Avalonia en paralelo hasta paridad, componente de conexión como paquete npm con Storybook. Backend hexagonal intacto; secretos siguen por entorno (`ConnectionDto` sin password).
+- Sin código de producción aún: próximo paso es la Fase 1 en la rama `feat/gui-react-spa`.
+
+## 2026-12-04 — Issue #3: i18n de mensajes internos (`fix/i18n-mensajes-internos`)
+
+- **UC-02** (`docs/use-cases/UC-02-i18n-mensajes-internos.md`) + **Issue [#3](https://github.com/DamianGuidone/RewindDB/issues/3)** + rama `fix/i18n-mensajes-internos`.
+- `refactor(i18n)`: los mensajes de `ExecutePlan`/`RollbackRunner` ya estaban localizados desde `5e20187` (`Exec_*`, `Rollback_*`); se cierra el issue localizando los literales restantes de `Application`.
+- `refactor(trial)`: `TrialRegistry` acepta `ITextLocalizer?` (default `PassthroughTextLocalizer`) y localiza `Trial_NotFound`; `TrialService.EnsureOpen` pasa a ser de instancia y usa `Trial_AlreadyClosed`; `Trial_Result` usa `Trial_Ok` en vez de `"OK"`.
+- `i18n`: 3 claves nuevas por idioma (`Trial_Ok`, `Trial_AlreadyClosed`, `Trial_NotFound`). Paridad: **75 claves** con `.opencode/tools/check_resx_parity.py`.
+- `test`: 5 tests nuevos en `ApplicationLocalizationTests.cs` (apply/rollback en inglés con fakes, registry por cultura, passthrough, claves de trial).
+- Verificación: `dotnet build RewindDB.slnx` → 0 errores / 0 advertencias; `dotnet test` → 45/45. Smoke CLI: `plan --culture en` y `apply --culture en --dry-run` en inglés. Sin red ni motores reales.
+- Integración: merge fast-forward en `main` y push; rama eliminada. Issue #3 cerrado en GitHub.
+
+## 2026-12-04 — Issue #7: GUI real conectada (`feat/gui-real`)
+
+- **UC-01** (`docs/use-cases/UC-01-gui-real.md`) + **Issue [#7](https://github.com/DamianGuidone/RewindDB/issues/7)** + rama `feat/gui-real`.
+- `feat(ui)`: origen → materialización → carga de scripts → plan ordenado → editor lado a lado con resaltado por `IDbProvider.Keywords` y minimapa → preview → apply → sugerencia de rollback → trial con confirmación/descarte.
+- `refactor(ui)`: composition root en `App`; `MainWindow` depende de `Application` + puertos del dominio; nuevos `UiDependencies` y `UiTextLocalizer` (cambio de idioma en caliente); `UiProgressReporter` localiza el resumen con `Summary`.
+- `fix(ui)`: `Path` ambiguo, `ScriptFile[]` → `List<ScriptFile>`, `ExecutionPlan` pasado a `ExecutePlan` con `DryRun: false` (antes `Apply` omitía los scripts), `Watermark` → `PlaceholderText`, resumen duplicado y trial abierto al cerrar.
+- `i18n`: claves `UiFolder`, `UiError`, `UiTrialNone`, `UiTrialOpen`; paridad de 72 claves verificada con `.opencode/tools/check_resx_parity.py` (copiado a `E:\Damian\Proyectos\Agente`).
+- Verificación: `dotnet build RewindDB.slnx` → 0 errores / 0 advertencias; `dotnet test` → 40/40. Sin verificación manual en escritorio (entorno sin pantalla).
+- Integración: merge fast-forward de `feat/gui-real` en `main` y push a `origin/main`; rama eliminada. Issue #7 cerrado en GitHub.
+
+## 2026-12-04 — Adopción del protocolo de trabajo y documentación viva
+
+- Registro de evaluación arquitectónica: se mantiene Clean Architecture + Ports & Adapters; no se adopta React (la UI es Avalonia) ni se proponen cambios estructurales. Ver `AGENT.md`.
+- Verificación de GitHub CLI (v2.106.0, autenticado) y de los 7 issues abiertos; sin duplicados.
+- Creación de `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md` y `docs/use-cases/README.md`.
+- Detección de WIP sin commitear del Issue #7 (GUI real) con 5 errores de compilación y 3 warnings; registrado en `TASKS.md` y `MIDDLE.md` **sin ser modificado**.
+- Commit `docs(...)` con los cinco documentos vivos. El WIP del usuario queda intacto y sin commitear, a la espera de su decisión.
+
+## 2026-12-02 — API, Impact Preview + Undo e IA gratuita
+
+- `feat(api)`: Minimal APIs, OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger` (`5bc62f0`).
+- `feat(preview/undo)`: `PreviewImpact`, `UndoApplied`, `CountRewrite`, limpieza de journal; CLI `preview`/`undo` y endpoints `/api/preview`, `/api/undo`. Casos de uso Q1 en `docs/COLA_EJECUCION.md`.
+- `feat(ai)`: `IRollbackGenerator`, Ollama local (default) y Gemini opt-in, sanitización y prompt en `docs/prompts/rollback-v1.txt`; sugerencias nunca ejecutadas automáticamente (Q2).
+- `docs`: manual de usuario, entornos Docker y mapa técnico publicado en GitHub Pages (`cc6656d`, `5f02186`, `446072b`, `c9d2860`).
+- Estado: 40 tests (36 funcionales + 4 de rendimiento), build 0 errores / 0 advertencias en `main`.
+
+## 2026-12-01 — Núcleo de la herramienta
+
+- `feat(domain/application)`: entidades, puertos y casos de uso de ejecución, trial, preview, undo e IA (`b011dbc`).
+- `feat(infrastructure)`: nueve motores de BD, journal de idempotencia `rewinddb_journal`, `IClock`, repositorios de archivos y configuración JSON (`3d590b0`, `8184d6d`).
+- `feat(sources)`: Azure shelvesets, Azure Git PR, GitHub rama/PR, GitLab MR y git local (`f0245a4`).
+- `feat(ui/cli)`: i18n es-AR/en, temas Avalonia y comandos `rewind` (`d5d727a`, `1d918ab`).
+- `test`: dominio, motores, orígenes, rendimiento e IA sin red real (`6694718`).
+
+## Convención de entradas futuras
+
+```
+## YYYY-MM-DD — <ítulo corto>
+- tipo(alcance): qué cambió — UC-XX, Issue GitHub #N, rama, commit
+- Impacto: contratos/entidades/endpoints/componentes (ver MIDDLE.md)
+- Verificación: dotnet build / dotnet test / criterio de aceptación
+```

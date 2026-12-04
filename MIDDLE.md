@@ -1,0 +1,130 @@
+# MIDDLE.md — Mapa de influencias cruzadas
+
+Última actualización: 2026-12-04
+
+Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afectado al cambiarlo. Equivale al mapa de DTOs / commands / events / endpoints / hooks y componentes de UI en un proyecto React.
+
+## Contratos del dominio (puertos)
+
+| Puerto | Implementaciones | Consumidores |
+| --- | --- | --- |
+| `IDbProvider` | 9 proveedores en `Infrastructure/Providers` (`DbProviderRegistry`) | `ExecutePlan`, `ExecuteRollback`, `PreviewImpact`, `TrialService`, `RollbackRunner`, API, CLI, GUI (resaltado por `Keywords`) |
+| `IScriptRepository` | `FileSystemScriptRepository` | `LoadScripts`, `BuildExecutionPlan`(vía `ScriptGroup`), `ExecutePlan`, `PreviewImpact`, `SuggestRollback`, GUI |
+| `IProjectRepository` | `JsonProjectRepository` | CLI `profiles`, GUI futura |
+| `ISourceChangeProvider` | 6 orígenes (`SourceProviderRegistry`) | `LoadScripts` + `SourceChangeMaterializer`, CLI `source …`, GUI WIP |
+| `IRollbackGenerator` | `OllamaRollbackGenerator`, `GeminiRollbackGenerator` (`RollbackGeneratorResolver`) | `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, GUI WIP |
+| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`UiTextLocalizer` (wrapper de UI con `Switch(culture)`)** | Casi todos los casos de uso, CLI, API, GUI, **`TrialRegistry`** (claves `Ui*`, `Preview_*`, `Exec_*`, `Rollback_*`, `Trial_*`, `WarningPrefix`) |
+| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API), **`UiProgressReporter` (GUI, resumen localizado)** | `ExecutePlan`, `RollbackRunner`, `TrialService` |
+| `IClock` | `SystemClock` | `ExecutePlan`, `TrialService`, `RollbackRunner`, tests deterministas |
+
+## Entidades que viajan entre capas
+
+`ScriptFile`, `ScriptGroup`, `ExecutionPlan`, `ExecutionOptions`, `ExecutionReport`, `ImpactReport`, `RollbackSuggestion`, `Trial`, `ConnectionProfile`, `ProviderCapabilities`, `SourceChange`.
+
+**Regla:** las entidades de dominio crosses capas; los DTOs de `RewindDB.Api/Dtos.cs` son el contrato HTTP y no se usan en `Domain`.
+
+## Casos de uso → superficies
+
+| Caso de uso (`Application/UseCases`) | CLI | API | GUI (Avalonia; React en UC-03) |
+| --- | --- | --- | --- |
+| `LoadScripts` / `BuildExecutionPlan` | `plan` | `/api/plan` | `LoadFolder`, `LoadSource`, `PlanList` |
+| `ExecutePlan` | `apply` | `/api/apply` | `ApplyPlan` |
+| `ExecuteRollback` / `UndoApplied` | `rollback`, `undo` | `/api/rollback`, `/api/undo` | (no conectado aún) |
+| `TrialService` (Application/Services) | `trial` | `/api/trial*` | `RunTrialAndDiscard`, `CommitButton`, `DiscardButton` |
+| `PreviewImpact` | `preview` | `/api/preview` | `ShowPreview` |
+| `SuggestRollback` | `rollback-suggest` | `/api/rollback-suggest` | `Suggest` |
+
+## Impacto del Issue #7 (implementado en `feat/gui-real`)
+
+**Archivos tocados:** `src/RewindDB.Ui/MainWindow.axaml`, `MainWindow.axaml.cs`, `App.axaml.cs`, `UiProgressReporter.cs`, `UiDependencies.cs` (nuevo), `UiTextLocalizer.cs` (nuevo), `RewindDB.Ui.csproj`, `Messages.resx`, `Messages.en.resx`, `.opencode/tools/check_resx_parity.py` (nuevo).
+
+**Contratos introducidos:**
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `UiDependencies` | `ISourceProviderResolver`, `IDbProviderResolver`, `IRollbackGeneratorResolver`, `IScriptRepository`, `IClock`, `UiTextLocalizer` | `MainWindow` (inyectado por `App`) |
+| `UiTextLocalizer : ITextLocalizer` | `Func<string, ITextLocalizer>` + `Switch(culture)` | `MainWindow`, `UiProgressReporter`, todos los casos de uso de la ventana |
+| `UiProgressReporter : IProgressReporter` | `Action<string>` + localizador → `ResultBox.Text`, resumen vía clave `Summary` | `ExecutePlan`, `RollbackRunner`, `TrialService` |
+
+**Claves i18n:** las 19 del WIP más `UiFolder`, `UiError`, `UiTrialNone`, `UiTrialOpen`; `UiTrialRun` pasa a "Probar (sin confirmar)" / "Run (uncommitted)". Paridad verificada: **72 claves** en ambos `.resx` con `.opencode/tools/check_resx_parity.py`.
+
+**Componentes UI afectados:** `SourceCombo/SourceList`, `FolderBox`, `PlanList`, `EngineCombo`, `ServerBox/DatabaseBox/UserBox`, `ScriptEditor/RollbackEditor`, `HighlightBox`, `ResultBox`, `TrialScriptBox`, `Minimap`.
+
+**Deuda resuelta:** `App.OnFrameworkInitializationCompleted` es el composition root; `MainWindow` ya no compone adaptadores de `Infrastructure`. `RewindDB.Ui.csproj` referencia `Application` explícitamente. `AVLN3001` se suprime con comentario: la ventana se crea por DI, no por URI XAML.
+
+**Decisiones funcionales:** el plan de `ApplyPlan` se construye con `DryRun: false` y `CommitPerScript: true`; `PreviewImpact` sigue siendo sólo lectura. `Probar` deja el trial abierto y `Confirmar`/`Descartar` deciden; al cerrar la ventana se llama `RollbackAllAsync`. El resumen de ejecución lo escribe el reporter (sin duplicados).
+
+**Estado:** build **0 errores / 0 advertencias**, **40/40 tests**. Ver `TASKS.md` → Completadas y `UC-01`.
+
+## Impacto del Issue #3 (UC-02, rama `fix/i18n-mensajes-internos`)
+
+**Archivos tocados:** `src/RewindDB.Application/Services/TrialService.cs`, `TrialRegistry.cs`, `src/RewindDB.Infrastructure/Localization/Messages.resx`, `Messages.en.resx`, `tests/RewindDB.Tests/ApplicationLocalizationTests.cs` (nuevo), `docs/use-cases/UC-02-i18n-mensajes-internos.md` (nuevo).
+
+**Contratos introducidos / cambiados:**
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `TrialRegistry(ITextLocalizer? text = null)` | Inyecta localizador; por defecto `PassthroughTextLocalizer`. `Get` lanza `KeyNotFoundException` con `Trial_NotFound` | `TrialService` (lee el localizador que ya recibe del host) |
+| `TrialService.EnsureOpen` | De `static` a de instancia; lanza `InvalidOperationException` con `Trial_AlreadyClosed` | `ExecuteAsync`, `CommitAsync`, `RollbackAsync` |
+| `Trial_Result` sin error | Usa `Trial_Ok` en vez del literal `"OK"` | `TrialService.ExecuteAsync` → reporter |
+
+**Claves i18n nuevas (3 por archivo):** `Trial_Ok`, `Trial_AlreadyClosed`, `Trial_NotFound`. Paridad verificada: **75 claves** en ambos `.resx` con `.opencode/tools/check_resx_parity.py`.
+
+**Notas de alcance:** `ExecutePlan` y `RollbackRunner` ya consumían `Exec_*`/`Rollback_*` desde `5e20187`; se conservan. El único literal restante en `Application` es el prompt del sistema para IA en `RollbackPrompt.cs` (inglés intencional, no es texto de UI). `"OK"` en `ScriptFile.Message`/`RollbackMessage` pertenece a `Domain` y es un token de estado, fuera del alcance del issue.
+
+**Verificación:** build **0 errores / 0 advertencias**, **45/45 tests** (40 existentes + 5 nuevos), paridad 75. Smoke de CLI: `rewind plan --culture en` → `Plan: 1 scripts`; `rewind apply --culture en --dry-run` → `Summary: applied 0, errors 0, time 0.00s`. Sin red ni motores reales.
+
+## Decisión de UI (UC-03, aprobada 2026-12-04 — en progreso)
+
+El usuario aprobó migrar la presentación a **Vite + React + TypeScript**, servida por la API
+(`wwwroot`), manteniendo Avalonia hasta paridad. No hay impedimento de rendimiento: la app es
+I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estructurales**.
+
+### Fase 1 — implementada (rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Web/` (nuevo: `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `README.md`, `openapi/v1.json`, `src/api/{schema.d.ts,client.ts}`, `src/App.tsx`, `src/main.tsx`, `src/styles.css`, `src/test/setup.ts`, `src/App.test.tsx`), `src/RewindDB.Api/Program.cs`, `Endpoints/ApiEndpoints.cs`, `Dtos.cs`, `RewindDB.Api.csproj`, `.github/workflows/ci.yml`, `.gitignore`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `src/api/schema.d.ts` | Tipos TS generados por `openapi-typescript` desde `openapi/v1.json` (captura del contrato real) | `src/api/client.ts` |
+| `src/api/client.ts` | Cliente `fetch` tipado para los 13 endpoints; `ApiError` con `ProblemDetails.detail` | `App` y futuras pantallas |
+| `HealthDto`, `TrialStatusDto` | DTOs nuevos para respuestas antes anónimas | `/api/health`, `/api/trials/{id}/commit|rollback` |
+| `.Produces<T>()` en los 13 endpoints | El OpenAPI 3.1 incluye esquemas de respuesta (antes sólo bodies) | Generación del cliente, Swagger UI |
+| Composición por request | `ExecutePlan`, `ExecuteRollback`, `PreviewImpact`, `UndoApplied` y `RollbackRunner` se construyen en el endpoint con `resolver.Get(Connection.ProviderId)` | API; corrige DI roto y selección incorrecta de motor |
+| `CopyWebDistToWwwroot` | Target MSBuild copia `RewindDB.Web/dist/**` a `RewindDB.Api/wwwroot/` si existe | `UseStaticFiles` + `MapFallbackToFile("index.html")` |
+| `/api/{**path}` → 404 | Evita que rutas API desconocidas caigan en la SPA | Host API |
+
+### Fase 2 — implementada (paquete reutilizable)
+
+**Archivos tocados:** `packages/db-connection-panel/` (nuevo: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`, `README.md`, `.storybook/`, `scripts/copy-styles.mjs`, `src/{types.ts,schema.ts,validate.ts,ConnectionPanel.tsx,ConnectionField.tsx,index.ts,styles.css,ConnectionPanel.test.tsx,ConnectionPanel.stories.tsx,test/setup.ts}`), `src/RewindDB.Web/package.json`, `App.tsx`, `App.test.tsx`, `styles.css`, `vite.config.ts`, `.github/workflows/ci.yml`, `.gitignore`, `docs/use-cases/UC-03-gui-react-spa.md`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `EngineOption` / `ConnectionValue` | Tipos estructurales; `ConnectionValue` tiene índice abierto para campos propios, sin dependencia de `RewindDB.Domain` ni DTOs | `ConnectionPanel`, SPA, otros proyectos |
+| `ConnectionField` / `defaultConnectionFields` | Esquema: `text`/`number`/`select`, `required`, `min`/`max`, `options`, `helpText` | `ConnectionPanel`, `validateConnection` |
+| `ConnectionPanelProps` | `engines`, `value`, `onChange`, `onSubmit?`, `errors?`, `disabled?`, `loading?`, `fields?`, `submitLabel?`, `title?`, `className?`, `id?`, `labels?` | SPA, Storybook, otros proyectos |
+| `ConnectionFieldView` | Campo controlado y accesible (`aria-invalid`, `aria-describedby`, `role="alert"`) | `ConnectionPanel`; reutilizable por separado |
+| `validateConnection` | Función pura: motor válido, requeridos y números en rango; mensajes de `PanelLabels` | `ConnectionPanel`; cualquier framework |
+| `defaultLabels` / `labels` | Español por defecto; sobreescribible para i18n del consumidor | `ConnectionPanel` |
+| `@rewinddb/db-connection-panel/styles.css` | CSS opcional con variables `--db-panel-*`; temable sin editar el paquete | Consumidor |
+| `exports` / `files` | Subpaths `.` y `./styles.css`; el tarball publicable incluye `dist/` + `README.md` | `npm pack`, otros proyectos |
+
+**Decisiones de reuso:** React y React DOM son *peer dependencies* (`^18 || ^19`); el paquete no hace `fetch`, no guarda secretos y no incluye campo de contraseña. La SPA lo consume por `file:../../packages/db-connection-panel` y declara `resolve.dedupe: ['react','react-dom']` para evitar dos copias de React (error de hooks detectado y corregido). CI: Puerta 2a construye y documenta el paquete antes de la 2b de la SPA.
+
+**Verificación:** 8 tests Vitest; `npm run build` genera JS + `.d.ts` + CSS; `npm pack --dry-run` → 27 archivos / 10.2 kB; Storybook compila con 7 historias (incluye `OtroProyecto`); SPA: 2 tests y build OK.
+
+**Contratos previstos para fases posteriores:**
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| Endpoints lectores nuevos | contenido de script, listado/uso de cambios de origen, perfiles/proyectos; validación de rutas permitidas | SPA (editor + origen) |
+| `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
+| i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
+
+**Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
+
+**Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
+
+## Convención de actualización
+
+Al cerrar una unidad de trabajo, agregar aquí: contratos nuevos/cambiados, entidades, handlers/casos de uso, endpoints, claves de localización y componentes UI afectados. Mantener las tablas anteriores vigentes.
