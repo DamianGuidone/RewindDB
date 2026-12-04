@@ -23,7 +23,7 @@ Borrador para el primer release público.
 ## Limitaciones conocidas
 
 - Los proveedores remotos se probaron con respuestas falsas; falta integración contra servicios reales.
-- La GUI es una carcasa de tema e idioma; el diff y el editor reales están en la cola (Q3).
+- La GUI ya conecta orígenes, plan, diff/editor, preview, apply y trials, pero falta verificación manual en escritorio y pruebas de integración contra motores/orígenes reales.
 - El proveedor Oracle usa términos no OSI: ver `docs/THIRD_PARTY_LICENSES.md`.
 
 ## Instalación

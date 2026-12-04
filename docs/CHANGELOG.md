@@ -2,6 +2,15 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-04 — Issue #7: GUI real conectada (`feat/gui-real`)
+
+- **UC-01** (`docs/use-cases/UC-01-gui-real.md`) + **Issue [#7](https://github.com/DamianGuidone/RewindDB/issues/7)** + rama `feat/gui-real`.
+- `feat(ui)`: origen → materialización → carga de scripts → plan ordenado → editor lado a lado con resaltado por `IDbProvider.Keywords` y minimapa → preview → apply → sugerencia de rollback → trial con confirmación/descarte.
+- `refactor(ui)`: composition root en `App`; `MainWindow` depende de `Application` + puertos del dominio; nuevos `UiDependencies` y `UiTextLocalizer` (cambio de idioma en caliente); `UiProgressReporter` localiza el resumen con `Summary`.
+- `fix(ui)`: `Path` ambiguo, `ScriptFile[]` → `List<ScriptFile>`, `ExecutionPlan` pasado a `ExecutePlan` con `DryRun: false` (antes `Apply` omitía los scripts), `Watermark` → `PlaceholderText`, resumen duplicado y trial abierto al cerrar.
+- `i18n`: claves `UiFolder`, `UiError`, `UiTrialNone`, `UiTrialOpen`; paridad de 72 claves verificada con `.opencode/tools/check_resx_parity.py` (copiado a `E:\Damian\Proyectos\Agente`).
+- Verificación: `dotnet build RewindDB.slnx` → 0 errores / 0 advertencias; `dotnet test` → 40/40. Sin verificación manual en escritorio (entorno sin pantalla).
+
 ## 2026-12-04 — Adopción del protocolo de trabajo y documentación viva
 
 - Registro de evaluación arquitectónica: se mantiene Clean Architecture + Ports & Adapters; no se adopta React (la UI es Avalonia) ni se proponen cambios estructurales. Ver `AGENT.md`.

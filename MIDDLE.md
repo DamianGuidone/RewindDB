@@ -13,8 +13,8 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 | `IProjectRepository` | `JsonProjectRepository` | CLI `profiles`, GUI futura |
 | `ISourceChangeProvider` | 6 orígenes (`SourceProviderRegistry`) | `LoadScripts` + `SourceChangeMaterializer`, CLI `source …`, GUI WIP |
 | `IRollbackGenerator` | `OllamaRollbackGenerator`, `GeminiRollbackGenerator` (`RollbackGeneratorResolver`) | `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, GUI WIP |
-| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer` | Casi todos los casos de uso, CLI, API, GUI (claves `Ui*`, `Preview_*`, `Trial_*`, `WarningPrefix`) |
-| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API), **`UiProgressReporter` (GUI, nuevo en WIP)** | `ExecutePlan`, `RollbackRunner`, `TrialService` |
+| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`UiTextLocalizer` (wrapper de UI con `Switch(culture)`)** | Casi todos los casos de uso, CLI, API, GUI (claves `Ui*`, `Preview_*`, `Trial_*`, `WarningPrefix`) |
+| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API), **`UiProgressReporter` (GUI, resumen localizado)** | `ExecutePlan`, `RollbackRunner`, `TrialService` |
 | `IClock` | `SystemClock` | `ExecutePlan`, `TrialService`, `RollbackRunner`, tests deterministas |
 
 ## Entidades que viajan entre capas
@@ -34,19 +34,27 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 | `PreviewImpact` | `preview` | `/api/preview` | `ShowPreview` |
 | `SuggestRollback` | `rollback-suggest` | `/api/rollback-suggest` | `Suggest` |
 
-## Impacto del WIP del Issue #7 (sin commitear)
+## Impacto del Issue #7 (implementado en `feat/gui-real`)
 
-**Archivos tocados:** `src/RewindDB.Ui/MainWindow.axaml`, `MainWindow.axaml.cs`, `Messages.resx`, `Messages.en.resx`, `UiProgressReporter.cs` (nuevo).
+**Archivos tocados:** `src/RewindDB.Ui/MainWindow.axaml`, `MainWindow.axaml.cs`, `App.axaml.cs`, `UiProgressReporter.cs`, `UiDependencies.cs` (nuevo), `UiTextLocalizer.cs` (nuevo), `RewindDB.Ui.csproj`, `Messages.resx`, `Messages.en.resx`, `.opencode/tools/check_resx_parity.py` (nuevo).
 
-**Contratos introducidos:** `UiProgressReporter : IProgressReporter` → `Action<string>` → `ResultBox.Text`.
+**Contratos introducidos:**
 
-**Claves i18n nuevas:** `UiSource`, `UiPlan`, `UiConnection`, `UiEditor`, `UiTrial`, `UiResult`, `UiList`, `UiLoadFolder`, `UiPreview`, `UiApply`, `UiSuggest`, `UiTrialRun`, `UiCommit`, `UiDiscard`, `UiServer`, `UiDatabase`, `UiUser`, `UiDone`, `UiNoSelection` (ambos `.resx`).
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `UiDependencies` | `ISourceProviderResolver`, `IDbProviderResolver`, `IRollbackGeneratorResolver`, `IScriptRepository`, `IClock`, `UiTextLocalizer` | `MainWindow` (inyectado por `App`) |
+| `UiTextLocalizer : ITextLocalizer` | `Func<string, ITextLocalizer>` + `Switch(culture)` | `MainWindow`, `UiProgressReporter`, todos los casos de uso de la ventana |
+| `UiProgressReporter : IProgressReporter` | `Action<string>` + localizador → `ResultBox.Text`, resumen vía clave `Summary` | `ExecutePlan`, `RollbackRunner`, `TrialService` |
+
+**Claves i18n:** las 19 del WIP más `UiFolder`, `UiError`, `UiTrialNone`, `UiTrialOpen`; `UiTrialRun` pasa a "Probar (sin confirmar)" / "Run (uncommitted)". Paridad verificada: **72 claves** en ambos `.resx` con `.opencode/tools/check_resx_parity.py`.
 
 **Componentes UI afectados:** `SourceCombo/SourceList`, `FolderBox`, `PlanList`, `EngineCombo`, `ServerBox/DatabaseBox/UserBox`, `ScriptEditor/RollbackEditor`, `HighlightBox`, `ResultBox`, `TrialScriptBox`, `Minimap`.
 
-**Deuda arquitectónica detectada:** `RewindDB.Ui.csproj` referencia `Domain` + `Infrastructure` pero **no `Application`** (lo obtiene de forma transitiva vía `Infrastructure`). `MainWindow` compone registries, repositorios y reloj directamente; el criterio de aceptación del issue pide composición en el host. Si se continúa el issue, corregir en el mismo cambio.
+**Deuda resuelta:** `App.OnFrameworkInitializationCompleted` es el composition root; `MainWindow` ya no compone adaptadores de `Infrastructure`. `RewindDB.Ui.csproj` referencia `Application` explícitamente. `AVLN3001` se suprime con comentario: la ventana se crea por DI, no por URI XAML.
 
-**Estado:** no compila (5 errores, 3 warnings). Ver `TASKS.md` → En Progreso.
+**Decisiones funcionales:** el plan de `ApplyPlan` se construye con `DryRun: false` y `CommitPerScript: true`; `PreviewImpact` sigue siendo sólo lectura. `Probar` deja el trial abierto y `Confirmar`/`Descartar` deciden; al cerrar la ventana se llama `RollbackAllAsync`. El resumen de ejecución lo escribe el reporter (sin duplicados).
+
+**Estado:** build **0 errores / 0 advertencias**, **40/40 tests**. Ver `TASKS.md` → Completadas y `UC-01`.
 
 ## Convención de actualización
 

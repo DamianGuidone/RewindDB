@@ -4,7 +4,7 @@
 
 - **Repositorio:** https://github.com/DamianGuidone/RewindDB
 - **Ruta local:** `E:\Damian\Proyectos\ApplyDB\ApplyDBv1.0.0_Nuevo\v1`
-- **Rama:** `main` (alineada con `origin/main`; HEAD `c9d2860`)
+- **Rama activa:** `feat/gui-real` (Issue #7). `main` tiene los documentos vivos en `6d32823` (sin pushear); `origin/main` quedó en `c9d2860`.
 - **Stack:** .NET 10 (`RewindDB.slnx`, 7 proyectos), Avalonia 12.2.1, Python 3.14 (scripts), GitHub CLI 2.106.0 autenticado.
 
 ## Arquitectura vigente
@@ -37,15 +37,18 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 
 ## Estado técnico actual
 
-- **HEAD (`main`):** build limpio, 40 tests (36 funcionales + 4 de rendimiento) según `docs/COLA_EJECUCION.md` y release notes.
-- **Working tree:** WIP **sin commitear** correspondiente al Issue **#7 — Conectar la GUI real** (`MainWindow.axaml`, `MainWindow.axaml.cs`, 2 archivos `.resx`, `UiProgressReporter.cs` nuevo). **No compila:** 5 errores (CS0104 ×2, CS0029, CS1503 — warning CS0618 ×3) y un problema funcional: el plan se arma con `DryRun: true`, por lo que "Apply" omitiría todos los scripts. **No fue tocado por el agente; requiere autorización del usuario antes de modificarlo o commitearlo.**
-- **Documentación viva creada hoy:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/README.md`.
+- **Issue #7 — GUI real:** implementado en `feat/gui-real` sobre el WIP autorizado. Especificado en `docs/use-cases/UC-01-gui-real.md`.
+- **Verificación:** `dotnet build RewindDB.slnx` → **0 errores, 0 advertencias**; `dotnet test` → **40/40** (36 funcionales + 4 de rendimiento). Paridad de recursos verificada: 72 claves en ambos `.resx`.
+- **Correcciones aplicadas:** `Path` ambiguo, asignación `ScriptFile[]` → `List`, `ExecutePlan` recibía `List` en vez de `ExecutionPlan` (y el plan era `DryRun: true`), `Watermark` obsoleto, resumen duplicado/no localizado, trial sin cierre seguro.
+- **Arquitectura reforzada:** `App` es el composition root; `MainWindow` depende de `Application` + puertos de `Domain`. Nuevos `UiDependencies` y `UiTextLocalizer` (cambio de cultura en caliente). `RewindDB.Ui.csproj` referencia `Application` explícitamente. `AVLN3001` suprimido con justificación: la ventana no se carga por URI XAML.
+- **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`.
 
-## Contexto activo / decisiones pendientes
+## Contexto activo / decisiones
 
-1. **WIP Issue #7:** continuar y cerrar / sólo documentar / derivar a otro módulo.
-2. **Arquitectura:** confirmar mantener la vigente (recomendado) o evaluar un cambio.
-3. **Scripts centralizados:** el placeholder del protocolo (`/ruta/local/de/ejemplo/opencode-tools`) aún no fue reemplazado por la ruta real; mientras tanto, los scripts de ayuda se registran en `scripts/` del repo.
+1. ~~WIP Issue #7~~ **resuelto**: continuar y cerrar (autorizado por el usuario).
+2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal, sin React ni cambios estructurales.
+3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
+4. **Pendiente:** fusión de `feat/gui-real` en `main`, push y verificación manual de la GUI en escritorio (sin pantalla en este entorno).
 
 ## Reglas operativas del protocolo (resumen)
 

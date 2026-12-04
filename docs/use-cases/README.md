@@ -17,7 +17,7 @@ Nombre: `UC-01-gui-real.md`, `UC-02-azure-rest-client.md`, etc. El número es se
 
 | UC | Título | Issue | Estado |
 | --- | --- | --- | --- |
-| UC-01 | Conectar la GUI real: diff, editor y resultados | [#7](https://github.com/DamianGuidone/RewindDB/issues/7) | **Especificado** — ver [`UC-01-gui-real.md`](UC-01-gui-real.md) |
+| UC-01 | Conectar la GUI real: diff, editor y resultados | [#7](https://github.com/DamianGuidone/RewindDB/issues/7) | **Implementado** — ver [`UC-01-gui-real.md`](UC-01-gui-real.md) |
 
 ## Plantilla mínima
 

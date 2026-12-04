@@ -20,7 +20,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 ## Etapa 2 — Documentación previa
 
 - [x] Plantilla y convención de casos de uso en `docs/use-cases/README.md`.
-- [ ] `UC-01` para el Issue #7 (GUI real) — **pendiente de decisión sobre el WIP**.
+- [x] `UC-01` para el Issue #7 (GUI real) — [`docs/use-cases/UC-01-gui-real.md`](docs/use-cases/UC-01-gui-real.md), con diagrama de secuencia.
 
 ---
 
@@ -34,21 +34,15 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 | 4 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Backlog |
 | 5 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Backlog |
 | 6 | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Backlog |
-| 7 | #7 | Conectar la GUI real: diff, editor y resultados | v0.2.0 - GUI real | **En Progreso (WIP sin commitear, no compila)** |
+| 7 | #7 | Conectar la GUI real: diff, editor y resultados | v0.2.0 - GUI real | **Implementado en `feat/gui-real`** |
 
 ## En Progreso
 
-- **Issue #7 — Conectar la GUI real.** WIP en el working tree sobre `main`: `MainWindow.axaml`, `MainWindow.axaml.cs`, `Messages.resx`, `Messages.en.resx`, `UiProgressReporter.cs`. Bloqueos detectados:
-  - CS0104 `Path` ambiguo (`Avalonia.Controls.Shapes.Path` vs `System.IO.Path`) ×2.
-  - CS0029 `ScriptFile[]` → `List<ScriptFile>`.
-  - CS1503 `List<ScriptFile>` → `ExecutionPlan` en `ExecutePlan.ExecuteAsync`.
-  - CS0618 ×3: `TextBox.Watermark` obsoleto → `PlaceholderText`.
-  - Funcional: plan construido con `DryRun: true`; `ApplyPlan` no ejecutaría nada.
-  - Arquitectura: `MainWindow` compone Infrastructure directamente; el issue pide composición en el host y dependencia sólo de Application.
-  - **Acción requerida:** decisión del usuario antes de tocar o commitear este código.
+- Fusión de `feat/gui-real` en `main` y push (pendiente de autorización); verificación manual de la GUI en escritorio.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
 
+- [x] **Issue #7 — Conectar la GUI real:** UC-01, rama `feat/gui-real`, build 0/0 y 40/40 tests. Ver `MIDDLE.md` y `docs/CHANGELOG.md`.
 - [x] Q1 — Impact Preview + Undo (`PreviewImpact`, `UndoApplied`, `CountRewrite`, CLI y API, 4 tests)
 - [x] Q2 — IA gratuita (`IRollbackGenerator`, Ollama + Gemini, sanitización, prompt v1, 4 tests)
 - [x] Q3 parcial — i18n (es-AR/en), temas Avalonia, 9 motores, 6 orígenes, API OpenAPI 3.1 + Swagger UI
@@ -58,4 +52,4 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 ## Próximo ítem
 
-Definido por la decisión pendiente en `AGENT.md`. Si se aprueba continuar con el Issue #7: crear `UC-01`, rama `feat/gui-real`, corregir los bloqueos, validar `dotnet build` + `dotnet test`, sincronizar `MIDDLE.md`/`AGENT.md`/`CHANGELOG.md` y commitear.
+Integrar la rama y elegir el siguiente ítem del backlog (sugerencia: Issue #3 — localizar mensajes internos de `ExecutePlan`/`RollbackRunner`, ahora que la UI ya usa `ITextLocalizer` en todo su flujo). Requiere su propio caso de uso antes de escribir código.
