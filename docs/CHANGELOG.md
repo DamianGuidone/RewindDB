@@ -2,6 +2,16 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-04 — Issue #3: i18n de mensajes internos (`fix/i18n-mensajes-internos`)
+
+- **UC-02** (`docs/use-cases/UC-02-i18n-mensajes-internos.md`) + **Issue [#3](https://github.com/DamianGuidone/RewindDB/issues/3)** + rama `fix/i18n-mensajes-internos`.
+- `refactor(i18n)`: los mensajes de `ExecutePlan`/`RollbackRunner` ya estaban localizados desde `5e20187` (`Exec_*`, `Rollback_*`); se cierra el issue localizando los literales restantes de `Application`.
+- `refactor(trial)`: `TrialRegistry` acepta `ITextLocalizer?` (default `PassthroughTextLocalizer`) y localiza `Trial_NotFound`; `TrialService.EnsureOpen` pasa a ser de instancia y usa `Trial_AlreadyClosed`; `Trial_Result` usa `Trial_Ok` en vez de `"OK"`.
+- `i18n`: 3 claves nuevas por idioma (`Trial_Ok`, `Trial_AlreadyClosed`, `Trial_NotFound`). Paridad: **75 claves** con `.opencode/tools/check_resx_parity.py`.
+- `test`: 5 tests nuevos en `ApplicationLocalizationTests.cs` (apply/rollback en inglés con fakes, registry por cultura, passthrough, claves de trial).
+- Verificación: `dotnet build RewindDB.slnx` → 0 errores / 0 advertencias; `dotnet test` → 45/45. Smoke CLI: `plan --culture en` y `apply --culture en --dry-run` en inglés. Sin red ni motores reales.
+- Integración: merge fast-forward en `main` y push; rama eliminada. Issue #3 cerrado en GitHub.
+
 ## 2026-12-04 — Issue #7: GUI real conectada (`feat/gui-real`)
 
 - **UC-01** (`docs/use-cases/UC-01-gui-real.md`) + **Issue [#7](https://github.com/DamianGuidone/RewindDB/issues/7)** + rama `feat/gui-real`.

@@ -4,7 +4,7 @@
 
 - **Repositorio:** https://github.com/DamianGuidone/RewindDB
 - **Ruta local:** `E:\Damian\Proyectos\ApplyDB\ApplyDBv1.0.0_Nuevo\v1`
-- **Rama:** `main`, integrada y pusheada; `feat/gui-real` se eliminó tras el merge fast-forward del Issue #7.
+- **Rama:** `main`, integrada y pusheada; `feat/gui-real` y `fix/i18n-mensajes-internos` se eliminaron tras sendos merges fast-forward (Issues #7 y #3).
 - **Stack:** .NET 10 (`RewindDB.slnx`, 7 proyectos), Avalonia 12.2.1, Python 3.14 (scripts), GitHub CLI 2.106.0 autenticado.
 
 ## Arquitectura vigente
@@ -38,17 +38,18 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 ## Estado técnico actual
 
 - **Issue #7 — GUI real:** implementado en `feat/gui-real` sobre el WIP autorizado. Especificado en `docs/use-cases/UC-01-gui-real.md`.
-- **Verificación:** `dotnet build RewindDB.slnx` → **0 errores, 0 advertencias**; `dotnet test` → **40/40** (36 funcionales + 4 de rendimiento). Paridad de recursos verificada: 72 claves en ambos `.resx`.
+- **Verificación:** `dotnet build RewindDB.slnx` → **0 errores, 0 advertencias**; `dotnet test` → **45/45** (41 funcionales + 4 de rendimiento). Paridad de recursos verificada: 75 claves en ambos `.resx`. Smoke de CLI con `--culture en` correcto.
 - **Correcciones aplicadas:** `Path` ambiguo, asignación `ScriptFile[]` → `List`, `ExecutePlan` recibía `List` en vez de `ExecutionPlan` (y el plan era `DryRun: true`), `Watermark` obsoleto, resumen duplicado/no localizado, trial sin cierre seguro.
 - **Arquitectura reforzada:** `App` es el composition root; `MainWindow` depende de `Application` + puertos de `Domain`. Nuevos `UiDependencies` y `UiTextLocalizer` (cambio de cultura en caliente). `RewindDB.Ui.csproj` referencia `Application` explícitamente. `AVLN3001` suprimido con justificación: la ventana no se carga por URI XAML.
-- **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`.
+- **Issue #3 — i18n interna:** cerrado en GitHub. `ExecutePlan`/`RollbackRunner` ya usaban `ITextLocalizer` (`5e20187`); se localizaron los literales restantes de `TrialService` y `TrialRegistry` con 3 claves nuevas por idioma. Especificado en `UC-02`. Sin literales de UI en `Application` (sólo queda el prompt de IA en inglés, que no es UI).
+- **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`, `docs/use-cases/UC-02-i18n-mensajes-internos.md`.
 
 ## Contexto activo / decisiones
 
 1. ~~WIP Issue #7~~ **resuelto**: continuar y cerrar (autorizado por el usuario).
 2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal, sin React ni cambios estructurales.
 3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
-4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog (sugerencia: Issue #3, localización de mensajes internos).
+4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog. Sugerencia: Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
 
 ## Reglas operativas del protocolo (resumen)
 

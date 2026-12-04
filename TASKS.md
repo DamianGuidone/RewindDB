@@ -15,7 +15,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 - [x] Verificar `gh`: v2.106.0, autenticado (`DamianGuidone`, scopes `repo`, `workflow`). 7 issues abiertos, sin duplicados.
 - [x] Verificar toolchain: .NET 10.0.402 / 8.0.416, Python 3.14.
 - [x] Verificar/crear documentos vivos: `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/`.
-- [ ] Definir la ruta real de la carpeta central de scripts Python (placeholder del protocolo sin reemplazar). Mientras tanto: `scripts/` del repo.
+- [x] Definir la ruta real de la carpeta central de scripts Python: `E:\Damian\Proyectos\Agente`. `check_resx_parity.py` registrado en `.opencode/tools/` y copiado allí.
 
 ## Etapa 2 — Documentación previa
 
@@ -30,7 +30,6 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 | --- | --- | --- | --- | --- |
 | 1 | #1 | Auditoría de secretos y publicación `v0.1.0` | v0.1.0 - Publicación | Backlog |
 | 2 | #2 | Puertas de calidad en CI | v0.1.0 - Publicación | Backlog (parcial: CI existe) |
-| 3 | #3 | Localizar mensajes internos de `ExecutePlan` y `RollbackRunner` | Backlog | Backlog |
 | 4 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Backlog |
 | 5 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Backlog |
 | 6 | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Backlog |
@@ -42,6 +41,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
 
+- [x] **Issue #3 — Localizar mensajes internos:** UC-02, rama `fix/i18n-mensajes-internos`, build 0/0, 45/45 tests, 75 claves en paridad. `ExecutePlan`/`RollbackRunner` ya estaban localizados (`5e20187`); se terminó `TrialService`/`TrialRegistry` y se cerró el issue. Ver `MIDDLE.md` y `docs/CHANGELOG.md`.
 - [x] **Issue #7 — Conectar la GUI real:** UC-01, rama `feat/gui-real`, build 0/0 y 40/40 tests. Ver `MIDDLE.md` y `docs/CHANGELOG.md`.
 - [x] Q1 — Impact Preview + Undo (`PreviewImpact`, `UndoApplied`, `CountRewrite`, CLI y API, 4 tests)
 - [x] Q2 — IA gratuita (`IRollbackGenerator`, Ollama + Gemini, sanitización, prompt v1, 4 tests)
@@ -52,4 +52,4 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 ## Próximo ítem
 
-Integrar la rama y elegir el siguiente ítem del backlog (sugerencia: Issue #3 — localizar mensajes internos de `ExecutePlan`/`RollbackRunner`, ahora que la UI ya usa `ITextLocalizer` en todo su flujo). Requiere su propio caso de uso antes de escribir código.
+Siguiente sugerencia: **Issue #5 — tests de integración opcionales** (`Trait Category=Integration`, desactivados por defecto), que no requiere red real para el pipeline. El Issue #1 (auditoría de secretos y publicación `v0.1.0`) queda condicionado a confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.

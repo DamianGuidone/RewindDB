@@ -13,7 +13,7 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 | `IProjectRepository` | `JsonProjectRepository` | CLI `profiles`, GUI futura |
 | `ISourceChangeProvider` | 6 orígenes (`SourceProviderRegistry`) | `LoadScripts` + `SourceChangeMaterializer`, CLI `source …`, GUI WIP |
 | `IRollbackGenerator` | `OllamaRollbackGenerator`, `GeminiRollbackGenerator` (`RollbackGeneratorResolver`) | `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, GUI WIP |
-| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`UiTextLocalizer` (wrapper de UI con `Switch(culture)`)** | Casi todos los casos de uso, CLI, API, GUI (claves `Ui*`, `Preview_*`, `Trial_*`, `WarningPrefix`) |
+| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`UiTextLocalizer` (wrapper de UI con `Switch(culture)`)** | Casi todos los casos de uso, CLI, API, GUI, **`TrialRegistry`** (claves `Ui*`, `Preview_*`, `Exec_*`, `Rollback_*`, `Trial_*`, `WarningPrefix`) |
 | `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API), **`UiProgressReporter` (GUI, resumen localizado)** | `ExecutePlan`, `RollbackRunner`, `TrialService` |
 | `IClock` | `SystemClock` | `ExecutePlan`, `TrialService`, `RollbackRunner`, tests deterministas |
 
@@ -55,6 +55,24 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 **Decisiones funcionales:** el plan de `ApplyPlan` se construye con `DryRun: false` y `CommitPerScript: true`; `PreviewImpact` sigue siendo sólo lectura. `Probar` deja el trial abierto y `Confirmar`/`Descartar` deciden; al cerrar la ventana se llama `RollbackAllAsync`. El resumen de ejecución lo escribe el reporter (sin duplicados).
 
 **Estado:** build **0 errores / 0 advertencias**, **40/40 tests**. Ver `TASKS.md` → Completadas y `UC-01`.
+
+## Impacto del Issue #3 (UC-02, rama `fix/i18n-mensajes-internos`)
+
+**Archivos tocados:** `src/RewindDB.Application/Services/TrialService.cs`, `TrialRegistry.cs`, `src/RewindDB.Infrastructure/Localization/Messages.resx`, `Messages.en.resx`, `tests/RewindDB.Tests/ApplicationLocalizationTests.cs` (nuevo), `docs/use-cases/UC-02-i18n-mensajes-internos.md` (nuevo).
+
+**Contratos introducidos / cambiados:**
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `TrialRegistry(ITextLocalizer? text = null)` | Inyecta localizador; por defecto `PassthroughTextLocalizer`. `Get` lanza `KeyNotFoundException` con `Trial_NotFound` | `TrialService` (lee el localizador que ya recibe del host) |
+| `TrialService.EnsureOpen` | De `static` a de instancia; lanza `InvalidOperationException` con `Trial_AlreadyClosed` | `ExecuteAsync`, `CommitAsync`, `RollbackAsync` |
+| `Trial_Result` sin error | Usa `Trial_Ok` en vez del literal `"OK"` | `TrialService.ExecuteAsync` → reporter |
+
+**Claves i18n nuevas (3 por archivo):** `Trial_Ok`, `Trial_AlreadyClosed`, `Trial_NotFound`. Paridad verificada: **75 claves** en ambos `.resx` con `.opencode/tools/check_resx_parity.py`.
+
+**Notas de alcance:** `ExecutePlan` y `RollbackRunner` ya consumían `Exec_*`/`Rollback_*` desde `5e20187`; se conservan. El único literal restante en `Application` es el prompt del sistema para IA en `RollbackPrompt.cs` (inglés intencional, no es texto de UI). `"OK"` en `ScriptFile.Message`/`RollbackMessage` pertenece a `Domain` y es un token de estado, fuera del alcance del issue.
+
+**Verificación:** build **0 errores / 0 advertencias**, **45/45 tests** (40 existentes + 5 nuevos), paridad 75. Smoke de CLI: `rewind plan --culture en` → `Plan: 1 scripts`; `rewind apply --culture en --dry-run` → `Summary: applied 0, errors 0, time 0.00s`. Sin red ni motores reales.
 
 ## Convención de actualización
 

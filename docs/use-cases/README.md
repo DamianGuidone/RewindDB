@@ -18,6 +18,7 @@ Nombre: `UC-01-gui-real.md`, `UC-02-azure-rest-client.md`, etc. El número es se
 | UC | Título | Issue | Estado |
 | --- | --- | --- | --- |
 | UC-01 | Conectar la GUI real: diff, editor y resultados | [#7](https://github.com/DamianGuidone/RewindDB/issues/7) | **Implementado** — ver [`UC-01-gui-real.md`](UC-01-gui-real.md) |
+| UC-02 | Localizar los mensajes internos de ejecución, rollback y trial | [#3](https://github.com/DamianGuidone/RewindDB/issues/3) | **Implementado** — ver [`UC-02-i18n-mensajes-internos.md`](UC-02-i18n-mensajes-internos.md) |
 
 ## Plantilla mínima
 
