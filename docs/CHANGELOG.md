@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-04 — Decisión de arquitectura: GUI web React/TypeScript (UC-03)
+
+- El usuario revisó la GUI de Avalonia y aprobó migrarla a **Vite + React + TypeScript**, SPA servida por la API, con Avalonia conviviendo hasta paridad. Fundamento: componentes reutilizables y editor Monaco/CodeMirror; **sin fundamentos de rendimiento en contra** (carga I/O-bound).
+- `docs(uc)`: **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) con 6 fases, diagrama de secuencia y criterios de aceptación; se especificó antes de escribir código de producción.
+- `docs`: se reabre y registra la decisión "Avalonia para GUI" en `AGENT.md`; `TASKS.md` incorpora la Etapa 3; `MIDDLE.md` documenta los contratos previstos (props de `ConnectionPanel`, endpoints lectores, TTL de trials, i18n JSON).
+- Alcance confirmado por el usuario: SPA servida por la API, GUI Avalonia en paralelo hasta paridad, componente de conexión como paquete npm con Storybook. Backend hexagonal intacto; secretos siguen por entorno (`ConnectionDto` sin password).
+- Sin código de producción aún: próximo paso es la Fase 1 en la rama `feat/gui-react-spa`.
+
 ## 2026-12-04 — Issue #3: i18n de mensajes internos (`fix/i18n-mensajes-internos`)
 
 - **UC-02** (`docs/use-cases/UC-02-i18n-mensajes-internos.md`) + **Issue [#3](https://github.com/DamianGuidone/RewindDB/issues/3)** + rama `fix/i18n-mensajes-internos`.

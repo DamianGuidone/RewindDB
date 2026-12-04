@@ -25,7 +25,7 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 
 ## Casos de uso → superficies
 
-| Caso de uso (`Application/UseCases`) | CLI | API | GUI WIP |
+| Caso de uso (`Application/UseCases`) | CLI | API | GUI (Avalonia; React en UC-03) |
 | --- | --- | --- | --- |
 | `LoadScripts` / `BuildExecutionPlan` | `plan` | `/api/plan` | `LoadFolder`, `LoadSource`, `PlanList` |
 | `ExecutePlan` | `apply` | `/api/apply` | `ApplyPlan` |
@@ -73,6 +73,27 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 **Notas de alcance:** `ExecutePlan` y `RollbackRunner` ya consumían `Exec_*`/`Rollback_*` desde `5e20187`; se conservan. El único literal restante en `Application` es el prompt del sistema para IA en `RollbackPrompt.cs` (inglés intencional, no es texto de UI). `"OK"` en `ScriptFile.Message`/`RollbackMessage` pertenece a `Domain` y es un token de estado, fuera del alcance del issue.
 
 **Verificación:** build **0 errores / 0 advertencias**, **45/45 tests** (40 existentes + 5 nuevos), paridad 75. Smoke de CLI: `rewind plan --culture en` → `Plan: 1 scripts`; `rewind apply --culture en --dry-run` → `Summary: applied 0, errors 0, time 0.00s`. Sin red ni motores reales.
+
+## Decisión de UI (UC-03, aprobada 2026-12-04 — en progreso)
+
+El usuario aprobó migrar la presentación a **Vite + React + TypeScript**, servida por la API
+(`wwwroot`), manteniendo Avalonia hasta paridad. No hay impedimento de rendimiento: la app es
+I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estructurales**.
+
+**Contratos previstos (aún no implementados):**
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `EngineOption` / `ConnectionValue` (TS, en `db-connection-panel`) | Tipos estructurales derivados de `EngineDto` / `ConnectionDto`, sin dependencia de `RewindDB.Domain` | `ConnectionPanel`, SPA |
+| `ConnectionPanel` props | `{ engines, value, onChange, onSubmit, errors?, disabled? }`; no hace fetch ni guarda secretos | SPA, Storybook, otros proyectos |
+| Endpoints lectores nuevos | contenido de script, listado/uso de cambios de origen, perfiles/proyectos; validación de rutas permitidas | SPA (editor + origen) |
+| `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
+| i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
+
+**Impacto esperado:** el paquete npm se aísla en `packages/db-connection-panel` con Storybook y
+Vitest; la API sirve la SPA en producción y usa proxy Vite en desarrollo; `ConnectionDto` sigue
+sin password (los secretos permanecen en el entorno del servidor). Se actualizará esta sección
+con los contratos reales a medida que avancen las fases.
 
 ## Convención de actualización
 

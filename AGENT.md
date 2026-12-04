@@ -18,7 +18,7 @@ Infrastructure 9 motores, 6 orígenes, IA (Ollama/Gemini), i18n, persistencia
 Cli / Api / Ui  Adaptadores de entrega (dotnet tool / Minimal APIs+OpenAPI / Avalonia)
 ```
 
-**Nota:** el protocolo general habla de "React", pero este proyecto **no tiene frontend web**; la UI es Avalonia. `MIDDLE.md` es el mapa de influencias equivalente a hooks/servicios/componentes.
+**Nota (2026-12-04):** el protocolo general habla de React y ahora este proyecto **si tendrá frontend web** (UC-03). La UI migra a Vite + React + TypeScript servida por la API; Avalonia se mantiene en paralelo hasta paridad funcional. `MIDDLE.md` es el mapa de influencias equivalente a hooks/servicios/componentes.
 
 ## Decisiones de diseño (no reabrir salvo pedido explícito)
 
@@ -31,7 +31,7 @@ Cli / Api / Ui  Adaptadores de entrega (dotnet tool / Minimal APIs+OpenAPI / Ava
 | Octokit.NET + LibGit2Sharp | Clientes oficiales sin vulnerabilidades |
 | `TrialService` descarta por defecto; confirmación explícita | "Probar y tirar atrás fácil" |
 | IA como sugerencia revisable, nunca ejecución automática | Seguridad y trazabilidad |
-| Avalonia para GUI | Temas nativos y multiplataforma |
+| ~~Avalonia para GUI~~ → Vite + React + TS, SPA servida por la API (UC-03) | Decisión confirmada por el usuario el 2026-12-04: componentes reutilizables (paquete npm `db-connection-panel` con Storybook), mejor editor (Monaco/CodeMirror) y presentación; **sin fundamentos de rendimiento en contra** (app I/O-bound). Avalonia convive hasta paridad; no se retira en este hito |
 
 Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 
@@ -42,7 +42,8 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 - **Correcciones aplicadas:** `Path` ambiguo, asignación `ScriptFile[]` → `List`, `ExecutePlan` recibía `List` en vez de `ExecutionPlan` (y el plan era `DryRun: true`), `Watermark` obsoleto, resumen duplicado/no localizado, trial sin cierre seguro.
 - **Arquitectura reforzada:** `App` es el composition root; `MainWindow` depende de `Application` + puertos de `Domain`. Nuevos `UiDependencies` y `UiTextLocalizer` (cambio de cultura en caliente). `RewindDB.Ui.csproj` referencia `Application` explícitamente. `AVLN3001` suprimido con justificación: la ventana no se carga por URI XAML.
 - **Issue #3 — i18n interna:** cerrado en GitHub. `ExecutePlan`/`RollbackRunner` ya usaban `ITextLocalizer` (`5e20187`); se localizaron los literales restantes de `TrialService` y `TrialRegistry` con 3 claves nuevas por idioma. Especificado en `UC-02`. Sin literales de UI en `Application` (sólo queda el prompt de IA en inglés, que no es UI).
-- **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`, `docs/use-cases/UC-02-i18n-mensajes-internos.md`.
+- **Cambio de arquitectura de UI aprobado:** UC-03 (`docs/use-cases/UC-03-gui-react-spa.md`). SPA servida por la API, Avalonia en paralelo hasta paridad, `db-connection-panel` como paquete npm con Storybook. Backend hexagonal intacto.
+- **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`, `docs/use-cases/UC-02-i18n-mensajes-internos.md`, `docs/use-cases/UC-03-gui-react-spa.md`.
 
 ## Contexto activo / decisiones
 
@@ -50,6 +51,7 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal, sin React ni cambios estructurales.
 3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
 4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog. Sugerencia: Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+5. **Dirección vigente:** ejecutar UC-03 por fases; Fase 1 = cimientos del proyecto web y CI con Node. No escribir código de producción de la GUI sin el UC aprobado (ya aprobado). Crear rama `feat/gui-react-spa` al iniciar la Fase 1.
 
 ## Reglas operativas del protocolo (resumen)
 

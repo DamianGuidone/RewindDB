@@ -22,8 +22,20 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 - [x] Plantilla y convención de casos de uso en `docs/use-cases/README.md`.
 - [x] `UC-01` para el Issue #7 (GUI real) — [`docs/use-cases/UC-01-gui-real.md`](docs/use-cases/UC-01-gui-real.md), con diagrama de secuencia.
 - [x] `UC-02` para el Issue #3 (i18n interna) — [`docs/use-cases/UC-02-i18n-mensajes-internos.md`](docs/use-cases/UC-02-i18n-mensajes-internos.md), con diagrama de secuencia.
+- [x] `UC-03` para la GUI web (decisión aprobada por el usuario) — [`docs/use-cases/UC-03-gui-react-spa.md`](docs/use-cases/UC-03-gui-react-spa.md), con diagrama de secuencia y 6 fases.
 
 ---
+
+## Etapa 3 — GUI web (UC-03, aprobada 2026-12-04)
+
+Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connection-panel` como paquete npm con Storybook. Orden:
+
+1. [ ] Fase 1 — Cimientos: `src/RewindDB.Web` (Vite + React + TS), cliente tipado desde OpenAPI, Vitest + Testing Library, proxy de desarrollo, servir `wwwroot`, CI con Node.
+2. [ ] Fase 2 — Paquete `db-connection-panel`: props tipadas, Storybook, README con tabla de props, tests Vitest.
+3. [ ] Fase 3 — Endpoints lectores y TTL de trials: contenido de script, orígenes, perfiles/proyectos, rutas permitidas.
+4. [ ] Fase 4 — Paridad de pantallas: origen, plan, conexión, editor Monaco (diff/minimap), preview, apply, rollback, sugerencia IA, trial y resultados.
+5. [ ] Fase 5 — i18n y accesibilidad: JSON generado desde los `.resx`, cultura en caliente, alto contraste.
+6. [ ] Fase 6 — Cortina: matriz de paridad y decisión explícita sobre retirar o conservar `RewindDB.Ui`.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -52,4 +64,4 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 ## Próximo ítem
 
-Siguiente sugerencia: **Issue #5 — tests de integración opcionales** (`Trait Category=Integration`, desactivados por defecto), que no requiere red real para el pipeline. El Issue #1 (auditoría de secretos y publicación `v0.1.0`) queda condicionado a confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.
+Prioridad vigente: **UC-03 Fase 1** (rama `feat/gui-react-spa`). El backlog de GitHub queda en segundo plano; si se quiere avanzar en paralelo, la sugerencia es Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.

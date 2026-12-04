@@ -19,6 +19,7 @@ Nombre: `UC-01-gui-real.md`, `UC-02-azure-rest-client.md`, etc. El número es se
 | --- | --- | --- | --- |
 | UC-01 | Conectar la GUI real: diff, editor y resultados | [#7](https://github.com/DamianGuidone/RewindDB/issues/7) | **Implementado** — ver [`UC-01-gui-real.md`](UC-01-gui-real.md) |
 | UC-02 | Localizar los mensajes internos de ejecución, rollback y trial | [#3](https://github.com/DamianGuidone/RewindDB/issues/3) | **Implementado** — ver [`UC-02-i18n-mensajes-internos.md`](UC-02-i18n-mensajes-internos.md) |
+| UC-03 | GUI web con Vite + React + TypeScript (SPA servida por la API) | por crear | **Aprobado** — ver [`UC-03-gui-react-spa.md`](UC-03-gui-react-spa.md) |
 
 ## Plantilla mínima
 
