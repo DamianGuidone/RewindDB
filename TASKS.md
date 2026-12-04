@@ -21,6 +21,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 - [x] Plantilla y convención de casos de uso en `docs/use-cases/README.md`.
 - [x] `UC-01` para el Issue #7 (GUI real) — [`docs/use-cases/UC-01-gui-real.md`](docs/use-cases/UC-01-gui-real.md), con diagrama de secuencia.
+- [x] `UC-02` para el Issue #3 (i18n interna) — [`docs/use-cases/UC-02-i18n-mensajes-internos.md`](docs/use-cases/UC-02-i18n-mensajes-internos.md), con diagrama de secuencia.
 
 ---
 
@@ -33,7 +34,6 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 | 4 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Backlog |
 | 5 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Backlog |
 | 6 | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Backlog |
-| 7 | #7 | Conectar la GUI real: diff, editor y resultados | v0.2.0 - GUI real | **Implementado en `feat/gui-real`** |
 
 ## En Progreso
 
