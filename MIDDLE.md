@@ -80,20 +80,50 @@ El usuario aprobó migrar la presentación a **Vite + React + TypeScript**, serv
 (`wwwroot`), manteniendo Avalonia hasta paridad. No hay impedimento de rendimiento: la app es
 I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estructurales**.
 
-**Contratos previstos (aún no implementados):**
+### Fase 1 — implementada (rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Web/` (nuevo: `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `README.md`, `openapi/v1.json`, `src/api/{schema.d.ts,client.ts}`, `src/App.tsx`, `src/main.tsx`, `src/styles.css`, `src/test/setup.ts`, `src/App.test.tsx`), `src/RewindDB.Api/Program.cs`, `Endpoints/ApiEndpoints.cs`, `Dtos.cs`, `RewindDB.Api.csproj`, `.github/workflows/ci.yml`, `.gitignore`.
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
-| `EngineOption` / `ConnectionValue` (TS, en `db-connection-panel`) | Tipos estructurales derivados de `EngineDto` / `ConnectionDto`, sin dependencia de `RewindDB.Domain` | `ConnectionPanel`, SPA |
-| `ConnectionPanel` props | `{ engines, value, onChange, onSubmit, errors?, disabled? }`; no hace fetch ni guarda secretos | SPA, Storybook, otros proyectos |
+| `src/api/schema.d.ts` | Tipos TS generados por `openapi-typescript` desde `openapi/v1.json` (captura del contrato real) | `src/api/client.ts` |
+| `src/api/client.ts` | Cliente `fetch` tipado para los 13 endpoints; `ApiError` con `ProblemDetails.detail` | `App` y futuras pantallas |
+| `HealthDto`, `TrialStatusDto` | DTOs nuevos para respuestas antes anónimas | `/api/health`, `/api/trials/{id}/commit|rollback` |
+| `.Produces<T>()` en los 13 endpoints | El OpenAPI 3.1 incluye esquemas de respuesta (antes sólo bodies) | Generación del cliente, Swagger UI |
+| Composición por request | `ExecutePlan`, `ExecuteRollback`, `PreviewImpact`, `UndoApplied` y `RollbackRunner` se construyen en el endpoint con `resolver.Get(Connection.ProviderId)` | API; corrige DI roto y selección incorrecta de motor |
+| `CopyWebDistToWwwroot` | Target MSBuild copia `RewindDB.Web/dist/**` a `RewindDB.Api/wwwroot/` si existe | `UseStaticFiles` + `MapFallbackToFile("index.html")` |
+| `/api/{**path}` → 404 | Evita que rutas API desconocidas caigan en la SPA | Host API |
+
+### Fase 2 — implementada (paquete reutilizable)
+
+**Archivos tocados:** `packages/db-connection-panel/` (nuevo: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`, `README.md`, `.storybook/`, `scripts/copy-styles.mjs`, `src/{types.ts,schema.ts,validate.ts,ConnectionPanel.tsx,ConnectionField.tsx,index.ts,styles.css,ConnectionPanel.test.tsx,ConnectionPanel.stories.tsx,test/setup.ts}`), `src/RewindDB.Web/package.json`, `App.tsx`, `App.test.tsx`, `styles.css`, `vite.config.ts`, `.github/workflows/ci.yml`, `.gitignore`, `docs/use-cases/UC-03-gui-react-spa.md`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `EngineOption` / `ConnectionValue` | Tipos estructurales; `ConnectionValue` tiene índice abierto para campos propios, sin dependencia de `RewindDB.Domain` ni DTOs | `ConnectionPanel`, SPA, otros proyectos |
+| `ConnectionField` / `defaultConnectionFields` | Esquema: `text`/`number`/`select`, `required`, `min`/`max`, `options`, `helpText` | `ConnectionPanel`, `validateConnection` |
+| `ConnectionPanelProps` | `engines`, `value`, `onChange`, `onSubmit?`, `errors?`, `disabled?`, `loading?`, `fields?`, `submitLabel?`, `title?`, `className?`, `id?`, `labels?` | SPA, Storybook, otros proyectos |
+| `ConnectionFieldView` | Campo controlado y accesible (`aria-invalid`, `aria-describedby`, `role="alert"`) | `ConnectionPanel`; reutilizable por separado |
+| `validateConnection` | Función pura: motor válido, requeridos y números en rango; mensajes de `PanelLabels` | `ConnectionPanel`; cualquier framework |
+| `defaultLabels` / `labels` | Español por defecto; sobreescribible para i18n del consumidor | `ConnectionPanel` |
+| `@rewinddb/db-connection-panel/styles.css` | CSS opcional con variables `--db-panel-*`; temable sin editar el paquete | Consumidor |
+| `exports` / `files` | Subpaths `.` y `./styles.css`; el tarball publicable incluye `dist/` + `README.md` | `npm pack`, otros proyectos |
+
+**Decisiones de reuso:** React y React DOM son *peer dependencies* (`^18 || ^19`); el paquete no hace `fetch`, no guarda secretos y no incluye campo de contraseña. La SPA lo consume por `file:../../packages/db-connection-panel` y declara `resolve.dedupe: ['react','react-dom']` para evitar dos copias de React (error de hooks detectado y corregido). CI: Puerta 2a construye y documenta el paquete antes de la 2b de la SPA.
+
+**Verificación:** 8 tests Vitest; `npm run build` genera JS + `.d.ts` + CSS; `npm pack --dry-run` → 27 archivos / 10.2 kB; Storybook compila con 7 historias (incluye `OtroProyecto`); SPA: 2 tests y build OK.
+
+**Contratos previstos para fases posteriores:**
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
 | Endpoints lectores nuevos | contenido de script, listado/uso de cambios de origen, perfiles/proyectos; validación de rutas permitidas | SPA (editor + origen) |
 | `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
 | i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
 
-**Impacto esperado:** el paquete npm se aísla en `packages/db-connection-panel` con Storybook y
-Vitest; la API sirve la SPA en producción y usa proxy Vite en desarrollo; `ConnectionDto` sigue
-sin password (los secretos permanecen en el entorno del servidor). Se actualizará esta sección
-con los contratos reales a medida que avancen las fases.
+**Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
+
+**Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
 
 ## Convención de actualización
 

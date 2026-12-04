@@ -1,0 +1,74 @@
+/*
+ * Estilos opcionales del paquete. Todas las propiedades usan variables CSS con
+ * valor por defecto: el proyecto consumidor puede overriding sin editar el paquete.
+ */
+.db-connection-panel {
+  --db-panel-bg: #1a1c23;
+  --db-panel-border: #2b2e38;
+  --db-panel-text: #e8eaf0;
+  --db-panel-muted: #9aa1b1;
+  --db-panel-error: #ff8a95;
+  --db-panel-control: #242731;
+
+  color: var(--db-panel-text);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.db-connection-panel fieldset {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--db-panel-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--db-panel-bg);
+}
+
+.db-connection-panel legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+
+.db-connection-panel .db-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.db-connection-panel label {
+  color: var(--db-panel-muted);
+  font-size: 0.85rem;
+}
+
+.db-connection-panel input,
+.db-connection-panel select,
+.db-connection-panel button {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--db-panel-border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  color: var(--db-panel-text);
+  background: var(--db-panel-control);
+  font: inherit;
+}
+
+.db-connection-panel button {
+  margin-top: 0.35rem;
+  cursor: pointer;
+}
+
+.db-connection-panel button:disabled,
+.db-connection-panel input:disabled,
+.db-connection-panel select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.db-connection-panel .db-field-help {
+  color: var(--db-panel-muted);
+  font-size: 0.75rem;
+}
+
+.db-connection-panel .db-field-error {
+  color: var(--db-panel-error);
+  font-size: 0.78rem;
+}

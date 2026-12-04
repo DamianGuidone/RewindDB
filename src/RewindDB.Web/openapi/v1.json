@@ -1,0 +1,1043 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "RewindDB API",
+    "description": "Aplicador seguro de scripts multi-motor con rollback, modo prueba, trazabilidad de origen y preview de impacto. Los secretos nunca viajan en el body.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5036/"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Meta"
+        ],
+        "summary": "Estado del servicio y cantidad de proveedores",
+        "operationId": "Health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/engines": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Motores de base de datos soportados y sus capacidades",
+        "operationId": "ListEngines",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EngineDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Sistemas de origen de código soportados",
+        "operationId": "ListSources",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Calcula el orden de scripts y sus rollbacks sin ejecutarlos",
+        "operationId": "BuildPlan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/apply": {
+      "post": {
+        "tags": [
+          "Execution"
+        ],
+        "summary": "Aplica el plan con commit por script o transacción única",
+        "operationId": "ApplyPlan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rollback": {
+      "post": {
+        "tags": [
+          "Execution"
+        ],
+        "summary": "Ejecuta los rollbacks emparejados en orden inverso",
+        "operationId": "RollbackScripts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rollback-suggest": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Sugiere un rollback sin aplicarlo; requiere revisión humana",
+        "operationId": "SuggestRollback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/preview": {
+      "post": {
+        "tags": [
+          "Impact"
+        ],
+        "summary": "Estima impacto y avisos sin ejecutar escrituras",
+        "operationId": "PreviewImpact",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactReportDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/undo": {
+      "post": {
+        "tags": [
+          "Impact"
+        ],
+        "summary": "Deshace un script aplicado y borra su entrada del journal",
+        "operationId": "UndoApplied",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trials": {
+      "post": {
+        "tags": [
+          "Trials"
+        ],
+        "summary": "Abre una transacción de prueba",
+        "operationId": "BeginTrial",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trials/{id}/execute": {
+      "post": {
+        "tags": [
+          "Trials"
+        ],
+        "summary": "Ejecuta sentencias en la prueba y devuelve filas de consultas",
+        "operationId": "ExecuteInTrial",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialExecuteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trials/{id}/commit": {
+      "post": {
+        "tags": [
+          "Trials"
+        ],
+        "summary": "Confirma la transacción de prueba",
+        "operationId": "CommitTrial",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trials/{id}/rollback": {
+      "post": {
+        "tags": [
+          "Trials"
+        ],
+        "summary": "Descarta la transacción de prueba",
+        "operationId": "RollbackTrial",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApplyRequest": {
+        "required": [
+          "connection",
+          "scriptsFolder",
+          "rollbackFolder",
+          "options"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          },
+          "scriptsFolder": {
+            "type": "string"
+          },
+          "rollbackFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "options": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExecutionOptionsDto"
+              }
+            ]
+          }
+        }
+      },
+      "ConnectionDto": {
+        "required": [
+          "providerId",
+          "server",
+          "database"
+        ],
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "loginTimeoutSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 5
+          },
+          "queryTimeoutSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 600
+          }
+        }
+      },
+      "EngineDto": {
+        "required": [
+          "id",
+          "displayName",
+          "supportsTransactionalDdl",
+          "supportsSavepoints",
+          "statementTerminator",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "supportsTransactionalDdl": {
+            "type": "boolean"
+          },
+          "supportsSavepoints": {
+            "type": "boolean"
+          },
+          "statementTerminator": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "ExecutionOptionsDto": {
+        "type": "object",
+        "properties": {
+          "commitPerScript": {
+            "type": "boolean",
+            "default": true
+          },
+          "stopOnFirstError": {
+            "type": "boolean",
+            "default": false
+          },
+          "rollbackSuccessfulOnFailure": {
+            "type": "boolean",
+            "default": true
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ExecutionResultDto": {
+        "required": [
+          "executed",
+          "errors",
+          "elapsedSeconds",
+          "success",
+          "messages"
+        ],
+        "type": "object",
+        "properties": {
+          "executed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "errors": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "elapsedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "HealthDto": {
+        "required": [
+          "status",
+          "engines",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "engines": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sources": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ImpactItemDto": {
+        "required": [
+          "scriptName",
+          "statement",
+          "category",
+          "reversible",
+          "estimatedRows",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "scriptName": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "reversible": {
+            "type": "boolean"
+          },
+          "estimatedRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ImpactReportDto": {
+        "required": [
+          "count",
+          "warnings",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "warnings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImpactItemDto"
+            }
+          }
+        }
+      },
+      "PlanDto": {
+        "required": [
+          "count",
+          "scripts"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "scripts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptDto"
+            }
+          }
+        }
+      },
+      "PlanRequest": {
+        "required": [
+          "scriptsFolder",
+          "rollbackFolder"
+        ],
+        "type": "object",
+        "properties": {
+          "scriptsFolder": {
+            "type": "string"
+          },
+          "rollbackFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "PreviewRequest": {
+        "required": [
+          "connection",
+          "scriptsFolder",
+          "rollbackFolder"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          },
+          "scriptsFolder": {
+            "type": "string"
+          },
+          "rollbackFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RollbackRequest": {
+        "required": [
+          "connection",
+          "scriptsFolder",
+          "rollbackFolder"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          },
+          "scriptsFolder": {
+            "type": "string"
+          },
+          "rollbackFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ScriptDto": {
+        "required": [
+          "order",
+          "path",
+          "selected",
+          "rollbackPath",
+          "origin"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "path": {
+            "type": "string"
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "rollbackPath": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "origin": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SourceDto": {
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
+      "SuggestDto": {
+        "required": [
+          "sql",
+          "providerId",
+          "model",
+          "isVerified",
+          "cannotReverse",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "cannotReverse": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SuggestRequest": {
+        "required": [
+          "scriptPath",
+          "providerId"
+        ],
+        "type": "object",
+        "properties": {
+          "scriptPath": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          }
+        }
+      },
+      "TrialDto": {
+        "required": [
+          "id",
+          "providerId",
+          "ddlRollbackSafe",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "ddlRollbackSafe": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TrialExecuteRequest": {
+        "required": [
+          "script"
+        ],
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string"
+          }
+        }
+      },
+      "TrialResultDto": {
+        "required": [
+          "statements",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialStatementDto"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TrialStartRequest": {
+        "required": [
+          "connection"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          }
+        }
+      },
+      "TrialStatementDto": {
+        "required": [
+          "statement",
+          "elapsedSeconds",
+          "error",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "statement": {
+            "type": "string"
+          },
+          "elapsedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rows": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "TrialStatusDto": {
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "UndoRequest": {
+        "required": [
+          "connection",
+          "scriptsFolder",
+          "rollbackFolder",
+          "journalKey"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          },
+          "scriptsFolder": {
+            "type": "string"
+          },
+          "rollbackFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "journalKey": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Meta"
+    },
+    {
+      "name": "Catalog"
+    },
+    {
+      "name": "Plans"
+    },
+    {
+      "name": "Execution"
+    },
+    {
+      "name": "AI"
+    },
+    {
+      "name": "Impact"
+    },
+    {
+      "name": "Trials"
+    }
+  ]
+}

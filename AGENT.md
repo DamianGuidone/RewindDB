@@ -4,8 +4,8 @@
 
 - **Repositorio:** https://github.com/DamianGuidone/RewindDB
 - **Ruta local:** `E:\Damian\Proyectos\ApplyDB\ApplyDBv1.0.0_Nuevo\v1`
-- **Rama:** `main`, integrada y pusheada; `feat/gui-real` y `fix/i18n-mensajes-internos` se eliminaron tras sendos merges fast-forward (Issues #7 y #3).
-- **Stack:** .NET 10 (`RewindDB.slnx`, 7 proyectos), Avalonia 12.2.1, Python 3.14 (scripts), GitHub CLI 2.106.0 autenticado.
+- **Rama:** `feat/gui-react-spa` activa (UC-03, Fases 1 y 2 completadas, sin merge a `main` aún). `main` integrada y pusheada; `feat/gui-real` y `fix/i18n-mensajes-internos` se eliminaron tras sendos merges fast-forward (Issues #7 y #3).
+- **Stack:** .NET 10 (`RewindDB.slnx`, 7 proyectos), Avalonia 12.2.1, Vite 7 + React 19 + TypeScript 5.9 + Vitest 5 (`src/RewindDB.Web`), Storybook 11 + paquete npm `@rewinddb/db-connection-panel` (`packages/`), Node 24, Python 3.14 (scripts), GitHub CLI 2.106.0 autenticado.
 
 ## Arquitectura vigente
 
@@ -15,7 +15,7 @@
 Domain      Entidades + puertos (IDbProvider, IScriptRepository, IClock, ITextLocalizer, …)
 Application UseCases (ExecutePlan, TrialService, PreviewImpact, UndoApplied, SuggestRollback, …)
 Infrastructure 9 motores, 6 orígenes, IA (Ollama/Gemini), i18n, persistencia
-Cli / Api / Ui  Adaptadores de entrega (dotnet tool / Minimal APIs+OpenAPI / Avalonia)
+Cli / Api / Ui / Web  Adaptadores de entrega (dotnet tool / Minimal APIs+OpenAPI / Avalonia / Vite+React+TS servida por la API)
 ```
 
 **Nota (2026-12-04):** el protocolo general habla de React y ahora este proyecto **si tendrá frontend web** (UC-03). La UI migra a Vite + React + TypeScript servida por la API; Avalonia se mantiene en paralelo hasta paridad funcional. `MIDDLE.md` es el mapa de influencias equivalente a hooks/servicios/componentes.
@@ -43,15 +43,17 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 - **Arquitectura reforzada:** `App` es el composition root; `MainWindow` depende de `Application` + puertos de `Domain`. Nuevos `UiDependencies` y `UiTextLocalizer` (cambio de cultura en caliente). `RewindDB.Ui.csproj` referencia `Application` explícitamente. `AVLN3001` suprimido con justificación: la ventana no se carga por URI XAML.
 - **Issue #3 — i18n interna:** cerrado en GitHub. `ExecutePlan`/`RollbackRunner` ya usaban `ITextLocalizer` (`5e20187`); se localizaron los literales restantes de `TrialService` y `TrialRegistry` con 3 claves nuevas por idioma. Especificado en `UC-02`. Sin literales de UI en `Application` (sólo queda el prompt de IA en inglés, que no es UI).
 - **Cambio de arquitectura de UI aprobado:** UC-03 (`docs/use-cases/UC-03-gui-react-spa.md`). SPA servida por la API, Avalonia en paralelo hasta paridad, `db-connection-panel` como paquete npm con Storybook. Backend hexagonal intacto.
+- **UC-03 Fase 1 completada:** `src/RewindDB.Web` con cliente tipado desde OpenAPI, Vitest (2 tests), proxy Vite→API, `wwwroot` servido por la API y Puerta 2 de CI con Node. Se corrigió el DI roto de la API (composición por request con el motor de `Connection.ProviderId`) y se añadieron `.Produces<T>()` a los 13 endpoints. Smoke HTTP completo: SPA, health, planes, apply dry-run, 404 API y fallback SPA.
+- **UC-03 Fase 2 completada:** `packages/db-connection-panel` publicable (`npm pack`, 10 kB), 8 tests, JS + `.d.ts` + CSS y Storybook con 7 historias. Componente controlado, esquemático, sin fetch ni secretos, con etiquetas traducibles y estilos temables; la SPA lo consume por `file:` con `resolve.dedupe` (corregido el error de doble React). Principio operativo del usuario: **cada parte de la solución debe ser reutilizable en otros proyectos**.
 - **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`, `docs/use-cases/UC-02-i18n-mensajes-internos.md`, `docs/use-cases/UC-03-gui-react-spa.md`.
 
 ## Contexto activo / decisiones
 
 1. ~~WIP Issue #7~~ **resuelto**: continuar y cerrar (autorizado por el usuario).
-2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal, sin React ni cambios estructurales.
+2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal en el backend, sin cambios estructurales. La UI migra a React por decisión explícita (UC-03); Avalonia convive hasta la Fase 6.
 3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
 4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog. Sugerencia: Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
-5. **Dirección vigente:** ejecutar UC-03 por fases; Fase 1 = cimientos del proyecto web y CI con Node. No escribir código de producción de la GUI sin el UC aprobado (ya aprobado). Crear rama `feat/gui-react-spa` al iniciar la Fase 1.
+5. **Dirección vigente:** ejecutar UC-03 por fases en la rama `feat/gui-react-spa`; Fases 1 y 2 listas, siguiente Fase 3 = endpoints lectores y TTL de trials. No fusionar en `main` hasta que haya paridad o se decida explícitamente. Toda nueva pieza se diseña para reutilización (paquetes con contrato público, documentación y tests propios).
 
 ## Reglas operativas del protocolo (resumen)
 
