@@ -38,7 +38,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 ## En Progreso
 
-- Fusión de `feat/gui-real` en `main` y push (pendiente de autorización); verificación manual de la GUI en escritorio.
+- Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
 

@@ -4,7 +4,7 @@
 
 - **Repositorio:** https://github.com/DamianGuidone/RewindDB
 - **Ruta local:** `E:\Damian\Proyectos\ApplyDB\ApplyDBv1.0.0_Nuevo\v1`
-- **Rama activa:** `feat/gui-real` (Issue #7). `main` tiene los documentos vivos en `6d32823` (sin pushear); `origin/main` quedó en `c9d2860`.
+- **Rama:** `main`, integrada y pusheada; `feat/gui-real` se eliminó tras el merge fast-forward del Issue #7.
 - **Stack:** .NET 10 (`RewindDB.slnx`, 7 proyectos), Avalonia 12.2.1, Python 3.14 (scripts), GitHub CLI 2.106.0 autenticado.
 
 ## Arquitectura vigente
@@ -48,7 +48,7 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 1. ~~WIP Issue #7~~ **resuelto**: continuar y cerrar (autorizado por el usuario).
 2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal, sin React ni cambios estructurales.
 3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
-4. **Pendiente:** fusión de `feat/gui-real` en `main`, push y verificación manual de la GUI en escritorio (sin pantalla en este entorno).
+4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog (sugerencia: Issue #3, localización de mensajes internos).
 
 ## Reglas operativas del protocolo (resumen)
 

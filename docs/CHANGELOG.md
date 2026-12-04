@@ -10,6 +10,7 @@ Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o c
 - `fix(ui)`: `Path` ambiguo, `ScriptFile[]` → `List<ScriptFile>`, `ExecutionPlan` pasado a `ExecutePlan` con `DryRun: false` (antes `Apply` omitía los scripts), `Watermark` → `PlaceholderText`, resumen duplicado y trial abierto al cerrar.
 - `i18n`: claves `UiFolder`, `UiError`, `UiTrialNone`, `UiTrialOpen`; paridad de 72 claves verificada con `.opencode/tools/check_resx_parity.py` (copiado a `E:\Damian\Proyectos\Agente`).
 - Verificación: `dotnet build RewindDB.slnx` → 0 errores / 0 advertencias; `dotnet test` → 40/40. Sin verificación manual en escritorio (entorno sin pantalla).
+- Integración: merge fast-forward de `feat/gui-real` en `main` y push a `origin/main`; rama eliminada. Issue #7 cerrado en GitHub.
 
 ## 2026-12-04 — Adopción del protocolo de trabajo y documentación viva
 
