@@ -8,7 +8,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 ## Etapa 0 — Evaluación arquitectónica
 
-- [x] Evaluar si la arquitectura por defecto aplica → **no aplica React**; arquitectura vigente (Clean + Hexagonal) es adecuada; sin cambio propuesto. Registrado en `AGENT.md`.
+- [x] Evaluar si la arquitectura por defecto aplica → se evaluó **no aplicar React**; arquitectura vigente (Clean + Hexagonal) es adecuada y se mantiene. El 2026-12-04 el usuario pidió reabrir la decisión de UI y aprobó React para la GUI (UC-03); el backend no cambia. Registrado en `AGENT.md`.
 
 ## Etapa 1 — Verificación y herramientas
 
@@ -30,7 +30,7 @@ Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a 
 
 Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connection-panel` como paquete npm con Storybook. Orden:
 
-1. [ ] Fase 1 — Cimientos: `src/RewindDB.Web` (Vite + React + TS), cliente tipado desde OpenAPI, Vitest + Testing Library, proxy de desarrollo, servir `wwwroot`, CI con Node.
+1. [x] **Fase 1 — Cimientos completada:** `src/RewindDB.Web` (Vite 7/React 19/TS 5.9), cliente tipado desde OpenAPI, Vitest + Testing Library (2 tests), proxy Vite→API, `wwwroot` servido por la API y CI con Node (Puerta 2). Se corrigió además el DI roto de la API: los casos de uso con `IDbProvider` se componen por request y el motor se elige desde `Connection.ProviderId`; los endpoints declaran `.Produces<T>()` para generar esquemas de respuesta.
 2. [ ] Fase 2 — Paquete `db-connection-panel`: props tipadas, Storybook, README con tabla de props, tests Vitest.
 3. [ ] Fase 3 — Endpoints lectores y TTL de trials: contenido de script, orígenes, perfiles/proyectos, rutas permitidas.
 4. [ ] Fase 4 — Paridad de pantallas: origen, plan, conexión, editor Monaco (diff/minimap), preview, apply, rollback, sugerencia IA, trial y resultados.
@@ -49,6 +49,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
+- **UC-03** en la rama `feat/gui-react-spa`: Fase 1 completada; siguiente = Fase 2 (`db-connection-panel` con Storybook). Avalonia y React conviven.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -64,4 +65,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **UC-03 Fase 1** (rama `feat/gui-react-spa`). El backlog de GitHub queda en segundo plano; si se quiere avanzar en paralelo, la sugerencia es Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.
+Prioridad vigente: **UC-03 Fase 2** (paquete `db-connection-panel` con Storybook y Vitest), en la rama `feat/gui-react-spa`. El backlog de GitHub queda en segundo plano; si se quiere avanzar en paralelo, la sugerencia es Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.

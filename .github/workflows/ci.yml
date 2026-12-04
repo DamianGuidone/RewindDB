@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -15,6 +14,19 @@ jobs:
       - name: Puerta 1 - Auditoria de secretos
         run: bash scripts/audit-secrets.sh
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/RewindDB.Web/package-lock.json
+
+      - name: Puerta 2 - Web: tests y build de la SPA
+        working-directory: src/RewindDB.Web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -22,11 +34,11 @@ jobs:
       - name: Restore
         run: dotnet restore RewindDB.slnx
 
-      - name: Puerta 2 - Build sin advertencias
+      - name: Puerta 3 - Build sin advertencias
         run: dotnet build RewindDB.slnx --no-restore -c Release -warnaserror
 
-      - name: Puerta 3 - Tests funcionales
+      - name: Puerta 4 - Tests funcionales
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category!=Performance" --verbosity normal
 
-      - name: Puerta 4 - Presupuestos de rendimiento
+      - name: Puerta 5 - Presupuestos de rendimiento
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category=Performance" --verbosity normal

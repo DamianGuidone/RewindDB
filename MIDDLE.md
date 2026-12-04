@@ -80,7 +80,21 @@ El usuario aprobó migrar la presentación a **Vite + React + TypeScript**, serv
 (`wwwroot`), manteniendo Avalonia hasta paridad. No hay impedimento de rendimiento: la app es
 I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estructurales**.
 
-**Contratos previstos (aún no implementados):**
+### Fase 1 — implementada (rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Web/` (nuevo: `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `README.md`, `openapi/v1.json`, `src/api/{schema.d.ts,client.ts}`, `src/App.tsx`, `src/main.tsx`, `src/styles.css`, `src/test/setup.ts`, `src/App.test.tsx`), `src/RewindDB.Api/Program.cs`, `Endpoints/ApiEndpoints.cs`, `Dtos.cs`, `RewindDB.Api.csproj`, `.github/workflows/ci.yml`, `.gitignore`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `src/api/schema.d.ts` | Tipos TS generados por `openapi-typescript` desde `openapi/v1.json` (captura del contrato real) | `src/api/client.ts` |
+| `src/api/client.ts` | Cliente `fetch` tipado para los 13 endpoints; `ApiError` con `ProblemDetails.detail` | `App` y futuras pantallas |
+| `HealthDto`, `TrialStatusDto` | DTOs nuevos para respuestas antes anónimas | `/api/health`, `/api/trials/{id}/commit|rollback` |
+| `.Produces<T>()` en los 13 endpoints | El OpenAPI 3.1 incluye esquemas de respuesta (antes sólo bodies) | Generación del cliente, Swagger UI |
+| Composición por request | `ExecutePlan`, `ExecuteRollback`, `PreviewImpact`, `UndoApplied` y `RollbackRunner` se construyen en el endpoint con `resolver.Get(Connection.ProviderId)` | API; corrige DI roto y selección incorrecta de motor |
+| `CopyWebDistToWwwroot` | Target MSBuild copia `RewindDB.Web/dist/**` a `RewindDB.Api/wwwroot/` si existe | `UseStaticFiles` + `MapFallbackToFile("index.html")` |
+| `/api/{**path}` → 404 | Evita que rutas API desconocidas caigan en la SPA | Host API |
+
+**Contratos previstos para fases posteriores:**
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
@@ -90,10 +104,9 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 | `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
 | i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
 
-**Impacto esperado:** el paquete npm se aísla en `packages/db-connection-panel` con Storybook y
-Vitest; la API sirve la SPA en producción y usa proxy Vite en desarrollo; `ConnectionDto` sigue
-sin password (los secretos permanecen en el entorno del servidor). Se actualizará esta sección
-con los contratos reales a medida que avancen las fases.
+**Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
+
+**Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
 
 ## Convención de actualización
 

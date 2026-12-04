@@ -2,6 +2,15 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-04 — UC-03 Fase 1: cimientos de la GUI web (`feat/gui-react-spa`)
+
+- `feat(web)`: `src/RewindDB.Web` con Vite 7, React 19, TypeScript 5.9, Vitest + Testing Library; `App` consume `/api/health`, `/api/engines` y `/api/sources` con estados de carga y error. Cliente tipado en `src/api/client.ts` generado desde `openapi/v1.json` con `openapi-typescript`.
+- `fix(api)`: la API no arrancaba en Development por DI inválido (`IDbProvider` sin registrar). Los casos de uso con proveedor se componen ahora **por request** en cada endpoint, usando `resolver.Get(Connection.ProviderId)`; esto corrige además la selección del motor (antes el singleton no seguía al request).
+- `feat(api)`: `.Produces<T>()` en los 13 endpoints y DTOs `HealthDto`/`TrialStatusDto`, para que el OpenAPI 3.1 incluya esquemas de respuesta y el cliente TS se genere con tipos reales.
+- `feat(web/api)`: target MSBuild `CopyWebDistToWwwroot`, `UseStaticFiles`, `MapFallbackToFile("index.html")` y 404 explícito para `/api/*` desconocido; proxy Vite→API en desarrollo. CI con Node 24 (Puerta 2) y `.gitignore` para `node_modules`, `coverage` y `wwwroot`.
+- `test`: 2 tests de la SPA y smoke HTTP completo (SPA, health, planes, apply dry-run, 404 API, fallback SPA). Verificación: `npm test` 2/2, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 45/45.
+- Rama `feat/gui-react-spa` activa: Avalonia sigue vigente hasta la Fase 6. Limitación documentada: `ApiProgressReporter` es singleton y mezclaría mensajes con requests concurrentes (uso local monousuario).
+
 ## 2026-12-04 — Decisión de arquitectura: GUI web React/TypeScript (UC-03)
 
 - El usuario revisó la GUI de Avalonia y aprobó migrarla a **Vite + React + TypeScript**, SPA servida por la API, con Avalonia conviviendo hasta paridad. Fundamento: componentes reutilizables y editor Monaco/CodeMirror; **sin fundamentos de rendimiento en contra** (carga I/O-bound).
