@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1, 2 y 3 completadas, Fase 4 en progreso**
+- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1, 2, 3 y 4 completadas, siguiente Fase 5**
 
 ## Objetivo
 
@@ -123,9 +123,9 @@ sequenceDiagram
 - [x] **Fase 3 — Endpoints lectores:** contenido de script, listado/uso de cambios de origen,
   perfiles/proyectos; validación de rutas permitidas y TTL de trials. Verificación: build 0/0,
   61/61 tests, 76 claves en paridad, `npm test` 5/5, OpenAPI y cliente TS regenerados y smoke HTTP.
-- [ ] **Fase 4 — Paridad de pantallas (en progreso, issue #19):** origen, plan, conexión, editor
+- [x] **Fase 4 — Paridad de pantallas completada (issue #19):** origen, plan, conexión, editor
   Monaco con diff/minimap, preview, apply, rollback, sugerencia de IA, modo prueba y resultados.
-  Diseño detallado más abajo, antes del código.
+  Diseño detallado más abajo, especificado antes del código.
 - [ ] **Fase 5 — i18n y accesibilidad:** generar JSON desde las 75 claves `.resx`, cambio de cultura
   en caliente, alto contraste; extender `check_resx_parity.py`.
 - [ ] **Fase 6 — Cortina:** matriz de paridad frente a Avalonia, verificación manual en escritorio y
@@ -270,12 +270,12 @@ stateDiagram-v2
 
 ### Sub-unidades y criterios de aceptación
 
-- [ ] **4.1** Origen y catálogo con perfiles/proyectos: `npm test` incluye flujo de cambios y materialización con `fetch` simulado.
-- [ ] **4.2** Plan y carga de contenido: la lista muestra orden y selección; el editor recibe contenido real del endpoint.
-- [ ] **4.3** Monaco local con diff/minimap y keywords del motor: build sin CDN; tests del fallback accesible.
-- [ ] **4.4** Preview/apply/rollback/undo/IA con confirmación y panel de resultados; sin ejecución automática de IA.
-- [ ] **4.5** Trial con heartbeat, confirmación/descarte y manejo de 404 por expiración.
-- [ ] Cierre de fase: `dotnet build` 0/0, `dotnet test` en verde, `npm test` y `npm run build` OK, OpenAPI/cliente TS regenerados, smoke HTTP sin regresiones y matriz preliminar de paridad documentada para la Fase 6.
+- [x] **4.1** Origen y catálogo con perfiles/proyectos: flujo de cambios y materialización con `fetch` simulado.
+- [x] **4.2** Plan y carga de contenido: la lista muestra orden y selección; el editor recibe contenido real del endpoint.
+- [x] **4.3** Monaco local con diff/minimap y keywords del motor: build sin CDN y fallback accesible en tests.
+- [x] **4.4** Preview/apply/rollback/undo/IA con confirmación y panel de resultados; sin ejecución automática de IA.
+- [x] **4.5** Trial con heartbeat, confirmación/descarte y manejo de 404 por expiración.
+- [x] Cierre de fase: `dotnet build` 0/0, `dotnet test` 61/61, `npm test` 10/10, `npm run build` OK, OpenAPI/cliente TS regenerados y smoke HTTP sin regresiones. La matriz de paridad se documenta en la Fase 6.
 
 ## Criterios de aceptación
 

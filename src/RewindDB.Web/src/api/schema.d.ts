@@ -360,6 +360,7 @@ export interface components {
             supportsSavepoints: boolean;
             statementTerminator: string;
             notes: string;
+            keywords: string[];
         };
         ExecutionOptionsDto: {
             /** @default true */

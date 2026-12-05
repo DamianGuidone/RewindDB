@@ -1,3 +1,4 @@
+import type { ConnectionValue } from '@rewinddb/db-connection-panel';
 import type { components, operations } from './schema';
 
 /** Tipos derivados del OpenAPI 3.1 generado desde la API (ver openapi/v1.json). */
@@ -20,6 +21,8 @@ export type Health = ResponseOf<operations['Health']>;
 export type Engine = components['schemas']['EngineDto'];
 export type Source = components['schemas']['SourceDto'];
 export type Plan = components['schemas']['PlanDto'];
+export type Script = components['schemas']['ScriptDto'];
+export type ExecutionOptions = components['schemas']['ExecutionOptionsDto'];
 export type PlanInput = Optional<components['schemas']['PlanRequest'], 'rollbackFolder' | 'dryRun'>;
 export type ApplyInput = Optional<
   WithConnection<components['schemas']['ApplyRequest']>,
@@ -122,3 +125,30 @@ export const api = {
   profiles: () => request<Profile[]>('/api/profiles'),
   projects: () => request<Project[]>('/api/projects'),
 };
+
+/** Convierte el valor del panel reutilizable al DTO de la API (sin password). */
+export function connectionFromValue(value: ConnectionValue): ConnectionInput {
+  return {
+    providerId: value.providerId,
+    server: value.server,
+    database: value.database,
+    userName: value.userName || null,
+    loginTimeoutSeconds: Number(value.loginTimeoutSeconds ?? 5),
+    queryTimeoutSeconds: Number(value.queryTimeoutSeconds ?? 600),
+  };
+}
+
+export function connectionFromProfile(profile: Profile): ConnectionValue {
+  return {
+    providerId: profile.providerId,
+    server: profile.server,
+    database: profile.database,
+    userName: profile.userName ?? '',
+    loginTimeoutSeconds: Number(profile.loginTimeoutSeconds),
+    queryTimeoutSeconds: Number(profile.queryTimeoutSeconds),
+  };
+}
+
+export function isApiErrorStatus(cause: unknown, status: number): boolean {
+  return cause instanceof ApiError && cause.status === status;
+}

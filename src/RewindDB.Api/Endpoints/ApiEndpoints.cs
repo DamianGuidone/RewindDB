@@ -456,7 +456,8 @@ public static class ApiEndpoints
         provider.Capabilities.SupportsTransactionalDdl,
         provider.Capabilities.SupportsSavepoints,
         provider.Capabilities.StatementTerminator,
-        provider.Capabilities.Notes);
+        provider.Capabilities.Notes,
+        provider.Keywords);
 
     private static ConnectionProfile ToProfile(ConnectionDto dto) => new(
         dto.ProviderId, dto.ProviderId, dto.Server)

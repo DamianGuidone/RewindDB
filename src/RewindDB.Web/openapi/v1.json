@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:5036/"
+      "url": "http://localhost:5036/"
     }
   ],
   "paths": {
@@ -657,7 +657,8 @@
           "supportsTransactionalDdl",
           "supportsSavepoints",
           "statementTerminator",
-          "notes"
+          "notes",
+          "keywords"
         ],
         "type": "object",
         "properties": {
@@ -678,6 +679,12 @@
           },
           "notes": {
             "type": "string"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

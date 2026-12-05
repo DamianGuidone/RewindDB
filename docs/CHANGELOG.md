@@ -2,6 +2,17 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-05 — UC-03 Fase 4: paridad de pantallas en la SPA
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#19](https://github.com/DamianGuidone/RewindDB/issues/19) + rama `feat/gui-react-spa`. El diseño detallado se commiteó antes que el código (`4d0812b`).
+- `feat(web)`: flujo completo en 6 pasos (origen, plan, conexión, editor, ejecución, prueba) con `App` como composition root, estado en `useReducer` (`src/state/appState.ts`) y operaciones asíncronas en `useAsync`. Componentes controlados y reutilizables en `src/components/`: `SourcePanel`, `PlanPanel`, `ConnectionFields`, `SqlEditor`, `PreviewPanel`, `ExecutionPanel`, `AiPanel`, `TrialPanel` y `ResultsPanel`.
+- `feat(editor)`: Monaco servido desde el bundle (`monaco-editor@0.53.0` + `@monaco-editor/react`, `loader.config` y worker de Vite), sin CDN; diff contra el rollback, minimapa y resaltado SQL con `EngineDto.keywords`. Versión fijada por `dompurify` (aviso alto en versiones posteriores); `npm audit` → 0 vulnerabilidades. Chunk diferido y fallback accesible en tests.
+- `feat(api)`: `EngineDto.Keywords` (aditivo) desde `IDbProvider.Keywords`; OpenAPI 3.1 y `schema.d.ts` regenerados, cliente TS ampliado con `Script`, `ExecutionOptions` y adaptadores de conexión sin password.
+- `feat(execution)`: preview, apply/rollback/undo con confirmación en dos pasos y opciones `ExecutionOptionsDto`; sugerencia IA como texto revisable que nunca se aplica automáticamente; trial con heartbeat de 60 s sólo con pestaña visible, confirmación/descarte y cierre ante 404 por TTL.
+- `test`: 5 tests nuevos de la SPA (10/10): flujo origen→plan→editor→apply, IA sin llamar a `/api/apply`, expiración 404, heartbeat visible/oculto y errores con reintento. Mock HTTP centralizado en `src/test/mockApi.ts`.
+- Verificación: `dotnet build` 0/0, `dotnet test` 61/61, `npm test` 10/10, `npm run build` OK, `npm audit` limpio y smoke HTTP (`/` con bundle nuevo 200, `/api/health` ok con 9 motores y keywords, `/api/no-existe` 404, fallback SPA 200). Sin credenciales en el navegador.
+- Rama `feat/gui-react-spa` sin merge a `main`; Avalonia sigue vigente. Siguiente hito: Fase 5 (i18n y accesibilidad).
+
 ## 2026-12-04 — UC-03 Fase 3: endpoints lectores, rutas permitidas y TTL de trials
 
 - **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#18](https://github.com/DamianGuidone/RewindDB/issues/18) + rama `feat/gui-react-spa`. La especificación detallada se commiteó antes que el código (`84312dd`).

@@ -6,7 +6,8 @@ public sealed record EngineDto(
     bool SupportsTransactionalDdl,
     bool SupportsSavepoints,
     string StatementTerminator,
-    string Notes);
+    string Notes,
+    IReadOnlyList<string> Keywords);
 
 public sealed record SourceDto(string Id, string DisplayName);
 

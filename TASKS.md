@@ -1,6 +1,6 @@
 # TASKS.md — Plan de trabajo RewindDB v1
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-05
 
 Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a "En Progreso" cuando tiene caso de uso en `docs/use-cases/` y rama asignada (si se aisló).
 
@@ -33,7 +33,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 1. [x] **Fase 1 — Cimientos completada:** `src/RewindDB.Web` (Vite 7/React 19/TS 5.9), cliente tipado desde OpenAPI, Vitest + Testing Library (2 tests), proxy Vite→API, `wwwroot` servido por la API y CI con Node (Puerta 2). Se corrigió además el DI roto de la API: los casos de uso con `IDbProvider` se componen por request y el motor se elige desde `Connection.ProviderId`; los endpoints declaran `.Produces<T>()` para generar esquemas de respuesta.
 2. [x] **Fase 2 — Paquete `db-connection-panel` completado:** `packages/db-connection-panel` publicable con `npm pack` (10 kB), 8 tests Vitest, build JS + `.d.ts` + CSS, Storybook con 7 historias (incluye `OtroProyecto` para demostrar reuso) y README con tabla de props. Contratos: `EngineOption`, `ConnectionValue` (estructurales), esquema `ConnectionField`, `validateConnection` puro, etiquetas traducibles y estilos temables. La SPA lo consume por `file:` con `resolve.dedupe`.
 3. [x] **Fase 3 — Endpoints lectores y TTL de trials completada:** `GET /api/scripts/content` (sólo `.sql`, `AllowedPathPolicy`), `POST /api/sources/changes` y `/materialize` (`SourceProviderFactory` compartida con la CLI), `GET /api/profiles` y `/api/projects`, heartbeat de trials, `Trial.LastActivityAt`, `ExpireIdleAsync` y `TrialExpiryWorker`. Issue [#18](https://github.com/DamianGuidone/RewindDB/issues/18). Build 0/0, 61/61 tests (16 nuevos), paridad 76 claves, OpenAPI y cliente TS regenerados, smoke HTTP (200/400/404 y expiración forzada).
-4. [ ] Fase 4 — Paridad de pantallas: origen, plan, conexión, editor Monaco (diff/minimap), preview, apply, rollback, sugerencia IA, trial y resultados.
+4. [x] **Fase 4 — Paridad de pantallas completada (Issue #19):** origen (cambios + materialización), plan con carga de contenido, perfiles/proyectos en la conexión, editor Monaco local con diff/minimap y keywords del motor, preview, apply/rollback/undo con confirmación explícita, sugerencia IA sin aplicación automática, trial con heartbeat y expiración, y panel de resultados. `EngineDto.keywords` añadido de forma aditiva; OpenAPI y cliente TS regenerados. `npm test` 10/10, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 61/61, smoke HTTP sin regresiones.
 5. [ ] Fase 5 — i18n y accesibilidad: JSON generado desde los `.resx`, cultura en caliente, alto contraste.
 6. [ ] Fase 6 — Cortina: matriz de paridad y decisión explícita sobre retirar o conservar `RewindDB.Ui`.
 
@@ -49,7 +49,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-03** en la rama `feat/gui-react-spa`: Fases 1, 2 y 3 completadas; siguiente = Fase 4 (paridad de pantallas). Avalonia y React conviven.
+- **UC-03** en la rama `feat/gui-react-spa`: Fases 1, 2, 3 y 4 completadas; siguiente = Fase 5 (i18n y accesibilidad). Avalonia y React conviven.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -65,4 +65,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **UC-03 Fase 4** (paridad de pantallas: origen, plan, conexión, editor Monaco con diff/minimap, preview, apply, rollback, sugerencia IA, trial y resultados), en la rama `feat/gui-react-spa`. El backlog de GitHub queda en segundo plano; si se quiere avanzar en paralelo, la sugerencia es Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.
+Prioridad vigente: **UC-03 Fase 5** (i18n y accesibilidad: JSON generado desde las 76 claves `.resx`, cultura en caliente y alto contraste; extender `check_resx_parity.py`), en la rama `feat/gui-react-spa`. Requiere detalle en el caso de uso antes de escribir código. El backlog de GitHub queda en segundo plano; si se quiere avanzar en paralelo, la sugerencia es Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

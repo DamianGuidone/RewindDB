@@ -130,3 +130,142 @@ button:hover {
   margin-top: 2rem;
   font-size: 0.8rem;
 }
+
+/* UC-03 Fase 4: flujo de pantallas */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.steps button[aria-current='step'] {
+  border-color: #6aa9ff;
+  background: #223453;
+}
+
+.workspace {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.stack > label,
+.grid > label,
+.check {
+  display: grid;
+  gap: 0.35rem;
+  color: #c3c8d4;
+  font-size: 0.875rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #3c4152;
+  border-radius: 8px;
+  color: inherit;
+  background: #121317;
+  font: inherit;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: auto;
+}
+
+.options {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+button.primary {
+  border-color: #6aa9ff;
+  background: #223453;
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  color: #8fd3ff;
+  background: none;
+}
+
+button.link[aria-current='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.confirm {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #a38536;
+  border-radius: 10px;
+  background: #2f291b;
+}
+
+.error-text {
+  margin: 0.75rem 0 0;
+  color: #ff9aa6;
+}
+
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+.data th,
+.data td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #2b2e38;
+  text-align: left;
+  vertical-align: top;
+}
+
+.messages {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  color: #d7dbe6;
+  line-height: 1.6;
+}
+
+.sql-fallback {
+  min-height: 12rem;
+  margin-top: 0.75rem;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+.results {
+  border-color: #3c4152;
+}
+
+fieldset.stack {
+  border: 1px solid #2b2e38;
+  border-radius: 10px;
+}
+
+fieldset.stack legend {
+  padding: 0 0.4rem;
+  color: #9aa1b1;
+}

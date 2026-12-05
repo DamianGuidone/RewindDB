@@ -1,6 +1,6 @@
 # MIDDLE.md — Mapa de influencias cruzadas
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-05
 
 Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afectado al cambiarlo. Equivale al mapa de DTOs / commands / events / endpoints / hooks y componentes de UI en un proyecto React.
 
@@ -135,11 +135,35 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 **Verificación:** `dotnet build` 0/0; `dotnet test` **61/61** (45 previos + 16 nuevos); paridad **76 claves**; `npm test` 5/5 y `npm run build` OK; OpenAPI 3.1 y `schema.d.ts` regenerados. Smoke HTTP: contenido dentro/fuera de raíz 200/400, `/api/sources/changes` con git local y sin red → 200, perfiles/proyectos 200, heartbeat 200 y 404 tras expiración forzada (`TrialSweepSeconds=1`, `TrialIdleMinutes=0`, worker registró el rollback).
 
+### Fase 4 — implementada (Issue #19, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Api/Dtos.cs` (`EngineDto.Keywords`), `Endpoints/ApiEndpoints.cs` (`ToDto`), `src/RewindDB.Web/{openapi/v1.json,src/api/schema.d.ts,src/api/client.ts,src/App.tsx,src/App.test.tsx,src/styles.css,package.json,package-lock.json,vite.config.ts,README.md}` y nuevos `src/{state/appState.ts,hooks/useAsync.ts,test/mockApi.ts}` y `src/components/{SourcePanel,PlanPanel,SqlEditor,MonacoView,monacoSetup,PreviewPanel,ExecutionPanel,AiPanel,TrialPanel,ResultsPanel,ConnectionFields}.tsx` (+ `TrialPanel.test.tsx`).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `EngineDto.Keywords: IReadOnlyList<string>` | Aditivo; viene de `IDbProvider.Keywords` (mismo origen que Avalonia) | `SqlEditor` (resaltado SQL), OpenAPI/`schema.d.ts` |
+| `AppState` / `appReducer` / `steps` | Estado único: paso, carpetas, plan, script activo y contenidos; 6 acciones | `App` (`useReducer`); sin lógica de dominio en el cliente |
+| `useAsync<T, A>` | `{ data, loading, error, run, setData }`; descarta respuestas tardías con un contador de generación | Todas las pantallas; `errorMessage` deriva `ApiError.message` |
+| `connectionFromValue` / `connectionFromProfile` / `isApiErrorStatus` | Adaptadores del valor del panel reutilizable al `ConnectionDto` (sin password) | `App`, `TrialPanel`, detección de 404 |
+| `SourcePanelProps` | `sources`, `onFolder(folder)`; construye `SourceOptions` con campos no vacíos | `api.sourceChanges` / `api.materializeSource` |
+| `PlanPanelProps` | `scriptsFolder`, `rollbackFolder`, `plan`, `selectedPath`, `onFolders`, `onPlan`, `onSelect` | `api.plans`; lista con `order` y `selected` |
+| `SqlEditorProps` | `value`, `original?`, `keywords?`, `onChange?`, `label?`; diff y minimapa en Monaco, `textarea` accesible en `VITEST` | Paso Editor; carga diferida (`MonacoView`) |
+| `PreviewPanelProps` / `ExecutionContext` | `connection`, `scriptsFolder`, `rollbackFolder` | `/api/preview`, `/api/apply`, `/api/rollback`, `/api/undo` |
+| `ExecutionPanel` (interno) | Confirmación en dos pasos; opciones `ExecutionOptionsDto` | Ninguna escritura sin confirmación explícita |
+| `AiPanelProps` | `scriptPath`, `providerId`, `onInsert?`; sugerencia en `textarea` de sólo lectura | `/api/rollback-suggest`; nunca llama a `apply`/`trial` |
+| `TrialPanelProps` | `connection`, `script`, `providerId`, `heartbeatMs?` (60 s en producción) | `/api/trials*`; heartbeat si la pestaña está visible; 404 cierra y avisa `Trial_Expired` |
+| `ConnectionFieldsProps` | `engines`, `profiles`, `projects`, `value`, `onChange`, `onProject?` | Envuelve `@rewinddb/db-connection-panel`; sin password |
+
+**Decisiones técnicas:** Monaco se sirve desde el bundle (`loader.config({ monaco })` + worker de Vite), **sin CDN**, para funcionar sin red; versión fijada en `monaco-editor@0.53.0` porque las superiores arrastraban `dompurify` con aviso alto (`npm audit` → 0 vulnerabilidades). El chunk de Monaco es diferido (2,5 MB sin comprimir, carga al abrir el Editor). El paquete de conexión sigue siendo reutilizable y ajeno a RewindDB.
+
+**Componentes UI afectados:** `SourcePanel`, `PlanPanel`, `ConnectionFields`, `SqlEditor`/`MonacoView`, `PreviewPanel`, `ExecutionPanel`, `AiPanel`, `TrialPanel`, `ResultsPanel`; navegación por 6 pasos en `App`.
+
+**Verificación:** `dotnet build` 0 errores / 0 advertencias; `dotnet test` **61/61**; `npm test` **10/10** (flujo completo, IA sin apply, expiración 404, heartbeat visible/oculto); `npm run build` OK; OpenAPI y `schema.d.ts` regenerados; `npm audit` limpio. Smoke HTTP: `/` nueva SPA 200, `/api/health` ok con 9 motores y 16 keywords, `/api/engines` con keywords, `/api/no-existe` 404, fallback SPA 200. Sin credenciales en el navegador. Avalonia sigue vigente hasta la Fase 6.
+
 **Contratos previstos para fases posteriores:**
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
-| Editor Monaco/CodeMirror | Diff, resaltado por `IDbProvider.Keywords`, minimapa | SPA (Fase 4) |
 | i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (76 claves) en CI | SPA (Fase 5) |
 
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
