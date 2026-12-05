@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: por crear en GitHub · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1 y 2 completadas**
+- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1 y 2 completadas, Fase 3 en progreso**
 
 ## Objetivo
 
@@ -128,6 +128,86 @@ sequenceDiagram
   en caliente, alto contraste; extender `check_resx_parity.py`.
 - [ ] **Fase 6 — Cortina:** matriz de paridad frente a Avalonia, verificación manual en escritorio y
   decisión explícita de retirar o conservar el proyecto `RewindDB.Ui`.
+
+## Fase 3 — Diseño detallado (especificado antes del código)
+
+### Endpoints lectores nuevos
+
+| Método y ruta | Request | Response 200 | Errores |
+| --- | --- | --- | --- |
+| `GET /api/scripts/content?path=…` | query `path` (ruta local) | `ScriptContentDto { path, content }` | 400 si la ruta está fuera de las raíces permitidas o no es `.sql`; 404 si no existe |
+| `POST /api/sources/changes` | `SourceChangesRequest { sourceId, options? }` | `SourceChangesDto { sourceId, sets[] }` (id, nombre, origen y cambios con `path`, `kind`, `origin` y contenido) | 400 si el origen es desconocido o falla el proveedor |
+| `POST /api/sources/materialize` | `MaterializeSourceRequest { sourceId, changeId, outputFolder, options? }` | `MaterializedScriptsDto { count, scripts[] }` con `origin` por script | 400 si la carpeta está fuera de las raíces; 404 si no existe el `changeId` |
+| `GET /api/profiles` | — | `ProfileDto[]` (sin secretos; perfiles nunca guardan password) | — |
+| `GET /api/projects` | — | `ProjectDto[]` (nombre, perfil, BD, carpetas, habilitado) | — |
+| `POST /api/trials/{id}/heartbeat` | — | `TrialStatusDto { id, status: "active" }` | 404 si el trial ya expiró o no existe |
+
+`SourceOptionsDto` replica los parámetros ya usados por la CLI (`owner`, `repository`, `baseRef`, `project`,
+`host`, `path`, `organization`) y **nunca incluye tokens**: ésos siguen viniendo del entorno del servidor.
+`Infrastructure/Sources/SourceProviderFactory` construye el proveedor por id a partir de esas opciones;
+es reutilizable por CLI, API y futuros adaptadores sin depender de DTOs HTTP.
+
+### Política de rutas permitidas
+
+`Infrastructure/Security/AllowedPathPolicy` resuelve cada ruta a `Path.GetFullPath`, recorta separadores
+finales y la compara por prefijo de directorio contra una lista de raíces (comparación insensible a
+mayúsculas en Windows). Configuración: `RewindDB:AllowedRoots` (array). Si no se configura, se usan el
+directorio de trabajo y el temporal del sistema, con aviso en logs. La lectura de contenido sólo acepta
+archivos `.sql`; la materialización de orígenes exige que `outputFolder` esté permitida. Los endpoints
+existentes (`/api/plans`, `/api/apply`, …) conservan su contrato para no romper CLI/API: la política se
+aplica a las operaciones nuevas de lectura/escritura de archivos de la Fase 3 y se documenta como
+limitación conocida hasta su adopción general.
+
+### Ciclo de vida de trials (TTL)
+
+- `Trial` incorpora `LastActivityAt`; `BeginAsync` y `ExecuteAsync` lo actualizan con `IClock`.
+- `POST /api/trials/{id}/heartbeat` llama a `TrialService.Touch(id)`, que rechaza trials cerrados.
+- `TrialService.ExpireIdleAsync(idleTimeout)` revierte y disposa toda sesión `Open` cuya inactividad
+  supere el umbral, la quita del `TrialRegistry` y reporta un mensaje localizado (`Trial_Expired`).
+- `TrialExpiryWorker` (hosted service, `PeriodicTimer`) barre cada `RewindDB:TrialSweepSeconds`
+  (default 30) con umbral `RewindDB:TrialIdleMinutes` (default 5). Un id expirado desaparece del
+  registro: la siguiente llamada devuelve 404 y la SPA cierra el modo prueba. `beforeunload` no se usa
+  como red de seguridad.
+
+```mermaid
+sequenceDiagram
+    participant SPA as SPA (Fase 4)
+    participant API as RewindDB.Api
+    participant P as AllowedPathPolicy
+    participant PR as Proveedor de origen / IProjectRepository
+    participant S as TrialService + worker
+
+    SPA->>API: GET /api/scripts/content?path=…
+    API->>P: Require(path) + extensión .sql
+    P-->>API: ruta canónica o 400
+    API-->>SPA: contenido para el editor
+
+    SPA->>API: POST /api/sources/changes {sourceId, options}
+    API->>PR: ListAsync / GetAsync
+    API-->>SPA: conjuntos y cambios SQL
+    SPA->>API: POST /api/sources/materialize {outputFolder}
+    API->>P: Require(outputFolder)
+    API-->>SPA: scripts con origin
+
+    SPA->>API: GET /api/profiles, /api/projects
+    API-->>SPA: catálogo sin secretos
+
+    loop cada TrialSweepSeconds
+        S->>S: ExpireIdleAsync(TrialIdleMinutes)
+        S-->>API: trials expirados (rollback + 404 posterior)
+    end
+    SPA->>API: POST /api/trials/{id}/heartbeat
+    API->>S: Touch(id)
+    API-->>SPA: 200 active o 404 si expiró
+```
+
+### Criterios de aceptación de la Fase 3
+
+- [ ] `dotnet build` 0/0 y `dotnet test` ≥ 45/45 (nuevos tests de ruta, fábrica de orígenes y TTL).
+- [ ] Smoke HTTP: contenido de script dentro/fuera de raíz, listado de orígenes, perfiles/proyectos,
+      heartbeat y 404 tras expiración forzada por configuración.
+- [ ] Cliente TS y `schema.d.ts` regenerados desde el OpenAPI actualizado; `npm test`/`npm run build` en verde.
+- [ ] Sin secretos en el body ni en respuestas; `ConnectionDto` sigue sin password.
 
 ## Criterios de aceptación
 
