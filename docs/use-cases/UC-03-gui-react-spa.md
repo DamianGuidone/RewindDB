@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1, 2 y 3 completadas, Fase 4 en progreso**
+- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1, 2 y 3 completadas, Fase 4 en progreso**
 
 ## Objetivo
 
@@ -123,8 +123,9 @@ sequenceDiagram
 - [x] **Fase 3 — Endpoints lectores:** contenido de script, listado/uso de cambios de origen,
   perfiles/proyectos; validación de rutas permitidas y TTL de trials. Verificación: build 0/0,
   61/61 tests, 76 claves en paridad, `npm test` 5/5, OpenAPI y cliente TS regenerados y smoke HTTP.
-- [ ] **Fase 4 — Paridad de pantallas:** origen, plan, conexión, editor Monaco con diff/minimap,
-  preview, apply, rollback, sugerencia de IA, modo prueba y resultados.
+- [ ] **Fase 4 — Paridad de pantallas (en progreso, issue #19):** origen, plan, conexión, editor
+  Monaco con diff/minimap, preview, apply, rollback, sugerencia de IA, modo prueba y resultados.
+  Diseño detallado más abajo, antes del código.
 - [ ] **Fase 5 — i18n y accesibilidad:** generar JSON desde las 75 claves `.resx`, cambio de cultura
   en caliente, alto contraste; extender `check_resx_parity.py`.
 - [ ] **Fase 6 — Cortina:** matriz de paridad frente a Avalonia, verificación manual en escritorio y
@@ -210,6 +211,71 @@ sequenceDiagram
       `TrialIdleMinutes=0`); el worker registró el rollback del trial.
 - [x] Cliente TS y `schema.d.ts` regenerados desde el OpenAPI actualizado; `npm test` **5/5** y `npm run build` en verde.
 - [x] Sin secretos en el body ni en respuestas; `ConnectionDto` sigue sin password. `Trial_Expired` suma la clave 76 por idioma.
+
+## Fase 4 — Diseño detallado (especificado antes del código)
+
+Issue [#19](https://github.com/DamianGuidone/RewindDB/issues/19). Sub-unidades 4.1–4.5; cada una se cierra con tests, documentación viva y commit.
+
+### Decisión del editor: Monaco local
+
+Se adopta **Monaco Editor** servido desde el propio bundle (`monaco-editor` + `@monaco-editor/react` con `loader.config({ monaco })` y workers de Vite), **sin CDN**: la GUI se ejecuta en la máquina del usuario y debe funcionar sin red. Criterio técnico: Monaco ofrece *diff* y minimapa nativos y permite registrar un lenguaje SQL con `monarch` alimentado por las palabras clave del motor; CodeMirror 6 requiere extensiones adicionales para minimapa y su diff es menos directo. No hay contraposición de rendimiento: la aplicación es I/O-bound. El bundle es mayor, pero se carga una sola vez desde la API local.
+
+`EngineDto` se amplía de forma **aditiva** con `Keywords: IReadOnlyList<string>`, tomado de `IDbProvider.Keywords` (ya usado por Avalonia). No cambia ningún DTO existente ni el comportamiento del backend; exige regenerar `openapi/v1.json`, `schema.d.ts` y el cliente TS.
+
+### Estructura de la SPA
+
+| Pieza | Responsabilidad | Contrato / consumo |
+| --- | --- | --- |
+| `src/state/appState.ts` | Estado único de la pantalla (origen, plan, carpeta de scripts, script activo, ejecución, trial) y tipos derivados | `useReducer` en `App`; sin lógica de dominio |
+| `src/hooks/useAsync.ts` | Ejecuta una promesa y expone `data`, `loading`, `error`, `run` con abort | Todas las pantallas; evita duplicar estados de carga |
+| `components/SourcePanel.tsx` | Selecciona origen, captura `SourceOptions`, lista `SourceChangeSet`, materializa en carpeta permitida | Props: `sources`, `onMaterialized(folder, scripts)`; usa `api.sourceChanges` / `api.materializeSource` |
+| `components/PlanPanel.tsx` | Carpeta de scripts/rollback, botón "Calcular plan", lista ordenada con selección | Props: `folder`, `plan`, `onPlan`, `onSelect(script)`; usa `api.plans` |
+| `components/SqlEditor.tsx` | Monaco: editor de script, diff contra rollback, minimapa, resaltado por `keywords` | Props: `value`, `original?`, `keywords`, `readOnly?`, `onChange?`; fallback accesible (`textarea`) en tests/entornos sin DOM real |
+| `components/PreviewPanel.tsx` | Impacto estimado, avisos y tabla de sentencias | Usa `api.preview`; sólo lectura |
+| `components/ExecutionPanel.tsx` | Resultados: mensajes del reporter, ejecutados/errores/tiempo, éxito | Usa `api.apply`, `api.rollback`, `api.undo` |
+| `components/AiPanel.tsx` | Sugerencia de rollback revisable; **nunca la aplica** | Usa `api.suggest`; ofrece copiar al portapapeles/editor |
+| `components/TrialPanel.tsx` | Probar / ejecutar / confirmar / descartar; heartbeat y aviso de expiración | Usa `api.beginTrial`, `executeInTrial`, `commitTrial`, `rollbackTrial`, `trialHeartbeat` |
+| `components/ConnectionFields.tsx` | Carga perfiles guardados (`/api/profiles`) y proyectos (`/api/projects`) en el panel de conexión | Envuelve el paquete `db-connection-panel`, sin password |
+
+`App.tsx` es el composition root: mantiene el estado, decide la pantalla activa y pasa props; no implementa reglas de negocio ni duplica DTOs. Cada componente es controlado y reutilizable; los tipos vienen de `src/api/client.ts` (derivado del OpenAPI).
+
+### Flujo de la pantalla
+
+1. **Origen (4.1):** catálogo de `/api/sources`; el usuario elige origen y opciones (`owner`, `repository`, …), consulta cambios y materializa en una carpeta permitida. Se guarda la carpeta resultante y se habilita el cálculo del plan.
+2. **Plan (4.2):** `POST /api/plans` con esa carpeta; la lista respeta `order` y `selected`; al seleccionar un script se cargan `scriptContent(path)` y, si existe, `scriptContent(rollbackPath)`.
+3. **Editor (4.3):** Monaco muestra el script y el diff contra su rollback, con keywords del motor seleccionado en la conexión. Sin escritura local fuera de las raíces permitidas.
+4. **Ejecución (4.4):** preview (sólo lectura), apply (con `ExecutionOptionsDto`), rollback, undo y sugerencia IA. Los mensajes del `ApiProgressReporter` se muestran en el panel de resultados. Confirmación explícita antes de apply/rollback.
+5. **Prueba (4.5):** `beginTrial` → `executeInTrial` → `commit`/`rollback`. Heartbeat cada 60 s mientras la pestaña esté visible. Un `404` cierra el modo prueba y avisa de la reversión por TTL (`Trial_Expired`); `beforeunload` no se usa como red de seguridad.
+
+```mermaid
+stateDiagram-v2
+    [*] --> SinTrial
+    SinTrial --> Abierta: POST /api/trials
+    Abierta --> Abierta: POST /execute + heartbeat
+    Abierta --> Confirmada: POST /commit
+    Abierta --> Descartada: POST /rollback
+    Abierta --> Expirada: 404 del servidor (TTL)
+    Confirmada --> SinTrial
+    Descartada --> SinTrial
+    Expirada --> SinTrial: aviso a la SPA
+```
+
+### Reglas y seguridad de la Fase 4
+
+- Ningún campo de password viaja al navegador; `ConnectionDto` sigue sin él y los secretos se leen en el servidor.
+- La ruta de las operaciones de archivos se valida en el servidor (`AllowedPathPolicy`); la SPA no puede eludirla.
+- La IA es sugerencia revisable y se muestra como texto; jamás se envía a `/api/apply` ni a `/api/trials/*` sin confirmación humana explícita.
+- `ApiProgressReporter` sigue siendo singleton: limitación conocida para uso local monousuario, documentada en `MIDDLE.md`.
+- Los textos de la SPA siguen en español por ahora; la i18n completa (Fase 5) los generará desde los `.resx`.
+
+### Sub-unidades y criterios de aceptación
+
+- [ ] **4.1** Origen y catálogo con perfiles/proyectos: `npm test` incluye flujo de cambios y materialización con `fetch` simulado.
+- [ ] **4.2** Plan y carga de contenido: la lista muestra orden y selección; el editor recibe contenido real del endpoint.
+- [ ] **4.3** Monaco local con diff/minimap y keywords del motor: build sin CDN; tests del fallback accesible.
+- [ ] **4.4** Preview/apply/rollback/undo/IA con confirmación y panel de resultados; sin ejecución automática de IA.
+- [ ] **4.5** Trial con heartbeat, confirmación/descarte y manejo de 404 por expiración.
+- [ ] Cierre de fase: `dotnet build` 0/0, `dotnet test` en verde, `npm test` y `npm run build` OK, OpenAPI/cliente TS regenerados, smoke HTTP sin regresiones y matriz preliminar de paridad documentada para la Fase 6.
 
 ## Criterios de aceptación
 
