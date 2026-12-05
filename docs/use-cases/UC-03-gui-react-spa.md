@@ -126,8 +126,9 @@ sequenceDiagram
 - [x] **Fase 4 — Paridad de pantallas completada (issue #19):** origen, plan, conexión, editor
   Monaco con diff/minimap, preview, apply, rollback, sugerencia de IA, modo prueba y resultados.
   Diseño detallado más abajo, especificado antes del código.
-- [ ] **Fase 5 — i18n y accesibilidad:** generar JSON desde las 75 claves `.resx`, cambio de cultura
-  en caliente, alto contraste; extender `check_resx_parity.py`.
+- [ ] **Fase 5 — i18n y accesibilidad (en progreso, issue #20):** generar JSON desde los `.resx`,
+  cambio de cultura en caliente, alto contraste; ampliar `check_resx_parity.py`.
+  Diseño detallado más abajo, antes del código.
 - [ ] **Fase 6 — Cortina:** matriz de paridad frente a Avalonia, verificación manual en escritorio y
   decisión explícita de retirar o conservar el proyecto `RewindDB.Ui`.
 
@@ -276,6 +277,76 @@ stateDiagram-v2
 - [x] **4.4** Preview/apply/rollback/undo/IA con confirmación y panel de resultados; sin ejecución automática de IA.
 - [x] **4.5** Trial con heartbeat, confirmación/descarte y manejo de 404 por expiración.
 - [x] Cierre de fase: `dotnet build` 0/0, `dotnet test` 61/61, `npm test` 10/10, `npm run build` OK, OpenAPI/cliente TS regenerados y smoke HTTP sin regresiones. La matriz de paridad se documenta en la Fase 6.
+
+## Fase 5 — Diseño detallado (especificado antes del código)
+
+Issue [#20](https://github.com/DamianGuidone/RewindDB/issues/20). Sub-unidades 5.1–5.3.
+
+### Fuente única de textos
+
+Los `.resx` de `RewindDB.Infrastructure/Localization` (`Messages.resx` es-AR y
+`Messages.en.resx` en) siguen siendo la **única fuente de verdad**. Se reutilizan
+las claves `Ui*` existentes y se añaden claves `Web*` para los literales de la
+SPA que aún no tenían clave. No se duplican textos en el cliente.
+
+### 5.1 Generación de JSON y CI
+
+Se amplía `.opencode/tools/check_resx_parity.py` con `--json-out DIR`: tras
+verificar que ambos `.resx` tienen exactamente las mismas claves, escribe
+`messages.es.json` y `messages.en.json` (objeto plano `clave → texto`) en
+`src/RewindDB.Web/src/i18n/`. Es un script central reutilizable: no contiene
+nombres de RewindDB en su lógica y se copia a `E:\Damian\Proyectos\Agente`.
+La Puerta 2b de CI ejecuta la paridad/generación antes de `npm test` y
+`npm run build`; si falta una clave, el job falla.
+
+### 5.2 Cultura en caliente en la SPA y en la API
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `messages.es.json` / `messages.en.json` | 76+ claves generadas desde los `.resx` | `I18nProvider` |
+| `I18nProvider` / `useI18n()` | `{ culture, setCulture, t(key, params?), highContrast, setHighContrast }`; persistencia en `localStorage`, `document.documentElement.lang` y `data-contrast` | `App` y todos los componentes |
+| `t(key, params)` | Busca en el diccionario activo (fallback: es-AR → clave); sustituye `{nombre}` y `{0}`, con soporte de `{2:F2}` | Todas las pantallas y el paquete de conexión (`labels`) |
+| `AmbientCultureTextLocalizer : ITextLocalizer` | Localizador que lee `CultureInfo.CurrentUICulture` en cada llamada, con fallback `es-AR` | API (en lugar del singleton con cultura fija) |
+| `RequestCultureMiddleware` | Lee `?culture=` o `Accept-Language` (sólo `es`/`en`), fija `CurrentCulture`/`CurrentUICulture` por request | Host API; mensajes del `ApiProgressReporter` en la cultura elegida |
+
+El selector de idioma de la SPA envía además `?culture=` en las llamadas a la
+API mediante el cliente tipado (`api.setCulture`), de modo que los mensajes del
+servidor y los textos del navegador usen la misma cultura. El cambio es
+inmediato, sin recargar.
+
+### 5.3 Accesibilidad y alto contraste
+
+- Variables CSS (`--bg`, `--surface`, `--text`, `--muted`, `--border`, `--accent`, `--danger`, `--warning`) con un tema `[data-contrast='high']`. También aplica a las variables `--db-panel-*` del paquete de conexión y al tema `hc-black` de Monaco.
+- Foco visible con `:focus-visible`, enlace de salto ("Saltar al contenido"), `aria-live` en estados y errores, `lang` dinámico, tablas con `th scope`, `fieldset/legend` en grupos y suficiente contraste de color.
+- Preferencia `prefers-reduced-motion` y persistencia del tema en `localStorage`.
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant SPA as I18nProvider
+    participant LS as localStorage
+    participant API as RewindDB.Api
+    participant L as AmbientCultureTextLocalizer
+    participant R as .resx
+
+    U->>SPA: elegir idioma / alto contraste
+    SPA->>LS: guardar cultura y tema
+    SPA->>SPA: t(clave) + document.lang/data-contrast
+    SPA->>API: POST /api/apply?culture=en
+    API->>L: Get(clave) con CurrentUICulture
+    L->>R: ResourceManager(en)
+    R-->>L: texto localizado
+    L-->>API: mensaje del reporter
+    API-->>SPA: ExecutionResultDto.messages
+    SPA-->>U: textos coherentes en toda la pantalla
+```
+
+### Sub-unidades y criterios de aceptación
+
+- [ ] **5.1** Paridad y generación: el script genera ambos JSON y falla si falta una clave; CI lo ejecuta.
+- [ ] **5.2** Cultura en caliente: selector es-AR/en, `t()` con interpolación, `?culture=` y `Accept-Language` probados por HTTP.
+- [ ] **5.3** Accesibilidad: alto contraste persistente, `lang`, `aria-live`, foco visible y tema Monaco `hc-black`.
+- [ ] Cierre: `dotnet build` 0/0, `dotnet test` en verde, `npm test` y `npm run build` OK, paridad de claves y smoke HTTP con cultura. La matriz Fase 6 queda para la cortina.
 
 ## Criterios de aceptación
 
