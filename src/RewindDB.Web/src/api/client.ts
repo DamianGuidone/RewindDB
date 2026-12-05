@@ -45,6 +45,17 @@ export type Trial = components['schemas']['TrialDto'];
 export type TrialResult = components['schemas']['TrialResultDto'];
 export type TrialStatus = components['schemas']['TrialStatusDto'];
 
+// UC-03, Fase 3: contratos lectores y ciclo de vida de trials.
+export type ScriptContent = components['schemas']['ScriptContentDto'];
+export type SourceOptions = components['schemas']['SourceOptionsDto'];
+export type SourceChangesRequest = components['schemas']['SourceChangesRequest'];
+export type SourceChanges = components['schemas']['SourceChangesDto'];
+export type SourceChangeSet = components['schemas']['SourceChangeSetDto'];
+export type MaterializeSourceRequest = components['schemas']['MaterializeSourceRequest'];
+export type MaterializedScripts = components['schemas']['MaterializedScriptsDto'];
+export type Profile = components['schemas']['ProfileDto'];
+export type Project = components['schemas']['ProjectDto'];
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -100,4 +111,14 @@ export const api = {
     post<TrialStatus>(`/api/trials/${encodeURIComponent(id)}/commit`, {}),
   rollbackTrial: (id: string) =>
     post<TrialStatus>(`/api/trials/${encodeURIComponent(id)}/rollback`, {}),
+  trialHeartbeat: (id: string) =>
+    post<TrialStatus>(`/api/trials/${encodeURIComponent(id)}/heartbeat`, {}),
+  scriptContent: (path: string) =>
+    request<ScriptContent>(`/api/scripts/content?path=${encodeURIComponent(path)}`),
+  sourceChanges: (body: SourceChangesRequest) =>
+    post<SourceChanges>('/api/sources/changes', body),
+  materializeSource: (body: MaterializeSourceRequest) =>
+    post<MaterializedScripts>('/api/sources/materialize', body),
+  profiles: () => request<Profile[]>('/api/profiles'),
+  projects: () => request<Project[]>('/api/projects'),
 };

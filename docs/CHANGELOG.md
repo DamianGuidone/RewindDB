@@ -2,6 +2,16 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-04 — UC-03 Fase 3: endpoints lectores, rutas permitidas y TTL de trials
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#18](https://github.com/DamianGuidone/RewindDB/issues/18) + rama `feat/gui-react-spa`. La especificación detallada se commiteó antes que el código (`84312dd`).
+- `feat(api)`: `GET /api/scripts/content` (sólo `.sql`, 400 fuera de raíz), `POST /api/sources/changes` y `/api/sources/materialize`, `GET /api/profiles` y `/api/projects`, `POST /api/trials/{id}/heartbeat`. DTOs nuevos: `ScriptContentDto`, `SourceOptionsDto`, `SourceChangesDto`, `MaterializedScriptsDto`, `ProfileDto`, `ProjectDto`. Ninguno contiene tokens ni contraseñas.
+- `feat(security)`: `Infrastructure/Security/AllowedPathPolicy` resuelve rutas canónicas contra `RewindDB:AllowedRoots` (default CWD + temporal con aviso en logs); se aplica a las operaciones nuevas de archivos, sin romper los endpoints existentes.
+- `refactor(reuso)`: `SourceProviderFactory` + `SourceProviderOptions` centralizan los 6 orígenes y sus alias; la CLI usa la misma fábrica que la API. Sin secretos en las opciones.
+- `feat(trial)`: `Trial.LastActivityAt`, `Touch`, `TrialService.ExpireIdleAsync`, `TrialExpiryWorker` (`PeriodicTimer`, 30 s de barrido y 5 min de inactividad por defecto) y clave i18n `Trial_Expired` (76 claves en paridad). El worker revierte y elimina el trial: la siguiente llamada da 404.
+- `test`: 16 tests nuevos (política de rutas, fábrica de orígenes y TTL) → 61/61; 3 tests nuevos del cliente TS → 5/5. Verificación: `dotnet build` 0/0, `npm run build` OK, OpenAPI 3.1 y `schema.d.ts` regenerados. Smoke HTTP: 200/400/404 (contenido dentro/fuera de raíz, git local sin red, perfiles/proyectos, heartbeat y expiración forzada con rollback del worker).
+- Rama `feat/gui-react-spa` sin merge a `main`; siguiente hito: Fase 4 (paridad de pantallas).
+
 ## 2026-12-04 — UC-03 Fase 2: paquete reutilizable `db-connection-panel`
 
 - `feat(package)`: `packages/db-connection-panel` — panel de conexión React publicable (`npm pack`: 27 archivos, 10,2 kB) con React como *peer dependency*, sin `fetch`, sin secretos y sin dependencia de RewindDB. Contratos: `EngineOption`, `ConnectionValue`, `ConnectionField`, `ConnectionPanelProps`, `ConnectionFieldView`, `defaultConnectionFields`, `emptyConnectionValue`, `defaultLabels` y `validateConnection` (función pura).

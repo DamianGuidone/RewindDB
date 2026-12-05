@@ -225,6 +225,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/scripts/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lee un archivo .sql dentro de las raíces permitidas */
+        get: operations["GetScriptContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sources/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lista conjuntos de cambios con sus scripts SQL y su origen */
+        post: operations["ListSourceChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sources/materialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Materializa los cambios SQL de un conjunto en carpetas permitidas */
+        post: operations["MaterializeSourceChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Perfiles guardados, sin contraseñas */
+        get: operations["ListProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proyectos de despliegue guardados */
+        get: operations["ListProjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trials/{id}/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Renueva el TTL de una prueba abierta */
+        post: operations["TrialHeartbeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -302,6 +404,21 @@ export interface components {
             warnings: number | string;
             items: components["schemas"]["ImpactItemDto"][];
         };
+        MaterializedScriptDto: {
+            path: string;
+            origin: string;
+        };
+        MaterializedScriptsDto: {
+            /** Format: int32 */
+            count: number | string;
+            scripts: components["schemas"]["MaterializedScriptDto"][];
+        };
+        MaterializeSourceRequest: {
+            sourceId: string;
+            changeId: string;
+            outputFolder: string;
+            options?: null | components["schemas"]["SourceOptionsDto"];
+        };
         PlanDto: {
             /** Format: int32 */
             count: number | string;
@@ -318,10 +435,35 @@ export interface components {
             scriptsFolder: string;
             rollbackFolder: null | string;
         };
+        ProfileDto: {
+            name: string;
+            providerId: string;
+            server: string;
+            database: string;
+            authentication: string;
+            userName: null | string;
+            /** Format: int32 */
+            loginTimeoutSeconds: number | string;
+            /** Format: int32 */
+            queryTimeoutSeconds: number | string;
+        };
+        ProjectDto: {
+            name: string;
+            connectionProfileName: string;
+            database: string;
+            scriptsFolder: string;
+            rollbackFolder: string;
+            logsFolder: string;
+            enabled: boolean;
+        };
         RollbackRequest: {
             connection: components["schemas"]["ConnectionDto"];
             scriptsFolder: string;
             rollbackFolder: null | string;
+        };
+        ScriptContentDto: {
+            path: string;
+            content: string;
         };
         ScriptDto: {
             /** Format: int32 */
@@ -331,9 +473,38 @@ export interface components {
             rollbackPath: null | string;
             origin: null | string;
         };
+        SourceChangeDto: {
+            path: string;
+            content: string;
+            kind: string;
+            origin: string;
+        };
+        SourceChangesDto: {
+            sourceId: string;
+            sets: components["schemas"]["SourceChangeSetDto"][];
+        };
+        SourceChangeSetDto: {
+            id: string;
+            name: string;
+            origin: string;
+            changes: components["schemas"]["SourceChangeDto"][];
+        };
+        SourceChangesRequest: {
+            sourceId: string;
+            options?: null | components["schemas"]["SourceOptionsDto"];
+        };
         SourceDto: {
             id: string;
             displayName: string;
+        };
+        SourceOptionsDto: {
+            owner?: null | string;
+            repository?: null | string;
+            baseRef?: null | string;
+            project?: null | string;
+            host?: null | string;
+            path?: null | string;
+            organization?: null | string;
         };
         SuggestDto: {
             sql: string;
@@ -666,6 +837,138 @@ export interface operations {
         };
     };
     RollbackTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialStatusDto"];
+                };
+            };
+        };
+    };
+    GetScriptContent: {
+        parameters: {
+            query?: {
+                path?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptContentDto"];
+                };
+            };
+        };
+    };
+    ListSourceChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceChangesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceChangesDto"];
+                };
+            };
+        };
+    };
+    MaterializeSourceChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterializeSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterializedScriptsDto"];
+                };
+            };
+        };
+    };
+    ListProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileDto"][];
+                };
+            };
+        };
+    };
+    ListProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"][];
+                };
+            };
+        };
+    };
+    TrialHeartbeat: {
         parameters: {
             query?: never;
             header?: never;

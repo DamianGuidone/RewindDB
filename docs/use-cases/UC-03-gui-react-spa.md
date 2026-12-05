@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1 y 2 completadas, Fase 3 en progreso**
+- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1, 2 y 3 completadas, Fase 4 en progreso**
 
 ## Objetivo
 
@@ -120,8 +120,9 @@ sequenceDiagram
   historias de Storybook, README con tabla de props y tests Vitest. Verificación: 8 tests, build con
   `.d.ts`, `npm pack --dry-run` (10 kB) y Storybook compila. La SPA consume el paquete por `file:`
   con `resolve.dedupe` para evitar dos copias de React.
-- [ ] **Fase 3 — Endpoints lectores:** contenido de script, listado/uso de cambios de origen,
-  perfiles/proyectos; validación de rutas permitidas y TTL de trials.
+- [x] **Fase 3 — Endpoints lectores:** contenido de script, listado/uso de cambios de origen,
+  perfiles/proyectos; validación de rutas permitidas y TTL de trials. Verificación: build 0/0,
+  61/61 tests, 76 claves en paridad, `npm test` 5/5, OpenAPI y cliente TS regenerados y smoke HTTP.
 - [ ] **Fase 4 — Paridad de pantallas:** origen, plan, conexión, editor Monaco con diff/minimap,
   preview, apply, rollback, sugerencia de IA, modo prueba y resultados.
 - [ ] **Fase 5 — i18n y accesibilidad:** generar JSON desde las 75 claves `.resx`, cambio de cultura
@@ -201,13 +202,14 @@ sequenceDiagram
     API-->>SPA: 200 active o 404 si expiró
 ```
 
-### Criterios de aceptación de la Fase 3
+### Criterios de aceptación de la Fase 3 (verificados)
 
-- [ ] `dotnet build` 0/0 y `dotnet test` ≥ 45/45 (nuevos tests de ruta, fábrica de orígenes y TTL).
-- [ ] Smoke HTTP: contenido de script dentro/fuera de raíz, listado de orígenes, perfiles/proyectos,
-      heartbeat y 404 tras expiración forzada por configuración.
-- [ ] Cliente TS y `schema.d.ts` regenerados desde el OpenAPI actualizado; `npm test`/`npm run build` en verde.
-- [ ] Sin secretos en el body ni en respuestas; `ConnectionDto` sigue sin password.
+- [x] `dotnet build` 0/0 y `dotnet test` **61/61** (16 nuevos: ruta, fábrica de orígenes y TTL).
+- [x] Smoke HTTP: contenido de script dentro/fuera de raíz (200/400), cambios de origen con git local,
+      perfiles/proyectos, heartbeat y 404 tras expiración forzada por configuración (`TrialSweepSeconds=1`,
+      `TrialIdleMinutes=0`); el worker registró el rollback del trial.
+- [x] Cliente TS y `schema.d.ts` regenerados desde el OpenAPI actualizado; `npm test` **5/5** y `npm run build` en verde.
+- [x] Sin secretos en el body ni en respuestas; `ConnectionDto` sigue sin password. `Trial_Expired` suma la clave 76 por idioma.
 
 ## Criterios de aceptación
 

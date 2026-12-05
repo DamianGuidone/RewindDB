@@ -2,6 +2,8 @@ using RewindDB.Application.Services;
 using RewindDB.Application.UseCases;
 using RewindDB.Domain.Entities;
 using RewindDB.Domain.Ports;
+using RewindDB.Infrastructure.Security;
+using RewindDB.Infrastructure.Sources;
 
 namespace RewindDB.Api.Endpoints;
 
@@ -305,8 +307,148 @@ public static class ApiEndpoints
             .WithSummary("Descarta la transacción de prueba")
             .Produces<TrialStatusDto>();
 
+        // ---- UC-03, Fase 3: endpoints lectores y ciclo de vida de trials ----
+
+        app.MapGet("/api/scripts/content", async (
+                string? path,
+                AllowedPathPolicy policy,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var canonical = policy.Require(path, ".sql");
+                    if (!File.Exists(canonical))
+                        return Results.NotFound($"Script no encontrado: {canonical}");
+
+                    var content = await File.ReadAllTextAsync(canonical, cancellationToken);
+                    return Results.Ok(new ScriptContentDto(canonical, content));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("GetScriptContent")
+            .WithTags("Scripts")
+            .WithSummary("Lee un archivo .sql dentro de las raíces permitidas")
+            .Produces<ScriptContentDto>();
+
+        app.MapPost("/api/sources/changes", async (
+                SourceChangesRequest request,
+                SourceProviderFactory factory,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var provider = factory.Create(request.SourceId, ToOptions(request.Options));
+                    var sets = await provider.ListAsync(cancellationToken);
+                    var details = new List<SourceChangeSetDto>();
+                    foreach (var set in sets)
+                    {
+                        var full = set.Changes.Count == 0
+                            ? await provider.GetAsync(set.Id, cancellationToken)
+                            : set;
+                        details.Add(ToDto(full));
+                    }
+
+                    return Results.Ok(new SourceChangesDto(provider.Id, details));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("ListSourceChanges")
+            .WithTags("Sources")
+            .WithSummary("Lista conjuntos de cambios con sus scripts SQL y su origen")
+            .Produces<SourceChangesDto>();
+
+        app.MapPost("/api/sources/materialize", async (
+                MaterializeSourceRequest request,
+                SourceProviderFactory factory,
+                AllowedPathPolicy policy,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var provider = factory.Create(request.SourceId, ToOptions(request.Options));
+                    var changeSet = await provider.GetAsync(request.ChangeId, cancellationToken);
+                    var folder = policy.Require(request.OutputFolder);
+                    var scripts = await new SourceChangeMaterializer()
+                        .MaterializeAsync(changeSet, folder, cancellationToken);
+                    var items = scripts.Select(s => new MaterializedScriptDto(
+                        s.RelativePath, s.Origin ?? string.Empty)).ToArray();
+                    return Results.Ok(new MaterializedScriptsDto(items.Length, items));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("MaterializeSourceChanges")
+            .WithTags("Sources")
+            .WithSummary("Materializa los cambios SQL de un conjunto en carpetas permitidas")
+            .Produces<MaterializedScriptsDto>();
+
+        app.MapGet("/api/profiles", async (
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var profiles = await repository.LoadProfilesAsync(cancellationToken);
+                return Results.Ok(profiles.Select(p => new ProfileDto(
+                    p.Name, p.ProviderId, p.Server, p.Database, p.Authentication.ToString(),
+                    p.UserName, p.LoginTimeoutSeconds, p.QueryTimeoutSeconds)).ToArray());
+            })
+            .WithName("ListProfiles")
+            .WithTags("Catalog")
+            .WithSummary("Perfiles guardados, sin contraseñas")
+            .Produces<ProfileDto[]>();
+
+        app.MapGet("/api/projects", async (
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var projects = await repository.LoadProjectsAsync(cancellationToken);
+                return Results.Ok(projects.Select(p => new ProjectDto(
+                    p.Name, p.ConnectionProfileName, p.Database, p.ScriptsFolder,
+                    p.RollbackFolder, p.LogsFolder, p.Enabled)).ToArray());
+            })
+            .WithName("ListProjects")
+            .WithTags("Catalog")
+            .WithSummary("Proyectos de despliegue guardados")
+            .Produces<ProjectDto[]>();
+
+        app.MapPost("/api/trials/{id}/heartbeat", (string id, TrialService trials, ITextLocalizer text) =>
+            {
+                try
+                {
+                    trials.Touch(id);
+                    return Results.Ok(new TrialStatusDto(id, "active"));
+                }
+                catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException)
+                {
+                    return Results.NotFound(text.Get("Trial_NotFound", id));
+                }
+            })
+            .WithName("TrialHeartbeat")
+            .WithTags("Trials")
+            .WithSummary("Renueva el TTL de una prueba abierta")
+            .Produces<TrialStatusDto>();
+
         return app;
     }
+
+    private static SourceProviderOptions ToOptions(SourceOptionsDto? dto) => dto is null
+        ? new SourceProviderOptions()
+        : new SourceProviderOptions(
+            dto.Owner, dto.Repository, dto.BaseRef, dto.Project, dto.Host, dto.Path, dto.Organization);
+
+    private static SourceChangeSetDto ToDto(SourceChangeSet set) => new(
+        set.Id,
+        set.Name,
+        set.Origin,
+        set.Changes.Select(c => new SourceChangeDto(
+            c.Path, c.Content, c.Kind.ToString(), c.Origin)).ToArray());
 
     private static EngineDto ToDto(IDbProvider provider) => new(
         provider.Id,

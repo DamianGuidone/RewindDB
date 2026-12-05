@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5036/"
+      "url": "http://127.0.0.1:5036/"
     }
   ],
   "paths": {
@@ -399,6 +399,177 @@
           }
         }
       }
+    },
+    "/api/scripts/content": {
+      "get": {
+        "tags": [
+          "Scripts"
+        ],
+        "summary": "Lee un archivo .sql dentro de las raíces permitidas",
+        "operationId": "GetScriptContent",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptContentDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources/changes": {
+      "post": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Lista conjuntos de cambios con sus scripts SQL y su origen",
+        "operationId": "ListSourceChanges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceChangesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceChangesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources/materialize": {
+      "post": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Materializa los cambios SQL de un conjunto en carpetas permitidas",
+        "operationId": "MaterializeSourceChanges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterializeSourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterializedScriptsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Perfiles guardados, sin contraseñas",
+        "operationId": "ListProfiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Proyectos de despliegue guardados",
+        "operationId": "ListProjects",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trials/{id}/heartbeat": {
+      "post": {
+        "tags": [
+          "Trials"
+        ],
+        "summary": "Renueva el TTL de una prueba abierta",
+        "operationId": "TrialHeartbeat",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -677,6 +848,73 @@
           }
         }
       },
+      "MaterializedScriptDto": {
+        "required": [
+          "path",
+          "origin"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          }
+        }
+      },
+      "MaterializedScriptsDto": {
+        "required": [
+          "count",
+          "scripts"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "scripts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterializedScriptDto"
+            }
+          }
+        }
+      },
+      "MaterializeSourceRequest": {
+        "required": [
+          "sourceId",
+          "changeId",
+          "outputFolder"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "changeId": {
+            "type": "string"
+          },
+          "outputFolder": {
+            "type": "string"
+          },
+          "options": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceOptionsDto"
+              }
+            ]
+          }
+        }
+      },
       "PlanDto": {
         "required": [
           "count",
@@ -744,6 +982,93 @@
           }
         }
       },
+      "ProfileDto": {
+        "required": [
+          "name",
+          "providerId",
+          "server",
+          "database",
+          "authentication",
+          "userName",
+          "loginTimeoutSeconds",
+          "queryTimeoutSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "authentication": {
+            "type": "string"
+          },
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "loginTimeoutSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "queryTimeoutSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ProjectDto": {
+        "required": [
+          "name",
+          "connectionProfileName",
+          "database",
+          "scriptsFolder",
+          "rollbackFolder",
+          "logsFolder",
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "connectionProfileName": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "scriptsFolder": {
+            "type": "string"
+          },
+          "rollbackFolder": {
+            "type": "string"
+          },
+          "logsFolder": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
       "RollbackRequest": {
         "required": [
           "connection",
@@ -763,6 +1088,21 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ScriptContentDto": {
+        "required": [
+          "path",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
           }
         }
       },
@@ -804,6 +1144,94 @@
           }
         }
       },
+      "SourceChangeDto": {
+        "required": [
+          "path",
+          "content",
+          "kind",
+          "origin"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          }
+        }
+      },
+      "SourceChangesDto": {
+        "required": [
+          "sourceId",
+          "sets"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceChangeSetDto"
+            }
+          }
+        }
+      },
+      "SourceChangeSetDto": {
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceChangeDto"
+            }
+          }
+        }
+      },
+      "SourceChangesRequest": {
+        "required": [
+          "sourceId"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "options": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceOptionsDto"
+              }
+            ]
+          }
+        }
+      },
       "SourceDto": {
         "required": [
           "id",
@@ -816,6 +1244,53 @@
           },
           "displayName": {
             "type": "string"
+          }
+        }
+      },
+      "SourceOptionsDto": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "repository": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "baseRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "project": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "host": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "organization": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1038,6 +1513,12 @@
     },
     {
       "name": "Trials"
+    },
+    {
+      "name": "Scripts"
+    },
+    {
+      "name": "Sources"
     }
   ]
 }

@@ -7,6 +7,7 @@ using RewindDB.Infrastructure.Ai;
 using RewindDB.Infrastructure.Localization;
 using RewindDB.Infrastructure.Persistence;
 using RewindDB.Infrastructure.Providers;
+using RewindDB.Infrastructure.Security;
 using RewindDB.Infrastructure.Sources;
 using RewindDB.Infrastructure.Time;
 
@@ -35,12 +36,28 @@ builder.Services.AddSingleton<ApiProgressReporter>();
 builder.Services.AddSingleton<IProgressReporter>(sp => sp.GetRequiredService<ApiProgressReporter>());
 builder.Services.AddSingleton<BuildExecutionPlan>();
 builder.Services.AddSingleton<TrialService>();
+builder.Services.AddHostedService<TrialExpiryWorker>();
+
+// UC-03, Fase 3: las operaciones nuevas de archivos sólo leen/escriben dentro
+// de RewindDB:AllowedRoots. Sin configuración se usa CWD + temporal, con aviso.
+builder.Services.AddSingleton(sp =>
+    new AllowedPathPolicy(sp.GetRequiredService<IConfiguration>()
+        .GetSection("RewindDB:AllowedRoots").Get<string[]>()));
+
+builder.Services.AddSingleton<SourceProviderFactory>();
+builder.Services.AddSingleton<IProjectRepository>(_ =>
+    new JsonProjectRepository(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RewindDB")));
 
 // Los casos de uso que toman IDbProvider se componen por request en los endpoints:
 // el proveedor depende de Connection.ProviderId, no existe un IDbProvider singleton.
 // Registrarlos aquí hacía que la validación de DI fallara al arrancar la API.
 
 var app = builder.Build();
+
+if (app.Services.GetRequiredService<AllowedPathPolicy>().UsingDefaults)
+    app.Logger.LogWarning(
+        "RewindDB:AllowedRoots no configurado; se usan el directorio de trabajo y el temporal del sistema.");
 
 app.UseStaticFiles();
 

@@ -64,6 +64,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="Trial_Ok"><value>OK</value></data>
   <data name="Trial_AlreadyClosed"><value>The trial was already committed or discarded.</value></data>
   <data name="Trial_NotFound"><value>Trial not found: {0}</value></data>
+  <data name="Trial_Expired"><value>Trial expired due to inactivity and rolled back</value></data>
   <data name="UiSource"><value>Source</value></data>
   <data name="UiPlan"><value>Plan</value></data>
   <data name="UiConnection"><value>Connection</value></data>

@@ -113,13 +113,34 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 **Verificación:** 8 tests Vitest; `npm run build` genera JS + `.d.ts` + CSS; `npm pack --dry-run` → 27 archivos / 10.2 kB; Storybook compila con 7 historias (incluye `OtroProyecto`); SPA: 2 tests y build OK.
 
+### Fase 3 — implementada (Issue #18, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Infrastructure/Security/AllowedPathPolicy.cs` (nuevo), `src/RewindDB.Infrastructure/Sources/SourceProviderFactory.cs` (nuevo), `src/RewindDB.Domain/Entities/Trial.cs`, `src/RewindDB.Application/Services/TrialService.cs`, `src/RewindDB.Api/{Program.cs,Dtos.cs,TrialExpiryWorker.cs,appsettings.json,Endpoints/ApiEndpoints.cs}`, `src/RewindDB.Cli/Program.cs`, `Messages.resx`/`Messages.en.resx`, `src/RewindDB.Web/{openapi/v1.json,src/api/schema.d.ts,src/api/client.ts,src/api/client.test.ts}`, `tests/RewindDB.Tests/Phase3Tests.cs` (nuevo), `docs/use-cases/UC-03-gui-react-spa.md`.
+
+| Contrato / endpoint | Definición | Consumidor |
+| --- | --- | --- |
+| `AllowedPathPolicy` | Raíces de `RewindDB:AllowedRoots` (default CWD + temporal, con aviso en logs); `Canonicalize` + prefijo de directorio, insensible a mayúsculas en Windows; `Require(path, ".sql")` | `/api/scripts/content`, `/api/sources/materialize` |
+| `SourceProviderOptions` / `SourceProviderFactory` | Opciones estructurales (`owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`), **sin tokens**; ids canónicos y alias de la CLI | API, CLI (fábrica compartida) |
+| `GET /api/scripts/content?path=…` → `ScriptContentDto` | 200 con ruta canónica y contenido; 400 fuera de raíz o extensión no `.sql`; 404 inexistente | Editor de la SPA (Fase 4) |
+| `POST /api/sources/changes` → `SourceChangesDto` | Conjuntos con id/nombre/origen y cambios (`path`, `content`, `kind`, `origin`); 400 si falla el proveedor | Selector de origen |
+| `POST /api/sources/materialize` → `MaterializedScriptsDto` | Materializa con `SourceChangeMaterializer` en carpeta permitida; devuelve `count` y `scripts[{path,origin}]` | Carga de plan desde origen |
+| `GET /api/profiles` → `ProfileDto[]`, `GET /api/projects` → `ProjectDto[]` | Catálogo desde `IProjectRepository` (`JsonProjectRepository` en `%AppData%\RewindDB`), sin contraseñas | SPA |
+| `POST /api/trials/{id}/heartbeat` → `TrialStatusDto` | `TrialService.Touch(id)`; 200 `active`, 404 si no existe o está cerrado | SPA (Fase 4) |
+| `Trial.LastActivityAt` / `Touch(at)` | Inicializado en `StartedAt`; actualizado en `BeginAsync` (implícito), `ExecuteAsync` y heartbeat | `TrialService` |
+| `TrialService.ExpireIdleAsync(TimeSpan, CancellationToken)` | Revierte + disposa + elimina del `TrialRegistry` los trials `Open` inactivos; reporta `Trial_Expired`; devuelve el número expirado | `TrialExpiryWorker` |
+| `TrialExpiryWorker` | `BackgroundService` con `PeriodicTimer`: `RewindDB:TrialSweepSeconds` (30) y `RewindDB:TrialIdleMinutes` (5); `beforeunload` no es red de seguridad | Host API |
+| Clave i18n `Trial_Expired` | "Prueba expirada por inactividad y revertida" / "Trial expired due to inactivity and rolled back" | Reporter de trials |
+
+**Notas:** los endpoints previos (`/api/plans`, `/api/apply`, …) conservan su contrato: la política de rutas se aplica sólo a las operaciones nuevas de archivos (limitación conocida hasta su adopción general). `SourceProviderFactory` sustituye el `switch` duplicado de la CLI. `SourceOptionsDto` nunca incluye tokens: el gateway los lee del entorno del servidor, igual que antes.
+
+**Verificación:** `dotnet build` 0/0; `dotnet test` **61/61** (45 previos + 16 nuevos); paridad **76 claves**; `npm test` 5/5 y `npm run build` OK; OpenAPI 3.1 y `schema.d.ts` regenerados. Smoke HTTP: contenido dentro/fuera de raíz 200/400, `/api/sources/changes` con git local y sin red → 200, perfiles/proyectos 200, heartbeat 200 y 404 tras expiración forzada (`TrialSweepSeconds=1`, `TrialIdleMinutes=0`, worker registró el rollback).
+
 **Contratos previstos para fases posteriores:**
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
-| Endpoints lectores nuevos | contenido de script, listado/uso de cambios de origen, perfiles/proyectos; validación de rutas permitidas | SPA (editor + origen) |
-| `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
-| i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
+| Editor Monaco/CodeMirror | Diff, resaltado por `IDbProvider.Keywords`, minimapa | SPA (Fase 4) |
+| i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (76 claves) en CI | SPA (Fase 5) |
 
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 

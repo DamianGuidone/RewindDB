@@ -115,3 +115,58 @@ public sealed record SuggestDto(
     bool IsVerified,
     bool CannotReverse,
     IReadOnlyList<string> Notes);
+
+// UC-03, Fase 3: contratos HTTP de los endpoints lectores. Ningún DTO contiene
+// tokens ni contraseñas; los secretos siguen siendo variables de entorno.
+
+public sealed record ScriptContentDto(string Path, string Content);
+
+public sealed record SourceOptionsDto(
+    string? Owner = null,
+    string? Repository = null,
+    string? BaseRef = null,
+    string? Project = null,
+    string? Host = null,
+    string? Path = null,
+    string? Organization = null);
+
+public sealed record SourceChangesRequest(string SourceId, SourceOptionsDto? Options = null);
+
+public sealed record SourceChangeDto(string Path, string Content, string Kind, string Origin);
+
+public sealed record SourceChangeSetDto(
+    string Id,
+    string Name,
+    string Origin,
+    IReadOnlyList<SourceChangeDto> Changes);
+
+public sealed record SourceChangesDto(string SourceId, IReadOnlyList<SourceChangeSetDto> Sets);
+
+public sealed record MaterializeSourceRequest(
+    string SourceId,
+    string ChangeId,
+    string OutputFolder,
+    SourceOptionsDto? Options = null);
+
+public sealed record MaterializedScriptDto(string Path, string Origin);
+
+public sealed record MaterializedScriptsDto(int Count, IReadOnlyList<MaterializedScriptDto> Scripts);
+
+public sealed record ProfileDto(
+    string Name,
+    string ProviderId,
+    string Server,
+    string Database,
+    string Authentication,
+    string? UserName,
+    int LoginTimeoutSeconds,
+    int QueryTimeoutSeconds);
+
+public sealed record ProjectDto(
+    string Name,
+    string ConnectionProfileName,
+    string Database,
+    string ScriptsFolder,
+    string RollbackFolder,
+    string LogsFolder,
+    bool Enabled);

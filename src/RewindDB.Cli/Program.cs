@@ -7,10 +7,6 @@ using RewindDB.Infrastructure.Localization;
 using RewindDB.Infrastructure.Persistence;
 using RewindDB.Infrastructure.Providers;
 using RewindDB.Infrastructure.Sources;
-using RewindDB.Infrastructure.Sources.Azure;
-using RewindDB.Infrastructure.Sources.GitHub;
-using RewindDB.Infrastructure.Sources.GitLab;
-using RewindDB.Infrastructure.Sources.Local;
 using RewindDB.Infrastructure.Time;
 
 namespace RewindDB.Cli;
@@ -210,27 +206,18 @@ internal static class Program
     private static ISourceChangeProvider BuildSourceProvider(
         string subcommand, Dictionary<string, string> options)
     {
-        var owner = options.TryGetValue("owner", out var o) ? o : null;
-        var repository = options.TryGetValue("repo", out var r) ? r : null;
-        var baseRef = options.TryGetValue("base", out var b) ? b : null;
-        var project = options.TryGetValue("project", out var p) ? p : null;
-        var host = options.TryGetValue("host", out var h) ? h : null;
-        var path = options.TryGetValue("path", out var pathValue) ? pathValue : null;
+        // La misma fábrica la usa la API (UC-03, Fase 3): un solo lugar para
+        // mapear ids/opciones, sin tokens en las opciones.
+        var settings = new SourceProviderOptions(
+            Owner: options.GetValueOrDefault("owner"),
+            Repository: options.GetValueOrDefault("repo"),
+            BaseRef: options.GetValueOrDefault("base"),
+            Project: options.GetValueOrDefault("project"),
+            Host: options.GetValueOrDefault("host"),
+            Path: options.GetValueOrDefault("path"),
+            Organization: options.GetValueOrDefault("organization"));
 
-        return subcommand switch
-        {
-            "azure" => new AzureShelvesetProvider(),
-            "github" => new GitHubBranchProvider(
-                new OctokitGitHubGateway(Environment.GetEnvironmentVariable("REWINDDB_GITHUB_TOKEN")),
-                owner, repository, baseRef),
-            "github-pr" => new GitHubPullRequestProvider(
-                new OctokitGitHubGateway(Environment.GetEnvironmentVariable("REWINDDB_GITHUB_TOKEN")),
-                owner, repository),
-            "azure-pr" => new AzureGitPullRequestProvider(project: project, repository: repository),
-            "gitlab" => new GitLabMergeRequestProvider(host: host, project: project),
-            "git" => new LocalGitProvider(path, baseRef),
-            _ => throw new ArgumentException($"Origen desconocido: {subcommand}")
-        };
+        return new SourceProviderFactory().Create(subcommand, settings);
     }
 
     private static async Task<int> SourceAsync(string[] args)
