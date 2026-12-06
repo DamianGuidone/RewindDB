@@ -179,6 +179,10 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 **Verificación:** paridad **187 claves**, `npm test` **12/12**, `dotnet test` **64/64** (3 nuevos), `npm run build` OK, `dotnet build` 0/0. Smoke HTTP: `/api/preview?culture=en` y `Accept-Language: en-US` → aviso en inglés, `?culture=es-AR` → español; `/` SPA 200, `/api/no-existe` 404, fallback 200. Sin cambios en casos de uso ni credenciales en el navegador.
 
+### Fase 6 — en progreso (Issue #21, rama `feat/gui-react-spa`)
+
+Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los adaptadores `Ui` (Avalonia) y `Web` (SPA) por funcionalidad con evidencia de tests/smoke. Impacto registrado: la SPA cubre y supera rollback/undo, perfiles/proyectos, Monaco (diff/minimap/keywords) y TTL de trials; Avalonia mantiene tema claro y una GUI de escritorio ya verificada en su momento; la SPA añade accesibilidad y cultura por request. La decisión sobre retirar `RewindDB.Ui` es del usuario y, si es afirmativa, se ejecuta en commit separado tocando `RewindDB.slnx`, referencias de tests/CI y documentación, con build 0/0 y tests en verde.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

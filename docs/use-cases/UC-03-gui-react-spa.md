@@ -389,8 +389,8 @@ flowchart TD
 
 ### Sub-unidades y criterios de aceptación
 
-- [ ] **6.1** Matriz `docs/PARIDAD_GUI.md` con evidencia por fila y brechas explícitas.
-- [ ] **6.2** Limitación de verificación manual registrada en la matriz y en el issue.
+- [x] **6.1** Matriz `docs/PARIDAD_GUI.md` con evidencia por fila y brechas explícitas.
+- [x] **6.2** Limitación de verificación manual registrada en la matriz y en el issue.
 - [ ] **6.3** Decisión del usuario registrada en `docs/PARIDAD_GUI.md`, `AGENT.md` y `CHANGELOG.md`; el retiro, si se decide, se ejecuta en commit separado.
 - [ ] Cierre: verificación completa sin regresiones y rama sincronizada.
 

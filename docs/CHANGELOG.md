@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-06 — UC-03 Fase 6 (en progreso): matriz de paridad
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21) + rama `feat/gui-react-spa`. Diseño detallado commiteado antes de escribir la matriz (`6acd113`).
+- `docs`: nuevo `docs/PARIDAD_GUI.md` con 16 filas comparando Avalonia y la SPA (origen, plan, conexión, editor, preview, apply, rollback/undo, IA, trial, resultados, idioma, temas, accesibilidad, arranque y seguridad), evidencia por fila y brechas: la SPA supera a Avalonia en rollback/undo, perfiles/proyectos, Monaco y TTL de trials; Avalonia conserva tema claro y el SPA no; verificación manual pendiente.
+- `docs`: se registran las tres alternativas (conservar, retirar en commit separado o fusionar con ambas GUI) y la recomendación de **no retirar sin confirmación explícita**. La decisión se añadirá a la matriz, `AGENT.md` y este changelog cuando el usuario la comunique.
+- Sin código de producción ni cambios en el backend. Verificación previa sin regresiones: `dotnet build` 0/0, `dotnet test` 64/64, `npm test` 12/12 y smoke HTTP con cultura.
+
 ## 2026-12-06 — UC-03 Fase 5: i18n y accesibilidad
 
 - **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#20](https://github.com/DamianGuidone/RewindDB/issues/20) + rama `feat/gui-react-spa`. Diseño detallado commiteado antes del código (`875b625`).
