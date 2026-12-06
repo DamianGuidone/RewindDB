@@ -128,8 +128,9 @@ sequenceDiagram
   Diseño detallado más abajo, especificado antes del código.
 - [x] **Fase 5 — i18n y accesibilidad completada (issue #20):** 187 claves `.resx` a JSON, cultura
   es/en en caliente en SPA y API, alto contraste y accesibilidad. Diseño detallado más abajo.
-- [ ] **Fase 6 — Cortina:** matriz de paridad frente a Avalonia, verificación manual en escritorio y
-  decisión explícita de retirar o conservar el proyecto `RewindDB.Ui`.
+- [ ] **Fase 6 — Cortina (en progreso, issue #21):** matriz de paridad frente a Avalonia, verificación
+  manual en escritorio y decisión explícita de retirar o conservar el proyecto `RewindDB.Ui`.
+  Diseño detallado más abajo, antes de escribir la matriz.
 
 ## Fase 3 — Diseño detallado (especificado antes del código)
 
@@ -346,6 +347,52 @@ sequenceDiagram
 - [x] **5.2** Cultura en caliente: selector es/en, `t()` con interpolación, `?culture=` y `Accept-Language` verificados por HTTP.
 - [x] **5.3** Accesibilidad: alto contraste persistente, `lang`, `aria-live`, foco visible, enlace de salto y Monaco `hc-black`.
 - [x] Cierre: `dotnet build` 0/0, `dotnet test` 64/64, `npm test` 12/12, `npm run build` OK y smoke HTTP con cultura. La matriz Fase 6 queda para la cortina.
+
+## Fase 6 — Diseño detallado (especificado antes de escribir la matriz)
+
+Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21). Fase de cierre sin código de producción: documentación, evidencia y decisión.
+
+### Objetivo y alcance
+
+Publicar `docs/PARIDAD_GUI.md` con una matriz verificable por funcionalidad:
+origen, plan, conexión, editor (resaltado/diff/minimapa), preview, apply,
+rollback/undo, sugerencia IA, trial, resultados, i18n/temas/accesibilidad,
+empaquetado y arranque. Cada fila indica cobertura en Avalonia y en la SPA,
+evidencia (tests, smoke o código) y brechas residuales. No se retira `RewindDB.Ui` sin
+decisión explícita del usuario.
+
+### Criterios de la decisión
+
+1. **Paridad funcional:** todas las operaciones que escriben en la BD están en
+   la SPA y tienen confirmación y trazabilidad equivalentes.
+2. **Paridad de presentación:** editor con keywords/diff/minimapa, temas e i18n
+   equivalentes; se registran las diferencias aceptadas.
+3. **Evidencia automatizada:** build 0/0, tests .NET y de la SPA en verde, smoke
+   HTTP (SPA, cultura, rutas y fallback) sin regresiones.
+4. **Verificación manual:** pendiente en este entorno (sin pantalla). Se documenta
+   como paso del usuario antes de retirar Avalonia.
+5. **Alternativas:** conservar Avalonia en paralelo; retirarlo en commit separado;
+   o fusionar `feat/gui-react-spa` con ambas GUI vigentes.
+
+```mermaid
+flowchart TD
+    A[Matriz de paridad publicada] --> B{Verificacion manual en escritorio?}
+    B -->|Pendiente| C[Conservar Avalonia y registrar tarea]
+    B -->|OK| D{Decision explicita del usuario}
+    D -->|Conservar| E[Mantener RewindDB.Ui, documentar motivo]
+    D -->|Retirar| F[Commit separado: slnx, refs, CI y docs]
+    D -->|Merge con ambas| G[Merge a main sin retirar]
+    F --> H[Build 0/0 y tests en verde]
+    G --> H
+    E --> H
+```
+
+### Sub-unidades y criterios de aceptación
+
+- [ ] **6.1** Matriz `docs/PARIDAD_GUI.md` con evidencia por fila y brechas explícitas.
+- [ ] **6.2** Limitación de verificación manual registrada en la matriz y en el issue.
+- [ ] **6.3** Decisión del usuario registrada en `docs/PARIDAD_GUI.md`, `AGENT.md` y `CHANGELOG.md`; el retiro, si se decide, se ejecuta en commit separado.
+- [ ] Cierre: verificación completa sin regresiones y rama sincronizada.
 
 ## Criterios de aceptación
 
