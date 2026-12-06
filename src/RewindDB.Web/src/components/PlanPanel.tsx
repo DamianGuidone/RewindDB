@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import { api, type Plan, type Script } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 
@@ -21,6 +22,7 @@ export function PlanPanel({
   onPlan,
   onSelect,
 }: PlanPanelProps) {
+  const { t } = useI18n();
   const build = useAsync(async () =>
     api.plans({ scriptsFolder, rollbackFolder, dryRun: true }));
 
@@ -37,20 +39,20 @@ export function PlanPanel({
 
   return (
     <section className="card" aria-labelledby="plan-title">
-      <h2 id="plan-title">Plan de ejecución</h2>
+      <h2 id="plan-title">{t('WebStepPlan')}</h2>
       <div className="grid">
         <label>
-          Carpeta de scripts
+          {t('WebScriptsFolder')}
           <input
-            aria-label="Carpeta de scripts"
+            aria-label={t('WebScriptsFolder')}
             value={scriptsFolder}
             onChange={(event) => onFolders(event.target.value, rollbackFolder)}
           />
         </label>
         <label>
-          Carpeta de rollbacks (opcional)
+          {t('WebRollbackFolder')}
           <input
-            aria-label="Carpeta de rollbacks"
+            aria-label={t('WebRollbackFolder')}
             value={rollbackFolder}
             onChange={(event) => onFolders(scriptsFolder, event.target.value)}
           />
@@ -58,9 +60,9 @@ export function PlanPanel({
       </div>
       <div className="toolbar">
         <button type="button" onClick={onSubmit} disabled={!scriptsFolder.trim() || build.loading}>
-          {build.loading ? 'Calculando…' : 'Calcular plan'}
+          {build.loading ? t('WebCalculating') : t('WebCalculatePlan')}
         </button>
-        {plan && <span role="status">{String(plan.count)} scripts en orden</span>}
+        {plan && <span role="status">{t('WebPlansCount', [String(plan.count)])}</span>}
       </div>
       {build.error && <p role="alert" className="error-text">{build.error}</p>}
 
@@ -68,11 +70,11 @@ export function PlanPanel({
         <table className="data">
           <thead>
             <tr>
-              <th scope="col">#</th>
-              <th scope="col">Script</th>
-              <th scope="col">Rollback</th>
-              <th scope="col">Origen</th>
-              <th scope="col">Seleccionado</th>
+              <th scope="col">{t('WebNumber')}</th>
+              <th scope="col">{t('WebScript')}</th>
+              <th scope="col">{t('WebRollback')}</th>
+              <th scope="col">{t('WebOrigin')}</th>
+              <th scope="col">{t('WebSelected')}</th>
             </tr>
           </thead>
           <tbody>
@@ -89,9 +91,9 @@ export function PlanPanel({
                     {script.path}
                   </button>
                 </td>
-                <td>{script.rollbackPath ?? '—'}</td>
-                <td>{script.origin ?? '—'}</td>
-                <td>{script.selected ? 'sí' : 'no'}</td>
+                <td>{script.rollbackPath ?? t('WebNone')}</td>
+                <td>{script.origin ?? t('WebNone')}</td>
+                <td>{script.selected ? t('WebYes') : t('WebNo')}</td>
               </tr>
             ))}
           </tbody>

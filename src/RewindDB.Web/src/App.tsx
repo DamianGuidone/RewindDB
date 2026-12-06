@@ -5,6 +5,7 @@ import {
   ApiError,
   api,
   connectionFromValue,
+  setApiCulture,
   type Engine,
   type ExecutionResult,
   type Health,
@@ -22,6 +23,7 @@ import { SourcePanel } from './components/SourcePanel';
 import { SqlEditor } from './components/SqlEditor';
 import { TrialPanel } from './components/TrialPanel';
 import { errorMessage, useAsync } from './hooks/useAsync';
+import { useI18n, type Culture } from './i18n/I18nProvider';
 import { appReducer, initialState, steps } from './state/appState';
 
 interface Catalog {
@@ -34,6 +36,7 @@ interface Catalog {
 
 /** Composition root: orquesta pantallas y estado; no contiene reglas de negocio. */
 export default function App() {
+  const { t, culture, setCulture, highContrast, setHighContrast } = useI18n();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -48,6 +51,8 @@ export default function App() {
     ]);
     return { health, engines, sources, profiles, projects };
   });
+
+  useEffect(() => setApiCulture(culture), [culture]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,36 +100,58 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#contenido">{t('WebSkipContent')}</a>
       <header className="topbar">
         <div>
           <h1>RewindDB</h1>
-          <p className="tagline">Aplicador seguro de scripts multi-motor</p>
+          <p className="tagline">{t('WebTagline')}</p>
         </div>
-        <span className="badge">GUI web · UC-03 Fase 4</span>
+        <div className="preferences">
+          <label>
+            {t('UiLanguage')}
+            <select
+              aria-label={t('UiLanguage')}
+              value={culture}
+              onChange={(event) => setCulture(event.target.value as Culture)}
+            >
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={highContrast}
+              onChange={(event) => setHighContrast(event.target.checked)}
+            />
+            {t('UiHighContrast')}
+          </label>
+          <span className="badge">{t('WebBadge')}</span>
+        </div>
       </header>
 
-      <main className="content">
+      <main className="content" id="contenido">
         {error && (
           <div className="error" role="alert">
             <span>{error}</span>
-            <button type="button" onClick={() => setAttempt((value) => value + 1)}>Reintentar</button>
+            <button type="button" onClick={() => setAttempt((value) => value + 1)}>{t('WebRetry')}</button>
           </div>
         )}
         {!catalog && !error && (
-          <p className="status" role="status">Cargando catálogo…</p>
+          <p className="status" role="status">{t('WebLoadingCatalog')}</p>
         )}
 
         {catalog && (
           <>
             <section className="card summary">
-              <h2>Estado del servicio</h2>
+              <h2>{t('WebServiceStatus')}</h2>
               <p>
                 <strong>{catalog.health.status}</strong> · {String(catalog.health.engines)} motores ·{' '}
                 {String(catalog.health.sources)} orígenes
               </p>
             </section>
 
-            <nav className="steps" aria-label="Pasos del flujo">
+            <nav className="steps" aria-label={t('WebSteps')}>
               {steps.map((step) => (
                 <button
                   key={step.id}
@@ -132,7 +159,7 @@ export default function App() {
                   aria-current={workspace.step === step.id ? 'step' : undefined}
                   onClick={() => dispatch({ type: 'step', step: step.id })}
                 >
-                  {step.label}
+                  {t(step.labelKey)}
                 </button>
               ))}
             </nav>
@@ -184,19 +211,19 @@ export default function App() {
 
               {workspace.step === 'editor' && (
                 <section className="card" aria-labelledby="editor-title">
-                  <h2 id="editor-title">Editor de scripts</h2>
+                  <h2 id="editor-title">{t('WebEditorTitle')}</h2>
                   {workspace.selectedScript ? (
                     <>
                       <p role="status">
                         <code>{workspace.selectedScript.path}</code>
-                        {engine ? ` · motor ${engine.displayName}` : ''}
+                        {engine ? ` · ${t('WebEngineInline')} ${engine.displayName}` : ''}
                       </p>
                       <label className="check">
                         <input type="checkbox" checked={showDiff} onChange={(event) => setShowDiff(event.target.checked)} />
-                        Mostrar diff contra el rollback
+                        {t('WebShowDiff')}
                       </label>
                       <SqlEditor
-                        label="Script seleccionado"
+                        label={t('WebScriptEditorLabel')}
                         value={editorValue}
                         original={showDiff ? workspace.rollbackContent || undefined : undefined}
                         keywords={engine?.keywords ?? []}
@@ -204,7 +231,7 @@ export default function App() {
                       />
                     </>
                   ) : (
-                    <p role="status">Seleccione un script en el paso 2 (Plan) para editarlo.</p>
+                    <p role="status">{t('WebSelectScriptHint')}</p>
                   )}
                 </section>
               )}
@@ -230,8 +257,8 @@ export default function App() {
                   />
                   {lastExecution && (
                     <ResultsPanel
-                      title="Última ejecución"
-                      status={`${lastExecution.success ? 'Correcto' : 'Con errores'} · ${String(lastExecution.executed)} ejecutados`}
+                      title={t('WebLastExecution')}
+                      status={t('WebExecutionShort', [lastExecution.success ? t('WebSuccess') : t('WebWithErrors'), String(lastExecution.executed)])}
                       messages={lastExecution.messages}
                     />
                   )}
@@ -250,7 +277,7 @@ export default function App() {
         )}
 
         <p className="note">
-          Avalonia sigue disponible hasta lograr paridad funcional y decidir su retiro (UC-03, Fase 6).
+          {t('WebAvaloniaNote')}
         </p>
       </main>
     </div>

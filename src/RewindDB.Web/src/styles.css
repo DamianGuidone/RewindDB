@@ -1,8 +1,45 @@
 :root {
   color-scheme: dark;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: #e8eaf0;
-  background: #121317;
+  --bg: #121317;
+  --surface: #1a1c23;
+  --text: #e8eaf0;
+  --muted: #9aa1b1;
+  --border: #2b2e38;
+  --accent: #8fd3ff;
+  --accent-bg: #223453;
+  --control: #242731;
+  --danger: #ff9aa6;
+  --danger-bg: #341c22;
+  --warning: #ffd479;
+  --warning-bg: #2f291b;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Alto contraste: película negra, texto blanco y acento amarillo. */
+:root[data-contrast='high'] {
+  --bg: #000;
+  --surface: #000;
+  --text: #fff;
+  --muted: #fff;
+  --border: #fff;
+  --accent: #ffff00;
+  --accent-bg: #000;
+  --control: #000;
+  --danger: #ff8a8a;
+  --danger-bg: #000;
+  --warning: #ffff00;
+  --warning-bg: #000;
+}
+
+:root .db-connection-panel {
+  --db-panel-bg: var(--surface);
+  --db-panel-border: var(--border);
+  --db-panel-text: var(--text);
+  --db-panel-muted: var(--muted);
+  --db-panel-error: var(--danger);
+  --db-panel-control: var(--control);
 }
 
 * {
@@ -12,6 +49,26 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background: var(--bg);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .app {
@@ -25,8 +82,8 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 1.25rem 2rem;
-  border-bottom: 1px solid #2b2e38;
-  background: #1a1c23;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .topbar h1 {
@@ -37,15 +94,33 @@ body {
 
 .tagline {
   margin: 0.25rem 0 0;
-  color: #9aa1b1;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
+.preferences {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.preferences label:not(.check) {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.preferences select {
+  width: auto;
+}
+
 .badge {
-  border: 1px solid #3c4152;
+  border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
-  color: #b8bfd0;
+  color: var(--muted);
   font-size: 0.75rem;
 }
 
@@ -56,16 +131,16 @@ body {
 }
 
 .card {
-  border: 1px solid #2b2e38;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1.25rem 1.5rem;
-  background: #1a1c23;
+  background: var(--surface);
 }
 
 .card h2 {
   margin: 0 0 0.75rem;
   font-size: 1rem;
-  color: #d7dbe6;
+  color: var(--text);
 }
 
 .card ul {
@@ -75,19 +150,12 @@ body {
 }
 
 code {
-  color: #8fd3ff;
+  color: var(--accent);
 }
 
-.summary {
-  margin-bottom: 1.5rem;
-}
-
+.summary,
 .connection {
   margin-bottom: 1.5rem;
-}
-
-.connection h2 {
-  margin-bottom: 1rem;
 }
 
 .grid {
@@ -103,27 +171,32 @@ code {
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 1rem 1.25rem;
-  border: 1px solid #a33b48;
+  border: 1px solid var(--danger);
   border-radius: 12px;
-  background: #341c22;
+  background: var(--danger-bg);
 }
 
 button {
-  border: 1px solid #4a5063;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.5rem 0.9rem;
-  color: inherit;
-  background: #262a34;
+  color: var(--text);
+  background: var(--control);
   cursor: pointer;
 }
 
-button:hover {
-  background: #313644;
+button:hover:not(:disabled) {
+  background: var(--accent-bg);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .status,
 .note {
-  color: #9aa1b1;
+  color: var(--muted);
 }
 
 .note {
@@ -131,7 +204,6 @@ button:hover {
   font-size: 0.8rem;
 }
 
-/* UC-03 Fase 4: flujo de pantallas */
 .steps {
   display: flex;
   flex-wrap: wrap;
@@ -140,8 +212,8 @@ button:hover {
 }
 
 .steps button[aria-current='step'] {
-  border-color: #6aa9ff;
-  background: #223453;
+  border-color: var(--accent);
+  background: var(--accent-bg);
 }
 
 .workspace {
@@ -156,11 +228,18 @@ button:hover {
 
 .stack > label,
 .grid > label,
-.check {
+.check,
+.preferences .check {
   display: grid;
   gap: 0.35rem;
-  color: #c3c8d4;
+  color: var(--text);
   font-size: 0.875rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 input,
@@ -168,10 +247,10 @@ select,
 textarea {
   width: 100%;
   padding: 0.5rem 0.65rem;
-  border: 1px solid #3c4152;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  color: inherit;
-  background: #121317;
+  color: var(--text);
+  background: var(--control);
   font: inherit;
 }
 
@@ -199,14 +278,14 @@ input[type='radio'] {
 }
 
 button.primary {
-  border-color: #6aa9ff;
-  background: #223453;
+  border-color: var(--accent);
+  background: var(--accent-bg);
 }
 
 button.link {
   padding: 0;
   border: 0;
-  color: #8fd3ff;
+  color: var(--accent);
   background: none;
 }
 
@@ -218,14 +297,14 @@ button.link[aria-current='true'] {
 .confirm {
   margin-top: 1rem;
   padding: 1rem;
-  border: 1px solid #a38536;
+  border: 1px solid var(--warning);
   border-radius: 10px;
-  background: #2f291b;
+  background: var(--warning-bg);
 }
 
 .error-text {
   margin: 0.75rem 0 0;
-  color: #ff9aa6;
+  color: var(--danger);
 }
 
 .data {
@@ -238,7 +317,7 @@ button.link[aria-current='true'] {
 .data th,
 .data td {
   padding: 0.5rem;
-  border-bottom: 1px solid #2b2e38;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
@@ -246,7 +325,6 @@ button.link[aria-current='true'] {
 .messages {
   margin: 0.75rem 0 0;
   padding-left: 1.25rem;
-  color: #d7dbe6;
   line-height: 1.6;
 }
 
@@ -257,15 +335,24 @@ button.link[aria-current='true'] {
 }
 
 .results {
-  border-color: #3c4152;
+  border-color: var(--border);
 }
 
 fieldset.stack {
-  border: 1px solid #2b2e38;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
 fieldset.stack legend {
   padding: 0 0.4rem;
-  color: #9aa1b1;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

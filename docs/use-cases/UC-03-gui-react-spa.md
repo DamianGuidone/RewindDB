@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1, 2, 3 y 4 completadas, siguiente Fase 5**
+- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · [#20](https://github.com/DamianGuidone/RewindDB/issues/20) (Fase 5) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1 a 5 completadas, siguiente Fase 6**
 
 ## Objetivo
 
@@ -126,9 +126,8 @@ sequenceDiagram
 - [x] **Fase 4 — Paridad de pantallas completada (issue #19):** origen, plan, conexión, editor
   Monaco con diff/minimap, preview, apply, rollback, sugerencia de IA, modo prueba y resultados.
   Diseño detallado más abajo, especificado antes del código.
-- [ ] **Fase 5 — i18n y accesibilidad (en progreso, issue #20):** generar JSON desde los `.resx`,
-  cambio de cultura en caliente, alto contraste; ampliar `check_resx_parity.py`.
-  Diseño detallado más abajo, antes del código.
+- [x] **Fase 5 — i18n y accesibilidad completada (issue #20):** 187 claves `.resx` a JSON, cultura
+  es/en en caliente en SPA y API, alto contraste y accesibilidad. Diseño detallado más abajo.
 - [ ] **Fase 6 — Cortina:** matriz de paridad frente a Avalonia, verificación manual en escritorio y
   decisión explícita de retirar o conservar el proyecto `RewindDB.Ui`.
 
@@ -343,10 +342,10 @@ sequenceDiagram
 
 ### Sub-unidades y criterios de aceptación
 
-- [ ] **5.1** Paridad y generación: el script genera ambos JSON y falla si falta una clave; CI lo ejecuta.
-- [ ] **5.2** Cultura en caliente: selector es-AR/en, `t()` con interpolación, `?culture=` y `Accept-Language` probados por HTTP.
-- [ ] **5.3** Accesibilidad: alto contraste persistente, `lang`, `aria-live`, foco visible y tema Monaco `hc-black`.
-- [ ] Cierre: `dotnet build` 0/0, `dotnet test` en verde, `npm test` y `npm run build` OK, paridad de claves y smoke HTTP con cultura. La matriz Fase 6 queda para la cortina.
+- [x] **5.1** Paridad y generación: 187 claves, JSON generados, CI con `git diff --exit-code`.
+- [x] **5.2** Cultura en caliente: selector es/en, `t()` con interpolación, `?culture=` y `Accept-Language` verificados por HTTP.
+- [x] **5.3** Accesibilidad: alto contraste persistente, `lang`, `aria-live`, foco visible, enlace de salto y Monaco `hc-black`.
+- [x] Cierre: `dotnet build` 0/0, `dotnet test` 64/64, `npm test` 12/12, `npm run build` OK y smoke HTTP con cultura. La matriz Fase 6 queda para la cortina.
 
 ## Criterios de aceptación
 

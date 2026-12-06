@@ -59,5 +59,5 @@ it('muestra sentencias y cierra la prueba al confirmar', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
   expect(await screen.findByText('Prueba confirmada.')).toBeInTheDocument();
-  expect(screen.getByText('Sin prueba abierta.')).toBeInTheDocument();
+  expect(screen.getByText('No hay una prueba abierta.')).toBeInTheDocument();
 });

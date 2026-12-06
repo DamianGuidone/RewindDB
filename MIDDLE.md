@@ -1,6 +1,6 @@
 # MIDDLE.md — Mapa de influencias cruzadas
 
-Última actualización: 2026-12-05
+Última actualización: 2026-12-06
 
 Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afectado al cambiarlo. Equivale al mapa de DTOs / commands / events / endpoints / hooks y componentes de UI en un proyecto React.
 
@@ -160,11 +160,24 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 **Verificación:** `dotnet build` 0 errores / 0 advertencias; `dotnet test` **61/61**; `npm test` **10/10** (flujo completo, IA sin apply, expiración 404, heartbeat visible/oculto); `npm run build` OK; OpenAPI y `schema.d.ts` regenerados; `npm audit` limpio. Smoke HTTP: `/` nueva SPA 200, `/api/health` ok con 9 motores y 16 keywords, `/api/engines` con keywords, `/api/no-existe` 404, fallback SPA 200. Sin credenciales en el navegador. Avalonia sigue vigente hasta la Fase 6.
 
-**Contratos previstos para fases posteriores:**
+### Fase 5 — implementada (Issue #20, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `.opencode/tools/check_resx_parity.py` (ampliar con `--json-out`; copia en `E:\Damian\Proyectos\Agente`), `.github/workflows/ci.yml` (Puerta 2i18n), `src/RewindDB.Infrastructure/Localization/{Messages.resx,Messages.en.resx,AmbientCultureTextLocalizer.cs}` (nuevo), `src/RewindDB.Api/{Program.cs,RequestCultureMiddleware.cs}` (nuevo), `tests/RewindDB.Tests/RequestCultureTests.cs` (nuevo), `src/RewindDB.Web/src/i18n/` (`I18nProvider.tsx`, JSON generados, test), `src/RewindDB.Web/src/{App.tsx,main.tsx,styles.css,api/client.ts,state/appState.ts,test/*}` y los 9 componentes con literales traducidos.
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
-| i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (76 claves) en CI | SPA (Fase 5) |
+| `messages.es.json` / `messages.en.json` | 187 claves generadas desde los `.resx` (únicos textos fuente) | `I18nProvider` |
+| `I18nProvider` / `useI18n()` | `culture`, `setCulture`, `t(key, params?)`, `highContrast`, `setHighContrast`; fallback es-AR y valor por defecto fuera del provider | `App`, componentes, tests y Storybook |
+| `interpolate` | Sustituye `{nombre}`, `{0}` y `{2:F2}` | `t()` |
+| `setApiCulture` | Añade `?culture=es-AR|en` a las peticiones del cliente tipado | Todas las llamadas a la API |
+| `AmbientCultureTextLocalizer : ITextLocalizer` | Lee `CultureInfo.CurrentUICulture` en cada `Get`; fallback es-AR | API (en lugar del singleton con cultura fija) |
+| `RequestCultureMiddleware` | `?culture=` o `Accept-Language` → `es-AR`/`en`; `DefaultThreadCurrentUICulture` es-AR para workers | Host API; mensajes del `ApiProgressReporter` |
+| `steps[].labelKey` | Claves `WebStep*` en vez de texto en `appState.ts` | Navegación de `App` |
+| Tema `[data-contrast='high']` | Variables `--bg/--surface/--text/--accent/...` y `--db-panel-*`; persistencia en `localStorage`, Monaco `hc-black` | SPA y paquete de conexión |
+
+**Accesibilidad:** enlace de salto, `:focus-visible`, `aria-live`, `document.documentElement.lang`, `fieldset/legend`, `th scope` y `prefers-reduced-motion`. Los componentes siguen siendo controlados y reutilizables: el proveedor tiene valor por defecto para uso aislado.
+
+**Verificación:** paridad **187 claves**, `npm test` **12/12**, `dotnet test` **64/64** (3 nuevos), `npm run build` OK, `dotnet build` 0/0. Smoke HTTP: `/api/preview?culture=en` y `Accept-Language: en-US` → aviso en inglés, `?culture=es-AR` → español; `/` SPA 200, `/api/no-existe` 404, fallback 200. Sin cambios en casos de uso ni credenciales en el navegador.
 
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 

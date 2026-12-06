@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import { useState } from 'react';
 import { api, type ExecutionResult } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
@@ -14,6 +15,7 @@ export interface ExecutionPanelProps {
 
 /** Apply, rollback y undo. Requiere una segunda confirmación explícita. */
 export function ExecutionPanel({ context, disabled, onResult }: ExecutionPanelProps) {
+  const { t } = useI18n();
   const [pending, setPending] = useState<PendingAction>(null);
   const [journalKey, setJournalKey] = useState('');
   const [commitPerScript, setCommitPerScript] = useState(true);
@@ -54,36 +56,36 @@ export function ExecutionPanel({ context, disabled, onResult }: ExecutionPanelPr
 
   return (
     <section className="card" aria-labelledby="execution-title">
-      <h2 id="execution-title">Ejecución</h2>
+      <h2 id="execution-title">{t('WebExecutionTitle')}</h2>
       <fieldset className="stack">
-        <legend>Opciones de apply</legend>
-        <label><input type="checkbox" checked={commitPerScript} onChange={(e) => setCommitPerScript(e.target.checked)} /> Confirmar por script</label>
-        <label><input type="checkbox" checked={stopOnFirstError} onChange={(e) => setStopOnFirstError(e.target.checked)} /> Detener ante el primer error</label>
-        <label><input type="checkbox" checked={rollbackOnFailure} onChange={(e) => setRollbackOnFailure(e.target.checked)} /> Revertir lo aplicado si falla</label>
+        <legend>{t('WebApplyOptions')}</legend>
+        <label><input type="checkbox" checked={commitPerScript} onChange={(e) => setCommitPerScript(e.target.checked)} /> {t('WebCommitPerScript')}</label>
+        <label><input type="checkbox" checked={stopOnFirstError} onChange={(e) => setStopOnFirstError(e.target.checked)} /> {t('WebStopOnError')}</label>
+        <label><input type="checkbox" checked={rollbackOnFailure} onChange={(e) => setRollbackOnFailure(e.target.checked)} /> {t('WebRollbackOnFailure')}</label>
       </fieldset>
       <label>
-        Clave del journal (para deshacer un script ya aplicado)
-        <input aria-label="Clave del journal" value={journalKey} onChange={(e) => setJournalKey(e.target.value)} />
+        {t('WebJournalKey')}
+        <input aria-label={t('WebJournalKey')} value={journalKey} onChange={(e) => setJournalKey(e.target.value)} />
       </label>
       <div className="toolbar">
-        <button type="button" onClick={() => setPending('apply')} disabled={disabled || run.loading}>Aplicar plan…</button>
-        <button type="button" onClick={() => setPending('rollback')} disabled={disabled || run.loading}>Ejecutar rollback…</button>
-        <button type="button" onClick={() => setPending('undo')} disabled={disabled || run.loading || !journalKey.trim()}>Deshacer…</button>
+        <button type="button" onClick={() => setPending('apply')} disabled={disabled || run.loading}>{t('WebApplyPlan')}</button>
+        <button type="button" onClick={() => setPending('rollback')} disabled={disabled || run.loading}>{t('WebRunRollback')}</button>
+        <button type="button" onClick={() => setPending('undo')} disabled={disabled || run.loading || !journalKey.trim()}>{t('WebUndo')}</button>
       </div>
 
       {pending && (
         <div className="confirm" role="group" aria-label="Confirmación de ejecución">
-          <p>Confirma <strong>{pending === 'apply' ? 'aplicar el plan' : pending === 'rollback' ? 'ejecutar los rollbacks' : 'deshacer el script'}</strong>. Esta acción escribe en la base de datos.</p>
-          <button type="button" className="primary" onClick={confirm} disabled={run.loading}>{run.loading ? 'Ejecutando…' : `Confirmar ${pending}`}</button>
-          <button type="button" onClick={() => setPending(null)} disabled={run.loading}>Cancelar</button>
+          <p>{t('WebConfirmAction', [pending === 'apply' ? t('WebConfirmApply') : pending === 'rollback' ? t('WebConfirmRollback') : t('WebConfirmUndo')])}</p>
+          <button type="button" className="primary" onClick={confirm} disabled={run.loading}>{run.loading ? t('WebExecuting') : `${t('WebConfirm')} ${pending}`}</button>
+          <button type="button" onClick={() => setPending(null)} disabled={run.loading}>{t('WebCancel')}</button>
         </div>
       )}
 
       {run.error && <p role="alert" className="error-text">{run.error}</p>}
       {result && (
         <ResultsPanel
-          title="Resultado"
-          status={`${result.success ? 'Correcto' : 'Con errores'} · ejecutados ${String(result.executed)}, errores ${String(result.errors)}, ${String(result.elapsedSeconds)} s`}
+          title={t('UiResult')}
+          status={t('WebResultStatus', [result.success ? t('WebSuccess') : t('WebWithErrors'), String(result.executed), String(result.errors), String(result.elapsedSeconds)])}
           messages={result.messages}
         />
       )}

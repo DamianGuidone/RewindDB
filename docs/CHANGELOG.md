@@ -2,6 +2,16 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-06 — UC-03 Fase 5: i18n y accesibilidad
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#20](https://github.com/DamianGuidone/RewindDB/issues/20) + rama `feat/gui-react-spa`. Diseño detallado commiteado antes del código (`875b625`).
+- `refactor(i18n)`: los `.resx` siguen siendo la fuente única; se añadieron 111 claves `Web*` (es-AR/en) para los textos de la SPA y se amplió `.opencode/tools/check_resx_parity.py` con `--json-out`, que valida paridad y genera `messages.es.json`/`messages.en.json`. Copia central en `E:\Damian\Proyectos\Agente`; Puerta 2i18n en CI con `git diff --exit-code`. Paridad: **187 claves**.
+- `feat(web)`: `I18nProvider`/`useI18n()` con `t(key, params)`, interpolación `{0}`/`{field}`/`{2:F2}`, cambio es/en en caliente, persistencia en `localStorage`, `document.lang` y `data-contrast`; `setApiCulture` envía `?culture=` en el cliente tipado. Todos los componentes consumen claves i18n (incluidas las etiquetas del paquete `db-connection-panel`).
+- `feat(api)`: `AmbientCultureTextLocalizer` resuelve `CurrentUICulture` por llamada y `RequestCultureMiddleware` lee `?culture=` o `Accept-Language` (es-AR/en, fallback es-AR). `DefaultThreadCurrentUICulture` es-AR para workers; los mensajes del reporter siguen al idioma elegido sin cambiar casos de uso.
+- `feat(a11y)`: tema con variables CSS y `[data-contrast='high']` (también `--db-panel-*`), Monaco `hc-black`, enlace de salto, `:focus-visible`, `aria-live`, `lang` dinámico, tablas con `th scope`, `fieldset/legend` y `prefers-reduced-motion`.
+- `test`: 2 tests nuevos de la SPA (12/12: cultura, interpolación, contraste) y 3 de .NET (64/64: localizador ambiental). `npm run build` OK, `dotnet build` 0/0. Smoke HTTP: `/api/preview?culture=en` y `Accept-Language: en-US` devuelven el aviso en inglés, `?culture=es-AR` en español; SPA 200, 404 API y fallback 200 sin regresiones.
+- Rama `feat/gui-react-spa` sin merge a `main`; siguiente hito: Fase 6 (matriz de paridad y decisión sobre Avalonia).
+
 ## 2026-12-05 — UC-03 Fase 4: paridad de pantallas en la SPA
 
 - **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#19](https://github.com/DamianGuidone/RewindDB/issues/19) + rama `feat/gui-react-spa`. El diseño detallado se commiteó antes que el código (`4d0812b`).

@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import {
   ConnectionPanel,
   emptyConnectionValue,
@@ -23,6 +24,7 @@ export function ConnectionFields({
   onChange,
   onProject,
 }: ConnectionFieldsProps) {
+  const { t } = useI18n();
   const engineOptions = engines.map((engine) => ({
     id: engine.id,
     displayName: engine.displayName,
@@ -33,19 +35,19 @@ export function ConnectionFields({
 
   return (
     <section className="card" aria-labelledby="connection-title">
-      <h2 id="connection-title">Conexión</h2>
+      <h2 id="connection-title">{t('WebStepConnection')}</h2>
       <div className="grid">
         <label>
-          Perfil guardado
+          {t('WebSavedProfile')}
           <select
-            aria-label="Perfil guardado"
+            aria-label={t('WebSavedProfile')}
             defaultValue=""
             onChange={(event) => {
               const profile = profiles.find((item) => item.name === event.target.value);
               if (profile) onChange(connectionFromProfile(profile));
             }}
           >
-            <option value="">— elegir perfil —</option>
+            <option value="">{t('WebChooseProfile')}</option>
             {profiles.map((profile) => (
               <option key={profile.name} value={profile.name}>
                 {profile.name} ({profile.providerId})
@@ -54,16 +56,16 @@ export function ConnectionFields({
           </select>
         </label>
         <label>
-          Proyecto guardado
+          {t('WebSavedProject')}
           <select
-            aria-label="Proyecto guardado"
+            aria-label={t('WebSavedProject')}
             defaultValue=""
             onChange={(event) => {
               const project = projects.find((item) => item.name === event.target.value);
               if (project) onProject?.(project);
             }}
           >
-            <option value="">— elegir proyecto —</option>
+            <option value="">{t('WebChooseProject')}</option>
             {projects.map((project) => (
               <option key={project.name} value={project.name}>{project.name}</option>
             ))}
@@ -74,6 +76,16 @@ export function ConnectionFields({
         engines={engineOptions}
         value={value.providerId ? value : emptyConnectionValue}
         onChange={onChange}
+        labels={{
+          title: t('WebDatabaseConnection'),
+          engine: t('WebEngine'),
+          submit: t('UiApply'),
+          loading: t('WebApplying'),
+          noEngines: t('WebNoEngines'),
+          required: t('WebRequired'),
+          invalidNumber: t('WebInvalidNumber'),
+          unknownEngine: t('WebUnknownEngine'),
+        }}
       />
     </section>
   );

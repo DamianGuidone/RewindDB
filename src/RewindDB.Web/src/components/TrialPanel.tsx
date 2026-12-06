@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../hooks/useAsync';
 import {
@@ -19,6 +20,7 @@ export interface TrialPanelProps {
 
 /** Modo prueba: transacción explícita con TTL y heartbeat del lado de la SPA. */
 export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000 }: TrialPanelProps) {
+  const { t } = useI18n();
   const [trial, setTrial] = useState<Trial | null>(null);
   const [result, setResult] = useState<TrialResult | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
     if (isApiErrorStatus(cause, 404)) {
       setTrial(null);
       setResult(null);
-      setNotice('La prueba expiró por inactividad y fue revertida por el servidor.');
+      setNotice(t('WebTrialExpired'));
     } else {
       setError(errorMessage(cause));
     }
@@ -70,7 +72,7 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
       action === 'commit' ? api.commitTrial(id) : api.rollbackTrial(id));
     if (closed) {
       setTrial(null);
-      setNotice(action === 'commit' ? 'Prueba confirmada.' : 'Prueba descartada: cambios revertidos.');
+      setNotice(action === 'commit' ? t('WebTrialConfirmed') : t('WebTrialDiscarded'));
     }
   }
 
@@ -89,22 +91,22 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
 
   return (
     <section className="card" aria-labelledby="trial-title">
-      <h2 id="trial-title">Modo prueba</h2>
+      <h2 id="trial-title">{t('UiTrial')}</h2>
       <p role="status">
         {trial ? (
-          <>Prueba abierta: <code>{trial.id}</code> · DDL reversible: {trial.ddlRollbackSafe ? 'sí' : 'no'}</>
+          <>{t('WebTrialOpen')} <code>{trial.id}</code> · {t('WebTrialDdlSafe')} {trial.ddlRollbackSafe ? t('WebYes') : t('WebNo')}</>
         ) : (
-          'Sin prueba abierta.'
+          t('UiTrialNone')
         )}
       </p>
       <p className="note">
-        Motor de la conexión: <code>{providerId}</code>. El servidor revierte las pruebas inactivas.
+        {t('WebTrialEngine')} <code>{providerId}</code>. {t('WebTrialTtl')}
       </p>
       <div className="toolbar">
-        <button type="button" onClick={onBegin} disabled={busy || !!trial}>Probar (abrir transacción)</button>
-        <button type="button" onClick={onExecute} disabled={busy || !trial || !script.trim()}>Ejecutar sentencias</button>
-        <button type="button" onClick={() => onClose('commit')} disabled={busy || !trial}>Confirmar</button>
-        <button type="button" onClick={() => onClose('rollback')} disabled={busy || !trial}>Descartar</button>
+        <button type="button" onClick={onBegin} disabled={busy || !!trial}>{t('WebTrialBegin')}</button>
+        <button type="button" onClick={onExecute} disabled={busy || !trial || !script.trim()}>{t('WebTrialExecute')}</button>
+        <button type="button" onClick={() => onClose('commit')} disabled={busy || !trial}>{t('WebConfirm')}</button>
+        <button type="button" onClick={() => onClose('rollback')} disabled={busy || !trial}>{t('UiDiscard')}</button>
       </div>
       {error && <p role="alert" className="error-text">{error}</p>}
       {notice && <p role="status">{notice}</p>}
@@ -116,10 +118,10 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
           <table className="data">
             <thead>
               <tr>
-                <th scope="col">Sentencia</th>
-                <th scope="col">Tiempo (s)</th>
-                <th scope="col">Error</th>
-                <th scope="col">Filas</th>
+                <th scope="col">{t('WebStatement')}</th>
+                <th scope="col">{t('WebElapsed')}</th>
+                <th scope="col">{t('WebError')}</th>
+                <th scope="col">{t('WebRows')}</th>
               </tr>
             </thead>
             <tbody>
@@ -127,13 +129,13 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
                 <tr key={index}>
                   <td><code>{statement.statement}</code></td>
                   <td>{String(statement.elapsedSeconds)}</td>
-                  <td>{statement.error ?? '—'}</td>
+                  <td>{statement.error ?? t('WebNone')}</td>
                   <td>{statement.rows ? String(statement.rows.length) : '0'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <ResultsPanel title="Avisos de la prueba" messages={result.warnings} />
+          <ResultsPanel title={t('WebTrialWarnings')} messages={result.warnings} />
         </>
       )}
     </section>

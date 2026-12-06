@@ -3,13 +3,14 @@ import type { Plan, Script, ScriptContent } from '../api/client';
 /** Pasos de la pantalla, en el mismo orden que el flujo de UC-03. */
 export type Step = 'origen' | 'plan' | 'conexion' | 'editor' | 'ejecucion' | 'prueba';
 
-export const steps: ReadonlyArray<{ id: Step; label: string }> = [
-  { id: 'origen', label: '1. Origen' },
-  { id: 'plan', label: '2. Plan' },
-  { id: 'conexion', label: '3. Conexión' },
-  { id: 'editor', label: '4. Editor' },
-  { id: 'ejecucion', label: '5. Ejecución' },
-  { id: 'prueba', label: '6. Prueba' },
+/** Las etiquetas son claves i18n: el texto se resuelve en la vista. */
+export const steps: ReadonlyArray<{ id: Step; labelKey: string }> = [
+  { id: 'origen', labelKey: 'WebStepSource' },
+  { id: 'plan', labelKey: 'WebStepPlan' },
+  { id: 'conexion', labelKey: 'WebStepConnection' },
+  { id: 'editor', labelKey: 'WebStepEditor' },
+  { id: 'ejecucion', labelKey: 'WebStepExecution' },
+  { id: 'prueba', labelKey: 'WebStepTrial' },
 ];
 
 export interface AppState {

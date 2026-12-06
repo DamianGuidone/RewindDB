@@ -1,3 +1,4 @@
+using System.Globalization;
 using RewindDB.Api;
 using RewindDB.Api.Endpoints;
 using RewindDB.Application.Services;
@@ -12,6 +13,10 @@ using RewindDB.Infrastructure.Sources;
 using RewindDB.Infrastructure.Time;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Los workers en segundo plano no tienen request: usan es-AR por defecto.
+CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("es-AR");
+CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("es-AR");
 
 builder.Services.AddOpenApi(options =>
 {
@@ -31,7 +36,7 @@ builder.Services.AddSingleton<ISourceProviderResolver>(_ => SourceProviderRegist
 builder.Services.AddSingleton<IRollbackGeneratorResolver>(_ => RollbackGeneratorResolver.CreateDefault());
 builder.Services.AddSingleton<IScriptRepository, FileSystemScriptRepository>();
 builder.Services.AddSingleton<IClock, SystemClock>();
-builder.Services.AddSingleton<ITextLocalizer, ResourceTextLocalizer>();
+builder.Services.AddSingleton<ITextLocalizer, AmbientCultureTextLocalizer>();
 builder.Services.AddSingleton<ApiProgressReporter>();
 builder.Services.AddSingleton<IProgressReporter>(sp => sp.GetRequiredService<ApiProgressReporter>());
 builder.Services.AddSingleton<BuildExecutionPlan>();
@@ -58,6 +63,8 @@ var app = builder.Build();
 if (app.Services.GetRequiredService<AllowedPathPolicy>().UsingDefaults)
     app.Logger.LogWarning(
         "RewindDB:AllowedRoots no configurado; se usan el directorio de trabajo y el temporal del sistema.");
+
+app.UseMiddleware<RequestCultureMiddleware>();
 
 app.UseStaticFiles();
 

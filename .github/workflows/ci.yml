@@ -28,6 +28,14 @@ jobs:
           npm run build
           npm run build-storybook
 
+      - name: Puerta 2i18n - Paridad de .resx y generacion de JSON
+        run: |
+          python3 .opencode/tools/check_resx_parity.py \
+            src/RewindDB.Infrastructure/Localization/Messages.resx \
+            src/RewindDB.Infrastructure/Localization/Messages.en.resx \
+            --json-out src/RewindDB.Web/src/i18n
+          git diff --exit-code -- src/RewindDB.Web/src/i18n
+
       - name: Puerta 2b - Web: tests y build de la SPA
         working-directory: src/RewindDB.Web
         run: |

@@ -1,10 +1,10 @@
 # AGENT.md — Estado global del proyecto RewindDB v1
 
-Última actualización: 2026-12-05
+Última actualización: 2026-12-06
 
 - **Repositorio:** https://github.com/DamianGuidone/RewindDB
 - **Ruta local:** `E:\Damian\Proyectos\ApplyDB\ApplyDBv1.0.0_Nuevo\v1`
-- **Rama:** `feat/gui-react-spa` activa (UC-03, Fases 1, 2, 3 y 4 completadas, sin merge a `main` aún). `main` integrada y pusheada; `feat/gui-real` y `fix/i18n-mensajes-internos` se eliminaron tras sendos merges fast-forward (Issues #7 y #3).
+- **Rama:** `feat/gui-react-spa` activa (UC-03, Fases 1 a 5 completadas, sin merge a `main` aún). `main` integrada y pusheada; `feat/gui-real` y `fix/i18n-mensajes-internos` se eliminaron tras sendos merges fast-forward (Issues #7 y #3).
 - **Stack:** .NET 10 (`RewindDB.slnx`, 7 proyectos), Avalonia 12.2.1, Vite 7 + React 19 + TypeScript 5.9 + Vitest 5 + Monaco 0.53.0 local (`src/RewindDB.Web`), Storybook 11 + paquete npm `@rewinddb/db-connection-panel` (`packages/`), Node 24, Python 3.14 (scripts), GitHub CLI 2.106.0 autenticado.
 
 ## Arquitectura vigente
@@ -33,6 +33,7 @@ Cli / Api / Ui / Web  Adaptadores de entrega (dotnet tool / Minimal APIs+OpenAPI
 | IA como sugerencia revisable, nunca ejecución automática | Seguridad y trazabilidad |
 | ~~Avalonia para GUI~~ → Vite + React + TS, SPA servida por la API (UC-03) | Decisión confirmada por el usuario el 2026-12-04: componentes reutilizables (paquete npm `db-connection-panel` con Storybook), mejor editor (Monaco/CodeMirror) y presentación; **sin fundamentos de rendimiento en contra** (app I/O-bound). Avalonia convive hasta paridad; no se retira en este hito |
 | Monaco local sin CDN (Fase 4) | Diff y minimapa nativos, resaltado con `IDbProvider.Keywords`; CodeMirror no trae minimapa nativo. Se fija `monaco-editor@0.53.0` porque las versiones superiores arrastran `dompurify` con aviso alto (`npm audit` limpio). Chunk diferido, carga al abrir el Editor |
+| `.resx` como fuente única (Fase 5) | La SPA genera sus JSON desde los mismos recursos que CLI/API/Avalonia; evita textos duplicados. El localizador ambiental respeta la cultura por request sin tocar los casos de uso |
 
 Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 
@@ -46,6 +47,7 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 - **Cambio de arquitectura de UI aprobado:** UC-03 (`docs/use-cases/UC-03-gui-react-spa.md`). SPA servida por la API, Avalonia en paralelo hasta paridad, `db-connection-panel` como paquete npm con Storybook. Backend hexagonal intacto.
 - **UC-03 Fase 1 completada:** `src/RewindDB.Web` con cliente tipado desde OpenAPI, Vitest (2 tests), proxy Vite→API, `wwwroot` servido por la API y Puerta 2 de CI con Node. Se corrigió el DI roto de la API (composición por request con el motor de `Connection.ProviderId`) y se añadieron `.Produces<T>()` a los 13 endpoints. Smoke HTTP completo: SPA, health, planes, apply dry-run, 404 API y fallback SPA.
 - **UC-03 Fase 3 completada (Issue #18):** endpoints lectores (`/api/scripts/content`, `/api/sources/changes`, `/api/sources/materialize`, `/api/profiles`, `/api/projects`) con `AllowedPathPolicy` y `SourceProviderFactory` compartida con la CLI; TTL de trials con `LastActivityAt`, heartbeat, `ExpireIdleAsync` y `TrialExpiryWorker`. Clave `Trial_Expired` (76 en paridad). Build 0/0, 61/61 tests, `npm test` 5/5 y build OK; OpenAPI/cliente TS regenerados y smoke HTTP completo (200/400/404, expiración forzada).
+- **UC-03 Fase 5 completada (Issue #20):** 187 claves `.resx` (es-AR/en) generadas a JSON con `check_resx_parity.py --json-out` (script central copiado a `E:\Damian\Proyectos\Agente` y verificado en CI); `I18nProvider` con cambio de idioma en caliente y persistencia; API con `RequestCultureMiddleware` + `AmbientCultureTextLocalizer` (`?culture=` y `Accept-Language`); textos de la SPA desde los `.resx`, alto contraste, foco visible, `lang`, `aria-live` y Monaco `hc-black`. `npm test` 12/12, `dotnet test` 64/64, build 0/0 y smoke HTTP con ambos idiomas.
 - **UC-03 Fase 4 completada (Issue #19):** flujo completo en la SPA — origen (cambios/materialización), plan con contenido de scripts, perfiles/proyectos, editor Monaco local con diff/minimap y keywords del motor, preview, apply/rollback/undo con confirmación, sugerencia IA sin ejecución automática, trial con heartbeat y expiración, y panel de resultados. `EngineDto.Keywords` aditivo (OpenAPI y cliente TS regenerados). `npm test` 10/10, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 61/61, smoke HTTP sin regresiones.
 - **UC-03 Fase 2 completada:** `packages/db-connection-panel` publicable (`npm pack`, 10 kB), 8 tests, JS + `.d.ts` + CSS y Storybook con 7 historias. Componente controlado, esquemático, sin fetch ni secretos, con etiquetas traducibles y estilos temables; la SPA lo consume por `file:` con `resolve.dedupe` (corregido el error de doble React). Principio operativo del usuario: **cada parte de la solución debe ser reutilizable en otros proyectos**.
 - **Documentación viva:** `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `docs/CHANGELOG.md`, `docs/use-cases/UC-01-gui-real.md`, `docs/use-cases/UC-02-i18n-mensajes-internos.md`, `docs/use-cases/UC-03-gui-react-spa.md`.
@@ -56,7 +58,7 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal en el backend, sin cambios estructurales. La UI migra a React por decisión explícita (UC-03); Avalonia convive hasta la Fase 6.
 3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
 4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog. Sugerencia: Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
-5. **Dirección vigente:** ejecutar UC-03 por fases en la rama `feat/gui-react-spa`; Fases 1, 2, 3 y 4 listas, siguiente Fase 5 = i18n y accesibilidad (JSON desde los 76 claves `.resx`, cultura en caliente y alto contraste; extender `check_resx_parity.py`). No fusionar en `main` hasta que haya paridad comprobada o se decida explícitamente. Toda nueva pieza se diseña para reutilización (paquetes con contrato público, documentación y tests propios). Seguimiento: Fase 3 [#18](https://github.com/DamianGuidone/RewindDB/issues/18), Fase 4 [#19](https://github.com/DamianGuidone/RewindDB/issues/19).
+5. **Dirección vigente:** ejecutar UC-03 por fases en la rama `feat/gui-react-spa`; Fases 1 a 5 listas, siguiente Fase 6 = cortina (matriz de paridad frente a Avalonia, verificación manual en escritorio y decisión explícita sobre `RewindDB.Ui`). No fusionar en `main` hasta que haya paridad comprobada o se decida explícitamente. Toda nueva pieza se diseña para reutilización (paquetes con contrato público, documentación y tests propios). Seguimiento: Fase 3 [#18](https://github.com/DamianGuidone/RewindDB/issues/18), Fase 4 [#19](https://github.com/DamianGuidone/RewindDB/issues/19), Fase 5 [#20](https://github.com/DamianGuidone/RewindDB/issues/20).
 
 ## Reglas operativas del protocolo (resumen)
 

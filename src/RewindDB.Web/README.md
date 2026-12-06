@@ -57,6 +57,25 @@ que expone la API en `/openapi/v1.json`. Cuando cambien los DTO:
 2. `npm run generate:api`.
 3. Ajustar `src/api/client.ts` si aparecieron nuevos endpoints.
 
+## i18n y accesibilidad (Fase 5)
+
+Los textos viven en `src/RewindDB.Infrastructure/Localization/Messages*.resx`
+(187 claves). Tras cambiarlos, regenera los JSON con el script central:
+
+```bash
+python ../../.opencode/tools/check_resx_parity.py \
+  ../RewindDB.Infrastructure/Localization/Messages.resx \
+  ../RewindDB.Infrastructure/Localization/Messages.en.resx \
+  --json-out src/i18n
+```
+
+`I18nProvider` expone `useI18n()` (`t`, `culture`, `setCulture`,
+`highContrast`, `setHighContrast`). El selector de idioma cambia los textos al
+instante y envía `?culture=` a la API; el selector de alto contraste persiste la
+preferencia y aplica `data-contrast="high"` y el tema `hc-black` de Monaco.
+El proveedor tiene un valor por defecto (es-AR) para usar componentes aislados
+en tests o Storybook.
+
 ## Seguridad
 
 Ninguna credencial viaja al navegador: `ConnectionDto` no contiene password y

@@ -105,26 +105,28 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
   const replies = { ...defaults, ...overrides };
 
   const handler = async (input: string | URL | Request, init?: RequestInit) => {
-    const url = String(input);
+    const parsed = new URL(String(input), 'http://localhost');
+    const path = parsed.pathname;
     const method = init?.method ?? 'GET';
 
-    if (url.startsWith('/api/scripts/content')) {
-      const key = url.includes('rollback')
+    if (path.startsWith('/api/scripts/content')) {
+      const key = (parsed.searchParams.get('path') ?? '').includes('rollback')
         ? 'GET /api/scripts/content/rollback'
         : 'GET /api/scripts/content';
       const value = replies[key];
       return isResponse(value) ? value : jsonResponse(value);
     }
 
-    if (url.startsWith('/api/trials/')) {
-      const action = url.split('/').pop() ?? '';
+    if (path.startsWith('/api/trials/')) {
+      const action = path.split('/').pop() ?? '';
       const key = `POST /api/trials/${action}`;
       const value = replies[key];
       if (value === undefined) throw new Error(`Ruta sin mock: ${key}`);
       return isResponse(value) ? value : jsonResponse(value);
     }
 
-    const key = `${method} ${url}`;
+    // El cliente añade ?culture=; la ruta del mock es independiente de la cultura.
+    const key = `${method} ${path}`;
     const value = replies[key];
     if (value === undefined) throw new Error(`URL inesperada: ${key}`);
     return isResponse(value) ? value : jsonResponse(value);

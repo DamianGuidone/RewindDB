@@ -69,8 +69,19 @@ export class ApiError extends Error {
   }
 }
 
+let apiCulture: 'es-AR' | 'en' | null = null;
+
+/** La SPA envía la misma cultura al servidor para que los mensajes coincidan. */
+export function setApiCulture(culture: 'es' | 'en'): void {
+  apiCulture = culture === 'en' ? 'en' : 'es-AR';
+}
+
+function withCulture(path: string): string {
+  return apiCulture ? `${path}${path.includes('?') ? '&' : '?'}culture=${apiCulture}` : path;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(withCulture(path), {
     ...init,
     headers: {
       Accept: 'application/json',

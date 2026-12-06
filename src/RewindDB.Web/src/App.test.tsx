@@ -22,7 +22,7 @@ async function selectScript() {
   fireEvent.click(await screen.findByRole('button', { name: 'C:\\scripts\\a.sql' }));
   fireEvent.click(screen.getByRole('button', { name: '4. Editor' }));
   await vi.waitFor(() =>
-    expect(screen.getByLabelText('Script seleccionado')).toHaveValue('select 1;'));
+    expect(screen.getByLabelText('Contenido del script')).toHaveValue('select 1;'));
 }
 
 it('muestra el catalogo, los pasos y el panel de conexion', async () => {
@@ -44,7 +44,7 @@ it('materializa desde el origen, calcula el plan y aplica con confirmacion', asy
   fireEvent.click(screen.getByRole('button', { name: 'Buscar cambios' }));
   expect(await screen.findByText(/Cambio 1/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('radio', { name: /Cambio 1/ }));
-  fireEvent.change(screen.getByLabelText('Carpeta de salida'), { target: { value: 'C:\\salida' } });
+  fireEvent.change(screen.getByLabelText(/Carpeta de salida/), { target: { value: 'C:\\salida' } });
   fireEvent.click(screen.getByRole('button', { name: 'Materializar' }));
   expect(await screen.findByText(/Materializados 1 scripts/)).toBeInTheDocument();
 
@@ -53,7 +53,7 @@ it('materializa desde el origen, calcula el plan y aplica con confirmacion', asy
   expect(await screen.findByText(/1 scripts en orden/)).toBeInTheDocument();
 
   await selectScript();
-  expect(screen.getByLabelText('Script seleccionado')).toHaveValue('select 1;');
+  expect(screen.getByLabelText('Contenido del script')).toHaveValue('select 1;');
 
   fireEvent.click(screen.getByRole('button', { name: '5. Ejecución' }));
   fireEvent.click(screen.getByRole('button', { name: 'Aplicar plan…' }));
@@ -75,7 +75,7 @@ it('muestra la sugerencia de IA sin aplicarla', async () => {
   expect(applied).toBe(false);
 
   fireEvent.click(screen.getByRole('button', { name: 'Insertar en el editor' }));
-  expect(await screen.findByLabelText('Script seleccionado')).toHaveValue('delete from t;');
+  expect(await screen.findByLabelText('Contenido del script')).toHaveValue('delete from t;');
 });
 
 it('cierra el modo prueba cuando la API responde 404 por expiracion', async () => {
@@ -88,7 +88,7 @@ it('cierra el modo prueba cuando la API responde 404 por expiracion', async () =
   expect(await screen.findByText(/Prueba abierta:/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Ejecutar sentencias' }));
   expect(await screen.findByText(/expiró por inactividad/)).toBeInTheDocument();
-  expect(screen.getByText('Sin prueba abierta.')).toBeInTheDocument();
+  expect(screen.getByText('No hay una prueba abierta.')).toBeInTheDocument();
 });
 
 it('muestra el error de la API y ofrece reintentar', async () => {

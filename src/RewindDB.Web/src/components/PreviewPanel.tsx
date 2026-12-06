@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import { api, type ConnectionInput, type ImpactReport } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 import { ResultsPanel } from './ResultsPanel';
@@ -15,6 +16,7 @@ export interface PreviewPanelProps {
 
 /** Impacto estimado: sólo lectura, nunca escribe en la base de datos. */
 export function PreviewPanel({ context, disabled }: PreviewPanelProps) {
+  const { t } = useI18n();
   const preview = useAsync(async () =>
     api.preview({
       connection: context.connection,
@@ -34,26 +36,26 @@ export function PreviewPanel({ context, disabled }: PreviewPanelProps) {
 
   return (
     <section className="card" aria-labelledby="preview-title">
-      <h2 id="preview-title">Vista previa de impacto</h2>
+      <h2 id="preview-title">{t('WebPreviewTitle')}</h2>
       <button type="button" onClick={onPreview} disabled={disabled || preview.loading}>
-        {preview.loading ? 'Analizando…' : 'Analizar impacto'}
+        {preview.loading ? t('WebAnalyzing') : t('WebAnalyzeImpact')}
       </button>
       {preview.error && <p role="alert" className="error-text">{preview.error}</p>}
       {report && (
         <ResultsPanel
-          title="Resultado del análisis"
-          status={`${String(report.count)} sentencias · ${String(report.warnings)} avisos`}
+          title={t('WebAnalysisResult')}
+          status={t('WebImpactSummary', [String(report.count), String(report.warnings)])}
         />
       )}
       {report && report.items.length > 0 && (
         <table className="data">
           <thead>
             <tr>
-              <th scope="col">Script</th>
-              <th scope="col">Sentencia</th>
-              <th scope="col">Categoría</th>
-              <th scope="col">Reversible</th>
-              <th scope="col">Avisos</th>
+              <th scope="col">{t('WebScript')}</th>
+              <th scope="col">{t('WebStatement')}</th>
+              <th scope="col">{t('WebCategory')}</th>
+              <th scope="col">{t('WebReversible')}</th>
+              <th scope="col">{t('WebWarnings')}</th>
             </tr>
           </thead>
           <tbody>
@@ -62,8 +64,8 @@ export function PreviewPanel({ context, disabled }: PreviewPanelProps) {
                 <td>{item.scriptName}</td>
                 <td><code>{item.statement}</code></td>
                 <td>{item.category}</td>
-                <td>{item.reversible ? 'sí' : 'no'}</td>
-                <td>{item.warnings.join('; ') || '—'}</td>
+                <td>{item.reversible ? t('WebYes') : t('WebNo')}</td>
+                <td>{item.warnings.join('; ') || t('WebNone')}</td>
               </tr>
             ))}
           </tbody>

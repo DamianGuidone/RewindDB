@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   api,
@@ -7,14 +8,14 @@ import {
 } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 
-const optionFields: ReadonlyArray<{ key: keyof SourceOptions; label: string }> = [
-  { key: 'owner', label: 'Propietario' },
-  { key: 'repository', label: 'Repositorio' },
-  { key: 'baseRef', label: 'Referencia base' },
-  { key: 'project', label: 'Proyecto' },
-  { key: 'host', label: 'Servidor' },
-  { key: 'path', label: 'Ruta' },
-  { key: 'organization', label: 'Organización' },
+const optionFields: ReadonlyArray<{ key: keyof SourceOptions; labelKey: string }> = [
+  { key: 'owner', labelKey: 'WebOwner' },
+  { key: 'repository', labelKey: 'WebRepository' },
+  { key: 'baseRef', labelKey: 'WebBaseRef' },
+  { key: 'project', labelKey: 'WebProjectName' },
+  { key: 'host', labelKey: 'WebHost' },
+  { key: 'path', labelKey: 'WebPath' },
+  { key: 'organization', labelKey: 'WebOrganization' },
 ];
 
 export interface SourcePanelProps {
@@ -25,6 +26,7 @@ export interface SourcePanelProps {
 
 /** Selector de origen y materialización. Sin credenciales: las opciones son públicas. */
 export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
+  const { t } = useI18n();
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? '');
   const [options, setOptions] = useState<Record<string, string>>({});
   const [changeId, setChangeId] = useState('');
@@ -72,12 +74,12 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
 
   return (
     <section className="card" aria-labelledby="source-title">
-      <h2 id="source-title">Origen de scripts</h2>
+      <h2 id="source-title">{t('WebSourceTitle')}</h2>
       <form onSubmit={onSubmit} className="stack">
         <label>
-          Origen
+          {t('WebOrigin')}
           <select
-            aria-label="Origen"
+            aria-label={t('WebOrigin')}
             value={sourceId}
             onChange={(event) => {
               setSourceId(event.target.value);
@@ -95,9 +97,9 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
         <div className="grid options">
           {optionFields.map((field) => (
             <label key={field.key}>
-              {field.label}
+              {t(field.labelKey)}
               <input
-                aria-label={field.label}
+                aria-label={t(field.labelKey)}
                 value={options[field.key] ?? ''}
                 onChange={(event) => onOptionChange(field.key, event)}
               />
@@ -105,7 +107,7 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
           ))}
         </div>
         <button type="submit" disabled={!sourceId || changes.loading}>
-          {changes.loading ? 'Buscando…' : 'Buscar cambios'}
+          {changes.loading ? t('WebSearching') : t('WebSearchChanges')}
         </button>
       </form>
 
@@ -113,7 +115,7 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
 
       {sets.length > 0 && (
         <fieldset className="stack">
-          <legend>Conjuntos de cambios</legend>
+          <legend>{t('WebChangeSets')}</legend>
           {sets.map((set) => (
             <label key={set.id} className="choice">
               <input
@@ -123,7 +125,7 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
                 checked={changeId === set.id}
                 onChange={() => setChangeId(set.id)}
               />
-              <span>{set.name} <small>({set.origin}, {set.changes.length} scripts)</small></span>
+              <span>{set.name} <small>({set.origin}, {set.changes.length} {t('WebScript')})</small></span>
             </label>
           ))}
         </fieldset>
@@ -131,19 +133,19 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
 
       <div className="stack">
         <label>
-          Carpeta de salida (debe estar permitida por la API)
+          {t('WebOutputFolder')}
           <input
-            aria-label="Carpeta de salida"
+            aria-label={t('WebOutputFolder')}
             value={outputFolder}
             onChange={(event) => setOutputFolder(event.target.value)}
-            placeholder="C:\\RewindDB\\scripts"
+            placeholder={t('WebOutputFolderPlaceholder')}
           />
         </label>
         <button type="button" onClick={onMaterialize} disabled={!changeId || !outputFolder.trim() || materialize.loading}>
-          {materialize.loading ? 'Materializando…' : 'Materializar'}
+          {materialize.loading ? t('WebMaterializing') : t('WebMaterialize')}
         </button>
         {materialize.data && (
-          <p role="status">Materializados {String(materialize.data.count)} scripts en {outputFolder}.</p>
+          <p role="status">{t('WebMaterialized', [String(materialize.data.count), outputFolder])}</p>
         )}
         {materialize.error && <p role="alert" className="error-text">{materialize.error}</p>}
       </div>
