@@ -1,6 +1,6 @@
 # Matriz de paridad GUI — RewindDB v1 (UC-03 Fase 6)
 
-Estado: **en progreso** · Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21) · Rama `feat/gui-react-spa` · Especificación: `docs/use-cases/UC-03-gui-react-spa.md` § *Fase 6*.
+Estado: **completada** · Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21) · Rama `feat/gui-react-spa` · Decisión: **retirar `RewindDB.Ui` (2026-12-06)** · Especificación: `docs/use-cases/UC-03-gui-react-spa.md` § *Fase 6*.
 
 Comparación entre el adaptador de entrega de escritorio (`src/RewindDB.Ui`, Avalonia 12.2.1) y la SPA (`src/RewindDB.Web`, React 19 servida por la API). La matriz es documental: **no se retira ningún proyecto sin decisión explícita del usuario**.
 
@@ -32,12 +32,16 @@ Comparación entre el adaptador de entrega de escritorio (`src/RewindDB.Ui`, Ava
 - Scripts centrales: paridad de 187 claves `.resx` y generación de JSON verificada en CI.
 - **Pendiente (bloqueante para retiro):** verificación manual de la GUI en escritorio y de la SPA en el navegador. Este entorno no tiene pantalla, así que no se ha realizado; debe hacerla el usuario antes de decidir retirar Avalonia.
 
-## Decisión pendiente
+## Decisión registrada
 
-No se ha tomado. Opciones, con criterio técnico:
+El usuario decidió el **2026-12-06 retirar `RewindDB.Ui`** (opción 2 de las tres planteadas). Criterio: la SPA cubre el flujo completo y supera a Avalonia en rollback/undo, perfiles/proyectos, editor Monaco y TTL de trials; mantener dos adaptadores de entrega no aportaba valor frente a un único frontend servido por la API.
 
-1. **Conservar `RewindDB.Ui` en paralelo (recomendado ahora):** mantiene una GUI de escritorio verificada y evita retirar código sin prueba manual. Coste: dos adaptadores que comparten dominio/casos de uso.
-2. **Retirar `RewindDB.Ui`:** requiere confirmación explícita; se ejecutaría en commit separado (quitar el proyecto de `RewindDB.slnx`, referencias en tests/CI y documentación), con build 0/0 y tests en verde.
-3. **Fusionar `feat/gui-react-spa` en `main` conservando ambas GUI:** habilita la SPA en producción sin perder Avalonia; la decisión de retiro queda diferida.
+Acciones ejecutadas en commit separado:
 
-Registro de la decisión: se completará aquí y en `AGENT.md`/`CHANGELOG.md` cuando el usuario la comunique.
+- Eliminado `src/RewindDB.Ui/` (Avalonia 12.2.1).
+- `RewindDB.slnx`: proyecto retirado (6 proyectos .NET + SPA).
+- `tests/RewindDB.Tests/RewindDB.Tests.csproj`: referencia retirada; eliminado `ThemeServiceTests.cs` (2 tests propios de la GUI).
+- Documentación activa ajustada (`README.md`, `docs/MANUAL_USUARIO.md`, `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `UC-03`, `CHANGELOG.md`). La documentación histórica se conserva como registro del trabajo realizado.
+- Verificación: `dotnet build` 0/0 y `dotnet test` **62/62** (antes 64/64). La SPA queda intacta: `npm test` 12/12 y `npm run build` OK.
+
+**Limitación aceptada:** no se pudo hacer verificación manual en escritorio (entorno sin pantalla); la decisión se tomó sobre paridad documentada y evidencia automatizada.

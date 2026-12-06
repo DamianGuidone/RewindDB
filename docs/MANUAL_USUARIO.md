@@ -309,10 +309,12 @@ rewind help --culture en
 export REWINDDB_CULTURE=en
 ```
 
-La GUI (`src/RewindDB.Ui`) tiene botones para cambiar entre español e inglés y entre tema claro, oscuro y alto contraste:
+La GUI web (SPA) se abre en la raíz de la API: `http://localhost:5036/`.
+En la barra superior se cambia entre español e inglés y se activa el tema de
+alto contraste; la preferencia se guarda en el navegador.
 
 ```bash
-dotnet run --project src/RewindDB.Ui
+dotnet run --project src/RewindDB.Api
 ```
 
 ---

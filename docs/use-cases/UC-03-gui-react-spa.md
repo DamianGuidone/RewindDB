@@ -1,6 +1,6 @@
 # UC-03 — GUI web con Vite + React + TypeScript (SPA servida por la API)
 
-- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · [#20](https://github.com/DamianGuidone/RewindDB/issues/20) (Fase 5) · Rama: `feat/gui-react-spa` (activa) · Estado: En progreso — **Fases 1 a 5 completadas, siguiente Fase 6**
+- Issue: [#18](https://github.com/DamianGuidone/RewindDB/issues/18) (Fase 3) · [#19](https://github.com/DamianGuidone/RewindDB/issues/19) (Fase 4) · [#20](https://github.com/DamianGuidone/RewindDB/issues/20) (Fase 5) · [#21](https://github.com/DamianGuidone/RewindDB/issues/21) (Fase 6) · Rama: `feat/gui-react-spa` (activa) · Estado: **Completado — Fases 1 a 6; Avalonia retirada por decisión del usuario 2026-12-06**
 
 ## Objetivo
 
@@ -20,7 +20,7 @@ el costo de un roundtrip HTTP local es despreciable frente a una operación de B
 | Tema | Decisión |
 | --- | --- |
 | Entrega | SPA servida por la API (`wwwroot`), Vite + proxy en desarrollo |
-| GUI actual | Avalonia y React conviven hasta paridad funcional; no se borra en este hito |
+| GUI actual | Avalonia convivió hasta la Fase 6; retirada el 2026-12-06 tras matriz de paridad y decisión explícita |
 | Componente de conexión | Paquete npm `db-connection-panel` con Storybook y Vitest |
 | Secretos | Siguen en el entorno del servidor; `ConnectionDto` no viaja con password |
 | Backend | Clean + Hexagonal sin cambios estructurales; sólo endpoints lectores y ciclo de vida de trials |
@@ -73,7 +73,7 @@ el costo de un roundtrip HTTP local es despreciable frente a una operación de B
 - Los casos de uso de `Application` no cambian y siguen siendo los únicos que escriben en la BD.
 - `dotnet build`/`dotnet test` siguen en verde; `npm test` y `npm run build` pasan en CI.
 - Storybook del paquete de conexión compila y muestra los estados documentados.
-- La GUI Avalonia sigue funcionando hasta la Fase 6; se decide su retiro sólo con paridad comprobada.
+- Avalonia se retiró en la Fase 6 por decisión explícita del usuario; la SPA es la única GUI. La verificación manual en escritorio quedó registrada como limitación del entorno.
 
 ## Reglas de negocio
 
@@ -128,9 +128,8 @@ sequenceDiagram
   Diseño detallado más abajo, especificado antes del código.
 - [x] **Fase 5 — i18n y accesibilidad completada (issue #20):** 187 claves `.resx` a JSON, cultura
   es/en en caliente en SPA y API, alto contraste y accesibilidad. Diseño detallado más abajo.
-- [ ] **Fase 6 — Cortina (en progreso, issue #21):** matriz de paridad frente a Avalonia, verificación
-  manual en escritorio y decisión explícita de retirar o conservar el proyecto `RewindDB.Ui`.
-  Diseño detallado más abajo, antes de escribir la matriz.
+- [x] **Fase 6 — Cortina completada (issue #21):** matriz en `docs/PARIDAD_GUI.md`; decisión de retirar
+  `RewindDB.Ui` ejecutada en commit separado. Diseño detallado más abajo.
 
 ## Fase 3 — Diseño detallado (especificado antes del código)
 
@@ -391,8 +390,8 @@ flowchart TD
 
 - [x] **6.1** Matriz `docs/PARIDAD_GUI.md` con evidencia por fila y brechas explícitas.
 - [x] **6.2** Limitación de verificación manual registrada en la matriz y en el issue.
-- [ ] **6.3** Decisión del usuario registrada en `docs/PARIDAD_GUI.md`, `AGENT.md` y `CHANGELOG.md`; el retiro, si se decide, se ejecuta en commit separado.
-- [ ] Cierre: verificación completa sin regresiones y rama sincronizada.
+- [x] **6.3** Decisión del usuario: **retirar `RewindDB.Ui`**, registrada y ejecutada en commit separado (`RewindDB.slnx`, referencia de tests y `ThemeServiceTests.cs`).
+- [x] Cierre: `dotnet build` 0/0, `dotnet test` **62/62**, rama sincronizada.
 
 ## Criterios de aceptación
 
@@ -400,4 +399,4 @@ flowchart TD
 - [ ] `npm test` y `npm run build` en verde; Storybook compila.
 - [ ] `GET /` sirve la SPA; `POST /api/*` sigue respondiendo igual (sin regresiones para CLI/API).
 - [ ] Ninguna credencial viaja al navegador; `ConnectionDto` sigue sin password.
-- [ ] Matriz Fase 6 documentada antes de retirar Avalonia.
+- [x] Matriz Fase 6 documentada en `docs/PARIDAD_GUI.md` antes de retirar Avalonia.

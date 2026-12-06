@@ -13,8 +13,8 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 | `IProjectRepository` | `JsonProjectRepository` | CLI `profiles`, GUI futura |
 | `ISourceChangeProvider` | 6 orígenes (`SourceProviderRegistry`) | `LoadScripts` + `SourceChangeMaterializer`, CLI `source …`, GUI WIP |
 | `IRollbackGenerator` | `OllamaRollbackGenerator`, `GeminiRollbackGenerator` (`RollbackGeneratorResolver`) | `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, GUI WIP |
-| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`UiTextLocalizer` (wrapper de UI con `Switch(culture)`)** | Casi todos los casos de uso, CLI, API, GUI, **`TrialRegistry`** (claves `Ui*`, `Preview_*`, `Exec_*`, `Rollback_*`, `Trial_*`, `WarningPrefix`) |
-| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API), **`UiProgressReporter` (GUI, resumen localizado)** | `ExecutePlan`, `RollbackRunner`, `TrialService` |
+| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`AmbientCultureTextLocalizer`** (por request en la API) | Casi todos los casos de uso, CLI, API, SPA, **`TrialRegistry`** (claves `Ui*`, `Web*`, `Preview_*`, `Exec_*`, `Rollback_*`, `Trial_*`, `WarningPrefix`) |
+| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API, singleton con limitación monousuario) | `ExecutePlan`, `RollbackRunner`, `TrialService` |
 | `IClock` | `SystemClock` | `ExecutePlan`, `TrialService`, `RollbackRunner`, tests deterministas |
 
 ## Entidades que viajan entre capas
@@ -181,7 +181,7 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 ### Fase 6 — en progreso (Issue #21, rama `feat/gui-react-spa`)
 
-Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los adaptadores `Ui` (Avalonia) y `Web` (SPA) por funcionalidad con evidencia de tests/smoke. Impacto registrado: la SPA cubre y supera rollback/undo, perfiles/proyectos, Monaco (diff/minimap/keywords) y TTL de trials; Avalonia mantiene tema claro y una GUI de escritorio ya verificada en su momento; la SPA añade accesibilidad y cultura por request. La decisión sobre retirar `RewindDB.Ui` es del usuario y, si es afirmativa, se ejecuta en commit separado tocando `RewindDB.slnx`, referencias de tests/CI y documentación, con build 0/0 y tests en verde.
+Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los adaptadores `Ui` (Avalonia) y `Web` (SPA) por funcionalidad con evidencia de tests/smoke. Impacto registrado: la SPA cubre y supera rollback/undo, perfiles/proyectos, Monaco (diff/minimap/keywords) y TTL de trials. **Decisión ejecutada (2026-12-06): retirar `RewindDB.Ui`.** Se eliminó el proyecto de `RewindDB.slnx`, la referencia en `RewindDB.Tests.csproj` y `ThemeServiceTests.cs` (2 tests); la SPA queda como único adaptador gráfico. Documentación histórica (UC-01, CHANGELOG, secciones anteriores de este archivo) se conserva como registro. Verificación: `dotnet build` 0/0 y `dotnet test` **62/62**.
 
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 

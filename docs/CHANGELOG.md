@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-06 — Retiro de `RewindDB.Ui` (UC-03 Fase 6, decisión ejecutada)
+
+- **UC-03** + Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21): tras publicar `docs/PARIDAD_GUI.md`, el usuario decidió explícitamente **retirar Avalonia**. La SPA queda como único adaptador de entrega gráfica.
+- `refactor(ui)`: eliminado `src/RewindDB.Ui/` (`App.axaml`, `MainWindow`, `ThemeService`, `UiDependencies`, `UiProgressReporter`, `UiTextLocalizer`, proyecto). Quitado de `RewindDB.slnx` y de las referencias de `RewindDB.Tests.csproj`; eliminado `ThemeServiceTests.cs` (2 tests propios de la GUI).
+- `docs`: actualizados `README.md`, `docs/MANUAL_USUARIO.md`, `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `UC-03` y `docs/PARIDAD_GUI.md` con la decisión y sus consecuencias. Se conserva la documentación histórica (UC-01, CHANGELOG y secciones previas de MIDDLE) como registro del adaptador retirado.
+- Verificación: `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` **62/62** (antes 64/64). SPA sin cambios: `npm test` 12/12 y `npm run build` OK.
+- Registrado: la verificación manual en escritorio/navegador no fue posible en este entorno (sin pantalla). Siguiente decisión pendiente: merge de `feat/gui-react-spa` a `main`.
+
 ## 2026-12-06 — UC-03 Fase 6 (en progreso): matriz de paridad
 
 - **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21) + rama `feat/gui-react-spa`. Diseño detallado commiteado antes de escribir la matriz (`6acd113`).

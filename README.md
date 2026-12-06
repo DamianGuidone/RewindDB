@@ -23,7 +23,7 @@ Prob una consulta, un `UPDATE` o un procedure directamente contra la base y desp
 - **Idempotencia**: tabla `rewinddb_journal` en la base destino; los scripts ya aplicados se omiten.
 - **API con Swagger**: OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger`.
 - **Internacionalización**: español (es-AR, por defecto) e inglés, con `REWINDDB_CULTURE`.
-- **Temas**: claro, oscuro y alto contraste en la GUI Avalonia.
+- **GUI web**: SPA React servida por la API, con idioma es/en en caliente y tema de alto contraste.
 
 ## Instalación
 
@@ -99,12 +99,12 @@ src/
   RewindDB.Infrastructure  Adaptadores: 9 motores, 6 orígenes, IA, i18n, persistencia.
   RewindDB.Cli             dotnet tool (`rewind`).
   RewindDB.Api             Minimal APIs + OpenAPI + Swagger UI.
-  RewindDB.Ui              Avalonia: temas e idioma.
+  RewindDB.Web             SPA Vite + React + TypeScript (servida por la API).
 tests/
-  RewindDB.Tests           40 tests: dominio, motores, orígenes, rendimiento e IA sin red.
+  RewindDB.Tests           62 tests: dominio, motores, orígenes, rendimiento, localización e IA sin red.
 ```
 
-El dominio no conoce React, Avalonia, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.
+El dominio no conoce React, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.
 
 ## Estado del proyecto
 
