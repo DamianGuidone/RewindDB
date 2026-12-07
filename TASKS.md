@@ -57,6 +57,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-08 completo (Issue #27), rama `feat/gui-ide-tabs`:** catálogo `src/snippets/catalog.ts` (9 motores × 4 snippets: versión, tablas, columnas, crear+rollback) y panel lateral *Snippets* con insertar/copiar. `npm test` 30/30, build OK, .NET 62/62, smoke y 277 claves `.resx`.
 
+## Etapa 9 — Gestión de conexión (UC-09, en progreso)
+
+- [ ] **UC-09 (Issue #28), rama `feat/gui-ide-tabs`:** alta/baja de perfiles y proyectos desde Conexión (API aditiva + UI) y campos en dos columnas. Especificación previa en `docs/use-cases/UC-09-gui-gestion-conexion.md`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
