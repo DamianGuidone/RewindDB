@@ -65,6 +65,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-10 completo (Issue #29), rama `feat/gui-ide-tabs`:** `GET /api/scripts/browse` (hijos inmediatos dentro de raíces permitidas) + árbol *Explorar* en Archivos locales, carpeta persistida precargada y raíces siempre visibles. `npm test` 37/37, build OK, .NET 62/62, smoke browse y 301 claves `.resx`.
 
+## Etapa 11 — Conexiones de orígenes (UC-11, en progreso)
+
+- [ ] **UC-11 (Issue #30), rama `feat/gui-ide-tabs`:** login por servicio en *Orígenes remotos* — token PAT validado y retenido sólo en memoria del servidor (`SourceCredentialStore` + tester por servicio), estados sin secretos y prueba de repo para Git local. Especificación previa en `docs/use-cases/UC-11-origenes-conexiones.md`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
