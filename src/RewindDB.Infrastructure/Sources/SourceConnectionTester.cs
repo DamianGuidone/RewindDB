@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using LibGit2Sharp;
+using RewindDB.Infrastructure.Sources.Azure;
 
 namespace RewindDB.Infrastructure.Sources;
 
@@ -66,11 +66,9 @@ public sealed class SourceConnectionTester
                 Environment.GetEnvironmentVariable("REWINDDB_AZURE_ORG"))
             ?? throw new InvalidOperationException("Falta la organización de Azure DevOps.");
         var token = RequiredToken(probe, "azure", "Azure DevOps");
-        var url = $"https://dev.azure.com/{Uri.EscapeDataString(organization)}/_apis/projects?api-version=7.1-preview.4";
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        var basic = Convert.ToBase64String(Encoding.ASCII.GetBytes(":" + token));
-        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basic);
-        using var response = await _http.SendAsync(request, cancellationToken);
+        var client = new AzureDevOpsRestClient(organization, token, _http);
+        using var response = await client.GetAsync(
+            "/_apis/projects?api-version=7.1-preview.4", cancellationToken);
         await EnsureSuccess(response, "Azure DevOps");
         return $"Conectado a la organización {organization}";
     }

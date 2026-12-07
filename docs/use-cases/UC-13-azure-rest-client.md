@@ -3,7 +3,7 @@
 - **ID:** UC-13
 - **Issue:** [#4](https://github.com/DamianGuidone/RewindDB/issues/4)
 - **Rama:** `feat/azure-rest-client` (desde `main`, Etapas 12–13 ya mergeadas)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Cliente único verificado con tests de ambos proveedores
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -47,7 +47,7 @@ Una sola implementación de credenciales Azure DevOps: mismo `GetAsync(relativeU
 
 ## Criterios de aceptación
 
-- [ ] Una sola implementación de credenciales/base URL Basic para Azure (proveedores + tester).
-- [ ] Mismos errores (`Falta REWINDDB_AZURE_ORG`, `Falta REWINDDB_AZURE_PAT`) y misma prioridad sesión → entorno.
-- [ ] Tests con `HttpMessageHandler` falso verdes (URL base con org nombre/URL y header Basic correctos).
-- [ ] `dotnet build` 0/0 y `dotnet test` completo verde.
+- [x] Una sola implementación de credenciales/base URL Basic para Azure (proveedores + tester).
+- [x] Mismos errores (`Falta REWINDDB_AZURE_ORG`, `Falta REWINDDB_AZURE_PAT`) y misma prioridad sesión → entorno.
+- [x] Tests con `HttpMessageHandler` falso verdes (URL base con org nombre/URL y header Basic correctos).
+- [x] `dotnet build` 0/0 y `dotnet test` **70/70** (3 nuevos en `AzureDevOpsRestClientTests`).

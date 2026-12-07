@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-13: AzureDevOpsRestClient compartido
+
+- **UC-13** (`docs/use-cases/UC-13-azure-rest-client.md`) + Issue [#4](https://github.com/DamianGuidone/RewindDB/issues/4) + rama `feat/azure-rest-client`. Especificación commiteada antes del código (`5a5a51c`). La Etapa 12 se cerró con el merge del PR #33 y la Etapa 13 (UC-12) con el PR #34.
+- `refactor(azure)`: nuevo `AzureDevOpsRestClient.GetAsync(relativeUrl)` con la única resolución org/PAT (parámetro → entorno), base `dev.azure.com/{org}` o URL directa y `Basic base64(":"+pat)`; lo usan `AzureShelvesetProvider` (con `Accept: application/json`), `AzureGitPullRequestProvider` y `SourceConnectionTester`. Firmas públicas y errores (`Falta REWINDDB_AZURE_ORG/PAT`) intactos.
+- `test`: `AzureDevOpsRestClientTests` (URL nombre/URL, Basic, Accept) + ambos proveedores contra handler falso; `dotnet build` 0/0, `dotnet test` **70/70**. Seguimiento en paralelo: comentarios de planificación en #4, #2, #5 y #1.
+
 ## 2026-12-07 — UC-12: opciones por origen en Orígenes remotos
 
 - **UC-12** (`docs/use-cases/UC-12-origenes-opciones-por-origen.md`) + Issue [#32](https://github.com/DamianGuidone/RewindDB/issues/32) + rama `feat/gui-opciones-origen`. Especificación commiteada antes del código (`aa15c8e`). La Etapa 12 se cerró antes vía PR #33 (merge `3237078` a `main`, rama GUI eliminada).
