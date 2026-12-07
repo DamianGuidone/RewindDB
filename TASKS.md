@@ -85,9 +85,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] Puerta 2 (Node) en CI: build+tests del paquete `db-connection-panel` y `npm ci/test/build` de la SPA, antes del build .NET. Hallazgo: el `dist` gitignoreado del paquete exigía buildearlo en CI; y el test de cancelación pasó a cancelación determinista por reporter (presupuesto 100 ms intacto). Run completo en verde (2m14s). Cola: **T1 ✔**.
 
-## Etapa 16 — Tests de integración opcionales (UC-15, Issue #5)
+## Etapa 16 — Tests de integración opcionales (UC-15, Issue #5, en progreso)
 
-- [ ] Marcar con `Trait Category=Integration`, habilitar sólo con credenciales por entorno y sin correrlos en CI por defecto: `dotnet test` verde sin credenciales, con mensaje claro si el servicio no responde. Spec UC-15 antes del código.
+- [ ] Marcar con `Trait Category=Integration`, habilitar sólo con credenciales por entorno y sin correrlos en CI por defecto: `dotnet test` verde sin credenciales, con mensaje claro si el servicio no responde. Spec UC-15 antes del código, rama `feat/tests-integracion`; especificación en `docs/use-cases/UC-15-tests-integracion.md`. Cola: **T2**. xUnit 2.9.3 → gate con `IntegrationFact` (setea `Skip`), no `Assert.Skip`.
 
 ## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
 
