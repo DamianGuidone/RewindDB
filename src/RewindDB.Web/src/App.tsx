@@ -661,34 +661,41 @@ export default function App() {
                       );
                     })}
                   </div>
-                  <div className="toolbar">
-                    <button type="button" onClick={() => void saveScript()} disabled={!workspace.scriptPath || !editorDirty}>
+                  <div className="toolbar editor-actions">
+                    <button type="button" className="action-button" onClick={() => void saveScript()} disabled={!workspace.scriptPath || !editorDirty}>
+                      <Icon name="save" />
                       {t('WbSave')}
                     </button>
-                    <button type="button" onClick={() => void saveRollback()} disabled={!workspace.scriptPath || !rollbackDraft}>
+                    <button type="button" className="action-button" onClick={() => void saveRollback()} disabled={!workspace.scriptPath || !rollbackDraft}>
+                      <span className="action-icon-pair"><Icon name="save" /><Icon name="undo" /></span>
                       {t('WbSaveRollback')}
                     </button>
                     <button
                       type="button"
+                      className="action-button"
                       onClick={runPreviewFromEditor}
                       title={!workspace.scriptsFolder ? t('WbSelectFolderAction') : !connection.providerId ? t('WbSelectEngine') : undefined}
                     >
+                      <Icon name="search" />
                       {t('WebAnalyzeImpact')}
                     </button>
                     <button
                       type="button"
-                      className="primary"
+                      className="action-button primary"
                       onClick={runTrialFromEditor}
                       disabled={!editorValue.trim()}
                       title={!connection.providerId ? t('WbSelectEngine') : undefined}
                     >
+                      <Icon name="trial" />
                       {t('WbRunTrial')}
                     </button>
                     <button
                       type="button"
+                      className="action-button"
                       onClick={runApplyFromEditor}
                       title={!workspace.scriptsFolder ? t('WbSelectFolderAction') : !connection.providerId ? t('WbSelectEngine') : undefined}
                     >
+                      <Icon name="execution" />
                       {t('WebApplyPlan')}
                     </button>
                     {editorDirty && <span role="status">{t('WbUnsaved')}</span>}

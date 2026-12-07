@@ -1177,3 +1177,63 @@ textarea:focus {
   background: #000;
   box-shadow: none;
 }
+
+/* UC-07: botones de acción con iconos (referencia SSMS, estética moderna) */
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 30px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.action-button svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.action-button.primary {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent), #5b87e8);
+  color: #06101f;
+}
+
+.action-button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+}
+
+.action-icon-pair {
+  display: inline-flex;
+  align-items: center;
+}
+
+.action-icon-pair svg:last-child {
+  width: 13px;
+  height: 13px;
+  margin-left: -5px;
+}
+
+.editor-actions {
+  padding: 0.35rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+[data-contrast='high'] .action-button.primary {
+  background: #ffff00;
+  color: #000;
+  border-color: #ffff00;
+}
+
+[data-contrast='high'] .editor-actions {
+  background: #000;
+}

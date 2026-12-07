@@ -3,7 +3,7 @@
 - **ID:** UC-07
 - **Issue:** [#26](https://github.com/DamianGuidone/RewindDB/issues/26)
 - **Rama:** `feat/gui-ide-tabs`
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Iconos en editor, consola y ejecución verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -81,7 +81,7 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [ ] La barra del editor y los botones principales de consola/ejecución muestran icono + etiqueta.
-- [ ] Los nombres accesibles siguen siendo los textos actuales (tests sin cambios de contrato).
-- [ ] Alto contraste y `prefers-reduced-motion` respetados.
-- [ ] `npm test`, `npm run build`, `dotnet build`/`test` y smoke sin regresiones.
+- [x] La barra del editor y los botones principales de consola/ejecución muestran icono + etiqueta.
+- [x] Los nombres accesibles siguen siendo los textos actuales.
+- [x] Alto contraste y `prefers-reduced-motion` respetados.
+- [x] `npm test` **26/26**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62.

@@ -273,6 +273,16 @@ it('aplica desde el editor solo tras la confirmación existente', async () => {
   expect((await within(execution).findAllByText('Aplicado correctamente')).length).toBeGreaterThan(0);
 });
 
+it('muestra iconos en las acciones principales del editor', async () => {
+  stubApi();
+  await loadApp();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  for (const label of ['Analizar impacto', 'Ejecutar prueba', 'Aplicar plan…']) {
+    expect(within(editor).getByRole('button', { name: label }).querySelector('svg')).not.toBeNull();
+  }
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

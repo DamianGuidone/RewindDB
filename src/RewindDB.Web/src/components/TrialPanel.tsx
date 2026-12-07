@@ -8,6 +8,7 @@ import {
   type Trial,
   type TrialResult,
 } from '../api/client';
+import { Icon } from './Icons';
 import { ResultsPanel } from './ResultsPanel';
 
 export interface TrialPanelProps {
@@ -126,10 +127,10 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
         {t('WebTrialEngine')} <code>{providerId}</code>. {t('WebTrialTtl')}
       </p>
       <div className="toolbar">
-        <button type="button" onClick={onBegin} disabled={busy || !!trial}>{t('WebTrialBegin')}</button>
-        <button type="button" onClick={onExecute} disabled={busy || !trial || !script.trim()}>{t('WebTrialExecute')}</button>
-        <button type="button" onClick={() => onClose('commit')} disabled={busy || !trial}>{t('WebConfirm')}</button>
-        <button type="button" onClick={() => onClose('rollback')} disabled={busy || !trial}>{t('UiDiscard')}</button>
+        <button type="button" className="action-button" onClick={onBegin} disabled={busy || !!trial}><Icon name="trial" />{t('WebTrialBegin')}</button>
+        <button type="button" className="action-button primary" onClick={onExecute} disabled={busy || !trial || !script.trim()}><Icon name="execution" />{t('WebTrialExecute')}</button>
+        <button type="button" className="action-button" onClick={() => onClose('commit')} disabled={busy || !trial}><Icon name="check" />{t('WebConfirm')}</button>
+        <button type="button" className="action-button" onClick={() => onClose('rollback')} disabled={busy || !trial}><Icon name="close" />{t('UiDiscard')}</button>
       </div>
       {error && <p role="alert" className="error-text">{error}</p>}
       {notice && <p role="status">{notice}</p>}

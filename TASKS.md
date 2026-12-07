@@ -51,7 +51,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 7 — Botones con iconos (UC-07, en progreso)
 
-- [ ] **UC-07 (Issue #26), rama `feat/gui-ide-tabs`:** iconos SVG para guardar, rollback, analizar, confirmar y descartar en editor, consola y ejecución; referencia SSMS sin su estética. Especificación previa en `docs/use-cases/UC-07-gui-botones-iconos.md`.
+- [x] **UC-07 completo (Issue #26), rama `feat/gui-ide-tabs`:** iconos SVG (`save`, `search`, `check`, `close`, `undo`) en editor, consola y ejecución, con clase `action-button`; referencia SSMS sin su estética. `npm test` 26/26 y build OK.
 
 ## Backlog (issues abiertos en GitHub)
 

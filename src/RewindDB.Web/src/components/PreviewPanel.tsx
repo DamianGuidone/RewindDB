@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { api, type ConnectionInput, type ImpactReport } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
+import { Icon } from './Icons';
 import { ResultsPanel } from './ResultsPanel';
 
 export interface ExecutionContext {
@@ -51,7 +52,8 @@ export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps
   return (
     <section className="card" aria-labelledby="preview-title">
       <h2 id="preview-title">{t('WebPreviewTitle')}</h2>
-      <button type="button" onClick={onPreview} disabled={disabled || preview.loading}>
+      <button type="button" className="action-button" onClick={onPreview} disabled={disabled || preview.loading}>
+        <Icon name="search" />
         {preview.loading ? t('WebAnalyzing') : t('WebAnalyzeImpact')}
       </button>
       {preview.error && <p role="alert" className="error-text">{preview.error}</p>}

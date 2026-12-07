@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-07: botones de acción con iconos
+
+- **UC-07** (`docs/use-cases/UC-07-gui-botones-iconos.md`) + Issue [#26](https://github.com/DamianGuidone/RewindDB/issues/26): iconos SVG `save`, `search`, `check`, `close` y `undo` en la barra del editor, la consola de pruebas y el panel de ejecución, con clase `action-button`. Referencia SSMS en affordance, estética moderna retornada.
+- `test`: aserción de iconos en las acciones del editor; `npm test` **26/26**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62.
+
 ## 2026-12-07 — UC-06: acciones visibles de ejecución y resultados
 
 - **UC-06** (`docs/use-cases/UC-06-gui-acciones-resultados.md`) + Issue [#25](https://github.com/DamianGuidone/RewindDB/issues/25) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`9491ab1`).
