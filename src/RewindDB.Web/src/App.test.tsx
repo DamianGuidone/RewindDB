@@ -78,7 +78,11 @@ it('lista la carpeta local y envia la seleccion al plan', async () => {
   fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
   expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
 
+  await vi.waitFor(() =>
+    expect(within(files).getByRole('button', { name: 'Usar selección' })).toBeEnabled());
   fireEvent.click(within(files).getByRole('button', { name: 'Usar selección' }));
+  await vi.waitFor(() =>
+    expect(screen.getByRole('textbox', { name: 'Carpeta de scripts' })).toHaveValue('C:\\scripts'));
   await vi.waitFor(() =>
     expect(screen.getByRole('button', { name: 'Calcular plan' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Calcular plan' }));

@@ -89,7 +89,7 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [x] `dotnet build` 0/0 y `dotnet test` **62/62**; `npm test` **16/16** y `npm run build` OK.
+- [x] `dotnet build` 0/0 y `dotnet test` **62/62**; `npm test` **19/19** y `npm run build` OK.
 - [x] Smoke HTTP: listado 200 dentro de raíz y 400 fuera; guardado de script y rollback 200; selección respetada (`selectedPaths=[a.sql]` → count 1, `[]` → count 0); SPA 200, 404 API y fallback 200.
 - [x] La SPA no lee archivos locales directamente y no envía credenciales.
 - [x] Los textos nuevos salen de los `.resx` (239 claves en paridad, incluido el manual integrado).

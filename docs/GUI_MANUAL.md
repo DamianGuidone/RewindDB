@@ -14,7 +14,7 @@ espacio aprovechado, paneles laterales redimensionables, atajos y, sobre todo,
 | Barra de actividad (izquierda) | Iconos con tooltip: archivos locales, orígenes remotos, plan, conexión, editor, ejecución, prueba e historial. El último icono abre este manual. No hay números: el tooltip nombra la acción. |
 | Barra lateral | Paneles apilables y colapsables. Arrastra el separador o usa las flechas con el foco para cambiar el ancho. |
 | Editor central | Monaco con diff contra el rollback, minimapa y resaltado SQL según el motor. Aquí editas y guardas. |
-| Panel inferior | Resultados, impacto, IA y consola de pruebas. Redimensionable y colapsable. |
+| Panel inferior | Resultados, impacto, IA y consola de pruebas. Arrastra hacia arriba para hacerlo más alto y hacia abajo para reducirlo; también con `ArrowUp`/`ArrowDown`. |
 | Barra de estado | Motor, base, cantidad de scripts seleccionados, estado de guardado, idioma y un escudo que recuerda las reglas de seguridad. |
 
 Los paneles se pliegan con el botón `−` / `+` de su cabecera (`aria-expanded`).

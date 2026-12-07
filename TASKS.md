@@ -39,7 +39,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 4 — Workbench / IDE (UC-04, aprobado 2026-12-06)
 
-- [x] **UC-04 completo (Issue #22):** shell tipo IDE con iconos + tooltips (sin números), paneles redimensionables/colapsables, barra de estado con escudo, paleta `Ctrl+Shift+P`, manual integrado y diseño compacto; origen local `GET /api/scripts/list`; selección en plan/preview/apply; guardado de script y rollback; historial, atajos y persistencia. 239 claves `.resx`; `npm test` 16/16, `dotnet test` 62/62, build 0/0 y smoke sin regresiones.
+- [x] **UC-04 completo (Issue #22):** shell tipo IDE con iconos + tooltips (sin números), paneles redimensionables/colapsables, barra de estado con escudo, paleta `Ctrl+Shift+P`, manual integrado y diseño compacto; origen local `GET /api/scripts/list`; selección en plan/preview/apply; guardado de script y rollback; historial, atajos y persistencia. 239 claves `.resx`; `npm test` 19/19, `dotnet test` 62/62, build 0/0 y smoke sin regresiones.
 
 ## Backlog (issues abiertos en GitHub)
 

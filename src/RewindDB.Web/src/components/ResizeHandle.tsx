@@ -17,7 +17,10 @@ export function ResizeHandle({ orientation, value, min, max, label, onChange }: 
     const initial = value;
 
     const move = (next: PointerEvent) => {
-      const delta = (orientation === 'vertical' ? next.clientX : next.clientY) - start;
+      const raw = (orientation === 'vertical' ? next.clientX : next.clientY) - start;
+      // El panel inferior crece al arrastrar hacia arriba; la barra lateral,
+      // al arrastrar hacia la derecha.
+      const delta = orientation === 'vertical' ? raw : -raw;
       onChange(Math.min(max, Math.max(min, initial + delta)));
     };
     const up = () => {
@@ -29,8 +32,8 @@ export function ResizeHandle({ orientation, value, min, max, label, onChange }: 
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const decrease = orientation === 'vertical' ? 'ArrowLeft' : 'ArrowUp';
-    const increase = orientation === 'vertical' ? 'ArrowRight' : 'ArrowDown';
+    const decrease = orientation === 'vertical' ? 'ArrowLeft' : 'ArrowDown';
+    const increase = orientation === 'vertical' ? 'ArrowRight' : 'ArrowUp';
     if (event.key === decrease) onChange(Math.max(min, value - 16));
     else if (event.key === increase) onChange(Math.min(max, value + 16));
     else return;

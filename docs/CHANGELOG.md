@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Refresh visual moderno y corrección del redimensionado
+
+- `fix(web)`: el panel inferior crecía al arrastrar hacia abajo; se invirtió el signo del delta y las flechas de teclado en `ResizeHandle` (horizontal: arriba/ArrowUp = más alto; vertical: derecha = más ancho). Tests nuevos cubren ambos ejes.
+- `design(web)`: sistema visual contemporáneo — superficies en capas, gradientes radiales suaves, blur en cabecera/barra de estado, acento azul/violeta, foco con halo, scrollbars discretas, microinteracciones y tipografía más cerrada. El alto contraste conserva negro/blanco/amarillo sin blur ni sombras.
+- `test`: 19/19 pruebas de la SPA (3 nuevas de redimensionado); `npm run build` OK y `dotnet build` 0/0.
+
 ## 2026-12-07 — Refinamiento de la GUI: iconos, manual y diseño compacto
 
 - `feat(web)`: la barra de actividad sustituye los números por **iconos SVG con tooltip** y `aria-label`; la barra de estado añade un escudo con el tooltip de seguridad; cabecera reducida a una línea (sin tagline ni badge) y paddings/gaps compactos en todo el shell. Iconos reutilizables en `components/Icons.tsx`.
