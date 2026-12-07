@@ -421,6 +421,89 @@ public static class ApiEndpoints
             .WithSummary("Proyectos de despliegue guardados")
             .Produces<ProjectDto[]>();
 
+        // UC-09: gestión de perfiles y proyectos (sin contraseñas).
+        app.MapPost("/api/profiles", async (
+                ProfileDto request,
+                IDbProviderResolver engines,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    _ = engines.Get(request.ProviderId);
+                    var profiles = (await repository.LoadProfilesAsync(cancellationToken)).ToList();
+                    profiles.RemoveAll(p => string.Equals(p.Name, request.Name, StringComparison.OrdinalIgnoreCase));
+                    profiles.Add(ToProfileEntity(request));
+                    await repository.SaveProfilesAsync(profiles, cancellationToken);
+                    return Results.Ok(profiles.OrderBy(p => p.Name).Select(ToDto).ToArray());
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("SaveProfile")
+            .WithTags("Catalog")
+            .WithSummary("Guarda o actualiza un perfil por nombre, sin contraseña")
+            .Produces<ProfileDto[]>();
+
+        app.MapDelete("/api/profiles/{name}", async (
+                string name,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var profiles = (await repository.LoadProfilesAsync(cancellationToken)).ToList();
+                profiles.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+                await repository.SaveProfilesAsync(profiles, cancellationToken);
+                return Results.Ok(profiles.Select(ToDto).ToArray());
+            })
+            .WithName("DeleteProfile")
+            .WithTags("Catalog")
+            .WithSummary("Elimina un perfil guardado")
+            .Produces<ProfileDto[]>();
+
+        app.MapPost("/api/projects", async (
+                ProjectDto request,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.ScriptsFolder))
+                    return Results.BadRequest("El proyecto necesita nombre y carpeta de scripts.");
+
+                var projects = (await repository.LoadProjectsAsync(cancellationToken)).ToList();
+                projects.RemoveAll(p => string.Equals(p.Name, request.Name, StringComparison.OrdinalIgnoreCase));
+                projects.Add(new DeploymentProject(request.Name)
+                {
+                    ConnectionProfileName = request.ConnectionProfileName ?? string.Empty,
+                    Database = request.Database ?? string.Empty,
+                    ScriptsFolder = request.ScriptsFolder,
+                    RollbackFolder = request.RollbackFolder ?? string.Empty,
+                    LogsFolder = request.LogsFolder ?? string.Empty,
+                    Enabled = request.Enabled
+                });
+                await repository.SaveProjectsAsync(projects, cancellationToken);
+                return Results.Ok(projects.OrderBy(p => p.Name).Select(ToProjectDto).ToArray());
+            })
+            .WithName("SaveProject")
+            .WithTags("Catalog")
+            .WithSummary("Guarda o actualiza un proyecto por nombre")
+            .Produces<ProjectDto[]>();
+
+        app.MapDelete("/api/projects/{name}", async (
+                string name,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var projects = (await repository.LoadProjectsAsync(cancellationToken)).ToList();
+                projects.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+                await repository.SaveProjectsAsync(projects, cancellationToken);
+                return Results.Ok(projects.Select(ToProjectDto).ToArray());
+            })
+            .WithName("DeleteProject")
+            .WithTags("Catalog")
+            .WithSummary("Elimina un proyecto guardado")
+            .Produces<ProjectDto[]>();
+
         app.MapPost("/api/trials/{id}/heartbeat", (string id, TrialService trials, ITextLocalizer text) =>
             {
                 try
@@ -555,6 +638,34 @@ public static class ApiEndpoints
         provider.Capabilities.StatementTerminator,
         provider.Capabilities.Notes,
         provider.Keywords);
+
+    private static ProfileDto ToDto(ConnectionProfile profile) => new(
+        profile.Name, profile.ProviderId, profile.Server, profile.Database,
+        profile.Authentication.ToString(), profile.UserName,
+        profile.LoginTimeoutSeconds, profile.QueryTimeoutSeconds);
+
+    private static ProjectDto ToProjectDto(DeploymentProject project) => new(
+        project.Name, project.ConnectionProfileName, project.Database,
+        project.ScriptsFolder, project.RollbackFolder, project.LogsFolder, project.Enabled);
+
+    private static ConnectionProfile ToProfileEntity(ProfileDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            throw new ArgumentException("El perfil necesita un nombre.");
+        if (string.IsNullOrWhiteSpace(dto.Server) || string.IsNullOrWhiteSpace(dto.Database))
+            throw new ArgumentException("El perfil necesita servidor y base de datos.");
+
+        return new ConnectionProfile(dto.Name.Trim(), dto.ProviderId, dto.Server)
+        {
+            Database = dto.Database,
+            Authentication = Enum.TryParse<AuthenticationMode>(dto.Authentication, ignoreCase: true, out var mode)
+                ? mode
+                : AuthenticationMode.Integrated,
+            UserName = dto.UserName,
+            LoginTimeoutSeconds = dto.LoginTimeoutSeconds,
+            QueryTimeoutSeconds = dto.QueryTimeoutSeconds
+        };
+    }
 
     private static ConnectionProfile ToProfile(ConnectionDto dto) => new(
         dto.ProviderId, dto.ProviderId, dto.Server)

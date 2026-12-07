@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-09: gestión de perfiles/proyectos en Conexión
+
+- **UC-09** (`docs/use-cases/UC-09-gui-gestion-conexion.md`) + Issue [#28](https://github.com/DamianGuidone/RewindDB/issues/28) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`b593470`).
+- `feat(api)`: endpoints aditivos `POST/DELETE /api/profiles` y `POST/DELETE /api/projects` con upsert por nombre sobre `JsonProjectRepository` (`%AppData%\RewindDB\*.json`), validación de motor conocido y **sin contraseñas**. OpenAPI y `schema.d.ts` regenerados.
+- `feat(web)`: en *Conexión*, guardar el perfil actual con nombre, lista de perfiles guardados (usar/eliminar), formulario de proyecto (nombre, perfil, base, carpetas y habilitado) con lista usar/eliminar, y campos del panel reutilizable en **dos columnas**.
+- `test`: cliente (codificación de rutas), alta/uso/baja desde la GUI sin campo password; 298 claves `.resx`. `npm test` **34/34**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke CRUD con `APPDATA` temporal.
+
 ## 2026-12-07 — UC-08: panel de snippets por motor
 
 - **UC-08** (`docs/use-cases/UC-08-gui-snippets-por-motor.md`) + Issue [#27](https://github.com/DamianGuidone/RewindDB/issues/27) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`2b0b64a`).

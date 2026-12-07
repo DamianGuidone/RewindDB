@@ -307,6 +307,56 @@ it('avisa que falta elegir motor en el panel de snippets', async () => {
   expect(within(panel).getByText('Elegí un motor en Conexión para ver sus snippets.')).toBeInTheDocument();
 });
 
+it('guarda el perfil actual sin contrasena y lo muestra en la lista', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.change(within(connection).getByLabelText('Guardar perfil como'), { target: { value: 'nuevo' } });
+  fireEvent.click(within(connection).getByRole('button', { name: 'Guardar perfil' }));
+
+  expect(await within(connection).findByText('Perfil guardado.')).toBeInTheDocument();
+  expect(within(connection).getByRole('button', { name: 'Usar nuevo' })).toBeInTheDocument();
+  expect(callsTo('/api/profiles', 'POST').length).toBe(1);
+  expect(String(callsTo('/api/profiles', 'POST')[0][1]?.body)).not.toMatch(/"password"\s*:/i);
+});
+
+it('crea un proyecto y lo usa precargando las carpetas', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Conexión');
+
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.change(within(connection).getByLabelText('Nombre del proyecto'), { target: { value: 'nuevo-proyecto' } });
+  fireEvent.change(within(connection).getByLabelText('Perfil de conexión'), { target: { value: 'local' } });
+  fireEvent.change(within(connection).getByLabelText('Carpeta de scripts'), { target: { value: 'C:\\scripts' } });
+  fireEvent.click(within(connection).getByRole('button', { name: 'Guardar proyecto' }));
+
+  expect(await within(connection).findByText('Proyecto guardado.')).toBeInTheDocument();
+  expect(callsTo('/api/projects', 'POST').length).toBe(1);
+
+  fireEvent.click(within(connection).getByRole('button', { name: 'Usar nuevo-proyecto' }));
+  await showSideView('Plan');
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  await vi.waitFor(() =>
+    expect(within(plan).getByLabelText('Carpeta de scripts')).toHaveValue('C:\\scripts'));
+});
+
+it('elimina un perfil guardado y actualiza la lista', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Conexión');
+
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.click(within(connection).getByRole('button', { name: 'Eliminar local' }));
+
+  expect(await within(connection).findByText('Perfil eliminado.')).toBeInTheDocument();
+  expect(callsTo('/api/profiles/local', 'DELETE').length).toBe(1);
+  await vi.waitFor(() =>
+    expect(within(connection).queryByRole('button', { name: 'Eliminar local' })).toBeNull());
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

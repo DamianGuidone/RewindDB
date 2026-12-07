@@ -59,7 +59,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 9 — Gestión de conexión (UC-09, en progreso)
 
-- [ ] **UC-09 (Issue #28), rama `feat/gui-ide-tabs`:** alta/baja de perfiles y proyectos desde Conexión (API aditiva + UI) y campos en dos columnas. Especificación previa en `docs/use-cases/UC-09-gui-gestion-conexion.md`.
+- [x] **UC-09 completo (Issue #28), rama `feat/gui-ide-tabs`:** alta/baja de perfiles y proyectos desde Conexión (API aditiva + UI), campos en dos columnas y persistencia sin contraseñas en `%AppData%\RewindDB`. `npm test` 34/34, build OK, .NET 62/62, smoke CRUD aislado y 298 claves `.resx`.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -73,7 +73,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-05, UC-06, UC-07 y UC-08 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones con iconos, snippets por motor y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
+- **UC-05 a UC-09 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones con iconos, snippets por motor, gestión de perfiles/proyectos y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -89,4 +89,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 a UC-08 completos). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 a UC-09 completos). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

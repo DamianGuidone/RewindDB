@@ -59,6 +59,28 @@ const defaults: Record<string, unknown> = {
     scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
     logsFolder: 'C:\\logs', enabled: true,
   }],
+  'POST /api/profiles': [
+    {
+      name: 'local', providerId: 'postgresql', server: 'localhost', database: 'db',
+      authentication: 'UserPassword', userName: 'user', loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+    },
+    {
+      name: 'nuevo', providerId: 'postgresql', server: 'localhost', database: 'db',
+      authentication: 'UserPassword', userName: 'user', loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+    },
+  ],
+  'POST /api/projects': [
+    {
+      name: 'proyecto', connectionProfileName: 'local', database: 'db',
+      scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
+      logsFolder: 'C:\\logs', enabled: true,
+    },
+    {
+      name: 'nuevo-proyecto', connectionProfileName: 'local', database: 'db',
+      scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
+      logsFolder: 'C:\\logs', enabled: true,
+    },
+  ],
   'POST /api/sources/changes': {
     sourceId: 'github',
     sets: [{
@@ -149,6 +171,11 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
     if (path === '/api/scripts/rollback') {
       const value = replies['PUT /api/scripts/rollback'];
       return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if ((path.startsWith('/api/profiles/') || path.startsWith('/api/projects/')) && method === 'DELETE') {
+      const value = replies[`DELETE ${path}`];
+      return isResponse(value) ? value : jsonResponse(value ?? []);
     }
 
     if (path.startsWith('/api/trials/')) {

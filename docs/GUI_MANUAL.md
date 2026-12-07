@@ -120,7 +120,9 @@ El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); l
 
 ## 6. Panel *Conexión*
 
-- **Perfil guardado** y **Proyecto guardado** son catálogos del servidor (`/api/profiles`, `/api/projects`). Elegir un proyecto precarga sus carpetas de scripts y rollback.
+- Los campos de conexión se muestran en **dos columnas** (motor y botón de envío a ancho completo): motor, servidor, base, usuario opcional y timeouts.
+- **Guardar un perfil:** completá la conexión, escribí un nombre en *Guardar perfil como* y pulsá **Guardar perfil**. Queda en la lista de **Perfiles guardados** (motor, servidor/base y usuario), con **Usar** y **Eliminar**. Los selectores superiores siguen siendo el atajo rápido. Se persiste en `%AppData%\RewindDB\profiles.json`.
+- **Crear un proyecto:** en el mismo panel completá *Nombre del proyecto*, *Perfil de conexión* (precarga la base del perfil), *Base de datos*, *Proyecto habilitado* y las carpetas de scripts/rollback/logs; pulsá **Guardar proyecto**. **Usar** precarga las carpetas en el plan y deja el borrador listo para editar; **Eliminar** lo quita de la lista. Se persiste en `%AppData%\RewindDB\projects.json`.
 - El panel de conexión (paquete reutilizable) pide motor, servidor, base, usuario opcional y timeouts.
 - **Nunca aparece un campo de password.** La autenticación con usuario resuelve la clave desde `REWINDDB_DB_PASSWORD` en el servidor.
 - El motor elegido gobierna el resaltado SQL de Monaco y las advertencias de DDL no reversible.

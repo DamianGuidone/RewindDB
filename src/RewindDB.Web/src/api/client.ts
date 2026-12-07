@@ -137,7 +137,13 @@ export const api = {
   materializeSource: (body: MaterializeSourceRequest) =>
     post<MaterializedScripts>('/api/sources/materialize', body),
   profiles: () => request<Profile[]>('/api/profiles'),
+  saveProfile: (body: Profile) => post<Profile[]>('/api/profiles', body),
+  deleteProfile: (name: string) =>
+    request<Profile[]>(`/api/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   projects: () => request<Project[]>('/api/projects'),
+  saveProject: (body: Project) => post<Project[]>('/api/projects', body),
+  deleteProject: (name: string) =>
+    request<Project[]>(`/api/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   scriptList: (folder: string) =>
     request<ScriptList>(`/api/scripts/list?folder=${encodeURIComponent(folder)}`),
   saveScriptContent: (body: ScriptContentWrite) =>

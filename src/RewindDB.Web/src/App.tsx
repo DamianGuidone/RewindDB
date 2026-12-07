@@ -599,6 +599,10 @@ export default function App() {
                       projects={catalog.projects}
                       value={connection}
                       onChange={setConnection}
+                      onProfilesChange={(profiles) =>
+                        setCatalog((current) => (current ? { ...current, profiles } : current))}
+                      onProjectsChange={(projects) =>
+                        setCatalog((current) => (current ? { ...current, projects } : current))}
                       onProject={(project) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: project.scriptsFolder,

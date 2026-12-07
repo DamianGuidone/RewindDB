@@ -36,6 +36,30 @@ it('envía el origen y sus opciones sin secretos al listar cambios', async () =>
   });
 });
 
+it('guarda y elimina perfiles y proyectos codificando el nombre', async () => {
+  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => jsonResponse([]));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await api.saveProfile({
+    name: 'local', providerId: 'sqlite', server: 'localhost', database: ':memory:',
+    authentication: 'Integrated', userName: null, loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+  });
+  await api.deleteProfile('mi perfil');
+  await api.saveProject({
+    name: 'demo', connectionProfileName: 'local', database: 'db',
+    scriptsFolder: 'C:\\scripts', rollbackFolder: '', logsFolder: '', enabled: true,
+  });
+  await api.deleteProject('mi proyecto');
+
+  expect(fetchMock.mock.calls.map(([input, init]) => [String(input), init?.method])).toEqual([
+    ['/api/profiles', 'POST'],
+    ['/api/profiles/mi%20perfil', 'DELETE'],
+    ['/api/projects', 'POST'],
+    ['/api/projects/mi%20proyecto', 'DELETE'],
+  ]);
+  expect(String(fetchMock.mock.calls[0][1]?.body)).not.toMatch(/"password"\s*:/i);
+});
+
 it('consulta catálogos y renueva el TTL de una prueba', async () => {
   const fetchMock = vi.fn(async (input: string | URL | Request) => {
     const url = String(input);

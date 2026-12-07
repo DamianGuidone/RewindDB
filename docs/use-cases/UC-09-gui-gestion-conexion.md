@@ -3,7 +3,7 @@
 - **ID:** UC-09
 - **Issue:** [#28](https://github.com/DamianGuidone/RewindDB/issues/28)
 - **Rama:** `feat/gui-ide-tabs`
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Alta/baja de perfiles/proyectos y campos en dos columnas verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -109,7 +109,7 @@ Validación: nombre obligatorio; perfil exige motor conocido; proyecto exige nom
 
 ## Criterios de aceptación
 
-- [ ] Se puede crear/editar/eliminar un perfil desde la GUI y verlo en la lista.
-- [ ] Se puede crear/editar/eliminar un proyecto desde la GUI y usarlo para precargar carpetas.
-- [ ] Los campos de conexión se presentan en dos columnas.
-- [ ] Sin contraseñas persistidas; pruebas y smoke HTTP verdes.
+- [x] Se puede guardar/actualizar/eliminar un perfil desde la GUI y verlo en la lista.
+- [x] Se puede guardar/actualizar/eliminar un proyecto desde la GUI y usarlo para precargar carpetas.
+- [x] Los campos de conexión se presentan en dos columnas (motor y botón a ancho completo).
+- [x] Sin contraseñas persistidas. Verificación: `npm test` **34/34**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke HTTP con `APPDATA` temporal (alta, 400 ante motor inválido y baja) y 298 claves `.resx`.

@@ -248,6 +248,18 @@ Sin contratos nuevos: iconos `save`, `search`, `check`, `close`, `undo` en `Icon
 
 **Verificación:** `npm test` **30/30**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke SPA/health/404/fallback.
 
+### UC-09 — implementado (Issue #28, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Api/Endpoints/ApiEndpoints.cs` (endpoints aditivos), `src/RewindDB.Web/openapi/v1.json` + `src/api/schema.d.ts` regenerados, `src/api/client.ts`, `src/components/ConnectionFields.tsx` (gestión), `src/App.tsx` (callbacks al catálogo), `src/styles.css` (dos columnas), tests y `.resx` (298 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `POST /api/profiles` · `DELETE /api/profiles/{name}` | Upsert/delete por nombre sobre `IProjectRepository`; valida motor conocido; devuelve la lista | `ConnectionFields` |
+| `POST /api/projects` · `DELETE /api/projects/{name}` | Upsert/delete por nombre; exige nombre y carpeta de scripts | `ConnectionFields` |
+| Vista *Conexión* | Campos en dos columnas; guardar/usar/eliminar perfiles y proyectos, sin contraseñas | Usuario |
+
+**Verificación:** `npm test` **34/34**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke CRUD con `APPDATA` temporal (alta de perfil/proyecto, 400 ante motor inválido, bajas) y SPA/health.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

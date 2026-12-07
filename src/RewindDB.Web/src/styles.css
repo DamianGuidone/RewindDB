@@ -1287,3 +1287,86 @@ textarea:focus {
   background: #000;
   border: 1px solid #fff;
 }
+
+/* UC-09: conexión en dos columnas y gestión de perfiles/proyectos */
+.connection-fields .db-connection-panel fieldset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.65rem;
+}
+
+.connection-fields .db-connection-panel [data-field='providerId'],
+.connection-fields .db-connection-panel button[type='submit'] {
+  grid-column: 1 / -1;
+}
+
+.connection-manage {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.connection-manage > label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.connection-fields h3 {
+  margin: 0.7rem 0 0.3rem;
+  font-size: 0.85rem;
+}
+
+.saved-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.saved-list li > div:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.saved-list span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.saved-list .toolbar {
+  margin-top: 0;
+}
+
+.project-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.project-fields .check {
+  align-self: end;
+}
+
+[data-contrast='high'] .saved-list li {
+  background: #000;
+}
+
+@media (max-width: 420px) {
+  .connection-fields .db-connection-panel fieldset,
+  .project-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -295,4 +295,25 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="SnipCopied"><value>SQL copied.</value></data>
   <data name="SnipNoEngine"><value>Choose an engine in Connection to see its snippets.</value></data>
   <data name="SnipRollback"><value>Rollback</value></data>
+  <data name="ConnSaveProfileAs"><value>Save profile as</value></data>
+  <data name="ConnSaveProfile"><value>Save profile</value></data>
+  <data name="ConnSavedProfiles"><value>Saved profiles</value></data>
+  <data name="ConnNoProfiles"><value>No saved profiles yet.</value></data>
+  <data name="ConnUse"><value>Use</value></data>
+  <data name="ConnDelete"><value>Delete</value></data>
+  <data name="ConnProfileSaved"><value>Profile saved.</value></data>
+  <data name="ConnProfileDeleted"><value>Profile deleted.</value></data>
+  <data name="ConnCompleteConnection"><value>Complete engine, server and database before saving the profile.</value></data>
+  <data name="ConnNoPasswordNote"><value>No passwords: the secret is resolved on the server at run time.</value></data>
+  <data name="ConnProjectName"><value>Project name</value></data>
+  <data name="ConnProjectProfile"><value>Connection profile</value></data>
+  <data name="ConnDatabase"><value>Database</value></data>
+  <data name="ConnLogsFolder"><value>Logs folder</value></data>
+  <data name="ConnProjectEnabled"><value>Project enabled</value></data>
+  <data name="ConnSaveProject"><value>Save project</value></data>
+  <data name="ConnSavedProjects"><value>Saved projects</value></data>
+  <data name="ConnNoProjects"><value>No saved projects yet.</value></data>
+  <data name="ConnProjectSaved"><value>Project saved.</value></data>
+  <data name="ConnProjectDeleted"><value>Project deleted.</value></data>
+  <data name="ConnProjectRequired"><value>The project needs a name and a scripts folder.</value></data>
 </root>
