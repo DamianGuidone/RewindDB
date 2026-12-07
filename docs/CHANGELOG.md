@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-14: Puerta Node en CI
+
+- **UC-14** (`docs/use-cases/UC-14-ci-puerta-node.md`) + Issue [#2](https://github.com/DamianGuidone/RewindDB/issues/2) + rama `feat/ci-puerta-node` (cola T1). Especificación commiteada antes del código (`8269c9e`).
+- `ci`: Puerta 2 en `quality-gates` — `setup-node@v4` (Node 24, caché npm), build+tests de `packages/db-connection-panel` (su `dist` gitignoreado no existe en checkout limpio) y `npm ci/test/build` de la SPA, antes de las puertas .NET.
+- `test(perf)`: `Cancelacion_MenosDe100Milisegundos` cancelaba por delay fijo (20 ms) y en el runner rápido terminaba sin excepción; ahora un `CancellingReporter` cancela en el primer script. Presupuesto intacto.
+- Verificación: run de Actions del PR **verde en 2m14s** (secretos + Node + build `-warnaserror` + funcionales + 4 presupuestos); local Release Performance 4/4.
+
 ## 2026-12-07 — UC-13: AzureDevOpsRestClient compartido
 
 - **UC-13** (`docs/use-cases/UC-13-azure-rest-client.md`) + Issue [#4](https://github.com/DamianGuidone/RewindDB/issues/4) + rama `feat/azure-rest-client`. Especificación commiteada antes del código (`5a5a51c`). La Etapa 12 se cerró con el merge del PR #33 y la Etapa 13 (UC-12) con el PR #34.

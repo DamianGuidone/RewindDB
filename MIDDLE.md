@@ -294,6 +294,10 @@ Sólo presentación en `SourcePanel`: `fieldsBySource` mapea cada origen a sus c
 
 `AzureDevOpsRestClient` (`Infrastructure/Sources/Azure/`) concentra org/PAT (parámetro → entorno), URL base (`dev.azure.com/{org}` o URL directa si la organización ya es una URL) y `Basic base64(":"+pat)`; lo consumen `AzureShelvesetProvider` (con `Accept: application/json`), `AzureGitPullRequestProvider` y `SourceConnectionTester.TestAzure`. Firmas públicas, errores y prioridad de credenciales intactos. Verificación: `dotnet build` 0/0, `dotnet test` **70/70**.
 
+### UC-14 — implementado (Issue #2, rama `feat/ci-puerta-node`)
+
+`.github/workflows/ci.yml` suma la Puerta 2 (Node 24): build+tests de `packages/db-connection-panel` (su `dist` gitignoreado obligaba a buildearlo en CI) y SPA completa (`npm ci/test/build`), antes del build .NET. `Cancelacion_MenosDe100Milisegundos` usa un `CancellingReporter` (cancela al primer script) en vez de un delay fijo de 20 ms que en runners rápidos no llegaba a disparar; presupuesto intacto. Verificación: run de Actions **verde (2m14s)** con las 5 puertas.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
