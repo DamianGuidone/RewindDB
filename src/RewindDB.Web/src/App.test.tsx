@@ -227,6 +227,52 @@ it('conserva el buffer al cambiar entre tabs de documentos', async () => {
     expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 42;'));
 });
 
+it('ejecuta una prueba desde el editor y muestra el resultado', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Ejecutar prueba' }));
+
+  expect(await screen.findByRole('region', { name: 'Modo prueba' })).toHaveTextContent('select 1');
+  expect(callsTo('/api/trials', 'POST').length).toBeGreaterThanOrEqual(2);
+});
+
+it('analiza el impacto desde el editor sin abrir el panel a mano', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Analizar impacto' }));
+
+  expect(await within(executionPanel()).findByText(/Revisar/)).toBeInTheDocument();
+  expect(callsTo('/api/preview', 'POST').length).toBe(1);
+});
+
+it('aplica desde el editor solo tras la confirmación existente', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Aplicar plan…' }));
+
+  const execution = executionPanel();
+  expect(await within(execution).findByRole('button', { name: 'Confirmar apply' })).toBeInTheDocument();
+  expect(callsTo('/api/apply', 'POST').length).toBe(0);
+
+  fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
+  expect((await within(execution).findAllByText('Aplicado correctamente')).length).toBeGreaterThan(0);
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

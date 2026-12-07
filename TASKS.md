@@ -47,7 +47,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 6 — Acciones y resultados visibles (UC-06, en progreso)
 
-- [ ] **UC-06 (Issue #25), rama `feat/gui-ide-tabs`:** barra de acciones en el editor (guardar, analizar, ejecutar prueba y aplicar), señales hacia preview/trial/apply y resultados en la tab correcta. Especificación previa en `docs/use-cases/UC-06-gui-acciones-resultados.md`.
+- [x] **UC-06 completo (Issue #25), rama `feat/gui-ide-tabs`:** barra de acciones siempre visible en el editor (guardar, guardar rollback, analizar impacto, ejecutar prueba y aplicar plan…); señales hacia preview/trial/apply con resultados en la tab correcta; sin prerrequisitos abre Conexión/Archivos. `npm test` 25/25, build OK, .NET 62/62 y smoke sin regresiones.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -61,7 +61,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-05 completo** en `feat/gui-ide-tabs`; **UC-06 en progreso** en la misma rama: acciones visibles en el editor y resultados. UC-03/UC-04 ya están en `main`.
+- **UC-05 y UC-06 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones visibles y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -77,4 +77,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **UC-06** en `feat/gui-ide-tabs` (acciones y resultados visibles antes de publicar). Después, merge a `main` y backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 y UC-06 completos; acciones y resultados visibles antes de publicar). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

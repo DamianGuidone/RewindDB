@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { api, type ConnectionInput, type ImpactReport } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
@@ -13,10 +14,12 @@ export interface ExecutionContext {
 export interface PreviewPanelProps {
   context: ExecutionContext;
   disabled?: boolean;
+  /** Señal del editor: cada incremento ejecuta el análisis una vez. */
+  runSignal?: number;
 }
 
 /** Impacto estimado: sólo lectura, nunca escribe en la base de datos. */
-export function PreviewPanel({ context, disabled }: PreviewPanelProps) {
+export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps) {
   const { t } = useI18n();
   const preview = useAsync(async () =>
     api.preview({
@@ -33,6 +36,15 @@ export function PreviewPanel({ context, disabled }: PreviewPanelProps) {
       // useAsync ya expone el mensaje en preview.error
     }
   }
+
+  const lastSignal = useRef(runSignal ?? 0);
+  useEffect(() => {
+    if (!runSignal || runSignal === lastSignal.current || disabled) return;
+    lastSignal.current = runSignal;
+    void onPreview();
+    // Sólo la señal dispara el análisis; el contexto se lee al ejecutar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runSignal, disabled]);
 
   const report: ImpactReport | null = preview.data;
 

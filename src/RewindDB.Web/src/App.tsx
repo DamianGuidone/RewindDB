@@ -123,6 +123,9 @@ export default function App() {
   const [bottomHeight, setBottomHeight] = useState(220);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [previewSignal, setPreviewSignal] = useState(0);
+  const [trialSignal, setTrialSignal] = useState(0);
+  const [applySignal, setApplySignal] = useState(0);
   const load = useAsync(async () => {
     const [health, engines, sources, profiles, projects] = await Promise.all([
       api.health(), api.engines(), api.sources(), api.profiles(), api.projects(),
@@ -279,13 +282,54 @@ export default function App() {
     }
   }
 
+  function openBottom(tab: BottomTabId) {
+    setBottomOpen(true);
+    setBottomTab(tab);
+  }
+
+  function runPreviewFromEditor() {
+    if (!workspace.scriptsFolder) {
+      focusPanel('files');
+      return;
+    }
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('execution');
+    setPreviewSignal((value) => value + 1);
+  }
+
+  function runTrialFromEditor() {
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('trial');
+    setTrialSignal((value) => value + 1);
+  }
+
+  function runApplyFromEditor() {
+    if (!workspace.scriptsFolder) {
+      focusPanel('files');
+      return;
+    }
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('execution');
+    setApplySignal((value) => value + 1);
+  }
+
   const commands: Command[] = [
     { id: 'manual', label: t('ManualOpen'), run: () => setManualOpen(true) },
     { id: 'files', label: t('WbFilesTitle'), run: () => focusPanel('files') },
     { id: 'plan', label: t('WebCalculatePlan'), run: () => focusPanel('plan') },
     { id: 'save', label: t('WbSave'), run: () => void saveScript() },
-    { id: 'preview', label: t('WebAnalyzeImpact'), run: () => focusPanel('execution') },
-    { id: 'apply', label: t('WebApplyPlan'), run: () => focusPanel('execution') },
+    { id: 'preview', label: t('WebAnalyzeImpact'), run: runPreviewFromEditor },
+    { id: 'apply', label: t('WebApplyPlan'), run: runApplyFromEditor },
+    { id: 'run-trial', label: t('WbRunTrial'), run: runTrialFromEditor },
     { id: 'console', label: t('WbConsole'), run: () => focusPanel('trial') },
     { id: 'history', label: t('WbHistoryTitle'), run: () => focusPanel('history') },
     {
@@ -624,6 +668,29 @@ export default function App() {
                     <button type="button" onClick={() => void saveRollback()} disabled={!workspace.scriptPath || !rollbackDraft}>
                       {t('WbSaveRollback')}
                     </button>
+                    <button
+                      type="button"
+                      onClick={runPreviewFromEditor}
+                      title={!workspace.scriptsFolder ? t('WbSelectFolderAction') : !connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      {t('WebAnalyzeImpact')}
+                    </button>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={runTrialFromEditor}
+                      disabled={!editorValue.trim()}
+                      title={!connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      {t('WbRunTrial')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={runApplyFromEditor}
+                      title={!workspace.scriptsFolder ? t('WbSelectFolderAction') : !connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      {t('WebApplyPlan')}
+                    </button>
                     {editorDirty && <span role="status">{t('WbUnsaved')}</span>}
                   </div>
                   {workspace.selectedScript ? (
@@ -708,13 +775,14 @@ export default function App() {
                         aria-label={t('WebExecutionTitle')}
                         hidden={bottomTab !== 'execution'}
                       >
-                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} />
+                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} />
                         <ExecutionPanel
                           context={context}
                           disabled={!workspace.scriptsFolder || !connection.providerId}
                           unsaved={editorDirty}
                           onSave={() => void saveScript()}
                           onResult={onResult}
+                          applySignal={applySignal}
                         />
                         <AiPanel
                           scriptPath={workspace.scriptPath}
@@ -745,6 +813,7 @@ export default function App() {
                           connection={context.connection}
                           script={editorValue}
                           providerId={connection.providerId}
+                          runSignal={trialSignal}
                         />
                       </section>
                     </div>

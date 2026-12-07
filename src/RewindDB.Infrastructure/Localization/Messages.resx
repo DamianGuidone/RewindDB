@@ -282,4 +282,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="ManualFilesText"><value>Lista una carpeta permitida, marca scripts y pulsa Usar selección. Los rollbacks *_VOLVER.sql se detectan solos. Los paths seleccionados llegan al plan, preview y apply: sólo se ejecuta lo marcado.</value></data>
   <data name="ManualEnginesTitle"><value>Motores y orígenes</value></data>
   <data name="ManualEnginesText"><value>Nueve motores: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle, DuckDB, CockroachDB y Firebird. Seis orígenes: carpeta local, Azure shelvesets/PR, GitHub rama/PR, GitLab MR y git local. El motor elegido cambia el resaltado y los avisos de DDL.</value></data>
+  <data name="WbRunTrial"><value>Ejecutar prueba</value></data>
+  <data name="WbSelectEngine"><value>Elegí un motor en Conexión</value></data>
+  <data name="WbSelectFolderAction"><value>Elegí una carpeta de scripts</value></data>
 </root>

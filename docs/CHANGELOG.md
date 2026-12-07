@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-06: acciones visibles de ejecución y resultados
+
+- **UC-06** (`docs/use-cases/UC-06-gui-acciones-resultados.md`) + Issue [#25](https://github.com/DamianGuidone/RewindDB/issues/25) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`9491ab1`).
+- `feat(web)`: barra de acciones siempre visible en el editor —**Guardar**, **Guardar rollback**, **Analizar impacto**, **Ejecutar prueba** y **Aplicar plan…**—. Antes vivían sólo en el panel inferior y el usuario no las encontraba.
+- `feat(web)`: señales `previewSignal`/`trialSignal`/`applySignal` hacia los paneles existentes. Ejecutar prueba abre la transacción si falta y ejecuta el SQL actual en un clic; Analizar muestra el reporte en Ejecución; Aplicar abre la confirmación existente sin escribir solo. Sin conexión/carpeta, la acción abre la vista correcta con tooltip explicativo.
+- `test`: 3 pruebas nuevas desde el editor (prueba con resultado, análisis con reporte, apply sólo tras confirmar); 267 claves `.resx`. `npm test` **25/25**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke sin regresiones.
+
 ## 2026-12-07 — UC-05: GUI por tabs, documentos y primera prueba inmediata
 
 - **UC-05** (`docs/use-cases/UC-05-gui-ide-tabs-ux.md`) + Issue [#24](https://github.com/DamianGuidone/RewindDB/issues/24) + rama `feat/gui-ide-tabs` (desde `main` post-merge PR #23). Especificación y diagrama commiteados antes del código (`e51654f`).

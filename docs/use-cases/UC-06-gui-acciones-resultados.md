@@ -3,7 +3,7 @@
 - **ID:** UC-06
 - **Issue:** [#25](https://github.com/DamianGuidone/RewindDB/issues/25)
 - **Rama:** `feat/gui-ide-tabs`
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Barra de acciones del editor y resultados por tab verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -115,9 +115,9 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [ ] Los botones Analizar/Ejecutar prueba/Aplicar están en el editor y son encontables sin abrir el panel inferior.
-- [ ] Ejecutar prueba desde el editor abre la transacción, ejecuta el SQL actual y muestra filas/errores en la consola.
-- [ ] Analizar impacto desde el editor muestra el reporte en la tab Ejecución.
-- [ ] Aplicar desde el editor abre la confirmación existente; no escribe sin el segundo clic.
-- [ ] Sin conexión/carpeta, la acción abre la vista correcta y lo explica.
-- [ ] `npm test`, `npm run build`, `dotnet build` y smoke HTTP sin regresiones.
+- [x] Los botones Analizar/Ejecutar prueba/Aplicar están en el editor y son encontables sin abrir el panel inferior.
+- [x] Ejecutar prueba desde el editor abre la transacción, ejecuta el SQL actual y muestra filas/errores en la consola.
+- [x] Analizar impacto desde el editor muestra el reporte en la tab Ejecución.
+- [x] Aplicar desde el editor abre la confirmación existente; no escribe sin el segundo clic.
+- [x] Sin conexión/carpeta, la acción abre la vista correcta y lo explica con tooltip.
+- [x] `npm test` **25/25**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP sin regresiones.

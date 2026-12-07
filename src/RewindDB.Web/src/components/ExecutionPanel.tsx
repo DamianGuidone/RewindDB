@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n/I18nProvider';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, type ExecutionResult } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 import type { ExecutionContext } from './PreviewPanel';
@@ -13,10 +13,12 @@ export interface ExecutionPanelProps {
   unsaved?: boolean;
   onSave?: () => void;
   onResult?: (result: ExecutionResult) => void;
+  /** Señal del editor: cada incremento deja la confirmación de apply lista. */
+  applySignal?: number;
 }
 
 /** Apply, rollback y undo. Requiere una segunda confirmación explícita. */
-export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult }: ExecutionPanelProps) {
+export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, applySignal }: ExecutionPanelProps) {
   const { t } = useI18n();
   const [pending, setPending] = useState<PendingAction>(null);
   const [journalKey, setJournalKey] = useState('');
@@ -42,6 +44,13 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult }:
         return api.undo({ ...common, journalKey });
     }
   });
+
+  const lastApplySignal = useRef(applySignal ?? 0);
+  useEffect(() => {
+    if (!applySignal || applySignal === lastApplySignal.current || disabled) return;
+    lastApplySignal.current = applySignal;
+    setPending('apply');
+  }, [applySignal, disabled]);
 
   async function confirm() {
     if (!pending) return;

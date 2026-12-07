@@ -136,6 +136,7 @@ El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); l
 - Editá y pulsá **Guardar** o `Ctrl+S`: `PUT /api/scripts/content` escribe el archivo permitido.
 - Si hay cambios sin guardar, la barra de estado y el panel de ejecución lo advierten. **Apply ejecuta el archivo en disco, no el borrador**: guardá primero.
 - **Guardar rollback** aparece cuando insertás una sugerencia de IA; escribe el `*_VOLVER.sql` con `PUT /api/scripts/rollback`.
+- **Barra de acciones del editor (siempre visible):** *Analizar impacto* muestra el reporte en la tab Ejecución; *Ejecutar prueba* abre la transacción si falta, ejecuta el SQL actual y muestra filas/errores en la Consola SQL; *Aplicar plan…* abre la confirmación existente (nunca escribe solo). Si falta conexión o carpeta, la acción abre la vista correcta y lo explica con tooltip.
 - ¿Recién empezás? La tab **Borrador SQL** trae `SELECT 1;` listo para ejecutar en la consola de pruebas sin crear ningún archivo.
 
 ---

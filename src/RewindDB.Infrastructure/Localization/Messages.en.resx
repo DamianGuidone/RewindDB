@@ -282,4 +282,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ManualFilesText"><value>List an allowed folder, mark scripts and click Use selection. *_VOLVER.sql rollbacks are detected automatically. selectedPaths reaches plan, preview and apply: only marked scripts run.</value></data>
   <data name="ManualEnginesTitle"><value>Engines and sources</value></data>
   <data name="ManualEnginesText"><value>Nine engines: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle, DuckDB, CockroachDB and Firebird. Six sources: local folder, Azure shelvesets/PR, GitHub branch/PR, GitLab MR and local git. The chosen engine changes highlighting and DDL warnings.</value></data>
+  <data name="WbRunTrial"><value>Run trial</value></data>
+  <data name="WbSelectEngine"><value>Choose an engine in Connection</value></data>
+  <data name="WbSelectFolderAction"><value>Choose a scripts folder</value></data>
 </root>

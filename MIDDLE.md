@@ -220,6 +220,19 @@ Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los 
 
 **Decisión:** tabs en lugar de paneles colapsables apilados; backend y casos de uso sin cambios. **Verificación:** `npm test` **22/22**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62, smoke SPA/health/404/fallback.
 
+### UC-06 — implementado (Issue #25, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Web/src/App.tsx` (señales y barra de acciones), `src/components/{PreviewPanel,ExecutionPanel,TrialPanel}.tsx`, `src/App.test.tsx`, `.resx` + JSON (267 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `previewSignal` | Cada incremento ejecuta el análisis una vez | `PreviewPanel` |
+| `trialSignal` | Cada incremento abre la transacción si falta y ejecuta el SQL actual | `TrialPanel` |
+| `applySignal` | Cada incremento deja `pending='apply'` listo para confirmar | `ExecutionPanel` |
+| Barra de acciones del editor | Guardar, Guardar rollback, Analizar impacto, Ejecutar prueba y Aplicar plan… siempre visibles | Editor |
+
+**Decisión:** las acciones principales viven junto al editor; sin carpeta/conexión abren la vista correcta con tooltip explicativo. Apply nunca escribe solo: la señal abre la confirmación existente. **Verificación:** `npm test` **25/25**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke SPA/health/404/fallback.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
