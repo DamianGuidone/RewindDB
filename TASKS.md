@@ -61,6 +61,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-09 completo (Issue #28), rama `feat/gui-ide-tabs`:** alta/baja de perfiles y proyectos desde Conexión (API aditiva + UI), campos en dos columnas y persistencia sin contraseñas en `%AppData%\RewindDB`. `npm test` 34/34, build OK, .NET 62/62, smoke CRUD aislado y 298 claves `.resx`.
 
+## Etapa 10 — Explorador de carpetas (UC-10, en progreso)
+
+- [ ] **UC-10 (Issue #29), rama `feat/gui-ide-tabs`:** `GET /api/scripts/browse` (hijos inmediatos dentro de raíces permitidas) + árbol *Explorar* en Archivos locales, carpeta persistida precargada y raíces siempre visibles. Especificación previa en `docs/use-cases/UC-10-gui-explorador-carpetas.md`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
