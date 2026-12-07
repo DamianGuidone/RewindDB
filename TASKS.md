@@ -77,9 +77,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] Mostrar sólo los campos que usa el origen seleccionado. Sólo presentación (`fieldsBySource` en `SourcePanel` + payload acotado). `npm test` 41/41, build OK. Rama `feat/gui-opciones-origen`; especificación en `docs/use-cases/UC-12-origenes-opciones-por-origen.md`.
 
-## Etapa 14 — Cliente Azure compartido (UC-13, Issue #4)
+## Etapa 14 — Cliente Azure compartido (UC-13, Issue #4, en progreso)
 
-- [ ] Extraer `AzureDevOpsRestClient` (autenticación Basic con PAT hoy duplicada entre `AzureShelvesetProvider` y `AzureGitPullRequestProvider`) e inyectarlo en ambos, con tests contra `HttpMessageHandler` falso. Spec UC-13 antes del código.
+- [ ] Extraer `AzureDevOpsRestClient` (autenticación Basic con PAT hoy duplicada entre `AzureShelvesetProvider` y `AzureGitPullRequestProvider`) e inyectarlo en ambos, con tests contra `HttpMessageHandler` falso. Spec UC-13 antes del código, rama `feat/azure-rest-client`; especificación en `docs/use-cases/UC-13-azure-rest-client.md`. Seguimiento en paralelo en los issues #4, #2, #5 y #1.
 
 ## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2)
 
