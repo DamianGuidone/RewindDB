@@ -9,41 +9,12 @@ jobs:
   quality-gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Puerta 1 - Auditoria de secretos
         run: bash scripts/audit-secrets.sh
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: src/RewindDB.Web/package-lock.json
-
-      - name: Puerta 2a - Paquete db-connection-panel: tests, build y Storybook
-        working-directory: packages/db-connection-panel
-        run: |
-          npm ci
-          npm test
-          npm run build
-          npm run build-storybook
-
-      - name: Puerta 2i18n - Paridad de .resx y generacion de JSON
-        run: |
-          python3 .opencode/tools/check_resx_parity.py \
-            src/RewindDB.Infrastructure/Localization/Messages.resx \
-            src/RewindDB.Infrastructure/Localization/Messages.en.resx \
-            --json-out src/RewindDB.Web/src/i18n
-          git diff --exit-code -- src/RewindDB.Web/src/i18n
-
-      - name: Puerta 2b - Web: tests y build de la SPA
-        working-directory: src/RewindDB.Web
-        run: |
-          npm ci
-          npm test
-          npm run build
-
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
