@@ -45,6 +45,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-05 completo (Issue #24), rama `feat/gui-ide-tabs`:** shell por tabs (vistas laterales y panel inferior reales), tabs de documentos con buffers por ruta y cierre seguro, scratch ejecutable, presets SQLite/DuckDB `:memory:`, sistema visual UC-05 y manual por tareas (11 pestañas). `npm test` 22/22, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP. Especificación en `docs/use-cases/UC-05-gui-ide-tabs-ux.md`.
 
+## Etapa 6 — Acciones y resultados visibles (UC-06, en progreso)
+
+- [ ] **UC-06 (Issue #25), rama `feat/gui-ide-tabs`:** barra de acciones en el editor (guardar, analizar, ejecutar prueba y aplicar), señales hacia preview/trial/apply y resultados en la tab correcta. Especificación previa en `docs/use-cases/UC-06-gui-acciones-resultados.md`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
@@ -57,7 +61,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-05** en la rama `feat/gui-ide-tabs` (desde `main` post-merge PR #23): **completo** — shell por tabs, documentos, primera prueba y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
+- **UC-05 completo** en `feat/gui-ide-tabs`; **UC-06 en progreso** en la misma rama: acciones visibles en el editor y resultados. UC-03/UC-04 ya están en `main`.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -73,4 +77,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 completo). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **UC-06** en `feat/gui-ide-tabs` (acciones y resultados visibles antes de publicar). Después, merge a `main` y backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
