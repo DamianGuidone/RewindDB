@@ -66,7 +66,7 @@ Fuente: `docs/COLA_EJECUCION.md` §4 y `docs/MAPEO.md`.
 2. **Arquitectura:** confirmada por el usuario — mantener Clean + Hexagonal en el backend, sin cambios estructurales. La UI es React por decisión explícita (UC-03); Avalonia fue retirada en la Fase 6.
 3. **Scripts centralizados:** ruta real `E:\Damian\Proyectos\Agente`. Script reutilizable `check_resx_parity.py` registrado en `.opencode/tools/` y copiado a la carpeta central.
 4. **Pendiente:** verificación manual de la GUI en escritorio (sin pantalla en este entorno) y elección del siguiente ítem del backlog. Sugerencia: Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
-5. **Dirección vigente:** UC-03 y UC-04 están en `main`; UC-05 a UC-11 (shell por tabs, documentos, acciones con iconos, snippets por motor, gestión de conexión, explorador de carpetas y conexiones de orígenes) están completos en `feat/gui-ide-tabs`. **Pendiente de decisión:** mergear la rama a `main`; después backlog #5. La publicación `v0.1.0` (Issue #1) requiere confirmación explícita. Seguimiento: #18–#30.
+5. **Dirección vigente:** UC-03 a UC-11 están en `main` (PR #31); queda un commit sin mergear en `feat/gui-ide-tabs` (`bd6c539`, manual de tokens en la GUI). El repo está **privado** hasta la publicación. Planificación Etapas 12–17 en `TASKS.md`: cierre de rama → UC-12 opciones por origen (#32) → UC-13 cliente Azure (#4) → UC-14 CI (#2) → UC-15 integración (#5) → UC-16 publicación `v0.1.0` (#1, con confirmación explícita). Cada unidad nueva: spec UC previa + rama desde `main`. Seguimiento: #18–#32.
 
 ## Reglas operativas del protocolo (resumen)
 
