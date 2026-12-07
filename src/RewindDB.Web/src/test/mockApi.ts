@@ -94,6 +94,16 @@ const defaults: Record<string, unknown> = {
   'POST /api/trials/commit': { id: 'trial-1', status: 'committed' },
   'POST /api/trials/rollback': { id: 'trial-1', status: 'rolled back' },
   'POST /api/trials/heartbeat': { id: 'trial-1', status: 'active' },
+  'GET /api/scripts/list': {
+    folder: 'C:\\scripts',
+    roots: ['C:\\scripts', 'C:\\temp'],
+    scripts: [{
+      path: 'C:\\scripts\\a.sql', name: 'a.sql',
+      rollbackPath: 'C:\\scripts\\a_VOLVER.sql', selected: true, order: 1,
+    }],
+  },
+  'PUT /api/scripts/content': { path: 'C:\\scripts\\a.sql', content: 'select 2;' },
+  'PUT /api/scripts/rollback': { path: 'C:\\scripts\\a_VOLVER.sql', content: 'delete from t;' },
 };
 
 function isResponse(value: unknown): value is Response {
@@ -109,11 +119,23 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
     const path = parsed.pathname;
     const method = init?.method ?? 'GET';
 
-    if (path.startsWith('/api/scripts/content')) {
-      const key = (parsed.searchParams.get('path') ?? '').includes('rollback')
-        ? 'GET /api/scripts/content/rollback'
-        : 'GET /api/scripts/content';
+    if (path === '/api/scripts/list') {
+      const value = replies['GET /api/scripts/list'];
+      return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if (path === '/api/scripts/content') {
+      const key = method === 'PUT'
+        ? 'PUT /api/scripts/content'
+        : (parsed.searchParams.get('path') ?? '').includes('rollback')
+          ? 'GET /api/scripts/content/rollback'
+          : 'GET /api/scripts/content';
       const value = replies[key];
+      return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if (path === '/api/scripts/rollback') {
+      const value = replies['PUT /api/scripts/rollback'];
       return isResponse(value) ? value : jsonResponse(value);
     }
 

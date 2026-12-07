@@ -1,8 +1,10 @@
-# RewindDB.Web (UC-03, Fase 4)
+# RewindDB.Web (UC-03 + UC-04)
 
-SPA de Vite + React + TypeScript servida por la API. Cubre el flujo completo de
-la GUI: origen → plan → conexión → editor → ejecución → prueba. Avalonia sigue
-funcionando hasta la Fase 6.
+SPA de Vite + React + TypeScript servida por la API, con **shell tipo IDE**:
+barra de actividad, barra lateral y panel inferior redimensionables, editor
+Monaco central, paleta de comandos (`Ctrl+Shift+P`) y consola de pruebas SQL.
+El origen puede ser una carpeta local de `.sql` (validada por la API) o un origen
+remoto. Avalonia fue retirada en la Fase 6.
 
 ## Desarrollo
 
@@ -75,6 +77,15 @@ instante y envía `?culture=` a la API; el selector de alto contraste persiste l
 preferencia y aplica `data-contrast="high"` y el tema `hc-black` de Monaco.
 El proveedor tiene un valor por defecto (es-AR) para usar componentes aislados
 en tests o Storybook.
+
+## Shell tipo IDE y origen local (UC-04)
+
+- **Barra de actividad** (`Alt+1..8`): archivos, orígenes, plan, conexión, editor, ejecución, prueba e historial.
+- **Barra lateral y panel inferior redimensionables**: arrastra el separador o usa las flechas cuando tenga el foco; los paneles se plengan con `aria-expanded`.
+- **Paleta de comandos** (`Ctrl+Shift+P`): acciones y cambio de idioma/contraste sin menús guiados.
+- **Origen local**: escribe una carpeta y pulsa *Listar archivos*; la API devuelve la ruta canónica, las raíces permitidas y los `.sql` con su rollback detectado. Marca los que quieres ejecutar y pulsa *Usar selección*: `selectedPaths` viaja al plan, preview y apply.
+- **Guardado** (`Ctrl+S`): escribe el buffer de Monaco en el archivo permitido; la sugerencia de IA se guarda como `*_VOLVER.sql`, nunca se aplica sola.
+- **Historial**: cada ejecución queda registrada en el navegador (sin secretos) y *Repetir* restaura la configuración.
 
 ## Seguridad
 

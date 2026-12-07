@@ -1,23 +1,33 @@
 import type { Plan, Script, ScriptContent } from '../api/client';
 
-/** Pasos de la pantalla, en el mismo orden que el flujo de UC-03. */
-export type Step = 'origen' | 'plan' | 'conexion' | 'editor' | 'ejecucion' | 'prueba';
+/** Paneles del workbench: siempre accesibles, sin flujo guiado. */
+export type PanelId =
+  | 'files'
+  | 'sources'
+  | 'plan'
+  | 'connection'
+  | 'editor'
+  | 'execution'
+  | 'trial'
+  | 'history';
 
-/** Las etiquetas son claves i18n: el texto se resuelve en la vista. */
-export const steps: ReadonlyArray<{ id: Step; labelKey: string }> = [
-  { id: 'origen', labelKey: 'WebStepSource' },
-  { id: 'plan', labelKey: 'WebStepPlan' },
-  { id: 'conexion', labelKey: 'WebStepConnection' },
-  { id: 'editor', labelKey: 'WebStepEditor' },
-  { id: 'ejecucion', labelKey: 'WebStepExecution' },
-  { id: 'prueba', labelKey: 'WebStepTrial' },
+export const panels: ReadonlyArray<{ id: PanelId; labelKey: string }> = [
+  { id: 'files', labelKey: 'WbFilesTitle' },
+  { id: 'sources', labelKey: 'WbSourcesTitle' },
+  { id: 'plan', labelKey: 'WbPlanTitle' },
+  { id: 'connection', labelKey: 'WbConnectionTitle' },
+  { id: 'editor', labelKey: 'WbEditorTitle' },
+  { id: 'execution', labelKey: 'WbExecutionTitle' },
+  { id: 'trial', labelKey: 'WbTrialTitle' },
+  { id: 'history', labelKey: 'WbHistoryTitle' },
 ];
 
 export interface AppState {
-  step: Step;
   scriptsFolder: string;
   rollbackFolder: string;
   sourceFolder: string | null;
+  /** Rutas canónicas elegidas en el origen local; null = todas. */
+  selectedPaths: string[] | null;
   plan: Plan | null;
   selectedScript: Script | null;
   scriptPath: string | null;
@@ -26,10 +36,10 @@ export interface AppState {
 }
 
 export const initialState: AppState = {
-  step: 'origen',
   scriptsFolder: '',
   rollbackFolder: '',
   sourceFolder: null,
+  selectedPaths: null,
   plan: null,
   selectedScript: null,
   scriptPath: null,
@@ -38,8 +48,13 @@ export const initialState: AppState = {
 };
 
 export type AppAction =
-  | { type: 'step'; step: Step }
-  | { type: 'folders'; scripts: string; rollback: string; source?: string }
+  | {
+      type: 'folders';
+      scripts: string;
+      rollback: string;
+      source?: string;
+      selectedPaths?: string[] | null;
+    }
   | { type: 'plan'; plan: Plan }
   | { type: 'script'; script: Script }
   | { type: 'content'; script: ScriptContent | null; rollback: ScriptContent | null }
@@ -47,14 +62,18 @@ export type AppAction =
 
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
-    case 'step':
-      return { ...state, step: action.step };
     case 'folders':
       return {
         ...state,
         scriptsFolder: action.scripts,
         rollbackFolder: action.rollback,
         sourceFolder: action.source ?? state.sourceFolder,
+        selectedPaths: action.selectedPaths ?? null,
+        plan: null,
+        selectedScript: null,
+        scriptPath: null,
+        scriptContent: '',
+        rollbackContent: '',
       };
     case 'plan':
       return { ...state, plan: action.plan, selectedScript: null, scriptPath: null };

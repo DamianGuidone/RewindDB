@@ -18,7 +18,8 @@ public sealed record TrialStatusDto(string Id, string Status);
 public sealed record PlanRequest(
     string ScriptsFolder,
     string? RollbackFolder,
-    bool DryRun = true);
+    bool DryRun = true,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record PlanDto(
     int Count,
@@ -49,7 +50,8 @@ public sealed record ApplyRequest(
     ConnectionDto Connection,
     string ScriptsFolder,
     string? RollbackFolder,
-    ExecutionOptionsDto? Options);
+    ExecutionOptionsDto? Options,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record RollbackRequest(
     ConnectionDto Connection,
@@ -86,7 +88,8 @@ public sealed record TrialResultDto(
 public sealed record PreviewRequest(
     ConnectionDto Connection,
     string ScriptsFolder,
-    string? RollbackFolder);
+    string? RollbackFolder,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record ImpactItemDto(
     string ScriptName,
@@ -171,3 +174,18 @@ public sealed record ProjectDto(
     string RollbackFolder,
     string LogsFolder,
     bool Enabled);
+
+// UC-04: origen local y control de la selección/ escritura de scripts.
+public sealed record ScriptListItemDto(
+    string Path,
+    string Name,
+    string? RollbackPath,
+    bool Selected,
+    int Order);
+
+public sealed record ScriptListDto(
+    string Folder,
+    IReadOnlyList<string> Roots,
+    IReadOnlyList<ScriptListItemDto> Scripts);
+
+public sealed record ScriptContentWriteDto(string Path, string Content);

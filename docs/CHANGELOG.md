@@ -2,6 +2,16 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-04: shell tipo IDE y origen local de archivos
+
+- **UC-04** (`docs/use-cases/UC-04-workbench-origen-local.md`) + Issue [#22](https://github.com/DamianGuidone/RewindDB/issues/22) + `docs/UX_REVIEW.md`. El usuario aprobó el workbench por fases con origen local vía API y, tras revisión intermedia, precisó el enfoque VS Code: espacio, paneles colapsables/redimensionables y superpoderes para probar BDs. Diseño commiteado antes del código (`4d8b486`).
+- `feat(web)`: shell tipo IDE con barra de actividad, barra lateral y panel inferior redimensionables (`ResizeHandle`), paneles colapsables, barra de estado y paleta de comandos (`Ctrl+Shift+P`); editor Monaco central y consola de pruebas en el panel inferior. `Panel` se extrajo fuera de `App` para evitar remontados que perdían el estado local.
+- `feat(api)`: `GET /api/scripts/list` (ruta canónica, raíces permitidas y `.sql` con rollback detectado), `PUT /api/scripts/content` y `PUT /api/scripts/rollback`, todos validados por `AllowedPathPolicy` y reutilizando `IScriptRepository`. `selectedPaths` en `PlanRequest`/`ApplyRequest`/`PreviewRequest` con `ApplySelection`: el usuario elige exactamente qué scripts se ejecutan. OpenAPI y cliente TS regenerados.
+- `feat(web)`: `LocalFolderPanel` con casillas y raíces visibles; guardado explícito del editor (`Ctrl+S`) y del rollback sugerido por IA; resumen antes de aplicar con aviso de cambios sin guardar; historial en `localStorage` con "Repetir"; atajos `Alt+1..8`; persistencia de carpeta/motor/idioma/tema. 229 claves `.resx` en paridad.
+- `fix(test)`: `PerformanceTests` usa `ThrowsAnyAsync<OperationCanceledException>` porque `TaskCanceledException` es una subclase y `Assert.ThrowsAsync` exigía el tipo exacto.
+- Verificación: `dotnet build` 0/0, `dotnet test` **62/62**, `npm test` **15/15**, `npm run build` OK. Smoke HTTP: listado 200/400, guardado 200 (`a_VOLVER.sql`), selección 1/0 scripts, SPA 200, 404 API y fallback 200. Sin credenciales en el navegador.
+- Rama `feat/gui-react-spa` sin merge a `main`; pendiente de decisión: fusionar o continuar con el backlog.
+
 ## 2026-12-06 — Retiro de `RewindDB.Ui` (UC-03 Fase 6, decisión ejecutada)
 
 - **UC-03** + Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21): tras publicar `docs/PARIDAD_GUI.md`, el usuario decidió explícitamente **retirar Avalonia**. La SPA queda como único adaptador de entrega gráfica.

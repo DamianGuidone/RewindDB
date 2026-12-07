@@ -37,6 +37,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 5. [x] **Fase 5 — i18n y accesibilidad completada (Issue #20):** 187 claves `.resx` en paridad convertidas a JSON por el script central `check_resx_parity.py --json-out` (también en CI); `I18nProvider` con idioma es/en en caliente, `setApiCulture` y `AmbientCultureTextLocalizer` + `RequestCultureMiddleware` (?culture=/Accept-Language); texto de la SPA desde `.resx`, alto contraste persistente, foco visible, `aria-live`, `lang`, tema `hc-black` de Monaco. `npm test` 12/12, `dotnet test` 64/64, build 0/0, smoke con cultura en query y cabecera.
 6. [x] **Fase 6 — Cortina completada (Issue #21):** matriz en `docs/PARIDAD_GUI.md`; decisión explícita del usuario de **retirar `RewindDB.Ui`**. Commit separado: proyecto eliminado de `RewindDB.slnx`, referencia de tests y `ThemeServiceTests.cs`; documentación activa ajustada e histórica conservada. `dotnet build` 0/0, `dotnet test` **62/62**. Queda registrada la limitación: verificación manual en escritorio/navegador no posible en este entorno.
 
+## Etapa 4 — Workbench / IDE (UC-04, aprobado 2026-12-06)
+
+- [x] **UC-04 completo (Issue #22):** shell tipo IDE (barra de actividad, barra lateral y panel inferior redimensionables, paneles colapsables, barra de estado, paleta `Ctrl+Shift+P`); origen local `GET /api/scripts/list` con raíces permitidas; selección de scripts en plan/preview/apply; guardado de script y rollback; historial con "Repetir", atajos y persistencia. 229 claves `.resx`; `npm test` 15/15, `dotnet test` 62/62, build 0/0 y smoke HTTP sin regresiones.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
@@ -49,7 +53,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-03** en la rama `feat/gui-react-spa`: **Fases 1 a 6 completadas**. La SPA es la única GUI; Avalonia retirada por decisión del usuario. Siguiente paso: decidir el merge a `main`.
+- **UC-03 y UC-04** en la rama `feat/gui-react-spa`: **completos**. La SPA es la única GUI, con shell tipo IDE y origen local. Siguiente paso: decidir el merge a `main`.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -65,4 +69,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **decidir el merge de `feat/gui-react-spa` a `main`** (UC-03 completo, Fases 1 a 6; Avalonia retirada). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **decidir el merge de `feat/gui-react-spa` a `main`** (UC-03 y UC-04 completos; Avalonia retirada). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

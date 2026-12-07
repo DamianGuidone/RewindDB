@@ -10,11 +10,13 @@ type PendingAction = 'apply' | 'rollback' | 'undo' | null;
 export interface ExecutionPanelProps {
   context: ExecutionContext;
   disabled?: boolean;
+  unsaved?: boolean;
+  onSave?: () => void;
   onResult?: (result: ExecutionResult) => void;
 }
 
 /** Apply, rollback y undo. Requiere una segunda confirmación explícita. */
-export function ExecutionPanel({ context, disabled, onResult }: ExecutionPanelProps) {
+export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult }: ExecutionPanelProps) {
   const { t } = useI18n();
   const [pending, setPending] = useState<PendingAction>(null);
   const [journalKey, setJournalKey] = useState('');
@@ -32,6 +34,7 @@ export function ExecutionPanel({ context, disabled, onResult }: ExecutionPanelPr
         return api.apply({
           ...common,
           options: { commitPerScript, stopOnFirstError, rollbackSuccessfulOnFailure: rollbackOnFailure, dryRun: false },
+          selectedPaths: context.selectedPaths ?? undefined,
         });
       case 'rollback':
         return api.rollback(common);
@@ -57,6 +60,18 @@ export function ExecutionPanel({ context, disabled, onResult }: ExecutionPanelPr
   return (
     <section className="card" aria-labelledby="execution-title">
       <h2 id="execution-title">{t('WebExecutionTitle')}</h2>
+      <div className="run-summary" aria-label={t('WbRunSummary')}>
+        <strong>{t('WbRunSummary')}</strong>
+        <p>{t('WbSummaryScripts', [context.selectedPaths ? String(context.selectedPaths.length) : t('WbAllScripts')])}</p>
+        <p>{t('WbSummaryTarget', [context.connection.providerId || '—', context.connection.database || '—'])}</p>
+        <p className="note">{t('WbSummaryDryRun')} → {t('WebPreviewTitle')}</p>
+      </div>
+      {unsaved && (
+        <div className="confirm" role="status">
+          <span>{t('WbUnsaved')}</span>
+          {onSave && <button type="button" onClick={onSave}>{t('WbSave')}</button>}
+        </div>
+      )}
       <fieldset className="stack">
         <legend>{t('WebApplyOptions')}</legend>
         <label><input type="checkbox" checked={commitPerScript} onChange={(e) => setCommitPerScript(e.target.checked)} /> {t('WebCommitPerScript')}</label>

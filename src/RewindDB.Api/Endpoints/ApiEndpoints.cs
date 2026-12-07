@@ -41,6 +41,7 @@ public static class ApiEndpoints
                 {
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
+                    ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(
                         root, new ExecutionOptions(DryRun: request.DryRun));
 
@@ -76,6 +77,7 @@ public static class ApiEndpoints
                     var options = request.Options ?? new ExecutionOptionsDto();
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
+                    ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(root, new ExecutionOptions(
                         options.CommitPerScript,
                         options.StopOnFirstError,
@@ -167,6 +169,7 @@ public static class ApiEndpoints
                     var preview = new PreviewImpact(provider, repository, text);
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
+                    ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(root, new ExecutionOptions(DryRun: true));
                     var profile = ToProfile(request.Connection);
                     var report = await preview.ExecuteAsync(
@@ -435,7 +438,101 @@ public static class ApiEndpoints
             .WithSummary("Renueva el TTL de una prueba abierta")
             .Produces<TrialStatusDto>();
 
+        // ---- UC-04: origen local y guardado controlado de scripts ----
+
+        app.MapGet("/api/scripts/list", async (
+                string? folder,
+                AllowedPathPolicy policy,
+                IScriptRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var canonical = policy.Require(folder);
+                    if (!Directory.Exists(canonical))
+                        return Results.NotFound($"Carpeta no encontrada: {canonical}");
+
+                    var root = await repository.LoadAsync(canonical, null, cancellationToken);
+                    var scripts = root.AllScripts()
+                        .Select(s => new ScriptListItemDto(
+                            s.RelativePath, s.Name, s.RollbackPath, s.Selected, s.Order))
+                        .ToArray();
+                    return Results.Ok(new ScriptListDto(canonical, policy.Roots.ToArray(), scripts));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("ListLocalScripts")
+            .WithTags("Scripts")
+            .WithSummary("Lista los .sql de una carpeta local permitida y sus rollbacks")
+            .Produces<ScriptListDto>();
+
+        app.MapPut("/api/scripts/content", async (
+                ScriptContentWriteDto request,
+                AllowedPathPolicy policy,
+                IScriptRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var path = policy.Require(request.Path, ".sql");
+                    if (!File.Exists(path))
+                        return Results.NotFound($"Script no encontrado: {path}");
+
+                    await repository.SaveAsync(new ScriptFile(path), request.Content, cancellationToken);
+                    return Results.Ok(new ScriptContentDto(path, request.Content));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("SaveScriptContent")
+            .WithTags("Scripts")
+            .WithSummary("Guarda el contenido de un .sql dentro de las raíces permitidas")
+            .Produces<ScriptContentDto>();
+
+        app.MapPut("/api/scripts/rollback", async (
+                ScriptContentWriteDto request,
+                AllowedPathPolicy policy,
+                IScriptRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var path = policy.Require(request.Path, ".sql");
+                    if (!File.Exists(path))
+                        return Results.NotFound($"Script no encontrado: {path}");
+
+                    var rollback = await repository.CreateRollbackAsync(
+                        new ScriptFile(path), request.Content, cancellationToken);
+                    return Results.Ok(new ScriptContentDto(rollback, request.Content));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("SaveScriptRollback")
+            .WithTags("Scripts")
+            .WithSummary("Crea o actualiza el rollback _VOLVER.sql junto al script")
+            .Produces<ScriptContentDto>();
+
         return app;
+    }
+
+    /// <summary>
+    /// UC-04: si la SPA envía una selección, sólo esos scripts entran en el plan.
+    /// Las rutas son las canónicas devueltas por /api/scripts/list.
+    /// </summary>
+    private static void ApplySelection(ScriptGroup root, IReadOnlyList<string>? selectedPaths)
+    {
+        if (selectedPaths is null) return;
+        var selected = new HashSet<string>(selectedPaths, StringComparer.OrdinalIgnoreCase);
+        foreach (var script in root.AllScripts())
+            script.Selected = selected.Contains(script.RelativePath);
     }
 
     private static SourceProviderOptions ToOptions(SourceOptionsDto? dto) => dto is null

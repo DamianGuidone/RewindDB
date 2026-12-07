@@ -234,7 +234,8 @@ export interface paths {
         };
         /** Lee un archivo .sql dentro de las raíces permitidas */
         get: operations["GetScriptContent"];
-        put?: never;
+        /** Guarda el contenido de un .sql dentro de las raíces permitidas */
+        put: operations["SaveScriptContent"];
         post?: never;
         delete?: never;
         options?: never;
@@ -327,6 +328,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/scripts/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los .sql de una carpeta local permitida y sus rollbacks */
+        get: operations["ListLocalScripts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scripts/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Crea o actualiza el rollback _VOLVER.sql junto al script */
+        put: operations["SaveScriptRollback"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -336,6 +371,7 @@ export interface components {
             scriptsFolder: string;
             rollbackFolder: null | string;
             options: null | components["schemas"]["ExecutionOptionsDto"];
+            selectedPaths?: null | string[];
         };
         ConnectionDto: {
             providerId: string;
@@ -430,11 +466,13 @@ export interface components {
             rollbackFolder: null | string;
             /** @default true */
             dryRun: boolean;
+            selectedPaths?: null | string[];
         };
         PreviewRequest: {
             connection: components["schemas"]["ConnectionDto"];
             scriptsFolder: string;
             rollbackFolder: null | string;
+            selectedPaths?: null | string[];
         };
         ProfileDto: {
             name: string;
@@ -466,6 +504,10 @@ export interface components {
             path: string;
             content: string;
         };
+        ScriptContentWriteDto: {
+            path: string;
+            content: string;
+        };
         ScriptDto: {
             /** Format: int32 */
             order: number | string;
@@ -473,6 +515,19 @@ export interface components {
             selected: boolean;
             rollbackPath: null | string;
             origin: null | string;
+        };
+        ScriptListDto: {
+            folder: string;
+            roots: string[];
+            scripts: components["schemas"]["ScriptListItemDto"][];
+        };
+        ScriptListItemDto: {
+            path: string;
+            name: string;
+            rollbackPath: null | string;
+            selected: boolean;
+            /** Format: int32 */
+            order: number | string;
         };
         SourceChangeDto: {
             path: string;
@@ -881,6 +936,30 @@ export interface operations {
             };
         };
     };
+    SaveScriptContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptContentWriteDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptContentDto"];
+                };
+            };
+        };
+    };
     ListSourceChanges: {
         parameters: {
             query?: never;
@@ -987,6 +1066,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrialStatusDto"];
+                };
+            };
+        };
+    };
+    ListLocalScripts: {
+        parameters: {
+            query?: {
+                folder?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptListDto"];
+                };
+            };
+        };
+    };
+    SaveScriptRollback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptContentWriteDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptContentDto"];
                 };
             };
         };

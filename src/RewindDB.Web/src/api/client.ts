@@ -56,6 +56,9 @@ export type SourceChanges = components['schemas']['SourceChangesDto'];
 export type SourceChangeSet = components['schemas']['SourceChangeSetDto'];
 export type MaterializeSourceRequest = components['schemas']['MaterializeSourceRequest'];
 export type MaterializedScripts = components['schemas']['MaterializedScriptsDto'];
+export type ScriptListItem = components['schemas']['ScriptListItemDto'];
+export type ScriptList = components['schemas']['ScriptListDto'];
+export type ScriptContentWrite = components['schemas']['ScriptContentWriteDto'];
 export type Profile = components['schemas']['ProfileDto'];
 export type Project = components['schemas']['ProjectDto'];
 
@@ -135,6 +138,18 @@ export const api = {
     post<MaterializedScripts>('/api/sources/materialize', body),
   profiles: () => request<Profile[]>('/api/profiles'),
   projects: () => request<Project[]>('/api/projects'),
+  scriptList: (folder: string) =>
+    request<ScriptList>(`/api/scripts/list?folder=${encodeURIComponent(folder)}`),
+  saveScriptContent: (body: ScriptContentWrite) =>
+    request<ScriptContent>('/api/scripts/content', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  saveRollback: (body: ScriptContentWrite) =>
+    request<ScriptContent>('/api/scripts/rollback', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
 };
 
 /** Convierte el valor del panel reutilizable al DTO de la API (sin password). */

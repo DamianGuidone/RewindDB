@@ -183,6 +183,26 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los adaptadores `Ui` (Avalonia) y `Web` (SPA) por funcionalidad con evidencia de tests/smoke. Impacto registrado: la SPA cubre y supera rollback/undo, perfiles/proyectos, Monaco (diff/minimap/keywords) y TTL de trials. **Decisión ejecutada (2026-12-06): retirar `RewindDB.Ui`.** Se eliminó el proyecto de `RewindDB.slnx`, la referencia en `RewindDB.Tests.csproj` y `ThemeServiceTests.cs` (2 tests); la SPA queda como único adaptador gráfico. Documentación histórica (UC-01, CHANGELOG, secciones anteriores de este archivo) se conserva como registro. Verificación: `dotnet build` 0/0 y `dotnet test` **62/62**.
 
+### UC-04 — implementado (Issue #22, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Api/Dtos.cs` (`ScriptListItemDto`, `ScriptListDto`, `ScriptContentWriteDto`; `selectedPaths` en `PlanRequest`/`ApplyRequest`/`PreviewRequest`), `Endpoints/ApiEndpoints.cs` (`ApplySelection`, endpoints de listado/guardado), `src/RewindDB.Web/{openapi/v1.json,src/api/schema.d.ts,src/api/client.ts,src/App.tsx,src/App.test.tsx,src/styles.css}`, nuevos `src/components/{LocalFolderPanel,HistoryPanel,CommandPalette,ResizeHandle}.tsx`, `src/state/{appState,history}.ts`, `src/test/mockApi.ts` y los `.resx` (229 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `GET /api/scripts/list?folder=` → `ScriptListDto` | Ruta canónica, raíces permitidas y `.sql` con `path`, `name`, `rollbackPath`, `selected`, `order` | `LocalFolderPanel` |
+| `PUT /api/scripts/content` → `ScriptContentDto` | Guarda un `.sql` vía `IScriptRepository.SaveAsync`; 400 fuera de raíz, 404 inexistente | Editor Monaco (`Ctrl+S`) |
+| `PUT /api/scripts/rollback` → `ScriptContentDto` | `CreateRollbackAsync` genera/actualiza `*_VOLVER.sql` | Borrador de IA |
+| `selectedPaths` | Filtra `ScriptGroup` por rutas canónicas (`ApplySelection`) antes de `BuildExecutionPlan` | `/api/plans`, `/api/apply`, `/api/preview` |
+| `AppState` (sin `step`) | Añade `selectedPaths`; fuente única de la selección y carpetas | Workbench/IDE |
+| `HistoryEntry` / `history.ts` | Historial en `localStorage` (`rewinddb.history`), sin secretos; "Repetir" restaura configuración | `HistoryPanel`, barra de estado |
+| `ResizeHandle` | Separador redimensionable con arrastre y flechas (`aria-valuenow`) | Barra lateral y panel inferior |
+| `CommandPalette` | Paleta `Ctrl+Shift+P` con acciones (idioma, contraste, guardar, paneles) | Shell tipo IDE |
+| `Panel` (fuera de `App`) | Panel colapsable con `aria-expanded`; evitar remontados que pierden estado local | Todos los paneles |
+
+**Decisiones:** el usuario precisó que la herramienta debe sentirse como VS Code: aprovechamiento del espacio, paneles colapsables y redimensionables, barra de actividad, barra de estado, paleta de comandos y consola de pruebas SQL con filas/errores sobre cualquier motor. El backend sigue hexagonal: los endpoints son aditivos y reutilizan `IScriptRepository` + `AllowedPathPolicy`; el navegador nunca lee el sistema de archivos directamente.
+
+**Verificación:** paridad **229 claves**, `npm test` **15/15**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **62/62**. Smoke HTTP: listado 200/400 dentro/fuera de raíz, guardado de script y rollback 200 con ruta `a_VOLVER.sql`, `selectedPaths=[a.sql]` → count 1 y `[]` → count 0; SPA 200, 404 API y fallback 200. Test de rendimiento estabilizado con `ThrowsAnyAsync<OperationCanceledException>` (TaskCanceledException es derivada).
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

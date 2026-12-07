@@ -428,6 +428,35 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "Scripts"
+        ],
+        "summary": "Guarda el contenido de un .sql dentro de las raíces permitidas",
+        "operationId": "SaveScriptContent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptContentWriteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptContentDto"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/sources/changes": {
@@ -570,6 +599,67 @@
           }
         }
       }
+    },
+    "/api/scripts/list": {
+      "get": {
+        "tags": [
+          "Scripts"
+        ],
+        "summary": "Lista los .sql de una carpeta local permitida y sus rollbacks",
+        "operationId": "ListLocalScripts",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptListDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/rollback": {
+      "put": {
+        "tags": [
+          "Scripts"
+        ],
+        "summary": "Crea o actualiza el rollback _VOLVER.sql junto al script",
+        "operationId": "SaveScriptRollback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriptContentWriteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptContentDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -604,6 +694,15 @@
                 "$ref": "#/components/schemas/ExecutionOptionsDto"
               }
             ]
+          },
+          "selectedPaths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -964,6 +1063,15 @@
           "dryRun": {
             "type": "boolean",
             "default": true
+          },
+          "selectedPaths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -986,6 +1094,15 @@
               "null",
               "string"
             ]
+          },
+          "selectedPaths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -1113,6 +1230,21 @@
           }
         }
       },
+      "ScriptContentWriteDto": {
+        "required": [
+          "path",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
       "ScriptDto": {
         "required": [
           "order",
@@ -1148,6 +1280,66 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ScriptListDto": {
+        "required": [
+          "folder",
+          "roots",
+          "scripts"
+        ],
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scripts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptListItemDto"
+            }
+          }
+        }
+      },
+      "ScriptListItemDto": {
+        "required": [
+          "path",
+          "name",
+          "rollbackPath",
+          "selected",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rollbackPath": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

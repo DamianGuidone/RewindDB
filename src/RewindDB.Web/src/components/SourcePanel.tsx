@@ -74,7 +74,7 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
 
   return (
     <section className="card" aria-labelledby="source-title">
-      <h2 id="source-title">{t('WebSourceTitle')}</h2>
+      <h2 id="source-title">{t('WbSourcesTitle')}</h2>
       <form onSubmit={onSubmit} className="stack">
         <label>
           {t('WebOrigin')}

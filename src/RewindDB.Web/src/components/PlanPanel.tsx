@@ -7,9 +7,11 @@ export interface PlanPanelProps {
   rollbackFolder: string;
   plan: Plan | null;
   selectedPath: string | null;
+  selectedPaths: string[] | null;
   onFolders: (scripts: string, rollback: string) => void;
   onPlan: (plan: Plan) => void;
   onSelect: (script: Script) => void;
+  onToggle: (path: string) => void;
 }
 
 /** Calcula el orden de ejecución y permite elegir el script a editar. */
@@ -18,13 +20,20 @@ export function PlanPanel({
   rollbackFolder,
   plan,
   selectedPath,
+  selectedPaths,
   onFolders,
   onPlan,
   onSelect,
+  onToggle,
 }: PlanPanelProps) {
   const { t } = useI18n();
   const build = useAsync(async () =>
-    api.plans({ scriptsFolder, rollbackFolder, dryRun: true }));
+    api.plans({
+      scriptsFolder,
+      rollbackFolder,
+      dryRun: true,
+      selectedPaths: selectedPaths ?? undefined,
+    }));
 
   async function onSubmit() {
     if (!scriptsFolder.trim()) return;
@@ -59,7 +68,7 @@ export function PlanPanel({
         </label>
       </div>
       <div className="toolbar">
-        <button type="button" onClick={onSubmit} disabled={!scriptsFolder.trim() || build.loading}>
+        <button type="button" onClick={onSubmit} disabled={!scriptsFolder.trim()}>
           {build.loading ? t('WebCalculating') : t('WebCalculatePlan')}
         </button>
         {plan && <span role="status">{t('WebPlansCount', [String(plan.count)])}</span>}
@@ -70,6 +79,7 @@ export function PlanPanel({
         <table className="data">
           <thead>
             <tr>
+              <th scope="col">{t('WbInclude')}</th>
               <th scope="col">{t('WebNumber')}</th>
               <th scope="col">{t('WebScript')}</th>
               <th scope="col">{t('WebRollback')}</th>
@@ -80,6 +90,14 @@ export function PlanPanel({
           <tbody>
             {plan.scripts.map((script) => (
               <tr key={script.path}>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`${t('WbInclude')} ${script.path}`}
+                    checked={script.selected}
+                    onChange={() => onToggle(script.path)}
+                  />
+                </td>
                 <td>{String(script.order)}</td>
                 <td>
                   <button

@@ -7,6 +7,7 @@ export interface ExecutionContext {
   connection: ConnectionInput;
   scriptsFolder: string;
   rollbackFolder: string;
+  selectedPaths: string[] | null;
 }
 
 export interface PreviewPanelProps {
@@ -22,6 +23,7 @@ export function PreviewPanel({ context, disabled }: PreviewPanelProps) {
       connection: context.connection,
       scriptsFolder: context.scriptsFolder,
       rollbackFolder: context.rollbackFolder || null,
+      selectedPaths: context.selectedPaths ?? undefined,
     }));
 
   async function onPreview() {

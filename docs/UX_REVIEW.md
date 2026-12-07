@@ -36,4 +36,15 @@ Estado analizado: SPA de 6 pasos (`App.tsx`), `SourcePanel` (orígenes remotos),
 
 ## Decisión requerida antes de escribir código
 
-Esta revisión cambia sustancialmente la interacción y añade superficie HTTP; se necesita confirmación explícita sobre el enfoque (layout, origen local y guardado) antes de implementar.
+## Decisión e implementación (2026-12-07)
+
+El usuario aprobó el **workbench completo por fases** con **origen local vía API con raíces permitidas** (UC-04, issue #22). Tras una revisión intermedia precisó la esencia buscada: una herramienta para desarrolladores acostumbrados a VS Code — aprovechamiento del espacio, paneles colapsables **y redimensionables**, y sensación de "superpoderes" para probar cualquier base de datos.
+
+Resultado implementado:
+
+- **Shell tipo IDE:** barra de actividad, barra lateral y panel inferior redimensionables con `ResizeHandle` (arrastre y flechas), paneles colapsables con `aria-expanded`, barra de estado y paleta de comandos (`Ctrl+Shift+P`). El editor Monaco ocupa el área central; la consola de pruebas vive en el panel inferior.
+- **Origen local:** listado seguro de `.sql` (UC-04 4.2), con selección enviada al plan y a la ejecución.
+- **Control y productividad:** guardado explícito de script/rollback, resumen antes de aplicar, historial con "Repetir", atajos `Ctrl+S` / `Alt+1..8` y persistencia de la sesión de trabajo.
+- **Corrección detectada durante la implementación:** `Panel` estaba definido dentro de `App`, por lo que cada cambio de estado remontaba los paneles y perdía su estado local; se extrajo fuera del componente.
+
+Verificación: `npm test` 15/15, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke HTTP de listado/guardado/selección y SPA sin regresiones. Detalle técnico en `UC-04` y `MIDDLE.md`.
