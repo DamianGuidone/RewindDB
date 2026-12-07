@@ -665,6 +665,41 @@ fieldset.stack legend {
   background: var(--accent-bg);
 }
 
+.manual-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.manual-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.5rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.manual-tabs button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.manual-tabs button[aria-selected='true'] {
+  border-color: var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.manual-shortcuts {
+  margin-top: 0.5rem;
+}
+
 .manual-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

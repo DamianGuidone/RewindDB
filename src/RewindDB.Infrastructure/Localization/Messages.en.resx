@@ -257,4 +257,14 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ManualUndoTitle"><value>You can always go back</value></data>
   <data name="ManualUndoText"><value>A trial can be discarded or expires and rolls back itself; rollback runs *_VOLVER.sql in reverse order; undo removes the journal entry. Nothing runs without your confirmation.</value></data>
   <data name="ManualShortcutsTitle"><value>Shortcuts</value></data>
+  <data name="ManualGuiTitle"><value>IDE-style GUI</value></data>
+  <data name="ManualGuiText"><value>Activity bar with icons and tooltips, resizable/collapsible panels, Monaco editor with diff, test console, history and command palette. Local files are listed from an allowed folder; you choose exactly which scripts run.</value></data>
+  <data name="ManualCliTitle"><value>rewind CLI</value></data>
+  <data name="ManualCliText"><value>Commands: help, providers, plan, preview, trial, apply, rollback, undo, rollback-suggest, profiles and source. Example: rewind plan --scripts ./scripts. Trials are discarded unless --commit.</value></data>
+  <data name="ManualApiTitle"><value>HTTP API</value></data>
+  <data name="ManualApiText"><value>health, engines, sources, plans, apply, rollback, preview, undo, trials, scripts and sources. Culture travels in ?culture= or Accept-Language. Docs at /swagger and /openapi/v1.json.</value></data>
+  <data name="ManualConfigTitle"><value>Configuration</value></data>
+  <data name="ManualConfigText"><value>Secrets only from the environment: REWINDDB_DB_PASSWORD, Azure/GitHub/GitLab tokens and AI keys. File paths are limited by RewindDB__AllowedRoots__0. Language via REWINDDB_CULTURE.</value></data>
+  <data name="ManualTroubleTitle"><value>If something fails</value></data>
+  <data name="ManualTroubleText"><value>Path outside roots: configure AllowedRoots. Skipped script: already in the journal, use undo. Trial disappeared: it expired and rolled back. If you edited but apply runs the old SQL, save with Ctrl+S.</value></data>
 </root>

@@ -2,84 +2,129 @@
 
 **Aplicá. Probá. Deshacé.**
 
-Este manual explica cómo usar la herramienta en el día a día: desde instalarla hasta deshacer un script aplicado, pasando por el preview de impacto, la integración con Azure/GitHub/GitLab y las sugerencias de rollback con IA.
+Guía completa de la herramienta: instalación, CLI, GUI tipo IDE, API, los nueve motores, los seis orígenes, IA opcional, seguridad, reversibilidad y solución de problemas. Los ejemplos usan datos sintéticos; nunca credenciales reales.
 
 ---
 
 ## 1. Qué hace RewindDB
 
-RewindDB toma un conjunto de archivos `.sql`, arma un plan ordenado, te muestra el impacto **antes** de ejecutarlos, te deja probarlos dentro de una transacción y deshacerlos con una sola orden. No reemplaza a Flyway, DbUp ni Liquibase: ellos versionan migraciones; RewindDB trabaja sobre el **cambio de código** que tenés entre manos (un shelveset, una rama, un PR o una carpeta local).
+RewindDB toma un conjunto de archivos `.sql`, arma un plan ordenado, muestra el impacto **antes** de ejecutarlos, permite probarlos dentro de una transacción y deshacerlos con una orden. No reemplaza a Flyway, DbUp ni Liquibase: ellos versionan migraciones; RewindDB trabaja sobre el **cambio de código** que tenés entre manos (una carpeta local, una rama, un PR, un MR o un shelveset).
 
 Idea central: **toda ejecución es reversible salvo que el motor diga lo contrario**, y el programa te avisa cuando no lo es.
 
-### Conceptos
+### 1.1 Conceptos
 
 | Concepto | Significado |
 | --- | --- |
-| **Motor** | Base de datos destino (PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle, DuckDB, CockroachDB, Firebird) |
-| **Origen** | De dónde salen los `.sql`: carpeta local, shelveset TFVC, rama/PR de GitHub o Azure, MR de GitLab, diff de git local |
-| **Script** | Un archivo `.sql`. Su par de rollback se nombra con el sufijo `_VOLVER` |
-| **Plan** | Lista ordenada de scripts + sus rollbacks emparejados |
-| **Journal** | Tabla `rewinddb_journal` en la base destino: registra qué scripts ya se aplicaron (idempotencia) |
-| **Trial** | Sesión de prueba: ejecuta y muestra resultados sin confirmar; por defecto se descarta |
-| **Undo** | Deshace un script aplicado, ejecuta su rollback y borra la entrada del journal |
+| **Motor** | Base de datos destino. Hay nueve: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle, DuckDB, CockroachDB y Firebird. |
+| **Origen** | De dónde salen los `.sql`: carpeta local, shelveset TFVC, rama/PR de GitHub o Azure DevOps, MR de GitLab o diff de git local. |
+| **Script** | Archivo `.sql`. Su par de rollback se nombra con el sufijo `_VOLVER`. |
+| **Plan** | Lista ordenada de scripts seleccionados + sus rollbacks emparejados. |
+| **Journal** | Tabla `rewinddb_journal` en la base destino: registra qué scripts ya se aplicaron (idempotencia). |
+| **Preview** | Estimación de impacto: categorías, reversibilidad, filas y avisos. No escribe. |
+| **Trial** | Sesión de prueba: ejecuta sentencias y devuelve filas/errores dentro de una transacción. Por defecto se descarta. |
+| **Undo** | Deshace un script aplicado, ejecuta su rollback y borra su entrada del journal. |
+| **AllowedRoots** | Raíces del sistema de archivos que la API puede leer/escribir. |
+
+### 1.2 Superficies de uso
+
+| Superficie | Para qué sirve | Cómo arrancar |
+| --- | --- | --- |
+| **CLI `rewind`** | Automatización, scripts, terminal | `dotnet tool install --global DamianGuidone.RewindDB` |
+| **API HTTP** | Integraciones y backend de la GUI | `dotnet run --project src/RewindDB.Api` |
+| **GUI web (SPA)** | Trabajo diario, editor, pruebas | Abrir `http://localhost:5036/` con la API corriendo |
+
+Las tres comparten los mismos casos de uso de `Application`; no hay lógica de negocio duplicada.
 
 ---
 
-## 2. Instalación
+## 2. Instalación y arranque
 
-### Requisitos
+### 2.1 Requisitos
 
-- .NET 10 SDK (para instalar el tool) o el paquete del release.
-- Acceso de lectura al origen y permisos de ejecución/DDL en la base destino.
+- .NET 10 SDK.
+- Node 24 si vas a compilar la SPA desde el código.
+- Permisos de DDL sobre la base destino (para crear/consultar `rewinddb_journal`).
+- Para IA local, Ollama; para IA remota opcional, una clave de Gemini.
 
-### Como dotnet tool
+### 2.2 CLI como dotnet tool
 
 ```bash
 dotnet tool install --global DamianGuidone.RewindDB
 rewind --help
+rewind help --culture en
 ```
 
-### Desde el release
-
-Descargar `DamianGuidone.RewindDB.0.1.0.nupkg` de https://github.com/DamianGuidone/RewindDB/releases y:
+Desde un paquete descargado:
 
 ```bash
 dotnet tool install --global --add-source ./carpeta-del-nupkg DamianGuidone.RewindDB
 ```
 
-### Actualizar o desinstalar
+Actualizar / desinstalar:
 
 ```bash
 dotnet tool update --global DamianGuidone.RewindDB
 dotnet tool uninstall --global DamianGuidone.RewindDB
 ```
 
----
-
-## 3. Primeros pasos
+### 2.3 API y GUI desde el código
 
 ```bash
-rewind help                 # ayuda en español
-rewind help --culture en    # ayuda en inglés
-rewind providers            # motores y si su DDL se puede tirar atrás
-rewind source providers     # orígenes de código disponibles
+# 1) compilar la SPA (genera src/RewindDB.Web/dist)
+cd src/RewindDB.Web && npm ci && npm run build && cd ../..
+
+# 2) compilar la API: el target CopyWebDistToWwwroot copia dist/ a wwwroot
+dotnet build RewindDB.slnx
+
+# 3) arrancar
+dotnet run --project src/RewindDB.Api
 ```
 
-`providers` muestra algo así:
+- Swagger UI: `http://localhost:5036/swagger`
+- OpenAPI 3.1: `http://localhost:5036/openapi/v1.json`
+- GUI: `http://localhost:5036/`
+- Para desarrollo con Vite: `npm run dev` en `src/RewindDB.Web` (proxy a `REWINDDB_API`, por defecto `http://localhost:5036`).
 
+---
+
+## 3. Configuración
+
+Todas las credenciales se leen del **entorno**; nunca se guardan en archivos ni viajan en el body de la API.
+
+| Variable | Uso | Valor por defecto |
+| --- | --- | --- |
+| `REWINDDB_CULTURE` | Idioma de mensajes CLI/API (`es-AR`, `en`) | `es-AR` |
+| `REWINDDB_DB_USER` / `REWINDDB_DB_PASSWORD` | Usuario/password de la base destino | vacío |
+| `REWINDDB_AZURE_ORG` / `REWINDDB_AZURE_PAT` | Azure DevOps (shelvesets y PR) | — |
+| `REWINDDB_AZURE_PROJECT` / `REWINDDB_AZURE_REPOSITORY` | PR de Azure Git | — |
+| `REWINDDB_GITHUB_TOKEN` | GitHub (ramas y PR) | — |
+| `REWINDDB_GITHUB_OWNER` / `REWINDDB_GITHUB_REPO` / `REWINDDB_GITHUB_BASE` | Valores por defecto de GitHub | — |
+| `REWINDDB_GITLAB_TOKEN` / `REWINDDB_GITLAB_HOST` / `REWINDDB_GITLAB_PROJECT` | GitLab MR | `https://gitlab.com` |
+| `REWINDDB_GIT_PATH` / `REWINDDB_GIT_BASE` | Repositorio git local y rama base | `main` |
+| `REWINDDB_OLLAMA_ENDPOINT` / `REWINDDB_OLLAMA_MODEL` | IA local | `http://localhost:11434`, `llama3.2` |
+| `REWINDDB_AI_KEY` / `REWINDDB_AI_MODEL` | Gemini (opt-in) | `gemini-2.5-flash` |
+| `RewindDB__AllowedRoots__0`, `__1`, … | Raíces permitidas para archivos en la API | CWD + temporal del sistema (con aviso) |
+| `RewindDB__TrialSweepSeconds` | Frecuencia del worker de expiración | `30` |
+| `RewindDB__TrialIdleMinutes` | Inactividad máxima de un trial | `5` |
+| `REWINDDB_API` | Destino del proxy Vite en desarrollo | `http://localhost:5036` |
+
+Ejemplo:
+
+```bash
+export REWINDDB_CULTURE=en
+export REWINDDB_DB_USER=app_user
+export REWINDDB_DB_PASSWORD='...'
+export RewindDB__AllowedRoots__0=/home/dev/scripts
 ```
-mysql          MySQL              ; / DELIMITER  DDL NO reversible
-postgresql     PostgreSQL         ;              DDL reversible
-sql-server     SQL Server         GO             DDL reversible
-...
-```
+
+La GUI guarda en `localStorage`: idioma, alto contraste, carpeta/motor/base y selección de scripts. **Nunca guarda contraseñas**.
 
 ---
 
 ## 4. Preparar los scripts
 
-La convención es simple:
+Convención:
 
 ```
 scripts/
@@ -92,266 +137,331 @@ scripts/
     03_actualizar_VOLVER.sql
 ```
 
-- Los archivos `_VOLVER.sql` **no** se cuentan como scripts principales: se emparejan automáticamente.
-- El orden es alfabético por carpeta y por archivo; podés renombrar con prefijos numéricos.
-- `FileExplorer` carga de forma recursiva y respeta subgrupos.
-
-Si no hay rollback para un script, el plan lo marca con `-` y el `undo` no podrá deshacerlo.
+- Los archivos `_VOLVER.sql` **no** cuentan como scripts principales: se emparejan automáticamente.
+- El orden es alfabético por carpeta y archivo; usá prefijos numéricos para controlarlo.
+- La carga es recursiva y respeta subgrupos.
+- Un script sin rollback aparece en el plan, pero `undo` no podrá deshacerlo.
+- En la GUI podés desmarcar scripts: `selectedPaths` viaja al plan, preview y apply, así que **sólo se ejecuta lo seleccionado**.
 
 ---
 
-## 5. Flujo recomendado
+## 5. CLI: referencia completa
 
-### Paso 1 — Ver el plan
+| Comando | Qué hace |
+| --- | --- |
+| `rewind help [--culture en]` | Ayuda y uso general |
+| `rewind providers` | Lista motores, capacidades y si el DDL es reversible |
+| `rewind plan --scripts <carpeta>` | Muestra orden, selección, rollback y origen |
+| `rewind preview ...` | Impacto sin escrituras |
+| `rewind trial ...` | Ejecuta en transacción; por defecto descarta |
+| `rewind apply ...` | Aplica el plan y escribe el journal |
+| `rewind rollback ...` | Ejecuta los rollbacks en orden inverso |
+| `rewind undo ... --journal <clave>` | Deshace un script aplicado y limpia el journal |
+| `rewind rollback-suggest --script <archivo>` | Sugerencia de rollback con IA |
+| `rewind profiles [--folder <carpeta>]` | Perfiles guardados |
+| `rewind source providers` | Lista los seis orígenes |
+| `rewind source <origen> list|use ... --out <carpeta>` | Trae `.sql` de un origen |
 
-```bash
-rewind plan --scripts ./scripts
-```
-
-Salida: orden, ruta, si está seleccionado, ruta de rollback y origen del cambio.
-
-### Paso 2 — Ver el impacto
-
-```bash
-rewind preview --provider postgresql --server localhost --database db --scripts ./scripts
-```
-
-Muestra por sentencia:
-
-- categoría (`Ddl`, `Read`, `Write`, `Other`),
-- si es reversible en ese motor,
-- filas estimadas (cuando puede derivar un `COUNT(*)`),
-- avisos: DDL no reversible en MySQL/MariaDB/Oracle y escrituras sin `WHERE`.
-
-`preview` **no ejecuta escrituras**.
-
-### Paso 3 — Probar y descartar
-
-```bash
-rewind trial --provider postgresql --server localhost --database db \
-  --script "SELECT count(*) FROM clientes;"
-```
-
-- Las consultas devuelven filas.
-- Las escrituras quedan dentro de la transacción.
-- **Por defecto se descarta.** Para confirmar: agregar `--commit`.
-
-También podés leer el script desde un archivo:
-
-```bash
-rewind trial --provider sqlite --file ./consulta.sql
-```
-
-### Paso 4 — Aplicar
-
-```bash
-rewind apply --provider postgresql --server localhost --database db \
-  --scripts ./scripts --stop-on-error
-```
-
-Opciones:
+Opciones comunes de `apply`:
 
 | Opción | Efecto |
 | --- | --- |
 | `--dry-run` | Calcula el plan pero no ejecuta |
-| `--stop-on-error` | Se detiene en el primer error y revierte los scripts ya aplicados (si tienen rollback y el motor lo permite) |
-| `--single-transaction` | Una sola transacción para todo el plan (en vez de commit por script) |
-| `--user <usuario>` | Autenticación por usuario; la password se resuelve del entorno |
+| `--stop-on-error` | Se detiene en el primer error y revierte lo aplicado |
+| `--single-transaction` | Una transacción para todo el plan (en vez de commit por script) |
+| `--user <usuario>` | Autenticación por usuario; password desde `REWINDDB_DB_PASSWORD` |
 
-Cada script aplicado se registra en `rewinddb_journal`. Si se vuelve a ejecutar el mismo plan, esos scripts se omiten.
-
-### Paso 5 — Deshacer
+### 5.1 Ejemplos
 
 ```bash
+rewind providers
+rewind source providers
+rewind plan --scripts ./scripts
+rewind preview --provider postgresql --server localhost --database db --scripts ./scripts
+rewind trial --provider postgresql --server localhost --database db \
+  --script "SELECT count(*) FROM clientes;"
+rewind trial --provider sqlite --file ./consulta.sql --commit
+rewind apply --provider postgresql --server localhost --database db \
+  --scripts ./scripts --stop-on-error
+rewind rollback --provider postgresql --server localhost --database db --scripts ./scripts
 rewind undo --provider postgresql --server localhost --database db \
   --scripts ./scripts --journal 01_create_tabla.sql
 ```
 
-Ejecuta el `_VOLVER.sql` emparejado, **borra la entrada del journal** y confirma. Después podés volver a aplicar ese script.
+Cada script aplicado se registra en `rewinddb_journal`; volver a ejecutar el mismo plan omite los ya aplicados. Para reaplicar, primero `undo`.
 
 ---
 
-## 6. Traer scripts desde otros sistemas
+## 6. GUI tipo IDE
 
-Todos los orígenes terminan en una carpeta de `.sql`, así que luego usás los mismos comandos del flujo anterior.
+La GUI es un shell de trabajo: barra de actividad con iconos, barra lateral y panel inferior redimensionables, editor Monaco central, paleta de comandos y barra de estado. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 
-### Azure DevOps — shelvesets TFVC
+### 6.1 Resumen visual
+
+| Zona | Función |
+| --- | --- |
+| Barra de actividad | Iconos con tooltip: archivos, orígenes, plan, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
+| Barra lateral | Paneles colapsables; arrastrá el separador para cambiar el ancho. |
+| Editor central | Monaco con diff, minimapa y resaltado por motor. Guardá con `Ctrl+S`. |
+| Panel inferior | Resultados, impacto, IA y consola de pruebas. Arriba = más alto. |
+| Barra de estado | Motor, base, selección, estado de guardado, idioma y escudo de seguridad. |
+
+### 6.2 Flujo en la GUI
+
+1. **Archivos locales:** escribí una carpeta y pulsá *Listar archivos*. La API devuelve la ruta canónica, las raíces permitidas y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*.
+2. **Plan:** *Calcular plan* muestra orden, rollback y origen. Podés desmarcar scripts.
+3. **Conexión:** elegí perfil/proyecto guardado o completá motor, servidor y base.
+4. **Editor:** seleccioná un script, editá y guardá. El diff contra `_VOLVER.sql` se activa con la casilla *Mostrar diff*.
+5. **Ejecución:** *Analizar impacto* es sólo lectura; *Aplicar plan…* pide confirmación y muestra el resumen; rollback y undo también.
+6. **Prueba:** la consola ejecuta SQL en una transacción, muestra filas/errores y permite *Confirmar* o *Descartar*.
+7. **Historial:** cada ejecución se registra; *Repetir* restaura la configuración.
+
+### 6.3 Atajos
+
+| Atajo | Acción |
+| --- | --- |
+| `Ctrl+S` | Guardar script (o rollback si hay borrador de IA) |
+| `Ctrl+Shift+P` | Paleta de comandos |
+| `Alt+1…8` | Saltar al panel indicado |
+| `Esc` | Cerrar diálogos |
+| Flechas sobre separador | Redimensionar barra lateral / panel inferior |
+
+### 6.4 Manual integrado
+
+Está disponible desde el icono de libro en la cabecera, el último icono de la barra de actividad y la paleta de comandos. Este documento es la referencia extendida.
+
+---
+
+## 7. Motores soportados
+
+`rewind providers` muestra la lista exacta. Capacidades relevantes:
+
+| Motor | ID | Terminador | DDL transaccional |
+| --- | --- | --- | --- |
+| PostgreSQL | `postgresql` | `;` | sí |
+| SQL Server | `sql-server` | `GO` | sí |
+| SQLite | `sqlite` | `;` | sí |
+| MySQL | `mysql` | `;` | **no** |
+| MariaDB | `mariadb` | `;` | **no** |
+| Oracle | `oracle` | `/` | **no** |
+| DuckDB | `duckdb` | `;` | sí |
+| CockroachDB | `cockroachdb` | `;` | sí |
+| Firebird | `firebird` | `;` | parcial |
+
+Si el DDL no es reversible, `preview` y la GUI lo avisan. `--single-transaction` **no** protege CREATE/ALTER/DROP en esos motores: usá un rollback explícito.
+
+---
+
+## 8. Orígenes de código
+
+Hay seis orígenes. Todos terminan en una carpeta de `.sql` y conservan metadatos de origen visibles en el plan y el reporte.
+
+| Origen | Comando | Variables / opciones |
+| --- | --- | --- |
+| Azure shelvesets | `rewind source azure list|use <id> --out <carpeta>` | `REWINDDB_AZURE_ORG`, `REWINDDB_AZURE_PAT` |
+| Azure Git PR | `rewind source azure-pr list|use <n> --project P --repo R --out …` | `REWINDDB_AZURE_PROJECT`, `REWINDDB_AZURE_REPOSITORY`, `REWINDDB_AZURE_ORG`, `REWINDDB_AZURE_PAT` |
+| GitHub rama | `rewind source github use <rama> --owner O --repo R --base main --out …` | `REWINDDB_GITHUB_TOKEN`, owner/repo/base |
+| GitHub PR | `rewind source github-pr use <n> --owner O --repo R --out …` | `REWINDDB_GITHUB_TOKEN` |
+| GitLab MR | `rewind source gitlab use <n> --project grupo/proyecto --out …` | `REWINDDB_GITLAB_TOKEN`, `REWINDDB_GITLAB_HOST`, `REWINDDB_GITLAB_PROJECT` |
+| Git local | `rewind source git use <rama> --path ./repo --base main --out …` | `REWINDDB_GIT_PATH`, `REWINDDB_GIT_BASE` |
+| **Carpeta local (GUI)** | Panel *Archivos locales* | Rutas dentro de `AllowedRoots` |
+
+Ejemplos:
 
 ```bash
-export REWINDDB_AZURE_ORG=mi-organizacion
-export REWINDDB_AZURE_PAT=...        # scope vso.code
-
 rewind source azure list
-rewind source azure use <id-del-shelveset> --out ./scripts
-```
+rewind source azure use 123456 --out ./scripts
 
-### Azure DevOps — Pull Requests de Git
+rewind source github list --owner mi-org --repo mi-repo
+rewind source github use feature/nuevo --owner mi-org --repo mi-repo --base main --out ./scripts
 
-```bash
-export REWINDDB_AZURE_PROJECT=MiProyecto
-
-rewind source azure-pr list --project MiProyecto --repo MiRepo
-rewind source azure-pr use <numero> --project MiProyecto --repo MiRepo --out ./scripts
-```
-
-### GitHub — ramas
-
-```bash
-export REWINDDB_GITHUB_TOKEN=...
-
-rewind source github list --owner <o> --repo <r>
-rewind source github use <rama> --owner <o> --repo <r> --base main --out ./scripts
-```
-
-### GitHub — Pull Requests
-
-```bash
-rewind source github-pr list --owner <o> --repo <r>
-rewind source github-pr use <numero> --owner <o> --repo <r> --out ./scripts
-```
-
-### GitLab — Merge Requests
-
-```bash
-export REWINDDB_GITLAB_TOKEN=...
-export REWINDDB_GITLAB_HOST=https://gitlab.com
-
-rewind source gitlab list --project grupo/proyecto
-rewind source gitlab use <numero> --project grupo/proyecto --out ./scripts
-```
-
-### Git local (sin red)
-
-```bash
+rewind source gitlab use 42 --project grupo/proyecto --out ./scripts
 rewind source git list --path ./mi-repo
-rewind source git use <rama> --path ./mi-repo --base main --out ./scripts
 ```
 
-En todos los casos, cada script conserva su **origen** (`azure-shelveset:id`, `github-branch:owner/repo@base...head`, etc.) y aparece en el plan y en el reporte.
+En la GUI, el panel *Orígenes remotos* usa los mismos proveedores con opciones estructurales (`owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`) y materializa en una carpeta permitida. **Nunca** incluye tokens.
 
 ---
 
-## 7. Sugerencias de rollback con IA
+## 9. API HTTP
 
-Es un extra **opcional**: sugiere el SQL inverso, pero **nunca lo aplica**. Toda sugerencia se marca como *no verificada* y requiere revisión humana.
+### 9.1 Endpoints
 
-### Ollama (gratuito, local, privado)
+| Método | Ruta | Función |
+| --- | --- | --- |
+| GET | `/api/health` | Estado, cantidad de motores y orígenes |
+| GET | `/api/engines` | Motores, capacidades, terminador y palabras clave |
+| GET | `/api/sources` | Orígenes disponibles |
+| POST | `/api/plans` | Plan ordenado (acepta `selectedPaths`) |
+| POST | `/api/apply` | Aplica el plan (acepta `selectedPaths`) |
+| POST | `/api/rollback` | Rollbacks en orden inverso |
+| POST | `/api/preview` | Impacto sin escrituras (acepta `selectedPaths`) |
+| POST | `/api/undo` | Deshace por clave de journal |
+| POST | `/api/rollback-suggest` | Sugerencia IA |
+| POST | `/api/trials` | Abre una prueba |
+| POST | `/api/trials/{id}/execute` | Ejecuta SQL y devuelve filas/errores |
+| POST | `/api/trials/{id}/commit` | Confirma la prueba |
+| POST | `/api/trials/{id}/rollback` | Descarta la prueba |
+| POST | `/api/trials/{id}/heartbeat` | Renueva el TTL |
+| GET | `/api/scripts/content?path=` | Lee un `.sql` permitido |
+| PUT | `/api/scripts/content` | Guarda un `.sql` permitido |
+| PUT | `/api/scripts/rollback` | Crea/actualiza el `_VOLVER.sql` |
+| GET | `/api/scripts/list?folder=` | Lista `.sql` y rollbacks de una carpeta permitida |
+| POST | `/api/sources/changes` | Lista conjuntos de cambios de un origen |
+| POST | `/api/sources/materialize` | Materializa cambios en carpeta permitida |
+| GET | `/api/profiles` | Perfiles guardados, sin contraseñas |
+| GET | `/api/projects` | Proyectos guardados |
+
+### 9.2 Cultura y ejemplos
+
+La API responde en la cultura de `?culture=es-AR|en` o `Accept-Language`. Es lo que usa la GUI para que mensajes del servidor y textos del navegador coincidan.
 
 ```bash
-# Instalar Ollama desde https://ollama.com y bajar un modelo
-ollama pull llama3.2
+curl -X POST 'http://localhost:5036/api/preview?culture=en' \
+  -H 'Content-Type: application/json' \
+  -d '{"connection":{"providerId":"sqlite","server":"local","database":":memory:"},"scriptsFolder":"./scripts"}'
 
-rewind rollback-suggest --script ./scripts/01_create_tabla.sql
+curl 'http://localhost:5036/api/scripts/list?folder=C%3A%5Cscripts'
+
+curl -X PUT 'http://localhost:5036/api/scripts/content' \
+  -H 'Content-Type: application/json' \
+  -d '{"path":"C:\\scripts\\01_create.sql","content":"SELECT 1;"}'
 ```
 
-Por defecto usa `http://localhost:11434` y el modelo `llama3.2`. Configurable con:
+---
+
+## 10. Sugerencias con IA
+
+Opcional; **nunca aplica nada por sí sola**.
+
+### Ollama (local, privado)
 
 ```bash
+ollama pull llama3.2
+rewind rollback-suggest --script ./scripts/01_create_tabla.sql
 export REWINDDB_OLLAMA_ENDPOINT=http://localhost:11434
 export REWINDDB_OLLAMA_MODEL=llama3.2
 ```
 
-**El código no sale de tu máquina.**
+El SQL no sale de la máquina.
 
-### Gemini (capa gratuita, opt-in)
+### Gemini (opt-in)
 
 ```bash
 export REWINDDB_AI_KEY=...
-export REWINDDB_AI_MODEL=gemini-2.5-flash
-
 rewind rollback-suggest --script ./scripts/01_create_tabla.sql --ai-provider gemini
 ```
 
-Antes de enviar, RewindDB **sanitiza** el script: quita comentarios y reemplaza literales de cadena por `'?'`. Aun así, revisá la sugerencia antes de usarla.
-
-Si el modelo no puede revertirlo, responde `CANNOT_REVERSE` y la herramienta lo indica.
+Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan literales por `'?'`. Si el modelo no puede revertirlo responde `CANNOT_REVERSE`. Toda sugerencia se marca como no verificada y requiere revisión humana; en la GUI se guarda como rollback sólo si pulsás *Guardar rollback*.
 
 ---
 
-## 8. API y Swagger
+## 11. Seguridad por diseño
 
-```bash
-dotnet run --project src/RewindDB.Api
-```
-
-| Recurso | Método | Qué hace |
-| --- | --- | --- |
-| `/api/health` | GET | Estado y cantidad de motores/orígenes |
-| `/api/engines` | GET | Motores y capacidades |
-| `/api/sources` | GET | Orígenes disponibles |
-| `/api/plans` | POST | Calcula un plan |
-| `/api/apply` | POST | Aplica un plan |
-| `/api/rollback` | POST | Ejecuta rollbacks |
-| `/api/trials` | POST | Abre una prueba |
-| `/api/trials/{id}/execute` | POST | Ejecuta en la prueba y devuelve filas |
-| `/api/trials/{id}/commit` | POST | Confirma |
-| `/api/trials/{id}/rollback` | POST | Descarta |
-| `/api/preview` | POST | Impacto sin escrituras |
-| `/api/undo` | POST | Deshace por clave de journal |
-| `/api/rollback-suggest` | POST | Sugerencia de rollback con IA |
-
-Swagger UI: `/swagger`. Documento OpenAPI: `/openapi/v1.json`.
-
-Ejemplo:
-
-```bash
-curl -X POST http://localhost:5036/api/preview \
-  -H 'Content-Type: application/json' \
-  -d '{"connection":{"providerId":"sqlite","server":"local","database":":memory:"},"scriptsFolder":"./scripts"}'
-```
+- **Rutas permitidas:** la API valida cada archivo contra `AllowedRoots`; fuera de raíz responde `400`.
+- **Sin secretos:** passwords y tokens se leen del entorno; `ConnectionDto` no tiene password.
+- **Sin archivos arbitrarios:** el navegador nunca lee el disco; todo pasa por la API.
+- **Confirmación explícita:** apply, rollback, undo y commit de trial requieren una segunda acción.
+- **Journal e idempotencia:** `rewinddb_journal` evita reaplicar lo ya aplicado.
+- **IA revisable:** jamás se ejecuta automáticamente.
+- **Auditoría:** `scripts/audit-secrets.sh` falla en CI si detecta tokens o bases de datos trackeadas.
+- **Trazabilidad:** cada script conserva su origen (`azure-shelveset:id`, `github-branch:…`, `git:…`).
 
 ---
 
-## 9. Idioma y tema
+## 12. Cómo volver atrás
 
-```bash
-rewind help --culture en
-export REWINDDB_CULTURE=en
-```
-
-La GUI web (SPA) se abre en la raíz de la API: `http://localhost:5036/`.
-Es un shell tipo IDE: la barra de actividad usa iconos con tooltip, los paneles
-son colapsables y redimensionables, y el manual completo está disponible dentro
-de la app (icono de libro) y en [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
-En la barra superior se cambia entre español e inglés y se activa el tema de
-alto contraste; la preferencia se guarda en el navegador.
-
-```bash
-dotnet run --project src/RewindDB.Api
-```
+| Situación | Acción |
+| --- | --- |
+| Probaste y no te gustó | *Descartar* en la consola, o `POST /api/trials/{id}/rollback`, o `rewind trial` sin `--commit` |
+| Olvidaste una prueba abierta | El worker la expira tras `TrialIdleMinutes` y revierte; la GUI muestra el aviso |
+| Querés deshacer un apply | `rewind undo ... --journal <clave>` o el botón *Deshacer…* de la GUI |
+| Querés revertir todo un plan | `rewind rollback ...` o *Ejecutar rollback…* (ordén inverso) |
+| Querés reaplicar | Primero `undo` para borrar la entrada del journal |
+| Querés repetir una ejecución | *Repetir* en el historial de la GUI |
 
 ---
 
-## 10. Solución de problemas
+## 13. Idioma y accesibilidad
+
+- CLI: `--culture en` o `REWINDDB_CULTURE=en`.
+- API: `?culture=` / `Accept-Language`.
+- GUI: selector es/en en caliente; 249 claves generadas desde los `.resx`.
+- Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
+- Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
+
+---
+
+## 14. Recetas recomendadas
+
+### A) Scripts locales → aplicar con control
+
+1. GUI → *Archivos locales* → listar carpeta → marcar scripts → *Usar selección*.
+2. *Calcular plan* → revisar orden y desmarcar lo que no quieras.
+3. Seleccionar script → editar → `Ctrl+S`.
+4. *Analizar impacto* → leer avisos.
+5. *Aplicar plan…* → confirmar el resumen.
+6. Si algo falla: *Deshacer…* o *Ejecutar rollback…*.
+
+### B) Un PR → probar sin tocar producción
+
+1. `rewind source github use <rama> --owner O --repo R --base main --out ./scripts`.
+2. `rewind plan --scripts ./scripts` y `rewind preview ...`.
+3. `rewind trial ... --script "<consulta>"` (sin `--commit`).
+4. Si todo está bien, `rewind apply ...`.
+
+### C) Revisar una sugerencia de IA
+
+1. `rewind rollback-suggest --script ./scripts/01_x.sql`.
+2. Leer `isVerified`, `cannotReverse` y `notes`.
+3. Copiar/insertar en el editor, revisar, guardar como `_VOLVER.sql`.
+4. Verificar con `undo` en un entorno de prueba.
+
+---
+
+## 15. Desarrollo y verificación
+
+```bash
+dotnet build RewindDB.slnx          # 0 errores / 0 advertencias
+dotnet test RewindDB.slnx           # 62 tests
+cd src/RewindDB.Web && npm test && npm run build
+python .opencode/tools/check_resx_parity.py \
+  src/RewindDB.Infrastructure/Localization/Messages.resx \
+  src/RewindDB.Infrastructure/Localization/Messages.en.resx \
+  --json-out src/RewindDB.Web/src/i18n
+```
+
+CI: auditoría de secretos, paquete y SPA (Node 24), build con `-warnaserror`, tests funcionales y presupuestos de rendimiento. Detalle en [`QUALITY_GATES.md`](QUALITY_GATES.md).
+
+---
+
+## 16. Solución de problemas
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
-| `Falta REWINDDB_AZURE_PAT` | Falta la variable de entorno | Definirla con un PAT con scope `vso.code` |
-| `Motor no soportado` | ID de motor mal escrito | Ver `rewind providers` y usar el ID exacto |
-| `DDL NO reversible` | MySQL, MariaDB u Oracle | Usar `--preview` y no confiar en `--single-transaction` para DDL |
-| `No hay un script aplicado con clave …` | La clave no coincide con `RelativePath` | Ver `rewind plan --scripts …` y copiar la ruta exacta |
-| `Permiso denegado en rewinddb_journal` | El usuario no tiene permisos de DDL | Precrear la tabla `rewinddb_journal` en la base destino |
-| Un script se omite al aplicar | Ya está en el journal | Usar `rewind undo` con su clave para poder reaplicarlo |
-| El tool no se encuentra | PATH sin actualizar | Cerrar y abrir la terminal, o `dotnet tool list --global` |
-| El modelo de IA no responde | Ollama apagado o modelo no descargado | `ollama serve` y `ollama pull llama3.2` |
+| `Falta REWINDDB_AZURE_PAT` | Env var ausente | Definir PAT con scope `vso.code` |
+| `Motor no soportado` | ID incorrecto | Ver `rewind providers` |
+| `DDL NO reversible` | MySQL/MariaDB/Oracle | Usar rollback explícito; no confiar en `--single-transaction` |
+| `No hay un script aplicado con clave …` | Clave distinta de `RelativePath` | Copiar la ruta exacta de `rewind plan` |
+| `Permiso denegado en rewinddb_journal` | Sin permisos de DDL | Precrear la tabla en la base destino |
+| Un script se omite al aplicar | Ya está en el journal | `rewind undo` con su clave |
+| `Ruta fuera de las raíces permitidas` | Archivo fuera de `AllowedRoots` | Configurar `RewindDB__AllowedRoots__0` |
+| El tool no se encuentra | PATH sin actualizar | Reabrir terminal o `dotnet tool list --global` |
+| IA no responde | Ollama apagado/modelo faltante | `ollama serve` y `ollama pull llama3.2` |
+| El panel inferior se redimensiona al revés | Versión anterior | Actualizar: arriba = más alto |
+| Error de compilación en la GUI | `node_modules` desactualizado | `npm ci` y `npm run build` |
 
 ---
 
-## 11. Seguridad
-
-- **Nunca** guardes tokens ni passwords en archivos del repo ni en el body de la API.
-- Todas las credenciales se leen de variables de entorno: `REWINDDB_AZURE_PAT`, `REWINDDB_GITHUB_TOKEN`, `REWINDDB_GITLAB_TOKEN`, `REWINDDB_AI_KEY`.
-- Los ejemplos usan datos sintéticos; no hay servidores ni nombres de clientes en el código.
-- La CI ejecuta `scripts/audit-secrets.sh` y falla si detecta tokens o bases de datos trackeadas.
-
----
-
-## 12. Glosario y referencias
+## 17. Glosario y referencias
 
 - [README](../README.md) — resumen del proyecto.
+- [Manual de la GUI](GUI_MANUAL.md) — pantalla por pantalla.
 - [Arquitectura y mapeo](MAPEO.md) — de dónde viene cada pieza.
-- [Plan de integraciones](PLAN_INTEGRACIONES.md) — historia de las interacciones.
-- [Cola de ejecución](COLA_EJECUCION.md) — qué queda pendiente.
-- [Puertas de calidad](QUALITY_GATES.md) — CI y presupuestos.
+- [Matriz de paridad](PARIDAD_GUI.md) — GUI retirada vs SPA.
+- [Revisión UI/UX](UX_REVIEW.md) — por qué la GUI es un IDE.
+- [Plan de integraciones](PLAN_INTEGRACIONES.md) — historia de las integraciones.
+- [Cola de ejecución](COLA_EJECUCION.md) — hitos y pendientes.
+- [Puertas de calidad](QUALITY_GATES.md) — CI y rendimiento.
 - [Licencias de terceros](THIRD_PARTY_LICENSES.md) — incluye el aviso sobre Oracle.
 - [Issues](https://github.com/DamianGuidone/RewindDB/issues) — seguimiento público.

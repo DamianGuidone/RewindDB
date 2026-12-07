@@ -147,8 +147,11 @@ it('abre el manual integrado y documenta seguridad y reversibilidad', async () =
 
   fireEvent.click(screen.getAllByRole('button', { name: 'Manual de usuario' })[0]);
   const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
-  expect(within(manual).getByText('Seguridad por diseño')).toBeInTheDocument();
-  expect(within(manual).getByText('Siempre puedes volver')).toBeInTheDocument();
+  expect(within(manual).getByRole('tab', { name: 'Seguridad por diseño' })).toHaveAttribute('aria-selected', 'true');
+  expect(within(manual).getByText(/Las rutas se validan en el servidor/)).toBeInTheDocument();
+  fireEvent.click(within(manual).getByRole('tab', { name: 'Siempre puedes volver' }));
+  expect(within(manual).getByText(/La prueba se descarta o expira/)).toBeInTheDocument();
+  expect(within(manual).getByText(/GUI tipo IDE/)).toBeInTheDocument();
   expect(within(manual).getByText('Ctrl + S')).toBeInTheDocument();
 
   fireEvent.keyDown(window, { key: 'Escape' });

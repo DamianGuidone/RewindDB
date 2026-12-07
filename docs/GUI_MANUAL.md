@@ -1,60 +1,231 @@
 # Manual de la GUI tipo IDE (RewindDB Web)
 
-La interfaz está pensada para un desarrollador que viene de Windows 11 / VS Code:
-espacio aprovechado, paneles laterales redimensionables, atajos y, sobre todo,
-**control**. Nada se ejecuta sin tu confirmación y siempre hay una salida segura.
+Esta GUI es una herramienta de trabajo para desarrolladores: ocupa la pantalla de forma eficiente, permite redimensionar y plegar paneles, y **nunca ejecuta nada sin confirmación**. El manual completo del sistema está en [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md); aquí se explica pantalla por pantalla.
 
-> El mismo contenido está disponible dentro de la app: botón de **Manual de usuario**
-> en la cabecera, icono `?` al final de la barra de actividad, o `Ctrl+Shift+P` → *Manual de usuario*.
+> Dentro de la app: icono de libro en la cabecera, último icono de la barra de actividad o `Ctrl+Shift+P` → *Manual de usuario*.
 
-## 1. Diseño y distribución
+---
 
-| Zona | Qué hace |
+## 1. Estructura de la ventana
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ RewindDB   [paleta] [manual] [idioma] [alto contraste]      │  cabecera (una línea)
+├────┬──────────────────┬─────────────────────────────────────┤
+│    │ Archivos locales │ Editor (Monaco, diff + minimapa)   │
+│    │ Orígenes remotos │                                     │
+│ Act│ Plan             ├─────────────────────────────────────┤
+│ ida│ Conexión         │ Resultados · IA · Consola de pruebas│
+│ d  │ Historial        │ (panel inferior redimensionable)   │
+├────┴──────────────────┴─────────────────────────────────────┤
+│ [escudo] servicio · motor · base · selección · guardado      │  barra de estado
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 1.1 Barra de actividad (izquierda)
+
+Iconos con tooltip y `aria-label` (no números):
+
+| Icono | Abre / enfoca | Tooltip |
+| --- | --- | --- |
+| Carpeta | Panel *Archivos locales* | Archivos locales |
+| Rama | *Orígenes remotos* | Orígenes remotos |
+| Lista | *Plan* | Plan |
+| Base de datos | *Conexión* | Conexión |
+| Corchetes | *Editor* | Editor |
+| Play | *Ejecución* | Ejecución |
+| Matraz | *Prueba* | Prueba |
+| Reloj | *Historial* | Historial |
+| Libro (abajo) | Manual integrado | Manual de usuario |
+
+El primer icono (‹/›) muestra u oculta la barra lateral. El panel activo se marca con una línea de acento.
+
+`Alt+1…8` salta al panel correspondiente aunque esté colapsado (se expande solo).
+
+### 1.2 Barra lateral y panel inferior
+
+- Arrastrá el separador entre la barra lateral y el editor para cambiar el ancho (220–560 px).
+- Arrastrá el separador sobre el panel inferior para cambiar su altura (160–560 px). **Hacia arriba = más alto**; `ArrowUp`/`ArrowDown` también funcionan con el separador enfocado.
+- Cada panel se pliega con el botón `−` / `+` de su cabecera (`aria-expanded`).
+- El panel inferior se puede cerrar con `×` y restaurar con el botón *Consola de pruebas*.
+
+### 1.3 Barra de estado
+
+Muestra, de izquierda a derecha: escudo (seguridad), estado del servicio, motor, base, `X de Y seleccionados` y si hay cambios sin guardar. El escudo abre el manual; su tooltip recuerda: rutas permitidas, sin passwords en el navegador, IA sólo sugiere y confirmación explícita.
+
+---
+
+## 2. Cabecera
+
+Sólo lo imprescindible:
+
+| Control | Función |
 | --- | --- |
-| Barra de actividad (izquierda) | Iconos con tooltip: archivos locales, orígenes remotos, plan, conexión, editor, ejecución, prueba e historial. El último icono abre este manual. No hay números: el tooltip nombra la acción. |
-| Barra lateral | Paneles apilables y colapsables. Arrastra el separador o usa las flechas con el foco para cambiar el ancho. |
-| Editor central | Monaco con diff contra el rollback, minimapa y resaltado SQL según el motor. Aquí editas y guardas. |
-| Panel inferior | Resultados, impacto, IA y consola de pruebas. Arrastra hacia arriba para hacerlo más alto y hacia abajo para reducirlo; también con `ArrowUp`/`ArrowDown`. |
-| Barra de estado | Motor, base, cantidad de scripts seleccionados, estado de guardado, idioma y un escudo que recuerda las reglas de seguridad. |
+| Icono `>_` | Paleta de comandos (`Ctrl+Shift+P`) |
+| Icono libro | Manual de usuario |
+| Idioma | Cambia es-AR / en al instante; también envía la cultura a la API |
+| Alto contraste | Persistente; aplica a la SPA, al panel de conexión y a Monaco (`hc-black`) |
 
-Los paneles se pliegan con el botón `−` / `+` de su cabecera (`aria-expanded`).
-`Alt+1…8` salta al panel correspondiente.
+No hay tagline ni badge: es una herramienta, no una landing.
 
-## 2. Seguridad por diseño
+---
 
-- **Rutas permitidas:** la API sólo lee/escribe dentro de `RewindDB:AllowedRoots`. Si tecleas una carpeta fuera, verás `400` y las raíces permitidas en el panel.
-- **Sin secretos en el navegador:** `ConnectionDto` no contiene contraseñas; los secretos se leen del entorno del servidor.
-- **Confirmación explícita:** apply, rollback y undo requieren un segundo clic. El resumen muestra scripts, motor, base y opciones antes de ejecutar.
-- **IA nunca ejecuta:** la sugerencia se muestra como texto y se guarda como `*_VOLVER.sql` sólo si tú pulsas *Guardar rollback*.
-- **Cambios sin guardar:** si editaste el buffer y no guardaste, la pantalla lo advierte; apply ejecuta el archivo en disco, no el borrador.
-- **Indicador visual:** el escudo de la barra de estado abre el manual y recuerda que todo está validado.
+## 3. Panel *Archivos locales*
 
-## 3. Flujo de trabajo
+Origen preferido cuando los `.sql` están en tu máquina.
 
-1. **Archivos locales:** escribe la carpeta de `.sql` y pulsa *Listar archivos*. Verás la ruta canónica, las raíces permitidas, los scripts y su rollback detectado (`*_VOLVER.sql`). Marca los que quieres y pulsa *Usar selección*.
-2. **Plan:** pulsa *Calcular plan*. La tabla respeta el orden y permite desmarcar scripts; el resumen de ejecución refleja la selección real.
-3. **Conexión:** elige perfil o proyecto guardado, o completa motor/servidor/base. Sin password.
-4. **Editor:** selecciona un script del plan, edita y guarda con `Ctrl+S`. Puedes alternar el diff contra el rollback.
-5. **Ejecución:** *Analizar impacto* es sólo lectura. *Aplicar plan…* pide confirmación. Rollback y undo también.
-6. **Prueba:** la consola ejecuta SQL dentro de una transacción, muestra filas/errores y permite *Confirmar* o *Descartar*. Si la pestaña se cierra o hay inactividad, el servidor revierte la prueba por TTL.
+1. Escribí la carpeta en **Carpeta local** y pulsá **Listar archivos**.
+2. La API devuelve:
+   - la **ruta canónica** (resuelta),
+   - las **raíces permitidas** (`RewindDB:AllowedRoots`),
+   - la tabla de scripts con `path`, nombre, rollback detectado (`*_VOLVER.sql`), orden y casilla de inclusión.
+3. Marcá o desmarcá scripts con las casillas. El contador muestra *N de M seleccionados*.
+4. Pulsá **Usar selección**: se fijan la carpeta y las rutas elegidas. El plan, preview y apply usarán sólo esas rutas.
 
-## 4. Siempre puedes volver
+**Importante:** el navegador no lee tu disco. Todo pasa por `GET /api/scripts/list`, validado contra `AllowedRoots`. Si la carpeta está fuera, verás un error `400` y las raíces permitidas. Configurá `RewindDB__AllowedRoots__0` si querés incluir otro directorio.
 
-- **Probar** abre una transacción: *Descartar* revierte; si no vuelves, expira y se revierte sola.
-- **Rollback** ejecuta los scripts `*_VOLVER.sql` en orden inverso.
-- **Undo** deshace un script aplicado y borra su entrada del journal.
-- **Historial** guarda cada ejecución en el navegador (sin secretos); *Repetir* restaura la configuración anterior.
+Si la carpeta no tiene `.sql`, el panel lo indica y el botón *Usar selección* queda deshabilitado.
 
-## 5. Atajos
+---
+
+## 4. Panel *Orígenes remotos*
+
+Para traer cambios de Azure DevOps, GitHub o GitLab.
+
+1. Elegí el origen del desplegable.
+2. Completá sólo las opciones que correspondan: `owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`.
+3. **Buscar cambios** lista conjuntos (shelvesets, ramas, PR/MR) con nombre y origen.
+4. Seleccioná un conjunto con el radio button.
+5. Indicá la **carpeta de salida** (dentro de las raíces permitidas) y pulsá **Materializar**.
+6. La SPA fija esa carpeta como origen de scripts.
+
+Las opciones son públicas: **no hay campo de token ni de password**. Los secretos se leen del entorno del servidor. Cada script conserva su origen, visible en el plan.
+
+---
+
+## 5. Panel *Plan*
+
+1. Confirmá **Carpeta de scripts** y, si aplica, **Carpeta de rollbacks**.
+2. Pulsá **Calcular plan**.
+3. La tabla muestra: casilla de inclusión, orden, ruta, rollback, origen y si está seleccionado.
+4. Podés desmarcar scripts directamente aquí: se recalcula la selección sin volver al origen.
+5. Pulsá el botón de una ruta para cargarla en el editor.
+
+El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
+
+---
+
+## 6. Panel *Conexión*
+
+- **Perfil guardado** y **Proyecto guardado** son catálogos del servidor (`/api/profiles`, `/api/projects`). Elegir un proyecto precarga sus carpetas de scripts y rollback.
+- El panel de conexión (paquete reutilizable) pide motor, servidor, base, usuario opcional y timeouts.
+- **Nunca aparece un campo de password.** La autenticación con usuario resuelve la clave desde `REWINDDB_DB_PASSWORD` en el servidor.
+- El motor elegido gobierna el resaltado SQL de Monaco y las advertencias de DDL no reversible.
+
+---
+
+## 7. Panel *Editor*
+
+- Seleccioná un script desde el plan: Monaco carga el archivo y su rollback.
+- **Mostrar diff** alterna entre el editor simple y el diff contra `*_VOLVER.sql` (con minimapa).
+- El resaltado usa las palabras clave del motor (`EngineDto.keywords`).
+- Editá y pulsá **Guardar** o `Ctrl+S`: `PUT /api/scripts/content` escribe el archivo permitido.
+- Si hay cambios sin guardar, la barra de estado y el panel de ejecución lo advierten. **Apply ejecuta el archivo en disco, no el borrador**: guardá primero.
+- **Guardar rollback** aparece cuando insertás una sugerencia de IA; escribe el `*_VOLVER.sql` con `PUT /api/scripts/rollback`.
+
+---
+
+## 8. Panel *Ejecución*
+
+### 8.1 Resumen
+
+Antes de confirmar se muestra: cantidad de scripts, motor, base, modo dry-run y opciones (commit por script, detener ante error, revertir si falla).
+
+### 8.2 Acciones
+
+| Acción | Qué hace | Confirmación |
+| --- | --- | --- |
+| **Analizar impacto** | Clasifica sentencias, estima filas y lista avisos. No escribe. | No |
+| **Aplicar plan…** | Ejecuta los scripts seleccionados | Sí, botón *Confirmar apply* |
+| **Ejecutar rollback…** | Ejecuta los `_VOLVER.sql` en orden inverso | Sí |
+| **Deshacer…** | Deshace un script por clave de journal | Sí |
+| **Sugerir rollback** | Muestra SQL de IA como texto | Nunca aplica |
+
+Los mensajes del reporter aparecen en el panel de resultados. Cada ejecución se agrega al historial.
+
+---
+
+## 9. Panel *Prueba* (consola SQL)
+
+1. Asegurate de tener un motor y una base en *Conexión* y un script cargado en el editor.
+2. Pulsá **Probar (abrir transacción)**: la API devuelve un id de trial.
+3. Pulsá **Ejecutar sentencias**: se ejecuta el SQL del editor dentro de la transacción; se muestran sentencia, tiempo, error y filas.
+4. Elegí:
+   - **Confirmar** para hacer permanente,
+   - **Descartar** para revertir.
+5. Mientras la pestaña está visible, la SPA envía heartbeat cada 60 s. Si hay inactividad, el servidor revierte y la GUI avisa con un mensaje y cierra el modo prueba.
+
+Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quieras confirmar.
+
+---
+
+## 10. Panel *Historial*
+
+- Cada ejecución queda registrada en `localStorage` (`rewinddb.history`, máximo 50 entradas): hora, motor/base, cantidad de scripts, éxito/errores y mensajes.
+- **Repetir** restaura motor, base, carpetas y selección de esa ejecución y enfoca el plan.
+- **Limpiar historial** borra los registros locales.
+- El historial **no guarda contraseñas ni tokens**.
+
+---
+
+## 11. Paleta de comandos
+
+`Ctrl+Shift+P` abre un cuadro de búsqueda. Podés ejecutar: manual, archivos, calcular plan, guardar, analizar impacto, aplicar, consola de pruebas, historial, cambiar idioma y alto contraste. `Enter` ejecuta el primer resultado; `Esc` cierra.
+
+---
+
+## 12. Seguridad: qué podés esperar
+
+| Garantía | Cómo se ve en la GUI |
+| --- | --- |
+| Rutas validadas | El panel muestra raíces permitidas; fuera de raíz hay error 400 |
+| Sin secretos | No hay campos de password ni tokens |
+| IA revisable | Sugerencia en texto; se guarda sólo si pulsás *Guardar rollback* |
+| Confirmación | Segundo clic para apply/rollback/undo y commit de trial |
+| Reversibilidad | Descartar, TTL, rollback, undo y repetir desde el historial |
+| Trazabilidad | Origen visible en el plan y mensajes del reporter en resultados |
+
+---
+
+## 13. Atajos
 
 | Atajo | Acción |
 | --- | --- |
-| `Ctrl+S` | Guardar script (o rollback si hay un borrador de IA) |
+| `Ctrl+S` | Guardar script (o rollback si hay borrador) |
 | `Ctrl+Shift+P` | Paleta de comandos |
-| `Alt+1…8` | Saltar al panel correspondiente |
+| `Alt+1…8` | Saltar al panel |
 | `Esc` | Cerrar diálogos |
-| Flechas sobre un separador | Redimensionar barra lateral / panel inferior |
+| Flechas en separador | Redimensionar |
 
-## 6. Idioma, tema y accesibilidad
+---
 
-El selector de idioma cambia es-AR / en al instante y envía la cultura a la API para que los mensajes del servidor coincidan. El alto contraste es persistente, aplica también al panel de conexión y usa el tema `hc-black` de Monaco. La navegación es por teclado, con foco visible y tooltips accesibles en cada icono.
+## 14. Solución de problemas en la GUI
+
+| Síntoma | Solución |
+| --- | --- |
+| `Ruta fuera de raíces permitidas` | Configurar `RewindDB__AllowedRoots__0` o usar una carpeta dentro de las mostradas |
+| *Usar selección* deshabilitado | Esperar a que termine el listado y marcar al menos un script |
+| *Calcular plan* deshabilitado | Falta la carpeta de scripts; usar *Archivos locales* o *Proyecto guardado* |
+| El editor muestra el archivo original tras editar | Guardar con `Ctrl+S` antes de aplicar |
+| La prueba desaparece | Expiró por inactividad: se revirtió; volver a probar |
+| Idioma/contraste no cambia | La preferencia se guarda en el navegador; recargar si está desactivado |
+| Monaco no resalta | Elegir un motor válido en *Conexión* |
+
+---
+
+## 15. Referencias
+
+- [Manual completo del sistema](MANUAL_USUARIO.md)
+- [UC-04: diseño de la GUI](use-cases/UC-04-workbench-origen-local.md)
+- [Revisión UI/UX](UX_REVIEW.md)
+- [Matriz de paridad](PARIDAD_GUI.md)

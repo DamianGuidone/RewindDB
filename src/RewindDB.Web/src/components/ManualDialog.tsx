@@ -1,15 +1,23 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import { Icon } from './Icons';
+import { Icon, type IconName } from './Icons';
 
 export interface ManualDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
-/** Manual integrado: seguridad, flujo, reversibilidad y atajos en un solo lugar. */
+interface ManualSection {
+  id: string;
+  icon: IconName;
+  title: string;
+  body: string;
+}
+
+/** Manual integrado por pestañas: seguro, flujo, GUI, CLI, API, configuración y fallos. */
 export function ManualDialog({ open, onClose }: ManualDialogProps) {
   const { t } = useI18n();
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -22,11 +30,18 @@ export function ManualDialog({ open, onClose }: ManualDialogProps) {
 
   if (!open) return null;
 
-  const sections = [
-    { icon: 'shield' as const, title: t('ManualSecurityTitle'), body: t('ManualSecurityText') },
-    { icon: 'plan' as const, title: t('ManualFlowTitle'), body: t('ManualFlowText') },
-    { icon: 'history' as const, title: t('ManualUndoTitle'), body: t('ManualUndoText') },
+  const sections: ManualSection[] = [
+    { id: 'security', icon: 'shield', title: t('ManualSecurityTitle'), body: t('ManualSecurityText') },
+    { id: 'undo', icon: 'history', title: t('ManualUndoTitle'), body: t('ManualUndoText') },
+    { id: 'flow', icon: 'plan', title: t('ManualFlowTitle'), body: t('ManualFlowText') },
+    { id: 'gui', icon: 'files', title: t('ManualGuiTitle'), body: t('ManualGuiText') },
+    { id: 'cli', icon: 'commands', title: t('ManualCliTitle'), body: t('ManualCliText') },
+    { id: 'api', icon: 'connection', title: t('ManualApiTitle'), body: t('ManualApiText') },
+    { id: 'config', icon: 'sources', title: t('ManualConfigTitle'), body: t('ManualConfigText') },
+    { id: 'trouble', icon: 'manual', title: t('ManualTroubleTitle'), body: t('ManualTroubleText') },
   ];
+
+  const current = sections[active] ?? sections[0];
 
   return (
     <div className="palette-backdrop" onMouseDown={onClose}>
@@ -46,16 +61,27 @@ export function ManualDialog({ open, onClose }: ManualDialogProps) {
           <button type="button" aria-label={t('WebCancel')} onClick={onClose}>×</button>
         </header>
 
-        <div className="manual-grid">
-          {sections.map((section) => (
-            <section key={section.title} className="manual-card">
-              <h3><Icon name={section.icon} /> {section.title}</h3>
-              <p>{section.body}</p>
-            </section>
+        <div className="manual-tabs" role="tablist" aria-label={t('ManualOpen')}>
+          {sections.map((section, index) => (
+            <button
+              key={section.id}
+              type="button"
+              role="tab"
+              aria-selected={active === index}
+              onClick={() => setActive(index)}
+            >
+              <Icon name={section.icon} />
+              {section.title}
+            </button>
           ))}
         </div>
 
-        <section className="manual-card">
+        <section className="manual-card" role="tabpanel" aria-label={current.title}>
+          <h3><Icon name={current.icon} /> {current.title}</h3>
+          <p>{current.body}</p>
+        </section>
+
+        <section className="manual-card manual-shortcuts">
           <h3><Icon name="manual" /> {t('ManualShortcutsTitle')}</h3>
           <dl className="shortcuts">
             <div><dt>Ctrl + S</dt><dd>{t('WbSave')}</dd></div>

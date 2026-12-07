@@ -257,4 +257,14 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="ManualUndoTitle"><value>Siempre puedes volver</value></data>
   <data name="ManualUndoText"><value>La prueba se descarta o expira y revierte sola; rollback ejecuta los *_VOLVER.sql en orden inverso; undo elimina la entrada del journal. Nada se ejecuta sin tu confirmación.</value></data>
   <data name="ManualShortcutsTitle"><value>Atajos</value></data>
+  <data name="ManualGuiTitle"><value>GUI tipo IDE</value></data>
+  <data name="ManualGuiText"><value>Barra de actividad con iconos y tooltips, paneles redimensionables y colapsables, editor Monaco con diff, consola de pruebas, historial y paleta de comandos. Archivos locales se listan desde una carpeta permitida; puedes marcar exactamente qué scripts se ejecutan.</value></data>
+  <data name="ManualCliTitle"><value>CLI rewind</value></data>
+  <data name="ManualCliText"><value>Comandos: help, providers, plan, preview, trial, apply, rollback, undo, rollback-suggest, profiles y source. Ejemplo: rewind plan --scripts ./scripts. Las pruebas se descartan salvo --commit.</value></data>
+  <data name="ManualApiTitle"><value>API HTTP</value></data>
+  <data name="ManualApiText"><value>health, engines, sources, plans, apply, rollback, preview, undo, trials, scripts y orígenes. La cultura viaja en ?culture= o Accept-Language. Documentación en /swagger y /openapi/v1.json.</value></data>
+  <data name="ManualConfigTitle"><value>Configuración</value></data>
+  <data name="ManualConfigText"><value>Secretos sólo por entorno: REWINDDB_DB_PASSWORD, tokens de Azure/GitHub/GitLab y claves de IA. Las rutas de archivos se limitan con RewindDB__AllowedRoots__0. Idioma con REWINDDB_CULTURE.</value></data>
+  <data name="ManualTroubleTitle"><value>Si algo falla</value></data>
+  <data name="ManualTroubleText"><value>Ruta fuera de raíz: configura AllowedRoots. Script que se omite: ya está en el journal, usa undo. Prueba desaparecida: expiró y se revirtió. Si editaste y no ves cambios al aplicar, guarda con Ctrl+S.</value></data>
 </root>

@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Manual completo del sistema y de la GUI
+
+- `docs`: `docs/MANUAL_USUARIO.md` reescrito como guía completa (instalación, configuración, CLI con todos los comandos, nueve motores, seis orígenes, API con todos los endpoints, IA, seguridad, reversibilidad, recetas, desarrollo/verificación, solución de problemas y glosario). `docs/GUI_MANUAL.md` ampliado panel por panel (barra de actividad, archivos locales, orígenes, plan, conexión, editor, ejecución, consola de pruebas, historial, paleta, atajos y fallos).
+- `feat(web)`: el manual integrado ahora tiene **ocho pestañas** (seguridad, volver atrás, flujo, GUI, CLI, API, configuración y fallos) más atajos; se abre desde cabecera, barra de actividad y `Ctrl+Shift+P`.
+- `i18n`: 249 claves `.resx` en paridad; JSON regenerados.
+- `test`: manual cubierto en `App.test.tsx` (pestañas y navegación); 19/19 SPA, `npm run build` OK.
+
 ## 2026-12-07 — Refresh visual moderno y corrección del redimensionado
 
 - `fix(web)`: el panel inferior crecía al arrastrar hacia abajo; se invirtió el signo del delta y las flechas de teclado en `ResizeHandle` (horizontal: arriba/ArrowUp = más alto; vertical: derecha = más ancho). Tests nuevos cubren ambos ejes.
