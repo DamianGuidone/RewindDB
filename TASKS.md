@@ -81,9 +81,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] Extraer `AzureDevOpsRestClient` e inyectarlo en `AzureShelvesetProvider`, `AzureGitPullRequestProvider` y `SourceConnectionTester`, con tests contra `HttpMessageHandler` falso. `dotnet build` 0/0, `dotnet test` 70/70. Rama `feat/azure-rest-client`; especificación en `docs/use-cases/UC-13-azure-rest-client.md`. Seguimiento en paralelo en los issues #4, #2, #5 y #1 (comentarios de planificación ya cargados).
 
-## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2, en progreso)
+## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2)
 
-- [ ] El workflow `quality-gates` ya corre auditoría de secretos, build sin advertencias, tests funcionales y presupuestos de rendimiento (los 4 presupuestos ya están implementados en `PerformanceTests.cs`). Falta: puerta **Node** de la SPA (`npm ci`/`test`/`build`). Spec UC-14 antes del código, rama `feat/ci-puerta-node`; especificación en `docs/use-cases/UC-14-ci-puerta-node.md`. Cola: **T1**.
+- [x] Puerta 2 (Node) en CI: build+tests del paquete `db-connection-panel` y `npm ci/test/build` de la SPA, antes del build .NET. Hallazgo: el `dist` gitignoreado del paquete exigía buildearlo en CI; y el test de cancelación pasó a cancelación determinista por reporter (presupuesto 100 ms intacto). Run completo en verde (2m14s). Cola: **T1 ✔**.
 
 ## Etapa 16 — Tests de integración opcionales (UC-15, Issue #5)
 
@@ -101,7 +101,7 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 
 - Merge del PR #35 a `main`, `git pull`, borrar `feat/azure-rest-client` (local y remoto). Hecho el 2026-12-07 (merge `2c9fec0`).
 
-### T1 — UC-14 Puerta Node en CI (Issue #2) · rama `feat/ci-puerta-node`
+### T1 — UC-14 Puerta Node en CI (Issue #2) · rama `feat/ci-puerta-node` ✔
 
 1. Spec UC-14 (audit del `ci.yml` actual: Puertas 1/3/4/5 .NET ya existen; presupuestos ya implementados en `PerformanceTests.cs`: 5.000 scripts < 2 s, plan < 500 ms, 1.000 < 60 s, cancelación < 100 ms).
 2. Agregar **Puerta 2 (Node)** al workflow: `actions/setup-node` (Node 24), `npm ci`, `npm test`, `npm run build` en `src/RewindDB.Web`, sin credenciales.

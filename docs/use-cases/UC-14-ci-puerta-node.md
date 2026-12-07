@@ -3,7 +3,7 @@
 - **ID:** UC-14
 - **Issue:** [#2](https://github.com/DamianGuidone/RewindDB/issues/2)
 - **Rama:** `feat/ci-puerta-node` (desde `main`; Etapa 12–14 ya mergeadas, cola T1)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Puerta Node + paquete en CI y run completo en verde
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -42,7 +42,7 @@ Los presupuestos son absolutos (`Stopwatch`) y el runner puede ser más lento qu
 
 ## Criterios de aceptación
 
-- [ ] El workflow corre la Puerta 2 (Node) antes del build .NET.
-- [ ] Run de Actions del PR en verde completo, incluidos los 4 presupuestos.
-- [ ] `dotnet test` y `npm test` locales verdes sin credenciales.
-- [ ] Issue #2 cerrado con el link al run.
+- [x] El workflow corre la Puerta 2 (Node) antes del build .NET.
+- [x] Run de Actions del PR en verde completo (run `47947509959`, 2m14s), incluidos los 4 presupuestos y los tests del paquete.
+- [x] `dotnet test` (Release, Performance 4/4) y `npm test` locales verdes sin credenciales.
+- [x] Issue #2 cerrado con el link al run.
