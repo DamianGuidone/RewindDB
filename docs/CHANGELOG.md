@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-12: opciones por origen en Orígenes remotos
+
+- **UC-12** (`docs/use-cases/UC-12-origenes-opciones-por-origen.md`) + Issue [#32](https://github.com/DamianGuidone/RewindDB/issues/32) + rama `feat/gui-opciones-origen`. Especificación commiteada antes del código (`aa15c8e`). La Etapa 12 se cerró antes vía PR #33 (merge `3237078` a `main`, rama GUI eliminada).
+- `feat(web)`: el formulario muestra los campos que el proveedor realmente consume según el origen (`fieldsBySource`: p. ej. GitLab → Servidor+Proyecto, Git local → Ruta+Referencia base) y el `POST /api/sources/changes|materialize` sólo envía esas opciones. Sin cambios de API/CLI.
+- `test`: campos visibles por origen y payload acotado verificado; `npm test` **41/41**, `npm run build` OK.
+
 ## 2026-12-07 — Planificación Etapas 12–17 (repo privado)
 
 - El PR #31 mergeó UC-05 a UC-11 a `main`; queda un commit sin mergear en `feat/gui-ide-tabs` (`bd6c539`). El repositorio pasó a **privado** hasta la publicación.

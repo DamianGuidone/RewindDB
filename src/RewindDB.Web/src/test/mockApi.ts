@@ -49,7 +49,14 @@ const execution = {
 const defaults: Record<string, unknown> = {
   'GET /api/health': { status: 'ok', engines: 1, sources: 1 },
   'GET /api/engines': extraEngines,
-  'GET /api/sources': [{ id: 'github', displayName: 'GitHub' }],
+  'GET /api/sources': [
+    { id: 'azure-shelveset', displayName: 'Azure DevOps (TFVC shelvesets)' },
+    { id: 'github-branch', displayName: 'GitHub (rama vs base)' },
+    { id: 'github-pr', displayName: 'GitHub (Pull Request)' },
+    { id: 'azure-git-pr', displayName: 'Azure DevOps (Git Pull Request)' },
+    { id: 'gitlab-mr', displayName: 'GitLab (Merge Request)' },
+    { id: 'git-local', displayName: 'Git local' },
+  ],
   'GET /api/profiles': [{
     name: 'local', providerId: 'postgresql', server: 'localhost', database: 'db',
     authentication: 'UserPassword', userName: 'user', loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,

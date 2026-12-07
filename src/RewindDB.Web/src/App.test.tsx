@@ -421,6 +421,39 @@ it('abre la ayuda de tokens desde Origenes remotos en la pestana correcta', asyn
   expect(within(manual).getByText(/read_api/)).toBeInTheDocument();
 });
 
+it('muestra solo las opciones del origen seleccionado y envia solo esas', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Orígenes remotos');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Orígenes remotos' });
+  const origin = within(panel).getByLabelText('Origen');
+
+  // azure-shelveset (por defecto): Organización en la tarjeta de conexión + en el formulario.
+  expect(within(panel).getAllByLabelText('Organización')).toHaveLength(2);
+  expect(within(panel).queryByLabelText('Propietario')).toBeNull();
+
+  fireEvent.change(origin, { target: { value: 'gitlab-mr' } });
+  expect(within(panel).getByLabelText('Proyecto')).toBeInTheDocument();
+  // Servidor aparece en la tarjeta GitLab y en el formulario: dos campos.
+  const hostInputs = within(panel).getAllByLabelText('Servidor');
+  expect(hostInputs).toHaveLength(2);
+  expect(within(panel).queryByLabelText('Propietario')).toBeNull();
+  expect(within(panel).queryByLabelText('Ruta')).toBeNull();
+
+  fireEvent.change(hostInputs[1], { target: { value: 'https://gitlab.example.com' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Buscar cambios' }));
+  await vi.waitFor(() => expect(callsTo('/api/sources/changes', 'POST').length).toBe(1));
+  const body = JSON.parse(String(callsTo('/api/sources/changes', 'POST')[0][1]?.body)) as
+    { sourceId: string; options?: Record<string, string> };
+  expect(body.sourceId).toBe('gitlab-mr');
+  expect(body.options).toEqual({ host: 'https://gitlab.example.com' });
+
+  fireEvent.change(origin, { target: { value: 'git-local' } });
+  expect(within(panel).getByLabelText('Ruta')).toBeInTheDocument();
+  expect(within(panel).getAllByLabelText('Servidor')).toHaveLength(1);
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();
