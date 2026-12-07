@@ -53,6 +53,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-07 completo (Issue #26), rama `feat/gui-ide-tabs`:** iconos SVG (`save`, `search`, `check`, `close`, `undo`) en editor, consola y ejecución, con clase `action-button`; referencia SSMS sin su estética. `npm test` 26/26 y build OK.
 
+## Etapa 8 — Snippets por motor (UC-08, en progreso)
+
+- [ ] **UC-08 (Issue #27), rama `feat/gui-ide-tabs`:** catálogo de snippets para los nueve motores y panel lateral *Snippets* con insertar/copiar. Especificación previa en `docs/use-cases/UC-08-gui-snippets-por-motor.md`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
