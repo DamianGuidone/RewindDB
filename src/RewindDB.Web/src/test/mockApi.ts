@@ -128,6 +128,10 @@ const defaults: Record<string, unknown> = {
   'POST /api/trials/commit': { id: 'trial-1', status: 'committed' },
   'POST /api/trials/rollback': { id: 'trial-1', status: 'rolled back' },
   'POST /api/trials/heartbeat': { id: 'trial-1', status: 'active' },
+  'GET /api/scripts/browse': {
+    folder: null, roots: ['C:\\'], parent: null,
+    directories: [{ path: 'C:\\scripts', name: 'scripts' }],
+  },
   'GET /api/scripts/list': {
     folder: 'C:\\scripts',
     roots: ['C:\\scripts', 'C:\\temp'],
@@ -152,6 +156,20 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
     const parsed = new URL(String(input), 'http://localhost');
     const path = parsed.pathname;
     const method = init?.method ?? 'GET';
+
+    if (path === '/api/scripts/browse') {
+      const base = replies['GET /api/scripts/browse'];
+      if (isResponse(base)) return base;
+      const folder = parsed.searchParams.get('folder');
+      if (folder) {
+        const roots = (base as { roots?: string[] } | undefined)?.roots ?? ['C:\\'];
+        return jsonResponse({
+          folder, roots, parent: 'C:\\',
+          directories: [{ path: `${folder}\\sub`, name: 'sub' }],
+        });
+      }
+      return jsonResponse(base);
+    }
 
     if (path === '/api/scripts/list') {
       const value = replies['GET /api/scripts/list'];

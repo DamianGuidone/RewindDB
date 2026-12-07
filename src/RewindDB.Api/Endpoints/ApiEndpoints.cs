@@ -552,6 +552,43 @@ public static class ApiEndpoints
             .WithSummary("Lista los .sql de una carpeta local permitida y sus rollbacks")
             .Produces<ScriptListDto>();
 
+        // UC-10: árbol de carpetas (hijos inmediatos) sólo dentro de las raíces permitidas.
+        app.MapGet("/api/scripts/browse", (string? folder, AllowedPathPolicy policy) =>
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(folder))
+                    {
+                        var roots = policy.Roots.ToArray();
+                        return Results.Ok(new ScriptBrowseDto(
+                            null, roots, null,
+                            roots.Select(root => new ScriptDirectoryDto(root, DirectoryName(root))).ToArray()));
+                    }
+
+                    var canonical = policy.Require(folder);
+                    if (!Directory.Exists(canonical))
+                        return Results.NotFound($"Carpeta no encontrada: {canonical}");
+
+                    var parent = Directory.GetParent(canonical)?.FullName;
+                    if (parent is not null && !policy.IsAllowed(parent)) parent = null;
+
+                    var directories = Directory.EnumerateDirectories(canonical)
+                        .Select(path => new ScriptDirectoryDto(TrimPath(path), DirectoryName(path)))
+                        .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+                    return Results.Ok(new ScriptBrowseDto(
+                        canonical, policy.Roots.ToArray(), parent is null ? null : TrimPath(parent), directories));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("BrowseLocalFolders")
+            .WithTags("Scripts")
+            .WithSummary("Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts")
+            .Produces<ScriptBrowseDto>();
+
         app.MapPut("/api/scripts/content", async (
                 ScriptContentWriteDto request,
                 AllowedPathPolicy policy,
@@ -647,6 +684,20 @@ public static class ApiEndpoints
     private static ProjectDto ToProjectDto(DeploymentProject project) => new(
         project.Name, project.ConnectionProfileName, project.Database,
         project.ScriptsFolder, project.RollbackFolder, project.LogsFolder, project.Enabled);
+
+    private static string TrimPath(string path)
+    {
+        var root = Path.GetPathRoot(path);
+        return root is not null && path.Length > root.Length
+            ? path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            : path;
+    }
+
+    private static string DirectoryName(string path)
+    {
+        var name = Path.GetFileName(TrimPath(path));
+        return string.IsNullOrEmpty(name) ? TrimPath(path) : name;
+    }
 
     private static ConnectionProfile ToProfileEntity(ProfileDto dto)
     {

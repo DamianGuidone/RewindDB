@@ -316,4 +316,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="ConnProjectSaved"><value>Proyecto guardado.</value></data>
   <data name="ConnProjectDeleted"><value>Proyecto eliminado.</value></data>
   <data name="ConnProjectRequired"><value>El proyecto necesita nombre y carpeta de scripts.</value></data>
+  <data name="WbExploreFolder"><value>Explorar</value></data>
+  <data name="WbExploreHint"><value>Navegá las raíces permitidas con Explorar, o escribí una carpeta y pulsá Listar archivos.</value></data>
+  <data name="WbNoFolders"><value>Sin subcarpetas.</value></data>
 </root>

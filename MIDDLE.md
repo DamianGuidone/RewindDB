@@ -260,6 +260,17 @@ Sin contratos nuevos: iconos `save`, `search`, `check`, `close`, `undo` en `Icon
 
 **Verificación:** `npm test` **34/34**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke CRUD con `APPDATA` temporal (alta de perfil/proyecto, 400 ante motor inválido, bajas) y SPA/health.
 
+### UC-10 — implementado (Issue #29, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Api/Dtos.cs` (`ScriptBrowseDto`/`ScriptDirectoryDto`), `Endpoints/ApiEndpoints.cs` (browse validado por `AllowedPathPolicy`), OpenAPI/schema regenerados, `src/api/client.ts`, `src/components/LocalFolderPanel.tsx` (árbol + precarga), `src/App.tsx` (`initialFolder`), `src/styles.css`, tests y `.resx` (301 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `GET /api/scripts/browse?folder=` | Sin carpeta: raíces permitidas; con carpeta: hijos inmediatos + padre si está permitido; 400 fuera de raíces, 404 si no existe | `LocalFolderPanel` |
+| Árbol *Explorar* | Expansión lazy; clic en carpeta carga input y lista `.sql` sin ejecutar | Editor/Plan |
+
+**Verificación:** `npm test` **37/37**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke browse (hijos en temporal, 400 en `C:\RewindDB\scripts`) y bundle nuevo.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

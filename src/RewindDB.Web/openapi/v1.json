@@ -762,6 +762,36 @@
         }
       }
     },
+    "/api/scripts/browse": {
+      "get": {
+        "tags": [
+          "Scripts"
+        ],
+        "summary": "Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts",
+        "operationId": "BrowseLocalFolders",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptBrowseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/scripts/rollback": {
       "put": {
         "tags": [
@@ -1347,6 +1377,41 @@
           }
         }
       },
+      "ScriptBrowseDto": {
+        "required": [
+          "folder",
+          "roots",
+          "parent",
+          "directories"
+        ],
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parent": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptDirectoryDto"
+            }
+          }
+        }
+      },
       "ScriptContentDto": {
         "required": [
           "path",
@@ -1373,6 +1438,21 @@
             "type": "string"
           },
           "content": {
+            "type": "string"
+          }
+        }
+      },
+      "ScriptDirectoryDto": {
+        "required": [
+          "path",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
             "type": "string"
           }
         }

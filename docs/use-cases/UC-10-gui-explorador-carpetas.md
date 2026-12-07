@@ -3,7 +3,7 @@
 - **ID:** UC-10
 - **Issue:** [#29](https://github.com/DamianGuidone/RewindDB/issues/29)
 - **Rama:** `feat/gui-ide-tabs`
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Explorador de árbol y precarga verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -96,7 +96,7 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [ ] Al abrir *Archivos locales* se ven raíces permitidas y ayuda, sin venir de un listado.
-- [ ] El árbol navega raíces → subcarpetas (lazy) sólo dentro de raíces permitidas; elegir una carpeta la carga y lista sus `.sql`.
-- [ ] La carpeta persistida del workspace aparece precargada y se lista sola.
-- [ ] `npm test`, `npm run build`, `dotnet build`/`test` y smoke HTTP sin regresiones; paridad `.resx`.
+- [x] Al abrir *Archivos locales* se ven raíces permitidas y ayuda, sin venir de un listado.
+- [x] El árbol navega raíces → subcarpetas (lazy) sólo dentro de raíces permitidas; elegir una carpeta la carga y lista sus `.sql`.
+- [x] La carpeta persistida del workspace aparece precargada y se lista sola.
+- [x] `npm test` **37/37**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke HTTP de browse (hijos dentro de raíces, 400 fuera) y 301 claves `.resx`.

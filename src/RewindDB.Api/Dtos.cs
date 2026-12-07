@@ -188,4 +188,13 @@ public sealed record ScriptListDto(
     IReadOnlyList<string> Roots,
     IReadOnlyList<ScriptListItemDto> Scripts);
 
+// UC-10: navegación del árbol de carpetas dentro de las raíces permitidas.
+public sealed record ScriptDirectoryDto(string Path, string Name);
+
+public sealed record ScriptBrowseDto(
+    string? Folder,
+    IReadOnlyList<string> Roots,
+    string? Parent,
+    IReadOnlyList<ScriptDirectoryDto> Directories);
+
 public sealed record ScriptContentWriteDto(string Path, string Content);

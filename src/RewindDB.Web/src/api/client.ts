@@ -57,6 +57,8 @@ export type SourceChangeSet = components['schemas']['SourceChangeSetDto'];
 export type MaterializeSourceRequest = components['schemas']['MaterializeSourceRequest'];
 export type MaterializedScripts = components['schemas']['MaterializedScriptsDto'];
 export type ScriptListItem = components['schemas']['ScriptListItemDto'];
+export type ScriptDirectory = components['schemas']['ScriptDirectoryDto'];
+export type ScriptBrowse = components['schemas']['ScriptBrowseDto'];
 export type ScriptList = components['schemas']['ScriptListDto'];
 export type ScriptContentWrite = components['schemas']['ScriptContentWriteDto'];
 export type Profile = components['schemas']['ProfileDto'];
@@ -146,6 +148,10 @@ export const api = {
     request<Project[]>(`/api/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   scriptList: (folder: string) =>
     request<ScriptList>(`/api/scripts/list?folder=${encodeURIComponent(folder)}`),
+  browseScripts: (folder?: string) =>
+    request<ScriptBrowse>(
+      folder ? `/api/scripts/browse?folder=${encodeURIComponent(folder)}` : '/api/scripts/browse',
+    ),
   saveScriptContent: (body: ScriptContentWrite) =>
     request<ScriptContent>('/api/scripts/content', {
       method: 'PUT',

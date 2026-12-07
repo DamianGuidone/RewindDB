@@ -208,7 +208,7 @@ La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra
 
 ### 6.2 Flujo en la GUI
 
-1. **Archivos locales:** escribí una carpeta y pulsá *Listar archivos*. La API devuelve la ruta canónica, las raíces permitidas y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*.
+1. **Archivos locales:** las raíces permitidas se muestran siempre. Pulsá *Explorar* para navegar el árbol de carpetas permitidas y elegir una carpeta (se lista sola), o escribila y pulsá *Listar archivos*. La API devuelve la ruta canónica y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*. Si tu carpeta queda fuera de las raíces (error 400), incluila con `RewindDB__AllowedRoots__0`.
 2. **Plan:** *Calcular plan* muestra orden, rollback y origen. Podés desmarcar scripts.
 3. **Conexión:** completá motor/servidor/base en dos columnas o elegí un perfil guardado. Para reutilizarla, escribí un nombre en *Guardar perfil como* → **Guardar perfil** (queda en *Perfiles guardados* con Usar/Eliminar) y, si aplica, creá un proyecto con su perfil y carpetas de scripts/rollback/logs → **Guardar proyecto**. Todo se guarda en `%AppData%\RewindDB` **sin contraseñas**. También podés usar los presets **SQLite/DuckDB en memoria** para una primera prueba sin servidor.
 4. **Snippets (opcional):** abrí la vista *Snippets*, elegí un fragmento del motor activo (versión, tablas, columnas o crear+rollback) y pulsá **Insertar en el editor**.
@@ -387,7 +387,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 298 claves generadas desde los `.resx`.
+- GUI: selector es/en en caliente; 301 claves generadas desde los `.resx`.
 - Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 

@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-10: explorador de carpetas en Archivos locales
+
+- **UC-10** (`docs/use-cases/UC-10-gui-explorador-carpetas.md`) + Issue [#29](https://github.com/DamianGuidone/RewindDB/issues/29) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`37984f3`).
+- Diagnóstico: la vista se veía vacía y `C:\RewindDB\scripts` respondía **400** por estar fuera de las raíces permitidas por defecto (directorio de trabajo + temporal); las raíces sólo se veían tras un listado exitoso.
+- `feat(api)`: `GET /api/scripts/browse` con hijos inmediatos siempre dentro de `AllowedPathPolicy` (raíces al abrir, 400 fuera, 404 si no existe). OpenAPI y tipos TS regenerados.
+- `feat(web)`: botón **Explorar** con árbol lazy tipo VS Code en *Archivos locales*; clic en una carpeta la carga y lista sus `.sql`. La carpeta persistida del workspace se precarga y lista sola; raíces permitidas y ayuda siempre visibles.
+- `test`: explorador, precarga automática y cliente de browse; 301 claves `.resx`. `npm test` **37/37**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP.
+
 ## 2026-12-07 — UC-09: gestión de perfiles/proyectos en Conexión
 
 - **UC-09** (`docs/use-cases/UC-09-gui-gestion-conexion.md`) + Issue [#28](https://github.com/DamianGuidone/RewindDB/issues/28) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`b593470`).

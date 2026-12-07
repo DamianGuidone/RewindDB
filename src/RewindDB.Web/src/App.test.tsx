@@ -80,6 +80,35 @@ it('muestra un shell por tabs sin pasos guiados', async () => {
   expect(screen.getByRole('tabpanel', { name: 'Historial' })).toBeInTheDocument();
 });
 
+it('explora el arbol de carpetas y elige una sin escribir la ruta', async () => {
+  stubApi();
+  await loadApp();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  expect(await within(files).findByText(/Raíces permitidas/)).toBeInTheDocument();
+  fireEvent.click(within(files).getByRole('button', { name: 'Explorar' }));
+
+  fireEvent.click(await within(files).findByRole('button', { name: 'scripts' }));
+  await vi.waitFor(() =>
+    expect(within(files).getByLabelText('Carpeta local')).toHaveValue('C:\\scripts'));
+  expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
+  expect(callsTo('/api/scripts/browse').length).toBeGreaterThanOrEqual(1);
+  expect(callsTo('/api/scripts/list').length).toBeGreaterThanOrEqual(1);
+});
+
+it('precarga la carpeta persistida y la lista al montar', async () => {
+  localStorage.setItem('rewinddb.workspace', JSON.stringify({
+    scriptsFolder: 'C:\\scripts', rollbackFolder: '', sourceFolder: null,
+    selectedPaths: null, providerId: '', database: '',
+  }));
+  stubApi();
+  await loadApp();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
+  expect(within(files).getByLabelText('Carpeta local')).toHaveValue('C:\\scripts');
+});
+
 it('lista la carpeta local y envia la seleccion al plan', async () => {
   stubApi();
   await loadApp();

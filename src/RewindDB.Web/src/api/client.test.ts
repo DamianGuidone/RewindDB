@@ -36,6 +36,18 @@ it('envía el origen y sus opciones sin secretos al listar cambios', async () =>
   });
 });
 
+it('explora carpetas con y sin carpeta elegida', async () => {
+  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) =>
+    jsonResponse({ folder: null, roots: ['C:\\'], parent: null, directories: [] }));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await api.browseScripts();
+  await api.browseScripts('C:\\mis scripts');
+
+  expect(String(fetchMock.mock.calls[0][0])).toBe('/api/scripts/browse');
+  expect(String(fetchMock.mock.calls[1][0])).toBe('/api/scripts/browse?folder=C%3A%5Cmis%20scripts');
+});
+
 it('guarda y elimina perfiles y proyectos codificando el nombre', async () => {
   const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => jsonResponse([]));
   vi.stubGlobal('fetch', fetchMock);

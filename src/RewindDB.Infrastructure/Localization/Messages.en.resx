@@ -316,4 +316,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ConnProjectSaved"><value>Project saved.</value></data>
   <data name="ConnProjectDeleted"><value>Project deleted.</value></data>
   <data name="ConnProjectRequired"><value>The project needs a name and a scripts folder.</value></data>
+  <data name="WbExploreFolder"><value>Browse</value></data>
+  <data name="WbExploreHint"><value>Browse the allowed roots with Browse, or type a folder and click List files.</value></data>
+  <data name="WbNoFolders"><value>No subfolders.</value></data>
 </root>

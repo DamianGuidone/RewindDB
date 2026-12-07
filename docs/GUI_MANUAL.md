@@ -77,7 +77,7 @@ No hay tagline ni badge: es una herramienta, no una landing.
 
 Origen preferido cuando los `.sql` están en tu máquina.
 
-1. Escribí la carpeta en **Carpeta local** y pulsá **Listar archivos**.
+1. Al abrir el panel se ven las **raíces permitidas** y la carpeta persistida del workspace (con su listado automático, si hay). Para elegir sin escribir, pulsá **Explorar**: se despliega un árbol (tipo VS Code) desde las raíces permitidas; expandí con `▸` y hacé clic en una carpeta para cargarla y listar sus `.sql`. También podés escribirla en **Carpeta local** y pulsar **Listar archivos**.
 2. La API devuelve:
    - la **ruta canónica** (resuelta),
    - las **raíces permitidas** (`RewindDB:AllowedRoots`),

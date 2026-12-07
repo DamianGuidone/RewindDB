@@ -381,6 +381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/scripts/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts */
+        get: operations["BrowseLocalFolders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/scripts/rollback": {
         parameters: {
             query?: never;
@@ -536,6 +553,12 @@ export interface components {
             scriptsFolder: string;
             rollbackFolder: null | string;
         };
+        ScriptBrowseDto: {
+            folder: null | string;
+            roots: string[];
+            parent: null | string;
+            directories: components["schemas"]["ScriptDirectoryDto"][];
+        };
         ScriptContentDto: {
             path: string;
             content: string;
@@ -543,6 +566,10 @@ export interface components {
         ScriptContentWriteDto: {
             path: string;
             content: string;
+        };
+        ScriptDirectoryDto: {
+            path: string;
+            name: string;
         };
         ScriptDto: {
             /** Format: int32 */
@@ -1216,6 +1243,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScriptListDto"];
+                };
+            };
+        };
+    };
+    BrowseLocalFolders: {
+        parameters: {
+            query?: {
+                folder?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptBrowseDto"];
                 };
             };
         };
