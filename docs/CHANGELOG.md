@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-16: auditoría y publicación `v0.1.0`
+
+- **UC-16** (`docs/use-cases/UC-16-publicacion-v010.md`) + Issue [#1](https://github.com/DamianGuidone/RewindDB/issues/1) + rama `feat/publicacion-v010` (cola T3; gate confirmado por el usuario). Especificación commiteada antes del código (`a724946`).
+- `docs`: licencias actualizadas contra los `PackageReference` reales (Avalonia removido, versiones corregidas) con aviso Oracle explícito; README con instalación desde el Release y conteo de tests al día; paquete con `PackageReadmeFile` + `RepositoryUrl`.
+- Verificación: `scripts/audit-secrets.sh` OK; `dotnet pack -c Release` + `dotnet tool install` desde carpeta limpia → `rewind providers` lista los 9 motores.
+- **Publicación:** Release `v0.1.0` en GitHub con el `.nupkg` adjunto y repo de vuelta a público. Push a nuget.org queda manual (API key del usuario). **Cola T0–T3 completa.**
+
 ## 2026-12-07 — UC-15: tests de integración opcionales
 
 - **UC-15** (`docs/use-cases/UC-15-tests-integracion.md`) + Issue [#5](https://github.com/DamianGuidone/RewindDB/issues/5) + rama `feat/tests-integracion` (cola T2). Especificación commiteada antes del código (`2c80116`).

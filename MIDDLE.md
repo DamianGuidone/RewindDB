@@ -298,6 +298,10 @@ Sólo presentación en `SourcePanel`: `fieldsBySource` mapea cada origen a sus c
 
 `.github/workflows/ci.yml` suma la Puerta 2 (Node 24): build+tests de `packages/db-connection-panel` (su `dist` gitignoreado obligaba a buildearlo en CI) y SPA completa (`npm ci/test/build`), antes del build .NET. `Cancelacion_MenosDe100Milisegundos` usa un `CancellingReporter` (cancela al primer script) en vez de un delay fijo de 20 ms que en runners rápidos no llegaba a disparar; presupuesto intacto. Verificación: run de Actions **verde (2m14s)** con las 5 puertas.
 
+### UC-15/16 — implementados (Issues #5 y #1, cola T2–T3)
+
+UC-15: `IntegrationFact` + `IntegrationTests` (`Category=Integration`), Git local real autocontenido y remotos gateados por entorno; CI los excluye. UC-16: auditoría de secretos OK, licencias al día, metadatos de empaquetado (`PackageReadmeFile`, `RepositoryUrl`), `dotnet pack` verificado desde instalación limpia y Release `v0.1.0` en GitHub con el `.nupkg`; push a nuget.org manual del usuario. **Cola T0–T3 completa; sin issues abiertos.**
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

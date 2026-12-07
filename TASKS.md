@@ -89,9 +89,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] `IntegrationFact` (xUnit 2.9: setea `Skip` según entorno) + clase `IntegrationTests` (`Category=Integration`): Git local real autocontenido; GitHub/Azure/GitLab sólo con sus variables completas y timeout de 60 s con mensaje claro. Puerta 4 de CI excluye `Integration`. Sin credenciales: 71 superados + 3 omitidos; filtro integración: 1 superado + 3 omitidos. Cola: **T2 ✔**.
 
-## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1, en progreso)
+## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
 
-- Gate confirmado por el usuario ("T3", 2026-12-07): se avanza; el repo vuelve a público recién tras verificar el paquete. Spec en `docs/use-cases/UC-16-publicacion-v010.md`, rama `feat/publicacion-v010`. Cola: **T3**.
+- Gate confirmado por el usuario ("T3", 2026-12-07). Auditoría de secretos OK; licencias actualizadas (fuera Avalonia, versiones reales, aviso Oracle); metadatos del paquete (`PackageReadmeFile`/`RepositoryUrl`); `dotnet pack` + instalación limpia verificadas (`rewind providers` OK). Release `v0.1.0` en GitHub con el `.nupkg` adjunto; push a nuget.org queda manual del usuario (API key). Cola: **T3 ✔** — cola completa T0–T3.
 
 - [ ] Auditoría de secretos en CI/repo, README público con quickstart, verificación de licencias de dependencias, `dotnet pack` del tool y aceptación: `dotnet tool install -g DamianGuidone.RewindDB` + `rewind providers` desde una máquina limpia. **Requiere dos decisiones explícitas:** el repo vuelve a público (hoy privado) y confirmación del usuario antes de publicar. Spec UC-16 antes de cualquier paso de publicación.
 
@@ -117,7 +117,7 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 3. CI: Puerta 4 pasa a `--filter "Category!=Performance&Category!=Integration"` para que nunca corran por defecto.
 4. Verificación: `dotnet test` sin credenciales en verde con skips visibles; con `REWINDDB_GIT_PATH` al repo temporal el de Git local ejecuta y pasa. Documentar el comando en la spec y `MANUAL_USUARIO` §8.
 
-### T3 — UC-16 Auditoría y publicación `v0.1.0` (Issue #1) · rama `feat/publicacion-v010`
+### T3 — UC-16 Auditoría y publicación `v0.1.0` (Issue #1) · rama `feat/publicacion-v010` ✔
 
 **Gate previo (sin esto no se toca nada):** confirmación explícita del usuario + decisión de volver el repo a público.
 

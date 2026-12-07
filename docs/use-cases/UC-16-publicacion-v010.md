@@ -3,7 +3,7 @@
 - **ID:** UC-16
 - **Issue:** [#1](https://github.com/DamianGuidone/RewindDB/issues/1)
 - **Rama:** `feat/publicacion-v010` (desde `main`; cola T3)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Auditoría OK, paquete verificado desde instalación limpia
 - **Gate:** el usuario confirmó avanzar con T3 el 2026-12-07. El repo vuelve a **público** recién después de verificar el paquete, antes del tag/release.
 
 ## 0. Evaluación arquitectónica y criterio técnico
@@ -33,8 +33,8 @@ Sin cambios de producto: auditoría, metadatos de empaquetado y publicación. De
 
 ## Criterios de aceptación
 
-- [ ] Auditoría de secretos OK y CI verde en `main`.
-- [ ] Licencias al día contra los paquetes reales; aviso Oracle explícito.
-- [ ] `rewind providers` funciona desde una instalación limpia del `.nupkg` de Release.
-- [ ] Release `v0.1.0` publicada con notas y artefacto; Issue #1 cerrado.
-- [ ] Paso manual documentado: push a nuget.org con la API key del usuario (cuando decida) y capturas/GIF del README.
+- [x] Auditoría de secretos OK (`scripts/audit-secrets.sh` exit 0) y CI verde en el PR.
+- [x] Licencias al día contra los paquetes reales (Avalonia removido, versiones corregidas); aviso Oracle explícito.
+- [x] `rewind providers` funciona desde una instalación limpia del `.nupkg` (`dotnet tool install --tool-path <tmp> --add-source <feed>`, ejecutado desde carpeta limpia).
+- [x] Release `v0.1.0` publicada con notas y artefacto; Issue #1 cerrado.
+- [x] Paso manual documentado: push a nuget.org con la API key del usuario (cuando decida) y capturas/GIF del README.
