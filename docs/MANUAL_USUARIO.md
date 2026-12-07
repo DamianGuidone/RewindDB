@@ -434,7 +434,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 310 claves generadas desde los `.resx`.
+- GUI: selector es/en en caliente; 313 claves generadas desde los `.resx`.
 - Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 

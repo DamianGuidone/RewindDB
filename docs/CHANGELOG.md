@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Manual de tokens dentro de la GUI
+
+- `feat(web)`: el manual integrado suma la pestaña **Tokens de conexión** (paso a paso por servicio, desde `.resx`) y la sección *Conexiones* de *Orígenes remotos* gana el botón **¿Cómo obtengo el token?**, que abre el manual directo en esa pestaña. El cuerpo del manual ahora admite párrafos múltiples por sección.
+- `test`: flujo completo desde *Orígenes remotos* hasta la pestaña correcta; 313 claves `.resx`. `npm test` **40/40**, `npm run build` OK. (Seguimiento de UC-11 / Issue #30.)
+
 ## 2026-12-07 — Manual: cómo obtener el token de cada servicio
 
 - `docs(MANUAL_USUARIO)`: nueva **§8.1** con el paso a paso verificado contra la documentación oficial para obtener el PAT de **GitHub** (fine-grained: `Contents`/`Pull requests` en lectura sobre repos elegidos), **Azure DevOps** (org-scoped, `Code = Read`) y **GitLab** (`read_api`), con atajos directos, expiraciones, dónde pegar cada token (GUI o variable de entorno) y notas de seguridad. `GUI_MANUAL.md` enlaza a esta sección desde *Conexiones*. (Seguimiento de UC-11 / Issue #30.)
