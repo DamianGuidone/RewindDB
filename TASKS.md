@@ -79,7 +79,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 14 — Cliente Azure compartido (UC-13, Issue #4)
 
-- [ ] Extraer `AzureDevOpsRestClient` (autenticación Basic con PAT hoy duplicada entre `AzureShelvesetProvider` y `AzureGitPullRequestProvider`) e inyectarlo en ambos, con tests contra `HttpMessageHandler` falso. Spec UC-13 antes del código.
+- [x] Extraer `AzureDevOpsRestClient` e inyectarlo en `AzureShelvesetProvider`, `AzureGitPullRequestProvider` y `SourceConnectionTester`, con tests contra `HttpMessageHandler` falso. `dotnet build` 0/0, `dotnet test` 70/70. Rama `feat/azure-rest-client`; especificación en `docs/use-cases/UC-13-azure-rest-client.md`. Seguimiento en paralelo en los issues #4, #2, #5 y #1 (comentarios de planificación ya cargados).
 
 ## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2)
 
@@ -92,6 +92,38 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 ## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
 
 - [ ] Auditoría de secretos en CI/repo, README público con quickstart, verificación de licencias de dependencias, `dotnet pack` del tool y aceptación: `dotnet tool install -g DamianGuidone.RewindDB` + `rewind providers` desde una máquina limpia. **Requiere dos decisiones explícitas:** el repo vuelve a público (hoy privado) y confirmación del usuario antes de publicar. Spec UC-16 antes de cualquier paso de publicación.
+
+## Cola de tareas listas para ejecutar (orden cerrado, 2026-12-07)
+
+Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec UC commiteada → código → verificación indicada → docs vivas (TASKS/MIDDLE/AGENT/CHANGELOG) → commit + push + PR → merge (merge commit) + sync de `main` + borrar rama → comentario/cierre en GitHub**. Si una verificación falla dos veces seguidas o aparece una decisión no prevista en la cola, se para y se avisa con el diagnóstico antes de seguir.
+
+### T0 — Mergear UC-13 (PR #35, Issue #4 ya cerrado)
+
+- Merge del PR #35 a `main`, `git pull`, borrar `feat/azure-rest-client` (local y remoto).
+
+### T1 — UC-14 Puerta Node en CI (Issue #2) · rama `feat/ci-puerta-node`
+
+1. Spec UC-14 (audit del `ci.yml` actual: Puertas 1/3/4/5 .NET ya existen; presupuestos ya implementados en `PerformanceTests.cs`: 5.000 scripts < 2 s, plan < 500 ms, 1.000 < 60 s, cancelación < 100 ms).
+2. Agregar **Puerta 2 (Node)** al workflow: `actions/setup-node` (Node 24), `npm ci`, `npm test`, `npm run build` en `src/RewindDB.Web`, sin credenciales.
+3. Verificación: `gh run watch` del PR en verde (secretos + Node + build `-warnaserror` + funcionales + rendimiento); si un presupuesto de rendimiento se pasa sólo en el runner, documentar el margen aplicado en la spec en vez de relajar el límite en silencio.
+4. Docs + cierre del Issue #2 con el link al run verde.
+
+### T2 — UC-15 Tests de integración opcionales (Issue #5) · rama `feat/tests-integracion`
+
+1. Spec UC-15. Confirmar versión de xUnit (mecanismo de skip: `Assert.Skip` en v3).
+2. Nueva clase de integración con `[Trait("Category", "Integration")]`: Git local **real** sin red (repo temporal con commit `.sql` vía LibGit2Sharp) que corre siempre que `REWINDDB_GIT_PATH` exista; GitHub/Azure/GitLab sólo `ListAsync` si están completas sus variables de entorno, con skip explícito si falta alguna.
+3. CI: Puerta 4 pasa a `--filter "Category!=Performance&Category!=Integration"` para que nunca corran por defecto.
+4. Verificación: `dotnet test` sin credenciales en verde con skips visibles; con `REWINDDB_GIT_PATH` al repo temporal el de Git local ejecuta y pasa. Documentar el comando en la spec y `MANUAL_USUARIO` §8.
+
+### T3 — UC-16 Auditoría y publicación `v0.1.0` (Issue #1) · rama `feat/publicacion-v010`
+
+**Gate previo (sin esto no se toca nada):** confirmación explícita del usuario + decisión de volver el repo a público.
+
+1. Spec UC-16. Correr `scripts/audit-secrets.sh` y revisar que no haya secretos en el repo.
+2. Contrastar `docs/THIRD_PARTY_LICENSES.md` contra los `PackageReference` directos (todas las `.csproj`); corregir desvíos.
+3. README: quickstart final (install tool, `rewind providers`, primera prueba). Capturas/GIF con datos sintéticos: paso manual del usuario (el agente deja los textos y huecos marcados).
+4. `dotnet pack` del CLI como tool → instalar desde un feed local en carpeta limpia → `rewind providers` OK.
+5. Recién ahí: `gh repo edit --visibility public`, tag `v0.1.0`, `gh release create` con notas desde `docs/CHANGELOG.md`, cerrar Issue #1.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -124,6 +156,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-1. **Mergear `bd6c539`** a `main` (PR de cierre de `feat/gui-ide-tabs`) y sincronizar.
-2. Confirmar el orden de las etapas 13–17; la primera unidad nueva es **UC-12 (Issue #32)**, con especificación previa en `docs/use-cases/` y rama nueva desde `main`.
-3. Issue #1 (publicación `v0.1.0` + repo público) requiere confirmación explícita antes de publicar.
+Ejecutar la **cola de tareas** de arriba en orden (T0 merge PR #35 → T1 UC-14/#2 → T2 UC-15/#5 → T3 UC-16/#1 con gate de confirmación). Cada tarea: spec previa, verificación indicada y cierre en GitHub antes de pasar a la siguiente.

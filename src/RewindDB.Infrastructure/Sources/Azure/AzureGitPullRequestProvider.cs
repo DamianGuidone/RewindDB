@@ -1,5 +1,3 @@
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using RewindDB.Domain.Entities;
 using RewindDB.Domain.Ports;
@@ -13,11 +11,9 @@ namespace RewindDB.Infrastructure.Sources.Azure;
 public sealed class AzureGitPullRequestProvider : ISourceChangeProvider
 {
     private const string ApiVersion = "7.1";
-    private readonly string? _organization;
     private readonly string? _project;
     private readonly string? _repository;
-    private readonly string? _personalAccessToken;
-    private readonly HttpClient _http;
+    private readonly AzureDevOpsRestClient _client;
 
     public AzureGitPullRequestProvider(
         string? organization = null,
@@ -26,11 +22,9 @@ public sealed class AzureGitPullRequestProvider : ISourceChangeProvider
         HttpClient? httpClient = null,
         string? personalAccessToken = null)
     {
-        _organization = organization;
         _project = project;
         _repository = repository;
-        _personalAccessToken = personalAccessToken;
-        _http = httpClient ?? new HttpClient();
+        _client = new AzureDevOpsRestClient(organization, personalAccessToken, httpClient);
     }
 
     public string Id => "azure-git-pr";
@@ -115,22 +109,8 @@ public sealed class AzureGitPullRequestProvider : ISourceChangeProvider
     private string Repository() => _repository ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_REPOSITORY")
         ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_REPOSITORY");
 
-    private async Task<HttpResponseMessage> SendGetAsync(string relativeUrl, CancellationToken cancellationToken)
-    {
-        var organization = _organization ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_ORG")
-            ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_ORG");
-        var pat = _personalAccessToken
-            ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_PAT")
-            ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_PAT");
-        var baseUrl = organization.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-            ? organization.TrimEnd('/')
-            : $"https://dev.azure.com/{organization.TrimEnd('/')}";
-
-        using var request = new HttpRequestMessage(HttpMethod.Get, baseUrl + relativeUrl);
-        request.Headers.Authorization = new AuthenticationHeaderValue(
-            "Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes($":{pat}")));
-        return await _http.SendAsync(request, cancellationToken);
-    }
+    private Task<HttpResponseMessage> SendGetAsync(string relativeUrl, CancellationToken cancellationToken) =>
+        _client.GetAsync(relativeUrl, cancellationToken);
 
     private static SourceChangeKind ParseKind(string? value) => value?.ToLowerInvariant() switch
     {

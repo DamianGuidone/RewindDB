@@ -290,6 +290,10 @@ Sin contratos nuevos: iconos `save`, `search`, `check`, `close`, `undo` en `Icon
 
 Sólo presentación en `SourcePanel`: `fieldsBySource` mapea cada origen a sus campos de `SourceOptions` y `toOptions` serializa únicamente los visibles del origen actual. Sin cambios de API/CLI. Verificación: `npm test` **41/41**, `npm run build` OK.
 
+### UC-13 — implementado (Issue #4, rama `feat/azure-rest-client`)
+
+`AzureDevOpsRestClient` (`Infrastructure/Sources/Azure/`) concentra org/PAT (parámetro → entorno), URL base (`dev.azure.com/{org}` o URL directa si la organización ya es una URL) y `Basic base64(":"+pat)`; lo consumen `AzureShelvesetProvider` (con `Accept: application/json`), `AzureGitPullRequestProvider` y `SourceConnectionTester.TestAzure`. Firmas públicas, errores y prioridad de credenciales intactos. Verificación: `dotnet build` 0/0, `dotnet test` **70/70**.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

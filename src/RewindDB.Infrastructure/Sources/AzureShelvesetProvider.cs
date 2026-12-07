@@ -1,8 +1,7 @@
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using RewindDB.Domain.Entities;
 using RewindDB.Domain.Ports;
+using RewindDB.Infrastructure.Sources.Azure;
 
 namespace RewindDB.Infrastructure.Sources;
 
@@ -15,18 +14,14 @@ namespace RewindDB.Infrastructure.Sources;
 public sealed class AzureShelvesetProvider : ISourceChangeProvider
 {
     private const string ApiVersion = "7.1";
-    private readonly string? _organization;
-    private readonly string? _personalAccessToken;
-    private readonly HttpClient _http;
+    private readonly AzureDevOpsRestClient _client;
 
     public AzureShelvesetProvider(
         string? organization = null,
         string? personalAccessToken = null,
         HttpClient? httpClient = null)
     {
-        _organization = organization;
-        _personalAccessToken = personalAccessToken;
-        _http = httpClient ?? new HttpClient();
+        _client = new AzureDevOpsRestClient(organization, personalAccessToken, httpClient);
     }
 
     public string Id => "azure-shelveset";
@@ -95,27 +90,8 @@ public sealed class AzureShelvesetProvider : ISourceChangeProvider
         return await response.Content.ReadAsStringAsync(cancellationToken);
     }
 
-    private async Task<HttpResponseMessage> SendGetAsync(string relativeUrl, CancellationToken cancellationToken)
-    {
-        var organization = _organization
-            ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_ORG")
-            ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_ORG");
-        var pat = _personalAccessToken
-            ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_PAT")
-            ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_PAT");
-
-        var baseUrl = organization.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-            ? organization.TrimEnd('/')
-            : $"https://dev.azure.com/{organization.TrimEnd('/')}";
-
-        using var request = new HttpRequestMessage(HttpMethod.Get, baseUrl + relativeUrl);
-        request.Headers.Authorization = new AuthenticationHeaderValue(
-            "Basic",
-            Convert.ToBase64String(Encoding.ASCII.GetBytes($":{pat}")));
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-        return await _http.SendAsync(request, cancellationToken);
-    }
+    private Task<HttpResponseMessage> SendGetAsync(string relativeUrl, CancellationToken cancellationToken) =>
+        _client.GetAsync(relativeUrl, cancellationToken, acceptJson: true);
 
     private static SourceChangeKind ParseKind(string? value) => value?.ToLowerInvariant() switch
     {
