@@ -89,7 +89,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] `IntegrationFact` (xUnit 2.9: setea `Skip` según entorno) + clase `IntegrationTests` (`Category=Integration`): Git local real autocontenido; GitHub/Azure/GitLab sólo con sus variables completas y timeout de 60 s con mensaje claro. Puerta 4 de CI excluye `Integration`. Sin credenciales: 71 superados + 3 omitidos; filtro integración: 1 superado + 3 omitidos. Cola: **T2 ✔**.
 
-## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
+## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1, en progreso)
+
+- Gate confirmado por el usuario ("T3", 2026-12-07): se avanza; el repo vuelve a público recién tras verificar el paquete. Spec en `docs/use-cases/UC-16-publicacion-v010.md`, rama `feat/publicacion-v010`. Cola: **T3**.
 
 - [ ] Auditoría de secretos en CI/repo, README público con quickstart, verificación de licencias de dependencias, `dotnet pack` del tool y aceptación: `dotnet tool install -g DamianGuidone.RewindDB` + `rewind providers` desde una máquina limpia. **Requiere dos decisiones explícitas:** el repo vuelve a público (hoy privado) y confirmación del usuario antes de publicar. Spec UC-16 antes de cualquier paso de publicación.
 
