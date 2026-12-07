@@ -196,12 +196,14 @@ Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los 
 | `AppState` (sin `step`) | Añade `selectedPaths`; fuente única de la selección y carpetas | Workbench/IDE |
 | `HistoryEntry` / `history.ts` | Historial en `localStorage` (`rewinddb.history`), sin secretos; "Repetir" restaura configuración | `HistoryPanel`, barra de estado |
 | `ResizeHandle` | Separador redimensionable con arrastre y flechas (`aria-valuenow`) | Barra lateral y panel inferior |
-| `CommandPalette` | Paleta `Ctrl+Shift+P` con acciones (idioma, contraste, guardar, paneles) | Shell tipo IDE |
+| `CommandPalette` | Paleta `Ctrl+Shift+P` con acciones (idioma, contraste, guardar, paneles, manual) | Shell tipo IDE |
+| `Icon` / `panels[].icon` | Íconos SVG con stroke consistente; barra de actividad sin números, tooltip y `aria-label` por panel | Activity bar, cabecera, barra de estado |
+| `ManualDialog` | Manual integrado (seguridad, flujo, reversibilidad y atajos); `Esc` cierra | Cabecera, barra de actividad y paleta |
 | `Panel` (fuera de `App`) | Panel colapsable con `aria-expanded`; evitar remontados que pierden estado local | Todos los paneles |
 
 **Decisiones:** el usuario precisó que la herramienta debe sentirse como VS Code: aprovechamiento del espacio, paneles colapsables y redimensionables, barra de actividad, barra de estado, paleta de comandos y consola de pruebas SQL con filas/errores sobre cualquier motor. El backend sigue hexagonal: los endpoints son aditivos y reutilizan `IScriptRepository` + `AllowedPathPolicy`; el navegador nunca lee el sistema de archivos directamente.
 
-**Verificación:** paridad **229 claves**, `npm test` **15/15**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **62/62**. Smoke HTTP: listado 200/400 dentro/fuera de raíz, guardado de script y rollback 200 con ruta `a_VOLVER.sql`, `selectedPaths=[a.sql]` → count 1 y `[]` → count 0; SPA 200, 404 API y fallback 200. Test de rendimiento estabilizado con `ThrowsAnyAsync<OperationCanceledException>` (TaskCanceledException es derivada).
+**Verificación:** paridad **239 claves**, `npm test` **16/16**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **62/62**. Smoke HTTP: listado 200/400 dentro/fuera de raíz, guardado de script y rollback 200 con ruta `a_VOLVER.sql`, `selectedPaths=[a.sql]` → count 1 y `[]` → count 0; SPA 200, 404 API y fallback 200. Test de rendimiento estabilizado con `ThrowsAnyAsync<OperationCanceledException>` (TaskCanceledException es derivada).
 
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 

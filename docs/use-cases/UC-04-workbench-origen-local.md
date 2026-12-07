@@ -82,15 +82,15 @@ sequenceDiagram
 
 ## Fases
 
-1. [x] **4.1 — Workbench sin pasos:** eliminado `step`; paneles siempre visibles y colapsables; tras la revisión del usuario se transformó en **shell tipo IDE**: barra de actividad, barra lateral y panel inferior redimensionables (`ResizeHandle`), barra de estado y paleta de comandos (`Ctrl+Shift+P`). `Panel` se definió fuera de `App` para evitar remontados que perdían el estado local.
+1. [x] **4.1 — Workbench sin pasos:** eliminado `step`; paneles siempre visibles y colapsables; tras la revisión del usuario se transformó en **shell tipo IDE**: barra de actividad con **iconos SVG y tooltips** (sin números), barra lateral y panel inferior redimensionables (`ResizeHandle`), barra de estado con escudo de seguridad, paleta de comandos (`Ctrl+Shift+P`) y **manual integrado** (`docs/GUI_MANUAL.md`). Espaciado compacto: cabecera reducida a una línea y paddings/gaps ajustados. `Panel` se definió fuera de `App` para evitar remontados.
 2. [x] **4.2 — Origen local:** `GET /api/scripts/list`, DTOs `ScriptListDto`/`ScriptListItemDto`, `LocalFolderPanel` con casillas, rollbacks detectados y raíces permitidas; OpenAPI y cliente TS regenerados.
 3. [x] **4.3 — Control de ejecución:** `selectedPaths` en `PlanRequest`/`ApplyRequest`/`PreviewRequest` y `ApplySelection` en la API; `PUT /api/scripts/content` y `PUT /api/scripts/rollback`; resumen embebido y aviso de cambios sin guardar.
 4. [x] **4.4 — Productividad:** historial en `localStorage` con "Repetir", `Ctrl+S` (guardar script/rollback), `Ctrl+Shift+P` (paleta), `Alt+1..8` (paneles), persistencia de carpeta/engine/tema/idioma. Consola de pruebas en el panel inferior con ejecución en transacción y filas/errores.
 
 ## Criterios de aceptación
 
-- [x] `dotnet build` 0/0 y `dotnet test` **62/62**; `npm test` **15/15** y `npm run build` OK.
+- [x] `dotnet build` 0/0 y `dotnet test` **62/62**; `npm test` **16/16** y `npm run build` OK.
 - [x] Smoke HTTP: listado 200 dentro de raíz y 400 fuera; guardado de script y rollback 200; selección respetada (`selectedPaths=[a.sql]` → count 1, `[]` → count 0); SPA 200, 404 API y fallback 200.
 - [x] La SPA no lee archivos locales directamente y no envía credenciales.
-- [x] Los textos nuevos salen de los `.resx` (229 claves en paridad).
+- [x] Los textos nuevos salen de los `.resx` (239 claves en paridad, incluido el manual integrado).
 - [x] Ningún script se ejecuta sin confirmación explícita ni sin estar en la selección.

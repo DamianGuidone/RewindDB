@@ -1,4 +1,5 @@
 import type { Plan, Script, ScriptContent } from '../api/client';
+import type { IconName } from '../components/Icons';
 
 /** Paneles del workbench: siempre accesibles, sin flujo guiado. */
 export type PanelId =
@@ -11,15 +12,15 @@ export type PanelId =
   | 'trial'
   | 'history';
 
-export const panels: ReadonlyArray<{ id: PanelId; labelKey: string }> = [
-  { id: 'files', labelKey: 'WbFilesTitle' },
-  { id: 'sources', labelKey: 'WbSourcesTitle' },
-  { id: 'plan', labelKey: 'WbPlanTitle' },
-  { id: 'connection', labelKey: 'WbConnectionTitle' },
-  { id: 'editor', labelKey: 'WbEditorTitle' },
-  { id: 'execution', labelKey: 'WbExecutionTitle' },
-  { id: 'trial', labelKey: 'WbTrialTitle' },
-  { id: 'history', labelKey: 'WbHistoryTitle' },
+export const panels: ReadonlyArray<{ id: PanelId; labelKey: string; icon: IconName }> = [
+  { id: 'files', labelKey: 'WbFilesTitle', icon: 'files' },
+  { id: 'sources', labelKey: 'WbSourcesTitle', icon: 'sources' },
+  { id: 'plan', labelKey: 'WbPlanTitle', icon: 'plan' },
+  { id: 'connection', labelKey: 'WbConnectionTitle', icon: 'connection' },
+  { id: 'editor', labelKey: 'WbEditorTitle', icon: 'editor' },
+  { id: 'execution', labelKey: 'WbExecutionTitle', icon: 'execution' },
+  { id: 'trial', labelKey: 'WbTrialTitle', icon: 'trial' },
+  { id: 'history', labelKey: 'WbHistoryTitle', icon: 'history' },
 ];
 
 export interface AppState {

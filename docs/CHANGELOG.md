@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Refinamiento de la GUI: iconos, manual y diseño compacto
+
+- `feat(web)`: la barra de actividad sustituye los números por **iconos SVG con tooltip** y `aria-label`; la barra de estado añade un escudo con el tooltip de seguridad; cabecera reducida a una línea (sin tagline ni badge) y paddings/gaps compactos en todo el shell. Iconos reutilizables en `components/Icons.tsx`.
+- `feat(web)`: **manual de usuario integrado** (`ManualDialog`, `docs/GUI_MANUAL.md`) con seguridad por diseño, flujo, reversibilidad y atajos; accesible desde la cabecera, la barra de actividad y `Ctrl+Shift+P`. `Esc` lo cierra.
+- `docs`: manual enlazado desde `docs/MANUAL_USUARIO.md` y documentos vivos; 239 claves `.resx` en paridad.
+- `test`: estabilizado el flujo origen→plan (los nodos se vuelven a consultar dentro de `waitFor`/`act`); `npm test` **16/16**, `npm run build` OK, `dotnet build` 0/0 y `dotnet test` 62/62.
+
 ## 2026-12-07 — UC-04: shell tipo IDE y origen local de archivos
 
 - **UC-04** (`docs/use-cases/UC-04-workbench-origen-local.md`) + Issue [#22](https://github.com/DamianGuidone/RewindDB/issues/22) + `docs/UX_REVIEW.md`. El usuario aprobó el workbench por fases con origen local vía API y, tras revisión intermedia, precisó el enfoque VS Code: espacio, paneles colapsables/redimensionables y superpoderes para probar BDs. Diseño commiteado antes del código (`4d8b486`).

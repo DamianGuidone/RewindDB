@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { I18nProvider } from './i18n/I18nProvider';
@@ -23,11 +23,16 @@ async function useLocalFolder() {
   fireEvent.change(within(files).getByLabelText('Carpeta local'), { target: { value: 'C:\\scripts' } });
   fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
   await within(files).findByText('C:\\scripts\\a.sql');
-  const useButton = within(files).getByRole('button', { name: 'Usar selección' });
-  await vi.waitFor(() => expect(useButton).toBeEnabled());
-  fireEvent.click(useButton);
+  await vi.waitFor(() =>
+    expect(within(files).getByRole('button', { name: 'Usar selección' })).toBeEnabled());
+  await act(async () => {
+    fireEvent.click(within(files).getByRole('button', { name: 'Usar selección' }));
+  });
   await vi.waitFor(() =>
     expect(within(screen.getByRole('contentinfo')).getByText(/1 de 0 seleccionados/)).toBeInTheDocument());
+  await act(async () => {
+    await Promise.resolve();
+  });
 }
 
 async function chooseProfile() {
@@ -74,10 +79,9 @@ it('lista la carpeta local y envia la seleccion al plan', async () => {
   expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
 
   fireEvent.click(within(files).getByRole('button', { name: 'Usar selección' }));
-  const plan = screen.getByRole('region', { name: 'Plan' });
   await vi.waitFor(() =>
-    expect(within(plan).getByRole('button', { name: 'Calcular plan' })).toBeEnabled());
-  fireEvent.click(within(plan).getByRole('button', { name: 'Calcular plan' }));
+    expect(screen.getByRole('button', { name: 'Calcular plan' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Calcular plan' }));
 
   await vi.waitFor(() => expect(callsTo('/api/plans').length).toBe(1));
   const call = callsTo('/api/plans')[0];
@@ -133,6 +137,20 @@ it('muestra el error cuando la carpeta esta fuera de las raices', async () => {
   expect(await within(files).findByRole('alert')).toHaveTextContent('Ruta fuera de raiz');
 });
 
+it('abre el manual integrado y documenta seguridad y reversibilidad', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getAllByRole('button', { name: 'Manual de usuario' })[0]);
+  const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
+  expect(within(manual).getByText('Seguridad por diseño')).toBeInTheDocument();
+  expect(within(manual).getByText('Siempre puedes volver')).toBeInTheDocument();
+  expect(within(manual).getByText('Ctrl + S')).toBeInTheDocument();
+
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 it('abre la paleta de comandos con el teclado y cambia el idioma', async () => {
   stubApi();
   await loadApp();
@@ -144,7 +162,7 @@ it('abre la paleta de comandos con el teclado y cambia el idioma', async () => {
 
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByLabelText('Language')).toHaveValue('en');
-  expect(screen.getByText('Local files')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Local files' })).toBeInTheDocument();
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

@@ -247,4 +247,14 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbNoCommands"><value>Sin comandos para ese texto.</value></data>
   <data name="WbCopy"><value>Copiar</value></data>
   <data name="WbConsoleHint"><value>Ejecuta SQL en una transacción de prueba: filas, errores y rollback seguro.</value></data>
+  <data name="ManualOpen"><value>Manual de usuario</value></data>
+  <data name="ManualTitle"><value>Guía rápida de RewindDB</value></data>
+  <data name="ManualIntro"><value>Una herramienta de trabajo: tú eliges qué se ejecuta, contra qué base y cuándo detenerlo.</value></data>
+  <data name="ManualSecurityTitle"><value>Seguridad por diseño</value></data>
+  <data name="ManualSecurityText"><value>Las rutas se validan en el servidor; ningún password viaja al navegador; la IA sólo sugiere y nunca ejecuta; cada escritura pide confirmación explícita.</value></data>
+  <data name="ManualFlowTitle"><value>Flujo de trabajo</value></data>
+  <data name="ManualFlowText"><value>1) Lista tu carpeta de .sql. 2) Marca los scripts. 3) Edita y guarda. 4) Analiza el impacto. 5) Aplica o prueba. El panel inferior muestra resultados y la consola de pruebas.</value></data>
+  <data name="ManualUndoTitle"><value>Siempre puedes volver</value></data>
+  <data name="ManualUndoText"><value>La prueba se descarta o expira y revierte sola; rollback ejecuta los *_VOLVER.sql en orden inverso; undo elimina la entrada del journal. Nada se ejecuta sin tu confirmación.</value></data>
+  <data name="ManualShortcutsTitle"><value>Atajos</value></data>
 </root>

@@ -18,7 +18,9 @@ import { CommandPalette, type Command } from './components/CommandPalette';
 import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
 import { HistoryPanel } from './components/HistoryPanel';
+import { Icon } from './components/Icons';
 import { LocalFolderPanel } from './components/LocalFolderPanel';
+import { ManualDialog } from './components/ManualDialog';
 import { PlanPanel } from './components/PlanPanel';
 import { PreviewPanel } from './components/PreviewPanel';
 import { ResizeHandle } from './components/ResizeHandle';
@@ -140,9 +142,10 @@ export default function App() {
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [bottomOpen, setBottomOpen] = useState(true);
-  const [sidebarWidth, setSidebarWidth] = useState(320);
-  const [bottomHeight, setBottomHeight] = useState(280);
+  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [bottomHeight, setBottomHeight] = useState(220);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const load = useAsync(async () => {
     const [health, engines, sources, profiles, projects] = await Promise.all([
       api.health(), api.engines(), api.sources(), api.profiles(), api.projects(),
@@ -244,6 +247,7 @@ export default function App() {
   }
 
   const commands: Command[] = [
+    { id: 'manual', label: t('ManualOpen'), run: () => setManualOpen(true) },
     { id: 'files', label: t('WbFilesTitle'), run: () => focusPanel('files') },
     { id: 'plan', label: t('WebCalculatePlan'), run: () => focusPanel('plan') },
     { id: 'save', label: t('WbSave'), run: () => void saveScript() },
@@ -332,12 +336,28 @@ export default function App() {
     <div className="ide">
       <a className="skip-link" href="#contenido">{t('WebSkipContent')}</a>
       <header className="topbar">
-        <div>
-          <h1>RewindDB</h1>
-          <p className="tagline">{t('WebTagline')}</p>
-        </div>
+        <h1>RewindDB</h1>
         <div className="preferences">
-          <button type="button" onClick={() => setPaletteOpen(true)}>{t('WbCommands')}</button>
+          <button
+            type="button"
+            className="icon-button"
+            title={t('WbCommands')}
+            aria-label={t('WbCommands')}
+            onClick={() => setPaletteOpen(true)}
+          >
+            <Icon name="commands" />
+            <span className="tooltip" role="tooltip">{t('WbCommands')}</span>
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            title={t('ManualOpen')}
+            aria-label={t('ManualOpen')}
+            onClick={() => setManualOpen(true)}
+          >
+            <Icon name="manual" />
+            <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
+          </button>
           <label>
             {t('UiLanguage')}
             <select
@@ -357,7 +377,6 @@ export default function App() {
             />
             {t('UiHighContrast')}
           </label>
-          <span className="badge">{t('WebBadge')}</span>
         </div>
       </header>
 
@@ -378,26 +397,42 @@ export default function App() {
             <nav className="activity-bar" aria-label={t('WbActivityBar')}>
               <button
                 type="button"
+                className="icon-button"
+                title={t('WbToggleSidebar')}
                 aria-label={t('WbToggleSidebar')}
                 aria-expanded={sidebarOpen}
                 onClick={() => setSidebarOpen((open) => !open)}
               >
                 {sidebarOpen ? '‹' : '›'}
+                <span className="tooltip" role="tooltip">{t('WbToggleSidebar')}</span>
               </button>
-              {panels.map((panel, index) => (
+              {panels.map((panel) => (
                 <button
                   key={panel.id}
                   type="button"
-                  aria-label={`${index + 1} · ${t(panel.labelKey)}`}
+                  className="icon-button"
+                  title={t(panel.labelKey)}
+                  aria-label={t(panel.labelKey)}
                   aria-current={activePanel === panel.id ? 'true' : undefined}
                   onClick={() => {
                     setSidebarOpen(true);
                     focusPanel(panel.id);
                   }}
                 >
-                  {String(index + 1)}
+                  <Icon name={panel.icon} />
+                  <span className="tooltip" role="tooltip">{t(panel.labelKey)}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                className="icon-button activity-bottom"
+                title={t('ManualOpen')}
+                aria-label={t('ManualOpen')}
+                onClick={() => setManualOpen(true)}
+              >
+                <Icon name="manual" />
+                <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
+              </button>
             </nav>
 
             {sidebarOpen && (
@@ -595,15 +630,19 @@ export default function App() {
       </main>
 
       <footer className="status-bar">
+        <span className="icon-button" title={t('ManualSecurityTitle')}>
+          <Icon name="shield" />
+          <span className="tooltip" role="tooltip">{t('ManualSecurityTitle')}</span>
+        </span>
         <span>{t('WebServiceStatus')}: <strong>{catalog?.health.status ?? '—'}</strong></span>
         <span>{t('WebEngine')}: {connection.providerId || '—'}</span>
         <span>{t('UiDatabase')}: {connection.database || '—'}</span>
         <span>{t('WbSelectedCount', [String(workspace.selectedPaths?.length ?? workspace.plan?.scripts.length ?? 0), String(workspace.plan?.scripts.length ?? 0)])}</span>
         <span>{editorDirty ? t('WbUnsaved') : t('WbSaved')}</span>
-        <span className="note">{t('WbShortcuts')}</span>
       </footer>
 
       <CommandPalette open={paletteOpen} commands={commands} onClose={() => setPaletteOpen(false)} />
+      <ManualDialog open={manualOpen} onClose={() => setManualOpen(false)} />
     </div>
   );
 }

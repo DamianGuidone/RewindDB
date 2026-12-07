@@ -310,6 +310,9 @@ export REWINDDB_CULTURE=en
 ```
 
 La GUI web (SPA) se abre en la raíz de la API: `http://localhost:5036/`.
+Es un shell tipo IDE: la barra de actividad usa iconos con tooltip, los paneles
+son colapsables y redimensionables, y el manual completo está disponible dentro
+de la app (icono de libro) y en [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 En la barra superior se cambia entre español e inglés y se activa el tema de
 alto contraste; la preferencia se guarda en el navegador.
 

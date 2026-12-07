@@ -27,7 +27,7 @@ export default function MonacoView({ value, original, keywords, readOnly, onChan
   if (original !== undefined) {
     return (
       <DiffEditor
-        height="420px"
+        height="320px"
         language="sql"
         original={original}
         modified={value}

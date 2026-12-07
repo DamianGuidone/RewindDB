@@ -80,7 +80,8 @@ en tests o Storybook.
 
 ## Shell tipo IDE y origen local (UC-04)
 
-- **Barra de actividad** (`Alt+1..8`): archivos, orígenes, plan, conexión, editor, ejecución, prueba e historial.
+- **Barra de actividad**: iconos con tooltip (sin números) para archivos, orígenes, plan, conexión, editor, ejecución, prueba e historial; el último icono abre el manual. `Alt+1..8` también salta a cada panel.
+- **Manual integrado**: botón de libro en la cabecera, icono al final de la barra de actividad o `Ctrl+Shift+P` → *Manual de usuario*. Contenido completo en `docs/GUI_MANUAL.md`. El diseño es compacto: cabecera de una línea y espaciado ajustado.
 - **Barra lateral y panel inferior redimensionables**: arrastra el separador o usa las flechas cuando tenga el foco; los paneles se plengan con `aria-expanded`.
 - **Paleta de comandos** (`Ctrl+Shift+P`): acciones y cambio de idioma/contraste sin menús guiados.
 - **Origen local**: escribe una carpeta y pulsa *Listar archivos*; la API devuelve la ruta canónica, las raíces permitidas y los `.sql` con su rollback detectado. Marca los que quieres ejecutar y pulsa *Usar selección*: `selectedPaths` viaja al plan, preview y apply.
