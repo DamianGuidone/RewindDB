@@ -1,6 +1,6 @@
 # Manual de la GUI tipo IDE (RewindDB Web)
 
-Esta GUI es una herramienta de trabajo para desarrolladores: ocupa la pantalla de forma eficiente, permite redimensionar y plegar paneles, y **nunca ejecuta nada sin confirmación**. El manual completo del sistema está en [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md); aquí se explica pantalla por pantalla.
+Esta GUI es una herramienta de trabajo para desarrolladores: ocupa la pantalla de forma eficiente, se organiza por **tabs** (vistas laterales, documentos y panel inferior) con separadores redimensionables, y **nunca ejecuta nada sin confirmación**. El manual completo del sistema está en [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md); aquí se explica pantalla por pantalla.
 
 > Dentro de la app: icono de libro en la cabecera, último icono de la barra de actividad o `Ctrl+Shift+P` → *Manual de usuario*.
 
@@ -12,11 +12,11 @@ Esta GUI es una herramienta de trabajo para desarrolladores: ocupa la pantalla d
 ┌─────────────────────────────────────────────────────────────┐
 │ RewindDB   [paleta] [manual] [idioma] [alto contraste]      │  cabecera (una línea)
 ├────┬──────────────────┬─────────────────────────────────────┤
-│    │ Archivos locales │ Editor (Monaco, diff + minimapa)   │
-│    │ Orígenes remotos │                                     │
-│ Act│ Plan             ├─────────────────────────────────────┤
-│ ida│ Conexión         │ Resultados · IA · Consola de pruebas│
-│ d  │ Historial        │ (panel inferior redimensionable)   │
+│    │ [vista activa]    │ [Borrador SQL] [01…sql ×]           │
+│    │ Archivos/Orígenes │ Editor (Monaco, diff + minimapa)   │
+│ Act│ Plan/Conexión     ├─────────────────────────────────────┤
+│ ida│ Historial         │ [Ejecución | Consola SQL]          │
+│ d  │                   │ (panel inferior redimensionable)   │
 ├────┴──────────────────┴─────────────────────────────────────┤
 │ [escudo] servicio · motor · base · selección · guardado      │  barra de estado
 └─────────────────────────────────────────────────────────────┘
@@ -31,6 +31,7 @@ Iconos con tooltip y `aria-label` (no números):
 | Carpeta | Panel *Archivos locales* | Archivos locales |
 | Rama | *Orígenes remotos* | Orígenes remotos |
 | Lista | *Plan* | Plan |
+| `</>` | *Snippets* | Snippets |
 | Base de datos | *Conexión* | Conexión |
 | Corchetes | *Editor* | Editor |
 | Play | *Ejecución* | Ejecución |
@@ -38,16 +39,18 @@ Iconos con tooltip y `aria-label` (no números):
 | Reloj | *Historial* | Historial |
 | Libro (abajo) | Manual integrado | Manual de usuario |
 
-El primer icono (‹/›) muestra u oculta la barra lateral. El panel activo se marca con una línea de acento.
+El primer icono (‹/›) muestra u oculta la barra lateral. Los iconos de **Archivos**, **Orígenes**, **Plan**, **Conexión** e **Historial** cambian la vista visible; **Editor**, **Ejecución** y **Prueba** enfocan el área central o el panel inferior.
 
-`Alt+1…8` salta al panel correspondiente aunque esté colapsado (se expande solo).
+`Alt+1…8` activa la vista/panel correspondiente y lo expande si estaba oculto.
 
-### 1.2 Barra lateral y panel inferior
+### 1.2 Barra lateral y panel inferior (tabs)
 
+- La barra lateral muestra **una sola vista por vez**. La cabecera tiene una `tablist` con icono y etiqueta; la barra de actividad hace lo mismo con iconos y tooltips.
+- Las vistas inactivas permanecen montadas (ocultas), así que **no perdés listados ni estado al alternar**.
 - Arrastrá el separador entre la barra lateral y el editor para cambiar el ancho (220–560 px).
+- El panel inferior tiene tabs reales **Ejecución | Consola SQL** (`aria-selected`); ambas superficies conservan su estado.
 - Arrastrá el separador sobre el panel inferior para cambiar su altura (160–560 px). **Hacia arriba = más alto**; `ArrowUp`/`ArrowDown` también funcionan con el separador enfocado.
-- Cada panel se pliega con el botón `−` / `+` de su cabecera (`aria-expanded`).
-- El panel inferior se puede cerrar con `×` y restaurar con el botón *Consola de pruebas*.
+- El panel inferior se puede cerrar con `×` y restaurar con el botón *Consola de pruebas* / *Ejecución*.
 
 ### 1.3 Barra de estado
 
@@ -74,7 +77,7 @@ No hay tagline ni badge: es una herramienta, no una landing.
 
 Origen preferido cuando los `.sql` están en tu máquina.
 
-1. Escribí la carpeta en **Carpeta local** y pulsá **Listar archivos**.
+1. Al abrir el panel se ven las **raíces permitidas** y la carpeta persistida del workspace (con su listado automático, si hay). Para elegir sin escribir, pulsá **Explorar**: se despliega un árbol (tipo VS Code) desde las raíces permitidas; expandí con `▸` y hacé clic en una carpeta para cargarla y listar sus `.sql`. También podés escribirla en **Carpeta local** y pulsar **Listar archivos**.
 2. La API devuelve:
    - la **ruta canónica** (resuelta),
    - las **raíces permitidas** (`RewindDB:AllowedRoots`),
@@ -92,6 +95,8 @@ Si la carpeta no tiene `.sql`, el panel lo indica y el botón *Usar selección* 
 
 Para traer cambios de Azure DevOps, GitHub o GitLab.
 
+**Conexiones (login por servicio):** arriba del todo, la sección *Conexiones* muestra el estado de cada servicio —*Configurado por entorno*, *Configurado en esta sesión* o *Sin configurar*— sin mostrar nunca el secreto. Pegá el token (PAT) en el campo password (en Azure sumá la *Organización*; en GitLab, el *Host*) y pulsá **Probar conexión**: se valida contra el servicio y, si es válido, queda activo sólo en la memoria del servidor (no se guarda en disco ni vuelve al navegador). Con **Quitar de la sesión** se borra y vuelve a valer el entorno, si existe. *Git local* no se loguea: su botón prueba que la *Ruta* de Opciones sea un repositorio válido. **Cómo obtener cada token (alcances mínimos incluidos): §8.1 del `MANUAL_USUARIO.md`.**
+
 1. Elegí el origen del desplegable.
 2. Completá sólo las opciones que correspondan: `owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`.
 3. **Buscar cambios** lista conjuntos (shelvesets, ramas, PR/MR) con nombre y origen.
@@ -99,7 +104,7 @@ Para traer cambios de Azure DevOps, GitHub o GitLab.
 5. Indicá la **carpeta de salida** (dentro de las raíces permitidas) y pulsá **Materializar**.
 6. La SPA fija esa carpeta como origen de scripts.
 
-Las opciones son públicas: **no hay campo de token ni de password**. Los secretos se leen del entorno del servidor. Cada script conserva su origen, visible en el plan.
+Las opciones del formulario son públicas (sin secretos). El token se carga sólo en la sección *Conexiones*, viaja una vez a la API local, se valida y queda en memoria del servidor hasta quitarlo o reiniciar; también siguen funcionando las variables de entorno. Cada script conserva su origen, visible en el plan.
 
 ---
 
@@ -117,21 +122,33 @@ El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); l
 
 ## 6. Panel *Conexión*
 
-- **Perfil guardado** y **Proyecto guardado** son catálogos del servidor (`/api/profiles`, `/api/projects`). Elegir un proyecto precarga sus carpetas de scripts y rollback.
+- Los campos de conexión se muestran en **dos columnas** (motor y botón de envío a ancho completo): motor, servidor, base, usuario opcional y timeouts.
+- **Guardar un perfil:** completá la conexión, escribí un nombre en *Guardar perfil como* y pulsá **Guardar perfil**. Queda en la lista de **Perfiles guardados** (motor, servidor/base y usuario), con **Usar** y **Eliminar**. Los selectores superiores siguen siendo el atajo rápido. Se persiste en `%AppData%\RewindDB\profiles.json`.
+- **Crear un proyecto:** en el mismo panel completá *Nombre del proyecto*, *Perfil de conexión* (precarga la base del perfil), *Base de datos*, *Proyecto habilitado* y las carpetas de scripts/rollback/logs; pulsá **Guardar proyecto**. **Usar** precarga las carpetas en el plan y deja el borrador listo para editar; **Eliminar** lo quita de la lista. Se persiste en `%AppData%\RewindDB\projects.json`.
 - El panel de conexión (paquete reutilizable) pide motor, servidor, base, usuario opcional y timeouts.
 - **Nunca aparece un campo de password.** La autenticación con usuario resuelve la clave desde `REWINDDB_DB_PASSWORD` en el servidor.
 - El motor elegido gobierna el resaltado SQL de Monaco y las advertencias de DDL no reversible.
+- **Primera prueba rápida:** los botones **SQLite en memoria** y **DuckDB en memoria** configuran `:memory:` sin servidor. Son ideales para aprender y probar SQL sin tocar datos reales.
 
 ---
 
-## 7. Panel *Editor*
+### Snippets por motor
 
-- Seleccioná un script desde el plan: Monaco carga el archivo y su rollback.
+La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conexión, tablas, columnas y un ejemplo completo *crear + insertar + consultar* con su rollback (`DROP`). **Insertar** agrega el SQL al documento actual o al Borrador sin sobrescribir lo que escribiste y sin ejecutar nada; **Copiar** lo deja en el portapapeles. Si todavía no elegiste motor, el panel te lleva a *Conexión* (o a los presets SQLite/DuckDB `:memory:`). Después de insertar, ejecutalo con **Ejecutar prueba** del editor.
+
+---
+
+## 7. Editor por documentos (tabs)
+
+- Cada script abierto desde el plan tiene su **tab** con buffer propio: si editás y cambiás de tab, el borrador se conserva, con un punto ámbar de cambios sin guardar.
+- Cerrá una tab con `×`. Si hay cambios sin guardar, se pide confirmación; si cancelás, el borrador permanece.
 - **Mostrar diff** alterna entre el editor simple y el diff contra `*_VOLVER.sql` (con minimapa).
 - El resaltado usa las palabras clave del motor (`EngineDto.keywords`).
 - Editá y pulsá **Guardar** o `Ctrl+S`: `PUT /api/scripts/content` escribe el archivo permitido.
 - Si hay cambios sin guardar, la barra de estado y el panel de ejecución lo advierten. **Apply ejecuta el archivo en disco, no el borrador**: guardá primero.
 - **Guardar rollback** aparece cuando insertás una sugerencia de IA; escribe el `*_VOLVER.sql` con `PUT /api/scripts/rollback`.
+- **Barra de acciones del editor (siempre visible):** *Analizar impacto* muestra el reporte en la tab Ejecución; *Ejecutar prueba* abre la transacción si falta, ejecuta el SQL actual y muestra filas/errores en la Consola SQL; *Aplicar plan…* abre la confirmación existente (nunca escribe solo). Si falta conexión o carpeta, la acción abre la vista correcta y lo explica con tooltip.
+- ¿Recién empezás? La tab **Borrador SQL** trae `SELECT 1;` listo para ejecutar en la consola de pruebas sin crear ningún archivo.
 
 ---
 
@@ -157,7 +174,7 @@ Los mensajes del reporter aparecen en el panel de resultados. Cada ejecución se
 
 ## 9. Panel *Prueba* (consola SQL)
 
-1. Asegurate de tener un motor y una base en *Conexión* y un script cargado en el editor.
+1. Asegurate de tener un motor y una base en *Conexión* (o un preset **SQLite/DuckDB en memoria**) y SQL en el editor: un script abierto o el **Borrador SQL**.
 2. Pulsá **Probar (abrir transacción)**: la API devuelve un id de trial.
 3. Pulsá **Ejecutar sentencias**: se ejecuta el SQL del editor dentro de la transacción; se muestran sentencia, tiempo, error y filas.
 4. Elegí:

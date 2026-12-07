@@ -57,6 +57,11 @@ export type SourceChangeSet = components['schemas']['SourceChangeSetDto'];
 export type MaterializeSourceRequest = components['schemas']['MaterializeSourceRequest'];
 export type MaterializedScripts = components['schemas']['MaterializedScriptsDto'];
 export type ScriptListItem = components['schemas']['ScriptListItemDto'];
+export type ScriptDirectory = components['schemas']['ScriptDirectoryDto'];
+export type SourceConnection = components['schemas']['SourceConnectionDto'];
+export type SourceConnectionRequest = components['schemas']['SourceConnectionRequestDto'];
+export type SourceConnectionResult = components['schemas']['SourceConnectionResultDto'];
+export type ScriptBrowse = components['schemas']['ScriptBrowseDto'];
 export type ScriptList = components['schemas']['ScriptListDto'];
 export type ScriptContentWrite = components['schemas']['ScriptContentWriteDto'];
 export type Profile = components['schemas']['ProfileDto'];
@@ -136,10 +141,25 @@ export const api = {
     post<SourceChanges>('/api/sources/changes', body),
   materializeSource: (body: MaterializeSourceRequest) =>
     post<MaterializedScripts>('/api/sources/materialize', body),
+  sourceConnections: () => request<SourceConnection[]>('/api/sources/connections'),
+  testSourceConnection: (service: string, body: SourceConnectionRequest) =>
+    post<SourceConnectionResult>(`/api/sources/connections/${encodeURIComponent(service)}`, body),
+  removeSourceConnection: (service: string) =>
+    request<SourceConnection[]>(`/api/sources/connections/${encodeURIComponent(service)}`, { method: 'DELETE' }),
   profiles: () => request<Profile[]>('/api/profiles'),
+  saveProfile: (body: Profile) => post<Profile[]>('/api/profiles', body),
+  deleteProfile: (name: string) =>
+    request<Profile[]>(`/api/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   projects: () => request<Project[]>('/api/projects'),
+  saveProject: (body: Project) => post<Project[]>('/api/projects', body),
+  deleteProject: (name: string) =>
+    request<Project[]>(`/api/projects/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   scriptList: (folder: string) =>
     request<ScriptList>(`/api/scripts/list?folder=${encodeURIComponent(folder)}`),
+  browseScripts: (folder?: string) =>
+    request<ScriptBrowse>(
+      folder ? `/api/scripts/browse?folder=${encodeURIComponent(folder)}` : '/api/scripts/browse',
+    ),
   saveScriptContent: (body: ScriptContentWrite) =>
     request<ScriptContent>('/api/scripts/content', {
       method: 'PUT',

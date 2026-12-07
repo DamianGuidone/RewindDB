@@ -11,6 +11,13 @@ export type IconName =
   | 'history'
   | 'manual'
   | 'commands'
+  | 'save'
+  | 'search'
+  | 'check'
+  | 'close'
+  | 'undo'
+  | 'snippets'
+  | 'copy'
   | 'shield';
 
 const paths: Record<IconName, ReactNode> = {
@@ -71,6 +78,37 @@ const paths: Record<IconName, ReactNode> = {
   commands: (
     <>
       <path d="m5 7 4 4-4 4M11 15h8" />
+    </>
+  ),
+  save: (
+    <>
+      <path d="M5 3h11l3 3v15H5z" />
+      <path d="M8 3v5h8V3M8 21v-7h8v7" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 5 5" />
+    </>
+  ),
+  check: <path d="m4.5 12.5 5 5L19.5 7" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  undo: (
+    <>
+      <path d="M8.5 6 4 10.5 8.5 15" />
+      <path d="M4.5 10.5H14a5 5 0 0 1 0 10h-3" />
+    </>
+  ),
+  snippets: (
+    <>
+      <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
     </>
   ),
   shield: (

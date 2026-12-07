@@ -18,8 +18,13 @@ async function loadApp() {
   expect(await screen.findByText('ok', { selector: 'strong' })).toBeInTheDocument();
 }
 
+async function showSideView(label: string) {
+  fireEvent.click(screen.getByRole('tab', { name: label }));
+}
+
 async function useLocalFolder() {
-  const files = screen.getByRole('region', { name: 'Archivos locales' });
+  await showSideView('Archivos locales');
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
   fireEvent.change(within(files).getByLabelText('Carpeta local'), { target: { value: 'C:\\scripts' } });
   fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
   await within(files).findByText('C:\\scripts\\a.sql');
@@ -36,12 +41,14 @@ async function useLocalFolder() {
 }
 
 async function chooseProfile() {
-  const connection = screen.getByRole('region', { name: 'Conexión' });
+  await showSideView('Conexión');
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
   fireEvent.change(within(connection).getByLabelText('Perfil guardado'), { target: { value: 'local' } });
 }
 
 async function buildAndSelect() {
-  const plan = screen.getByRole('region', { name: 'Plan' });
+  await showSideView('Plan');
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
   fireEvent.click(within(plan).getByRole('button', { name: 'Calcular plan' }));
   fireEvent.click(await within(plan).findByRole('button', { name: 'C:\\scripts\\a.sql' }));
   const editor = screen.getByRole('region', { name: 'Editor' });
@@ -55,25 +62,58 @@ function callsTo(path: string, method?: string) {
 }
 
 function executionPanel() {
-  return screen.getAllByRole('region', { name: 'Ejecución' })[0];
+  return screen.getByRole('tabpanel', { name: 'Ejecución' });
 }
 
-it('muestra un workbench con todos los paneles accesibles y sin pasos guiados', async () => {
+it('muestra un shell por tabs sin pasos guiados', async () => {
   stubApi();
   await loadApp();
 
-  expect(screen.getByRole('region', { name: 'Archivos locales' })).toBeInTheDocument();
+  expect(screen.getByRole('tabpanel', { name: 'Archivos locales' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'Editor' })).toBeInTheDocument();
-  expect(screen.getByRole('region', { name: 'Historial' })).toBeInTheDocument();
   expect(screen.queryByRole('navigation', { name: 'Pasos del flujo' })).toBeNull();
+
+  await showSideView('Conexión');
   expect(screen.getByRole('form', { name: 'Conexión a base de datos' })).toBeInTheDocument();
+
+  await showSideView('Historial');
+  expect(screen.getByRole('tabpanel', { name: 'Historial' })).toBeInTheDocument();
+});
+
+it('explora el arbol de carpetas y elige una sin escribir la ruta', async () => {
+  stubApi();
+  await loadApp();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  expect(await within(files).findByText(/Raíces permitidas/)).toBeInTheDocument();
+  fireEvent.click(within(files).getByRole('button', { name: 'Explorar' }));
+
+  fireEvent.click(await within(files).findByRole('button', { name: 'scripts' }));
+  await vi.waitFor(() =>
+    expect(within(files).getByLabelText('Carpeta local')).toHaveValue('C:\\scripts'));
+  expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
+  expect(callsTo('/api/scripts/browse').length).toBeGreaterThanOrEqual(1);
+  expect(callsTo('/api/scripts/list').length).toBeGreaterThanOrEqual(1);
+});
+
+it('precarga la carpeta persistida y la lista al montar', async () => {
+  localStorage.setItem('rewinddb.workspace', JSON.stringify({
+    scriptsFolder: 'C:\\scripts', rollbackFolder: '', sourceFolder: null,
+    selectedPaths: null, providerId: '', database: '',
+  }));
+  stubApi();
+  await loadApp();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
+  expect(within(files).getByLabelText('Carpeta local')).toHaveValue('C:\\scripts');
 });
 
 it('lista la carpeta local y envia la seleccion al plan', async () => {
   stubApi();
   await loadApp();
 
-  const files = screen.getByRole('region', { name: 'Archivos locales' });
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
   fireEvent.change(within(files).getByLabelText('Carpeta local'), { target: { value: 'C:\\scripts' } });
   fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
   expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
@@ -81,6 +121,7 @@ it('lista la carpeta local y envia la seleccion al plan', async () => {
   await vi.waitFor(() =>
     expect(within(files).getByRole('button', { name: 'Usar selección' })).toBeEnabled());
   fireEvent.click(within(files).getByRole('button', { name: 'Usar selección' }));
+  await showSideView('Plan');
   await vi.waitFor(() =>
     expect(screen.getByRole('textbox', { name: 'Carpeta de scripts' })).toHaveValue('C:\\scripts'));
   await vi.waitFor(() =>
@@ -110,7 +151,8 @@ it('guarda el editor, aplica con confirmacion y registra el historial', async ()
   fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
   expect((await within(execution).findAllByText('Aplicado correctamente')).length).toBeGreaterThan(0);
 
-  const history = screen.getByRole('region', { name: 'Historial' });
+  await showSideView('Historial');
+  const history = screen.getByRole('tabpanel', { name: 'Historial' });
   expect(await within(history).findByRole('button', { name: 'Repetir' })).toBeInTheDocument();
 });
 
@@ -135,7 +177,7 @@ it('inserta la sugerencia de IA como rollback y la guarda sin aplicarla', async 
 it('muestra el error cuando la carpeta esta fuera de las raices', async () => {
   stubApi({ 'GET /api/scripts/list': problemResponse('Ruta fuera de raiz', 400) });
   await loadApp();
-  const files = screen.getByRole('region', { name: 'Archivos locales' });
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
   fireEvent.change(within(files).getByLabelText('Carpeta local'), { target: { value: 'C:\\otra' } });
   fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
   expect(await within(files).findByRole('alert')).toHaveTextContent('Ruta fuera de raiz');
@@ -147,7 +189,9 @@ it('abre el manual integrado y documenta seguridad y reversibilidad', async () =
 
   fireEvent.click(screen.getAllByRole('button', { name: 'Manual de usuario' })[0]);
   const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
-  expect(within(manual).getByRole('tab', { name: 'Seguridad por diseño' })).toHaveAttribute('aria-selected', 'true');
+  expect(within(manual).getByRole('tab', { name: 'Tu primera prueba en 2 minutos' })).toHaveAttribute('aria-selected', 'true');
+  expect(within(manual).getByText(/SELECT 1;/)).toBeInTheDocument();
+  fireEvent.click(within(manual).getByRole('tab', { name: 'Seguridad por diseño' }));
   expect(within(manual).getByText(/Las rutas se validan en el servidor/)).toBeInTheDocument();
   fireEvent.click(within(manual).getByRole('tab', { name: 'Siempre puedes volver' }));
   expect(within(manual).getByText(/La prueba se descarta o expira/)).toBeInTheDocument();
@@ -169,7 +213,197 @@ it('abre la paleta de comandos con el teclado y cambia el idioma', async () => {
 
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByLabelText('Language')).toHaveValue('en');
-  expect(screen.getByRole('region', { name: 'Local files' })).toBeInTheDocument();
+  expect(screen.getByRole('tabpanel', { name: 'Local files' })).toBeInTheDocument();
+});
+
+it('ofrece un borrador ejecutable y presets para probar sin servidor', async () => {
+  stubApi();
+  await loadApp();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('SELECT 1;\n');
+
+  await showSideView('Conexión');
+  fireEvent.click(screen.getByRole('button', { name: 'SQLite en memoria' }));
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('sqlite');
+  expect(screen.getByLabelText('Motor')).toHaveValue('sqlite');
+});
+
+it('alterna tabs inferiores sin perder la consola de pruebas', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getByRole('tab', { name: /Consola SQL|Consola de pruebas/ }));
+  expect(await screen.findByRole('region', { name: 'Modo prueba' })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Ejecución' }));
+  expect(screen.getByRole('tab', { name: 'Ejecución' })).toHaveAttribute('aria-selected', 'true');
+});
+
+it('conserva el buffer al cambiar entre tabs de documentos', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), { target: { value: 'select 42;' } });
+  fireEvent.click(within(editor).getByRole('tab', { name: 'Borrador SQL' }));
+  expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('SELECT 1;\n');
+  fireEvent.click(within(editor).getByRole('tab', { name: /a\.sql/ }));
+  await vi.waitFor(() =>
+    expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 42;'));
+});
+
+it('ejecuta una prueba desde el editor y muestra el resultado', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Ejecutar prueba' }));
+
+  expect(await screen.findByRole('region', { name: 'Modo prueba' })).toHaveTextContent('select 1');
+  expect(callsTo('/api/trials', 'POST').length).toBeGreaterThanOrEqual(2);
+});
+
+it('analiza el impacto desde el editor sin abrir el panel a mano', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Analizar impacto' }));
+
+  expect(await within(executionPanel()).findByText(/Revisar/)).toBeInTheDocument();
+  expect(callsTo('/api/preview', 'POST').length).toBe(1);
+});
+
+it('aplica desde el editor solo tras la confirmación existente', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Aplicar plan…' }));
+
+  const execution = executionPanel();
+  expect(await within(execution).findByRole('button', { name: 'Confirmar apply' })).toBeInTheDocument();
+  expect(callsTo('/api/apply', 'POST').length).toBe(0);
+
+  fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
+  expect((await within(execution).findAllByText('Aplicado correctamente')).length).toBeGreaterThan(0);
+});
+
+it('muestra iconos en las acciones principales del editor', async () => {
+  stubApi();
+  await loadApp();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  for (const label of ['Analizar impacto', 'Ejecutar prueba', 'Aplicar plan…']) {
+    expect(within(editor).getByRole('button', { name: label }).querySelector('svg')).not.toBeNull();
+  }
+});
+
+it('inserta un snippet del motor activo sin ejecutar nada', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await showSideView('Snippets');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Snippets' });
+  expect(within(panel).getByText(/current_database/)).toBeInTheDocument();
+  fireEvent.click(within(panel).getAllByRole('button', { name: 'Insertar en el editor' })[0]);
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  expect((within(editor).getByLabelText('Contenido del script') as HTMLTextAreaElement).value).toContain('current_database()');
+  expect(callsTo('/api/apply', 'POST').length).toBe(0);
+});
+
+it('avisa que falta elegir motor en el panel de snippets', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Snippets');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Snippets' });
+  expect(within(panel).getByText('Elegí un motor en Conexión para ver sus snippets.')).toBeInTheDocument();
+});
+
+it('guarda el perfil actual sin contrasena y lo muestra en la lista', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.change(within(connection).getByLabelText('Guardar perfil como'), { target: { value: 'nuevo' } });
+  fireEvent.click(within(connection).getByRole('button', { name: 'Guardar perfil' }));
+
+  expect(await within(connection).findByText('Perfil guardado.')).toBeInTheDocument();
+  expect(within(connection).getByRole('button', { name: 'Usar nuevo' })).toBeInTheDocument();
+  expect(callsTo('/api/profiles', 'POST').length).toBe(1);
+  expect(String(callsTo('/api/profiles', 'POST')[0][1]?.body)).not.toMatch(/"password"\s*:/i);
+});
+
+it('crea un proyecto y lo usa precargando las carpetas', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Conexión');
+
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.change(within(connection).getByLabelText('Nombre del proyecto'), { target: { value: 'nuevo-proyecto' } });
+  fireEvent.change(within(connection).getByLabelText('Perfil de conexión'), { target: { value: 'local' } });
+  fireEvent.change(within(connection).getByLabelText('Carpeta de scripts'), { target: { value: 'C:\\scripts' } });
+  fireEvent.click(within(connection).getByRole('button', { name: 'Guardar proyecto' }));
+
+  expect(await within(connection).findByText('Proyecto guardado.')).toBeInTheDocument();
+  expect(callsTo('/api/projects', 'POST').length).toBe(1);
+
+  fireEvent.click(within(connection).getByRole('button', { name: 'Usar nuevo-proyecto' }));
+  await showSideView('Plan');
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  await vi.waitFor(() =>
+    expect(within(plan).getByLabelText('Carpeta de scripts')).toHaveValue('C:\\scripts'));
+});
+
+it('elimina un perfil guardado y actualiza la lista', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Conexión');
+
+  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.click(within(connection).getByRole('button', { name: 'Eliminar local' }));
+
+  expect(await within(connection).findByText('Perfil eliminado.')).toBeInTheDocument();
+  expect(callsTo('/api/profiles/local', 'DELETE').length).toBe(1);
+  await vi.waitFor(() =>
+    expect(within(connection).queryByRole('button', { name: 'Eliminar local' })).toBeNull());
+});
+
+it('prueba la conexion de un servicio y muestra el detalle', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Orígenes remotos');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Orígenes remotos' });
+  expect(await within(panel).findByText('Configurado en esta sesión')).toBeInTheDocument();
+  expect(within(panel).getByText('Configurado por entorno')).toBeInTheDocument();
+
+  const tokenInput = within(panel).getByLabelText('Token (PAT) GitHub');
+  expect(tokenInput).toHaveAttribute('type', 'password');
+  fireEvent.change(tokenInput, { target: { value: 'token-de-prueba' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Probar conexión GitHub' }));
+
+  expect(await within(panel).findByText('Conectado como octocat')).toBeInTheDocument();
+  expect(callsTo('/api/sources/connections/github', 'POST').length).toBe(1);
+  expect(within(panel).getByRole('button', { name: 'Quitar de la sesión GitHub' })).toBeInTheDocument();
+  expect((tokenInput as HTMLInputElement).value).toBe('');
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

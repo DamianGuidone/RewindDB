@@ -16,17 +16,20 @@ public sealed class AzureGitPullRequestProvider : ISourceChangeProvider
     private readonly string? _organization;
     private readonly string? _project;
     private readonly string? _repository;
+    private readonly string? _personalAccessToken;
     private readonly HttpClient _http;
 
     public AzureGitPullRequestProvider(
         string? organization = null,
         string? project = null,
         string? repository = null,
-        HttpClient? httpClient = null)
+        HttpClient? httpClient = null,
+        string? personalAccessToken = null)
     {
         _organization = organization;
         _project = project;
         _repository = repository;
+        _personalAccessToken = personalAccessToken;
         _http = httpClient ?? new HttpClient();
     }
 
@@ -116,7 +119,8 @@ public sealed class AzureGitPullRequestProvider : ISourceChangeProvider
     {
         var organization = _organization ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_ORG")
             ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_ORG");
-        var pat = Environment.GetEnvironmentVariable("REWINDDB_AZURE_PAT")
+        var pat = _personalAccessToken
+            ?? Environment.GetEnvironmentVariable("REWINDDB_AZURE_PAT")
             ?? throw new InvalidOperationException("Falta REWINDDB_AZURE_PAT");
         var baseUrl = organization.StartsWith("http", StringComparison.OrdinalIgnoreCase)
             ? organization.TrimEnd('/')

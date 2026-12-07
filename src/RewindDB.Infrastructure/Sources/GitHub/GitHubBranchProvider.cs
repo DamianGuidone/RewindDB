@@ -18,10 +18,11 @@ public sealed class GitHubBranchProvider : ISourceChangeProvider
         IGitHubGateway? gateway = null,
         string? owner = null,
         string? repository = null,
-        string? baseRef = null)
+        string? baseRef = null,
+        string? token = null)
     {
         _gateway = gateway ?? new OctokitGitHubGateway(
-            Environment.GetEnvironmentVariable("REWINDDB_GITHUB_TOKEN"));
+            token ?? Environment.GetEnvironmentVariable("REWINDDB_GITHUB_TOKEN"));
         _owner = owner;
         _repository = repository;
         _baseRef = baseRef;

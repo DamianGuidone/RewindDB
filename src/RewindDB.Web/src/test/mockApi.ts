@@ -26,6 +26,18 @@ const engine = {
   keywords: ['select', 'update'],
 };
 
+const extraEngines = [
+  engine,
+  {
+    id: 'sqlite', displayName: 'SQLite', supportsTransactionalDdl: true,
+    supportsSavepoints: true, statementTerminator: ';', notes: 'En memoria', keywords: ['select'],
+  },
+  {
+    id: 'duckdb', displayName: 'DuckDB', supportsTransactionalDdl: true,
+    supportsSavepoints: true, statementTerminator: ';', notes: 'En memoria', keywords: ['select'],
+  },
+];
+
 const execution = {
   executed: 1,
   errors: 0,
@@ -36,7 +48,7 @@ const execution = {
 
 const defaults: Record<string, unknown> = {
   'GET /api/health': { status: 'ok', engines: 1, sources: 1 },
-  'GET /api/engines': [engine],
+  'GET /api/engines': extraEngines,
   'GET /api/sources': [{ id: 'github', displayName: 'GitHub' }],
   'GET /api/profiles': [{
     name: 'local', providerId: 'postgresql', server: 'localhost', database: 'db',
@@ -47,6 +59,50 @@ const defaults: Record<string, unknown> = {
     scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
     logsFolder: 'C:\\logs', enabled: true,
   }],
+  'POST /api/profiles': [
+    {
+      name: 'local', providerId: 'postgresql', server: 'localhost', database: 'db',
+      authentication: 'UserPassword', userName: 'user', loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+    },
+    {
+      name: 'nuevo', providerId: 'postgresql', server: 'localhost', database: 'db',
+      authentication: 'UserPassword', userName: 'user', loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+    },
+  ],
+  'POST /api/projects': [
+    {
+      name: 'proyecto', connectionProfileName: 'local', database: 'db',
+      scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
+      logsFolder: 'C:\\logs', enabled: true,
+    },
+    {
+      name: 'nuevo-proyecto', connectionProfileName: 'local', database: 'db',
+      scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
+      logsFolder: 'C:\\logs', enabled: true,
+    },
+  ],
+  'GET /api/sources/connections': [
+    { service: 'github', displayName: 'GitHub', status: 'none', hasToken: false },
+    { service: 'azure', displayName: 'Azure DevOps', status: 'session', hasToken: true },
+    { service: 'gitlab', displayName: 'GitLab', status: 'environment', hasToken: true },
+    { service: 'git-local', displayName: 'Git local', status: 'local', hasToken: false },
+  ],
+  'POST /api/sources/connections/github': {
+    service: 'github',
+    detail: 'Conectado como octocat',
+    connections: [
+      { service: 'github', displayName: 'GitHub', status: 'session', hasToken: true },
+      { service: 'azure', displayName: 'Azure DevOps', status: 'session', hasToken: true },
+      { service: 'gitlab', displayName: 'GitLab', status: 'environment', hasToken: true },
+      { service: 'git-local', displayName: 'Git local', status: 'local', hasToken: false },
+    ],
+  },
+  'DELETE /api/sources/connections/github': [
+    { service: 'github', displayName: 'GitHub', status: 'none', hasToken: false },
+    { service: 'azure', displayName: 'Azure DevOps', status: 'session', hasToken: true },
+    { service: 'gitlab', displayName: 'GitLab', status: 'environment', hasToken: true },
+    { service: 'git-local', displayName: 'Git local', status: 'local', hasToken: false },
+  ],
   'POST /api/sources/changes': {
     sourceId: 'github',
     sets: [{
@@ -94,6 +150,10 @@ const defaults: Record<string, unknown> = {
   'POST /api/trials/commit': { id: 'trial-1', status: 'committed' },
   'POST /api/trials/rollback': { id: 'trial-1', status: 'rolled back' },
   'POST /api/trials/heartbeat': { id: 'trial-1', status: 'active' },
+  'GET /api/scripts/browse': {
+    folder: null, roots: ['C:\\'], parent: null,
+    directories: [{ path: 'C:\\scripts', name: 'scripts' }],
+  },
   'GET /api/scripts/list': {
     folder: 'C:\\scripts',
     roots: ['C:\\scripts', 'C:\\temp'],
@@ -119,6 +179,20 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
     const path = parsed.pathname;
     const method = init?.method ?? 'GET';
 
+    if (path === '/api/scripts/browse') {
+      const base = replies['GET /api/scripts/browse'];
+      if (isResponse(base)) return base;
+      const folder = parsed.searchParams.get('folder');
+      if (folder) {
+        const roots = (base as { roots?: string[] } | undefined)?.roots ?? ['C:\\'];
+        return jsonResponse({
+          folder, roots, parent: 'C:\\',
+          directories: [{ path: `${folder}\\sub`, name: 'sub' }],
+        });
+      }
+      return jsonResponse(base);
+    }
+
     if (path === '/api/scripts/list') {
       const value = replies['GET /api/scripts/list'];
       return isResponse(value) ? value : jsonResponse(value);
@@ -137,6 +211,11 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
     if (path === '/api/scripts/rollback') {
       const value = replies['PUT /api/scripts/rollback'];
       return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if ((path.startsWith('/api/profiles/') || path.startsWith('/api/projects/')) && method === 'DELETE') {
+      const value = replies[`DELETE ${path}`];
+      return isResponse(value) ? value : jsonResponse(value ?? []);
     }
 
     if (path.startsWith('/api/trials/')) {

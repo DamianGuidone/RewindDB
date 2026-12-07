@@ -1025,3 +1025,445 @@ textarea:focus {
 [data-contrast='high'] button:hover:not(:disabled) {
   transform: none;
 }
+
+/* UC-05: shell por tabs y primera prueba */
+[hidden] {
+  display: none !important;
+}
+
+.side-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-bottom: 0.35rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: var(--bg-2);
+}
+
+.side-tabs button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.45rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.side-tabs button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.side-tabs button[aria-selected='true'] {
+  border-color: var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.side-tabpanel {
+  min-width: 0;
+}
+
+.quick-test {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.quick-test strong {
+  font-size: 0.78rem;
+}
+
+.editor-shell {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 11px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 36%),
+    var(--surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.editor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  min-height: 30px;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.editor-tabs > button,
+.editor-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 220px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.editor-tabs > button {
+  color: var(--muted);
+  background: transparent;
+}
+
+.editor-tabs > button[aria-selected='true'],
+.editor-tab[data-active='true'] {
+  border-color: var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.editor-tab > button:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 180px;
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tab > button:last-child {
+  padding: 0.15rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.dirty-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--warning);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16);
+}
+
+.bottom-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bottom-tabs button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bottom-content > section {
+  min-width: 0;
+}
+
+[data-contrast='high'] .editor-shell,
+[data-contrast='high'] .side-tabs,
+[data-contrast='high'] .quick-test {
+  background: #000;
+  box-shadow: none;
+}
+
+/* UC-07: botones de acción con iconos (referencia SSMS, estética moderna) */
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 30px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.action-button svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.action-button.primary {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent), #5b87e8);
+  color: #06101f;
+}
+
+.action-button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+}
+
+.action-icon-pair {
+  display: inline-flex;
+  align-items: center;
+}
+
+.action-icon-pair svg:last-child {
+  width: 13px;
+  height: 13px;
+  margin-left: -5px;
+}
+
+.editor-actions {
+  padding: 0.35rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+[data-contrast='high'] .action-button.primary {
+  background: #ffff00;
+  color: #000;
+  border-color: #ffff00;
+}
+
+[data-contrast='high'] .editor-actions {
+  background: #000;
+}
+
+/* UC-08: panel de snippets */
+.snippets-list {
+  gap: 0.5rem;
+}
+
+.snippet-card {
+  padding: 0.5rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.snippet-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+}
+
+.snippet-card pre {
+  max-height: 150px;
+  margin: 0;
+  padding: 0.45rem;
+  overflow: auto;
+  border-radius: 7px;
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.snippet-card details {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.snippet-card summary {
+  cursor: pointer;
+}
+
+[data-contrast='high'] .snippet-card {
+  background: #000;
+}
+
+[data-contrast='high'] .snippet-card pre {
+  background: #000;
+  border: 1px solid #fff;
+}
+
+/* UC-09: conexión en dos columnas y gestión de perfiles/proyectos */
+.connection-fields .db-connection-panel fieldset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.65rem;
+}
+
+.connection-fields .db-connection-panel [data-field='providerId'],
+.connection-fields .db-connection-panel button[type='submit'] {
+  grid-column: 1 / -1;
+}
+
+.connection-manage {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.connection-manage > label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.connection-fields h3 {
+  margin: 0.7rem 0 0.3rem;
+  font-size: 0.85rem;
+}
+
+.saved-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.saved-list li > div:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.saved-list span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.saved-list .toolbar {
+  margin-top: 0;
+}
+
+.project-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.project-fields label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.project-fields .check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  accent-color: var(--accent);
+}
+
+[data-contrast='high'] .saved-list li {
+  background: #000;
+}
+
+@media (max-width: 420px) {
+  .connection-fields .db-connection-panel fieldset,
+  .project-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* UC-10: explorador de carpetas en Archivos locales */
+.folder-tree {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: var(--bg-2);
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.folder-row button {
+  padding: 0.15rem 0.35rem;
+  font-size: 0.75rem;
+}
+
+.folder-chevron {
+  width: 22px;
+  flex: 0 0 22px;
+  text-align: center;
+}
+
+.folder-name {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-name[aria-current='true'] {
+  border-color: var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.folder-empty {
+  margin: 0;
+}
+
+[data-contrast='high'] .folder-tree {
+  background: #000;
+}
+
+/* UC-11: tarjetas de conexión a servicios de origen */
+.connection-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  margin-top: 0.4rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.connection-card > label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.connection-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.connection-head strong {
+  font-size: 0.82rem;
+}
+
+.connection-card .toolbar {
+  margin-top: 0;
+}
+
+[data-contrast='high'] .connection-card {
+  background: #000;
+}

@@ -277,6 +277,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sources/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos */
+        get: operations["ListSourceConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sources/connections/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor */
+        post: operations["TestSourceConnection"];
+        /** Quita el token de la sesión del servidor para un servicio */
+        delete: operations["RemoveSourceConnection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profiles": {
         parameters: {
             query?: never;
@@ -287,7 +322,8 @@ export interface paths {
         /** Perfiles guardados, sin contraseñas */
         get: operations["ListProfiles"];
         put?: never;
-        post?: never;
+        /** Guarda o actualiza un perfil por nombre, sin contraseña */
+        post: operations["SaveProfile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -304,8 +340,43 @@ export interface paths {
         /** Proyectos de despliegue guardados */
         get: operations["ListProjects"];
         put?: never;
-        post?: never;
+        /** Guarda o actualiza un proyecto por nombre */
+        post: operations["SaveProject"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina un perfil guardado */
+        delete: operations["DeleteProfile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina un proyecto guardado */
+        delete: operations["DeleteProject"];
         options?: never;
         head?: never;
         patch?: never;
@@ -337,6 +408,23 @@ export interface paths {
         };
         /** Lista los .sql de una carpeta local permitida y sus rollbacks */
         get: operations["ListLocalScripts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scripts/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts */
+        get: operations["BrowseLocalFolders"];
         put?: never;
         post?: never;
         delete?: never;
@@ -500,6 +588,12 @@ export interface components {
             scriptsFolder: string;
             rollbackFolder: null | string;
         };
+        ScriptBrowseDto: {
+            folder: null | string;
+            roots: string[];
+            parent: null | string;
+            directories: components["schemas"]["ScriptDirectoryDto"][];
+        };
         ScriptContentDto: {
             path: string;
             content: string;
@@ -507,6 +601,10 @@ export interface components {
         ScriptContentWriteDto: {
             path: string;
             content: string;
+        };
+        ScriptDirectoryDto: {
+            path: string;
+            name: string;
         };
         ScriptDto: {
             /** Format: int32 */
@@ -548,6 +646,23 @@ export interface components {
         SourceChangesRequest: {
             sourceId: string;
             options?: null | components["schemas"]["SourceOptionsDto"];
+        };
+        SourceConnectionDto: {
+            service: string;
+            displayName: string;
+            status: string;
+            hasToken: boolean;
+        };
+        SourceConnectionRequestDto: {
+            token?: null | string;
+            host?: null | string;
+            organization?: null | string;
+            path?: null | string;
+        };
+        SourceConnectionResultDto: {
+            service: string;
+            detail: string;
+            connections: components["schemas"]["SourceConnectionDto"][];
         };
         SourceDto: {
             id: string;
@@ -1008,6 +1123,74 @@ export interface operations {
             };
         };
     };
+    ListSourceConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceConnectionDto"][];
+                };
+            };
+        };
+    };
+    TestSourceConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceConnectionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceConnectionResultDto"];
+                };
+            };
+        };
+    };
+    RemoveSourceConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceConnectionDto"][];
+                };
+            };
+        };
+    };
     ListProfiles: {
         parameters: {
             query?: never;
@@ -1028,11 +1211,103 @@ export interface operations {
             };
         };
     };
+    SaveProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileDto"][];
+                };
+            };
+        };
+    };
     ListProjects: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"][];
+                };
+            };
+        };
+    };
+    SaveProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"][];
+                };
+            };
+        };
+    };
+    DeleteProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileDto"][];
+                };
+            };
+        };
+    };
+    DeleteProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1088,6 +1363,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScriptListDto"];
+                };
+            };
+        };
+    };
+    BrowseLocalFolders: {
+        parameters: {
+            query?: {
+                folder?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptBrowseDto"];
                 };
             };
         };

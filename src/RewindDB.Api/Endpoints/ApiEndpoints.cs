@@ -393,6 +393,57 @@ public static class ApiEndpoints
             .WithSummary("Materializa los cambios SQL de un conjunto en carpetas permitidas")
             .Produces<MaterializedScriptsDto>();
 
+        // UC-11: conexiones a servicios de origen (tokens sólo en memoria del servidor).
+        app.MapGet("/api/sources/connections", (SourceCredentialStore store) =>
+                Results.Ok(ToConnectionDtos(store)))
+            .WithName("ListSourceConnections")
+            .WithTags("Sources")
+            .WithSummary("Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos")
+            .Produces<SourceConnectionDto[]>();
+
+        app.MapPost("/api/sources/connections/{service}", async (
+                string service,
+                SourceConnectionRequestDto request,
+                SourceCredentialStore store,
+                SourceConnectionTester tester,
+                CancellationToken cancellationToken) =>
+            {
+                var normalized = service.ToLowerInvariant();
+                if (normalized is not ("github" or "azure" or "gitlab" or "git-local"))
+                    return Results.BadRequest($"Servicio desconocido: {service}");
+
+                try
+                {
+                    var detail = await tester.TestAsync(new SourceConnectionProbe(
+                        normalized, request.Token, request.Host, request.Organization, request.Path),
+                        cancellationToken);
+                    if (normalized != "git-local" && !string.IsNullOrWhiteSpace(request.Token))
+                        store.Set(normalized, request.Token);
+                    return Results.Ok(new SourceConnectionResultDto(normalized, detail, ToConnectionDtos(store)));
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("TestSourceConnection")
+            .WithTags("Sources")
+            .WithSummary("Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor")
+            .Produces<SourceConnectionResultDto>();
+
+        app.MapDelete("/api/sources/connections/{service}", (string service, SourceCredentialStore store) =>
+            {
+                var normalized = service.ToLowerInvariant();
+                if (normalized is not ("github" or "azure" or "gitlab" or "git-local"))
+                    return Results.BadRequest($"Servicio desconocido: {service}");
+                store.Remove(normalized);
+                return Results.Ok(ToConnectionDtos(store));
+            })
+            .WithName("RemoveSourceConnection")
+            .WithTags("Sources")
+            .WithSummary("Quita el token de la sesión del servidor para un servicio")
+            .Produces<SourceConnectionDto[]>();
+
         app.MapGet("/api/profiles", async (
                 IProjectRepository repository,
                 CancellationToken cancellationToken) =>
@@ -419,6 +470,89 @@ public static class ApiEndpoints
             .WithName("ListProjects")
             .WithTags("Catalog")
             .WithSummary("Proyectos de despliegue guardados")
+            .Produces<ProjectDto[]>();
+
+        // UC-09: gestión de perfiles y proyectos (sin contraseñas).
+        app.MapPost("/api/profiles", async (
+                ProfileDto request,
+                IDbProviderResolver engines,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    _ = engines.Get(request.ProviderId);
+                    var profiles = (await repository.LoadProfilesAsync(cancellationToken)).ToList();
+                    profiles.RemoveAll(p => string.Equals(p.Name, request.Name, StringComparison.OrdinalIgnoreCase));
+                    profiles.Add(ToProfileEntity(request));
+                    await repository.SaveProfilesAsync(profiles, cancellationToken);
+                    return Results.Ok(profiles.OrderBy(p => p.Name).Select(ToDto).ToArray());
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("SaveProfile")
+            .WithTags("Catalog")
+            .WithSummary("Guarda o actualiza un perfil por nombre, sin contraseña")
+            .Produces<ProfileDto[]>();
+
+        app.MapDelete("/api/profiles/{name}", async (
+                string name,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var profiles = (await repository.LoadProfilesAsync(cancellationToken)).ToList();
+                profiles.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+                await repository.SaveProfilesAsync(profiles, cancellationToken);
+                return Results.Ok(profiles.Select(ToDto).ToArray());
+            })
+            .WithName("DeleteProfile")
+            .WithTags("Catalog")
+            .WithSummary("Elimina un perfil guardado")
+            .Produces<ProfileDto[]>();
+
+        app.MapPost("/api/projects", async (
+                ProjectDto request,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.ScriptsFolder))
+                    return Results.BadRequest("El proyecto necesita nombre y carpeta de scripts.");
+
+                var projects = (await repository.LoadProjectsAsync(cancellationToken)).ToList();
+                projects.RemoveAll(p => string.Equals(p.Name, request.Name, StringComparison.OrdinalIgnoreCase));
+                projects.Add(new DeploymentProject(request.Name)
+                {
+                    ConnectionProfileName = request.ConnectionProfileName ?? string.Empty,
+                    Database = request.Database ?? string.Empty,
+                    ScriptsFolder = request.ScriptsFolder,
+                    RollbackFolder = request.RollbackFolder ?? string.Empty,
+                    LogsFolder = request.LogsFolder ?? string.Empty,
+                    Enabled = request.Enabled
+                });
+                await repository.SaveProjectsAsync(projects, cancellationToken);
+                return Results.Ok(projects.OrderBy(p => p.Name).Select(ToProjectDto).ToArray());
+            })
+            .WithName("SaveProject")
+            .WithTags("Catalog")
+            .WithSummary("Guarda o actualiza un proyecto por nombre")
+            .Produces<ProjectDto[]>();
+
+        app.MapDelete("/api/projects/{name}", async (
+                string name,
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var projects = (await repository.LoadProjectsAsync(cancellationToken)).ToList();
+                projects.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+                await repository.SaveProjectsAsync(projects, cancellationToken);
+                return Results.Ok(projects.Select(ToProjectDto).ToArray());
+            })
+            .WithName("DeleteProject")
+            .WithTags("Catalog")
+            .WithSummary("Elimina un proyecto guardado")
             .Produces<ProjectDto[]>();
 
         app.MapPost("/api/trials/{id}/heartbeat", (string id, TrialService trials, ITextLocalizer text) =>
@@ -468,6 +602,43 @@ public static class ApiEndpoints
             .WithTags("Scripts")
             .WithSummary("Lista los .sql de una carpeta local permitida y sus rollbacks")
             .Produces<ScriptListDto>();
+
+        // UC-10: árbol de carpetas (hijos inmediatos) sólo dentro de las raíces permitidas.
+        app.MapGet("/api/scripts/browse", (string? folder, AllowedPathPolicy policy) =>
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(folder))
+                    {
+                        var roots = policy.Roots.ToArray();
+                        return Results.Ok(new ScriptBrowseDto(
+                            null, roots, null,
+                            roots.Select(root => new ScriptDirectoryDto(root, DirectoryName(root))).ToArray()));
+                    }
+
+                    var canonical = policy.Require(folder);
+                    if (!Directory.Exists(canonical))
+                        return Results.NotFound($"Carpeta no encontrada: {canonical}");
+
+                    var parent = Directory.GetParent(canonical)?.FullName;
+                    if (parent is not null && !policy.IsAllowed(parent)) parent = null;
+
+                    var directories = Directory.EnumerateDirectories(canonical)
+                        .Select(path => new ScriptDirectoryDto(TrimPath(path), DirectoryName(path)))
+                        .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+                    return Results.Ok(new ScriptBrowseDto(
+                        canonical, policy.Roots.ToArray(), parent is null ? null : TrimPath(parent), directories));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("BrowseLocalFolders")
+            .WithTags("Scripts")
+            .WithSummary("Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts")
+            .Produces<ScriptBrowseDto>();
 
         app.MapPut("/api/scripts/content", async (
                 ScriptContentWriteDto request,
@@ -555,6 +726,61 @@ public static class ApiEndpoints
         provider.Capabilities.StatementTerminator,
         provider.Capabilities.Notes,
         provider.Keywords);
+
+    private static ProfileDto ToDto(ConnectionProfile profile) => new(
+        profile.Name, profile.ProviderId, profile.Server, profile.Database,
+        profile.Authentication.ToString(), profile.UserName,
+        profile.LoginTimeoutSeconds, profile.QueryTimeoutSeconds);
+
+    private static ProjectDto ToProjectDto(DeploymentProject project) => new(
+        project.Name, project.ConnectionProfileName, project.Database,
+        project.ScriptsFolder, project.RollbackFolder, project.LogsFolder, project.Enabled);
+
+    private static SourceConnectionDto[] ToConnectionDtos(SourceCredentialStore store) =>
+        new (string Service, string DisplayName)[]
+        {
+            ("github", "GitHub"),
+            ("azure", "Azure DevOps"),
+            ("gitlab", "GitLab"),
+            ("git-local", "Git local")
+        }.Select(item => item.Service == "git-local"
+            ? new SourceConnectionDto(item.Service, item.DisplayName, "local", false)
+            : new SourceConnectionDto(item.Service, item.DisplayName,
+                store.GetStatus(item.Service), store.GetStatus(item.Service) != "none"))
+        .ToArray();
+
+    private static string TrimPath(string path)
+    {
+        var root = Path.GetPathRoot(path);
+        return root is not null && path.Length > root.Length
+            ? path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            : path;
+    }
+
+    private static string DirectoryName(string path)
+    {
+        var name = Path.GetFileName(TrimPath(path));
+        return string.IsNullOrEmpty(name) ? TrimPath(path) : name;
+    }
+
+    private static ConnectionProfile ToProfileEntity(ProfileDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            throw new ArgumentException("El perfil necesita un nombre.");
+        if (string.IsNullOrWhiteSpace(dto.Server) || string.IsNullOrWhiteSpace(dto.Database))
+            throw new ArgumentException("El perfil necesita servidor y base de datos.");
+
+        return new ConnectionProfile(dto.Name.Trim(), dto.ProviderId, dto.Server)
+        {
+            Database = dto.Database,
+            Authentication = Enum.TryParse<AuthenticationMode>(dto.Authentication, ignoreCase: true, out var mode)
+                ? mode
+                : AuthenticationMode.Integrated,
+            UserName = dto.UserName,
+            LoginTimeoutSeconds = dto.LoginTimeoutSeconds,
+            QueryTimeoutSeconds = dto.QueryTimeoutSeconds
+        };
+    }
 
     private static ConnectionProfile ToProfile(ConnectionDto dto) => new(
         dto.ProviderId, dto.ProviderId, dto.Server)

@@ -2,6 +2,61 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Manual: cómo obtener el token de cada servicio
+
+- `docs(MANUAL_USUARIO)`: nueva **§8.1** con el paso a paso verificado contra la documentación oficial para obtener el PAT de **GitHub** (fine-grained: `Contents`/`Pull requests` en lectura sobre repos elegidos), **Azure DevOps** (org-scoped, `Code = Read`) y **GitLab** (`read_api`), con atajos directos, expiraciones, dónde pegar cada token (GUI o variable de entorno) y notas de seguridad. `GUI_MANUAL.md` enlaza a esta sección desde *Conexiones*. (Seguimiento de UC-11 / Issue #30.)
+
+## 2026-12-07 — UC-11: conexiones a servicios de origen
+
+- **UC-11** (`docs/use-cases/UC-11-origenes-conexiones.md`) + Issue [#30](https://github.com/DamianGuidone/RewindDB/issues/30) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`fb5400d`).
+- Diagnóstico: no había login en la GUI; las credenciales sólo podían venir de variables de entorno del servidor y el estado no se mostraba nunca.
+- `feat(api)`: `SourceCredentialStore` en memoria (sesión → entorno) y `SourceConnectionTester` por servicio (GitHub `/user`, Azure proyectos con Basic PAT, GitLab `/api/v4/user`, Git local con LibGit2Sharp). Endpoints `GET/POST/DELETE /api/sources/connections[/{service}]` que **nunca devuelven el token**. Plumbing de token opcional en proveedores: la CLI queda intacta (sin store = sólo entorno).
+- `feat(web)`: sección *Conexiones* en *Orígenes remotos* con estado por servicio, campo de token tipo password, **Probar conexión** (valida y deja en sesión) y **Quitar de la sesión**. Git local prueba la ruta de Opciones sin login.
+- `test`: tester con HTTP simulado (Bearer/Basic/PRIVATE-TOKEN, inválido no guarda, repo local) y GUI sin exponer el token; 310 claves `.resx`. `npm test` **39/39**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **67/67** y smoke HTTP.
+
+## 2026-12-07 — UC-10: explorador de carpetas en Archivos locales
+
+- **UC-10** (`docs/use-cases/UC-10-gui-explorador-carpetas.md`) + Issue [#29](https://github.com/DamianGuidone/RewindDB/issues/29) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`37984f3`).
+- Diagnóstico: la vista se veía vacía y `C:\RewindDB\scripts` respondía **400** por estar fuera de las raíces permitidas por defecto (directorio de trabajo + temporal); las raíces sólo se veían tras un listado exitoso.
+- `feat(api)`: `GET /api/scripts/browse` con hijos inmediatos siempre dentro de `AllowedPathPolicy` (raíces al abrir, 400 fuera, 404 si no existe). OpenAPI y tipos TS regenerados.
+- `feat(web)`: botón **Explorar** con árbol lazy tipo VS Code en *Archivos locales*; clic en una carpeta la carga y lista sus `.sql`. La carpeta persistida del workspace se precarga y lista sola; raíces permitidas y ayuda siempre visibles.
+- `test`: explorador, precarga automática y cliente de browse; 301 claves `.resx`. `npm test` **37/37**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP.
+
+## 2026-12-07 — UC-09: gestión de perfiles/proyectos en Conexión
+
+- **UC-09** (`docs/use-cases/UC-09-gui-gestion-conexion.md`) + Issue [#28](https://github.com/DamianGuidone/RewindDB/issues/28) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`b593470`).
+- `feat(api)`: endpoints aditivos `POST/DELETE /api/profiles` y `POST/DELETE /api/projects` con upsert por nombre sobre `JsonProjectRepository` (`%AppData%\RewindDB\*.json`), validación de motor conocido y **sin contraseñas**. OpenAPI y `schema.d.ts` regenerados.
+- `feat(web)`: en *Conexión*, guardar el perfil actual con nombre, lista de perfiles guardados (usar/eliminar), formulario de proyecto (nombre, perfil, base, carpetas y habilitado) con lista usar/eliminar, y campos del panel reutilizable en **dos columnas**.
+- `test`: cliente (codificación de rutas), alta/uso/baja desde la GUI sin campo password; 298 claves `.resx`. `npm test` **34/34**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke CRUD con `APPDATA` temporal.
+
+## 2026-12-07 — UC-08: panel de snippets por motor
+
+- **UC-08** (`docs/use-cases/UC-08-gui-snippets-por-motor.md`) + Issue [#27](https://github.com/DamianGuidone/RewindDB/issues/27) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`2b0b64a`).
+- `feat(web)`: catálogo tipado `src/snippets/catalog.ts` con **36 snippets** (9 motores × versión/conexión, tablas, columnas y crear+insertar+consultar con rollback) y panel lateral *Snippets* filtrado por el motor activo.
+- `feat(web)`: **Insertar** agrega el SQL al buffer actual (documento o Borrador) sin ejecutarlo ni sobrescribir borradores; **Copiar** informa el resultado. Sin motor se explica cómo elegirlo o usar un preset `:memory:`.
+- `test`: catálogo completo (9×4) e inserción sin ejecución; 277 claves `.resx`. `npm test` **30/30**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke sin regresiones.
+
+## 2026-12-07 — UC-07: botones de acción con iconos
+
+- **UC-07** (`docs/use-cases/UC-07-gui-botones-iconos.md`) + Issue [#26](https://github.com/DamianGuidone/RewindDB/issues/26): iconos SVG `save`, `search`, `check`, `close` y `undo` en la barra del editor, la consola de pruebas y el panel de ejecución, con clase `action-button`. Referencia SSMS en affordance, estética moderna retornada.
+- `test`: aserción de iconos en las acciones del editor; `npm test` **26/26**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62.
+
+## 2026-12-07 — UC-06: acciones visibles de ejecución y resultados
+
+- **UC-06** (`docs/use-cases/UC-06-gui-acciones-resultados.md`) + Issue [#25](https://github.com/DamianGuidone/RewindDB/issues/25) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`9491ab1`).
+- `feat(web)`: barra de acciones siempre visible en el editor —**Guardar**, **Guardar rollback**, **Analizar impacto**, **Ejecutar prueba** y **Aplicar plan…**—. Antes vivían sólo en el panel inferior y el usuario no las encontraba.
+- `feat(web)`: señales `previewSignal`/`trialSignal`/`applySignal` hacia los paneles existentes. Ejecutar prueba abre la transacción si falta y ejecuta el SQL actual en un clic; Analizar muestra el reporte en Ejecución; Aplicar abre la confirmación existente sin escribir solo. Sin conexión/carpeta, la acción abre la vista correcta con tooltip explicativo.
+- `test`: 3 pruebas nuevas desde el editor (prueba con resultado, análisis con reporte, apply sólo tras confirmar); 267 claves `.resx`. `npm test` **25/25**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke sin regresiones.
+
+## 2026-12-07 — UC-05: GUI por tabs, documentos y primera prueba inmediata
+
+- **UC-05** (`docs/use-cases/UC-05-gui-ide-tabs-ux.md`) + Issue [#24](https://github.com/DamianGuidone/RewindDB/issues/24) + rama `feat/gui-ide-tabs` (desde `main` post-merge PR #23). Especificación y diagrama commiteados antes del código (`e51654f`).
+- `feat(web)`: shell por **tabs reales** — la barra de actividad y la `tablist` lateral activan Archivos/Orígenes/Plan/Conexión/Historial (vistas ocultas montadas, sin perder estado); el panel inferior alterna Ejecución/Consola SQL con `aria-selected` correcto y sin remontar el trial.
+- `feat(web)`: **documentos por tabs** con buffer por ruta, punto dirty y cierre con confirmación; **Borrador SQL** ejecutable sin archivo y presets **SQLite/DuckDB `:memory:`** en Conexión para una primera prueba sin servidor.
+- `design(web)`: capa UC-05 sobre el sistema visual (tabs segmentadas, superficies, foco y scrollbars) y manual integrado ampliado a 11 pestañas (primera prueba, archivos, motores, CLI, API, configuración y fallos).
+- `docs`: `GUI_MANUAL.md` y `MANUAL_USUARIO.md` actualizados al shell por tabs; 264 claves `.resx` en paridad.
+- Verificación: `npm test` **22/22**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke SPA/health/404/fallback. Sin credenciales en el navegador.
+
 ## 2026-12-07 — Manual completo del sistema y de la GUI
 
 - `docs`: `docs/MANUAL_USUARIO.md` reescrito como guía completa (instalación, configuración, CLI con todos los comandos, nueve motores, seis orígenes, API con todos los endpoints, IA, seguridad, reversibilidad, recetas, desarrollo/verificación, solución de problemas y glosario). `docs/GUI_MANUAL.md` ampliado panel por panel (barra de actividad, archivos locales, orígenes, plan, conexión, editor, ejecución, consola de pruebas, historial, paleta, atajos y fallos).

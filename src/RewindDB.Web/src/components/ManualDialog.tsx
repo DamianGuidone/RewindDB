@@ -31,10 +31,13 @@ export function ManualDialog({ open, onClose }: ManualDialogProps) {
   if (!open) return null;
 
   const sections: ManualSection[] = [
+    { id: 'first', icon: 'trial', title: t('ManualFirstTitle'), body: t('ManualFirstText') },
     { id: 'security', icon: 'shield', title: t('ManualSecurityTitle'), body: t('ManualSecurityText') },
     { id: 'undo', icon: 'history', title: t('ManualUndoTitle'), body: t('ManualUndoText') },
     { id: 'flow', icon: 'plan', title: t('ManualFlowTitle'), body: t('ManualFlowText') },
     { id: 'gui', icon: 'files', title: t('ManualGuiTitle'), body: t('ManualGuiText') },
+    { id: 'files', icon: 'plan', title: t('ManualFilesTitle'), body: t('ManualFilesText') },
+    { id: 'engines', icon: 'connection', title: t('ManualEnginesTitle'), body: t('ManualEnginesText') },
     { id: 'cli', icon: 'commands', title: t('ManualCliTitle'), body: t('ManualCliText') },
     { id: 'api', icon: 'connection', title: t('ManualApiTitle'), body: t('ManualApiText') },
     { id: 'config', icon: 'sources', title: t('ManualConfigTitle'), body: t('ManualConfigText') },

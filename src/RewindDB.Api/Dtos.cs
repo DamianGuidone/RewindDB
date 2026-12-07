@@ -156,6 +156,20 @@ public sealed record MaterializedScriptDto(string Path, string Origin);
 
 public sealed record MaterializedScriptsDto(int Count, IReadOnlyList<MaterializedScriptDto> Scripts);
 
+// UC-11: estado y prueba de conexiones a servicios de origen (sin secretos).
+public sealed record SourceConnectionDto(string Service, string DisplayName, string Status, bool HasToken);
+
+public sealed record SourceConnectionRequestDto(
+    string? Token = null,
+    string? Host = null,
+    string? Organization = null,
+    string? Path = null);
+
+public sealed record SourceConnectionResultDto(
+    string Service,
+    string Detail,
+    IReadOnlyList<SourceConnectionDto> Connections);
+
 public sealed record ProfileDto(
     string Name,
     string ProviderId,
@@ -187,5 +201,14 @@ public sealed record ScriptListDto(
     string Folder,
     IReadOnlyList<string> Roots,
     IReadOnlyList<ScriptListItemDto> Scripts);
+
+// UC-10: navegación del árbol de carpetas dentro de las raíces permitidas.
+public sealed record ScriptDirectoryDto(string Path, string Name);
+
+public sealed record ScriptBrowseDto(
+    string? Folder,
+    IReadOnlyList<string> Roots,
+    string? Parent,
+    IReadOnlyList<ScriptDirectoryDto> Directories);
 
 public sealed record ScriptContentWriteDto(string Path, string Content);

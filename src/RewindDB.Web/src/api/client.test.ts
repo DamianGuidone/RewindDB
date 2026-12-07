@@ -36,6 +36,58 @@ it('envía el origen y sus opciones sin secretos al listar cambios', async () =>
   });
 });
 
+it('consulta, prueba y quita conexiones a servicios de origen', async () => {
+  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) =>
+    jsonResponse({ service: 'github', detail: 'ok', connections: [] }));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await api.sourceConnections();
+  await api.testSourceConnection('github', { token: 'secreto' });
+  await api.removeSourceConnection('git local');
+
+  expect(fetchMock.mock.calls.map(([input, init]) => [String(input), init?.method])).toEqual([
+    ['/api/sources/connections', undefined],
+    ['/api/sources/connections/github', 'POST'],
+    ['/api/sources/connections/git%20local', 'DELETE'],
+  ]);
+});
+
+it('explora carpetas con y sin carpeta elegida', async () => {
+  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) =>
+    jsonResponse({ folder: null, roots: ['C:\\'], parent: null, directories: [] }));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await api.browseScripts();
+  await api.browseScripts('C:\\mis scripts');
+
+  expect(String(fetchMock.mock.calls[0][0])).toBe('/api/scripts/browse');
+  expect(String(fetchMock.mock.calls[1][0])).toBe('/api/scripts/browse?folder=C%3A%5Cmis%20scripts');
+});
+
+it('guarda y elimina perfiles y proyectos codificando el nombre', async () => {
+  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => jsonResponse([]));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await api.saveProfile({
+    name: 'local', providerId: 'sqlite', server: 'localhost', database: ':memory:',
+    authentication: 'Integrated', userName: null, loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+  });
+  await api.deleteProfile('mi perfil');
+  await api.saveProject({
+    name: 'demo', connectionProfileName: 'local', database: 'db',
+    scriptsFolder: 'C:\\scripts', rollbackFolder: '', logsFolder: '', enabled: true,
+  });
+  await api.deleteProject('mi proyecto');
+
+  expect(fetchMock.mock.calls.map(([input, init]) => [String(input), init?.method])).toEqual([
+    ['/api/profiles', 'POST'],
+    ['/api/profiles/mi%20perfil', 'DELETE'],
+    ['/api/projects', 'POST'],
+    ['/api/projects/mi%20proyecto', 'DELETE'],
+  ]);
+  expect(String(fetchMock.mock.calls[0][1]?.body)).not.toMatch(/"password"\s*:/i);
+});
+
 it('consulta catálogos y renueva el TTL de una prueba', async () => {
   const fetchMock = vi.fn(async (input: string | URL | Request) => {
     const url = String(input);

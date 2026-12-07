@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { emptyConnectionValue, type ConnectionValue } from '@rewinddb/db-connection-panel';
 import '@rewinddb/db-connection-panel/styles.css';
 import {
@@ -11,6 +11,7 @@ import {
   type Health,
   type Profile,
   type Project,
+  type Script,
   type Source,
 } from './api/client';
 import { AiPanel } from './components/AiPanel';
@@ -26,6 +27,7 @@ import { PreviewPanel } from './components/PreviewPanel';
 import { ResizeHandle } from './components/ResizeHandle';
 import { ResultsPanel } from './components/ResultsPanel';
 import { SourcePanel } from './components/SourcePanel';
+import { SnippetsPanel } from './components/SnippetsPanel';
 import { SqlEditor } from './components/SqlEditor';
 import { TrialPanel } from './components/TrialPanel';
 import { errorMessage, useAsync } from './hooks/useAsync';
@@ -80,42 +82,14 @@ function restoredState(): AppState {
   };
 }
 
-interface PanelProps {
-  id: PanelId;
-  title: string;
-  active?: boolean;
-  isCollapsed?: boolean;
-  onFocus: (id: PanelId) => void;
-  onToggle: (id: PanelId) => void;
-  t: (key: string) => string;
-  children: ReactNode;
-}
+type SideViewId = 'files' | 'sources' | 'plan' | 'snippets' | 'connection' | 'history';
+type BottomTabId = 'execution' | 'trial';
 
-/** Fuera de App: si se definiera dentro, cada render remontaría los paneles. */
-function Panel({ id, title, active, isCollapsed, onFocus, onToggle, t, children }: PanelProps) {
-  return (
-    <section className="panel-slot" id={`panel-${id}`} aria-label={title}>
-      <div className="panel-slot-header">
-        <button
-          type="button"
-          className="panel-link"
-          aria-current={active ? 'true' : undefined}
-          onClick={() => onFocus(id)}
-        >
-          {title}
-        </button>
-        <button
-          type="button"
-          aria-label={`${t('WbCollapse')}: ${title}`}
-          aria-expanded={!isCollapsed}
-          onClick={() => onToggle(id)}
-        >
-          {isCollapsed ? '+' : '−'}
-        </button>
-      </div>
-      {!isCollapsed && <div className="panel-slot-body">{children}</div>}
-    </section>
-  );
+const SCRATCH_SQL = 'SELECT 1;\n';
+const sideViewIds: SideViewId[] = ['files', 'sources', 'plan', 'snippets', 'connection', 'history'];
+
+function fileName(path: string): string {
+  return path.split(/[\\/]/).pop() ?? path;
 }
 
 /** Shell tipo IDE: composition root con estado, atajos y acciones, sin reglas de negocio. */
@@ -137,8 +111,12 @@ export default function App() {
   const [rollbackDraft, setRollbackDraft] = useState<string | null>(null);
   const [editorDirty, setEditorDirty] = useState(false);
   const [showDiff, setShowDiff] = useState(true);
-  const [activePanel, setActivePanel] = useState<PanelId | null>(null);
-  const [collapsed, setCollapsed] = useState<Partial<Record<PanelId, boolean>>>({});
+  const [sideView, setSideView] = useState<SideViewId>('files');
+  const [bottomTab, setBottomTab] = useState<BottomTabId>('execution');
+  const [openScripts, setOpenScripts] = useState<Script[]>([]);
+  const [buffers, setBuffers] = useState<Record<string, string>>({});
+  const [rollbackDrafts, setRollbackDrafts] = useState<Record<string, string>>({});
+  const [scratch, setScratch] = useState(SCRATCH_SQL);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [bottomOpen, setBottomOpen] = useState(true);
@@ -146,6 +124,9 @@ export default function App() {
   const [bottomHeight, setBottomHeight] = useState(220);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [previewSignal, setPreviewSignal] = useState(0);
+  const [trialSignal, setTrialSignal] = useState(0);
+  const [applySignal, setApplySignal] = useState(0);
   const load = useAsync(async () => {
     const [health, engines, sources, profiles, projects] = await Promise.all([
       api.health(), api.engines(), api.sources(), api.profiles(), api.projects(),
@@ -193,9 +174,11 @@ export default function App() {
           : null;
         if (!controller.signal.aborted) {
           dispatch({ type: 'content', script, rollback });
-          setEditorOverride(script.content);
-          setEditorDirty(false);
-          setRollbackDraft(null);
+          const buffered = buffers[selected.path];
+          const draft = rollbackDrafts[selected.path];
+          setEditorOverride(buffered ?? script.content);
+          setEditorDirty(buffered !== undefined && buffered !== script.content);
+          setRollbackDraft(draft ?? null);
         }
       } catch (cause: unknown) {
         if (!controller.signal.aborted) setError(errorMessage(cause));
@@ -211,23 +194,85 @@ export default function App() {
     rollbackFolder: workspace.rollbackFolder,
     selectedPaths: workspace.selectedPaths,
   };
-  const editorValue = editorOverride ?? workspace.scriptContent;
+  const isScratch = !workspace.selectedScript;
+  const editorValue = isScratch ? scratch : editorOverride ?? workspace.scriptContent;
   const effectiveRollback = rollbackDraft ?? workspace.rollbackContent;
 
   function focusPanel(id: PanelId) {
-    setActivePanel(id);
-    setCollapsed((current) => ({ ...current, [id]: false }));
-    document.getElementById(`panel-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if ((sideViewIds as PanelId[]).includes(id)) {
+      setSideView(id as SideViewId);
+      setSidebarOpen(true);
+      return;
+    }
+    if (id === 'execution' || id === 'trial') {
+      setBottomOpen(true);
+      setBottomTab(id);
+      return;
+    }
+    if (id === 'editor') {
+      document.getElementById('panel-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  function toggleCollapsed(id: PanelId) {
-    setCollapsed((current) => ({ ...current, [id]: !(current[id] ?? false) }));
+  function openScript(script: Script) {
+    setOpenScripts((current) => current.some((item) => item.path === script.path) ? current : [...current, script]);
+    dispatch({ type: 'script', script });
+  }
+
+  function closeScript(script: Script) {
+    const dirty = buffers[script.path] !== undefined || rollbackDrafts[script.path] !== undefined;
+    if (dirty && !window.confirm(t('WbCloseUnsaved'))) return;
+    const remaining = openScripts.filter((item) => item.path !== script.path);
+    setBuffers((current) => {
+      const next = { ...current };
+      delete next[script.path];
+      return next;
+    });
+    setRollbackDrafts((current) => {
+      const next = { ...current };
+      delete next[script.path];
+      return next;
+    });
+    setOpenScripts(remaining);
+    if (workspace.selectedScript?.path === script.path) {
+      dispatch({ type: 'script', script: remaining[0] ?? null });
+      setEditorOverride(null);
+      setRollbackDraft(null);
+      setEditorDirty(false);
+    }
+  }
+
+  function clearDocuments() {
+    setOpenScripts([]);
+    setBuffers({});
+    setRollbackDrafts({});
+    setEditorOverride(null);
+    setRollbackDraft(null);
+    setEditorDirty(false);
+  }
+
+  function insertSnippet(sql: string) {
+    const addition = sql.trim();
+    if (isScratch) {
+      setScratch((current) => (current.trim() ? `${current.replace(/\s+$/, '')}\n${addition}\n` : `${addition}\n`));
+      return;
+    }
+    const path = workspace.selectedScript!.path;
+    const next = editorValue.trim() ? `${editorValue.replace(/\s+$/, '')}\n${addition}\n` : `${addition}\n`;
+    setEditorOverride(next);
+    setBuffers((current) => ({ ...current, [path]: next }));
+    setEditorDirty(next !== workspace.scriptContent);
   }
 
   async function saveScript() {
     if (!workspace.scriptPath) return;
     try {
       await api.saveScriptContent({ path: workspace.scriptPath, content: editorValue });
+      setBuffers((current) => {
+        const next = { ...current };
+        delete next[workspace.scriptPath!];
+        return next;
+      });
       setEditorDirty(false);
       setSaveStatus(t('WbSaved'));
     } catch (cause: unknown) {
@@ -239,6 +284,11 @@ export default function App() {
     if (!workspace.scriptPath || !rollbackDraft) return;
     try {
       await api.saveRollback({ path: workspace.scriptPath, content: rollbackDraft });
+      setRollbackDrafts((current) => {
+        const next = { ...current };
+        delete next[workspace.scriptPath!];
+        return next;
+      });
       setRollbackDraft(null);
       setSaveStatus(t('WbSaved'));
     } catch (cause: unknown) {
@@ -246,14 +296,56 @@ export default function App() {
     }
   }
 
+  function openBottom(tab: BottomTabId) {
+    setBottomOpen(true);
+    setBottomTab(tab);
+  }
+
+  function runPreviewFromEditor() {
+    if (!workspace.scriptsFolder) {
+      focusPanel('files');
+      return;
+    }
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('execution');
+    setPreviewSignal((value) => value + 1);
+  }
+
+  function runTrialFromEditor() {
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('trial');
+    setTrialSignal((value) => value + 1);
+  }
+
+  function runApplyFromEditor() {
+    if (!workspace.scriptsFolder) {
+      focusPanel('files');
+      return;
+    }
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('execution');
+    setApplySignal((value) => value + 1);
+  }
+
   const commands: Command[] = [
     { id: 'manual', label: t('ManualOpen'), run: () => setManualOpen(true) },
     { id: 'files', label: t('WbFilesTitle'), run: () => focusPanel('files') },
     { id: 'plan', label: t('WebCalculatePlan'), run: () => focusPanel('plan') },
     { id: 'save', label: t('WbSave'), run: () => void saveScript() },
-    { id: 'preview', label: t('WebAnalyzeImpact'), run: () => focusPanel('execution') },
-    { id: 'apply', label: t('WebApplyPlan'), run: () => focusPanel('execution') },
+    { id: 'preview', label: t('WebAnalyzeImpact'), run: runPreviewFromEditor },
+    { id: 'apply', label: t('WebApplyPlan'), run: runApplyFromEditor },
+    { id: 'run-trial', label: t('WbRunTrial'), run: runTrialFromEditor },
     { id: 'console', label: t('WbConsole'), run: () => focusPanel('trial') },
+    { id: 'snippets', label: t('WbSnippetsTitle'), run: () => focusPanel('snippets') },
     { id: 'history', label: t('WbHistoryTitle'), run: () => focusPanel('history') },
     {
       id: 'language',
@@ -280,7 +372,7 @@ export default function App() {
         else if (rollbackDraft) void saveRollback();
         return;
       }
-      if (event.altKey && /^[1-8]$/.test(event.key)) {
+      if (event.altKey && /^[1-9]$/.test(event.key)) {
         const panel = panels[Number(event.key) - 1];
         if (panel) {
           event.preventDefault();
@@ -321,16 +413,6 @@ export default function App() {
     setConnection((previous) => ({ ...previous, providerId: entry.providerId, database: entry.database }));
     focusPanel('plan');
   }
-
-  const panelProps = (id: PanelId) => ({
-    id,
-    title: t(panels.find((panel) => panel.id === id)!.labelKey),
-    active: activePanel === id,
-    isCollapsed: collapsed[id] ?? false,
-    onFocus: focusPanel,
-    onToggle: toggleCollapsed,
-    t,
-  });
 
   return (
     <div className="ide">
@@ -406,23 +488,28 @@ export default function App() {
                 {sidebarOpen ? '‹' : '›'}
                 <span className="tooltip" role="tooltip">{t('WbToggleSidebar')}</span>
               </button>
-              {panels.map((panel) => (
-                <button
-                  key={panel.id}
-                  type="button"
-                  className="icon-button"
-                  title={t(panel.labelKey)}
-                  aria-label={t(panel.labelKey)}
-                  aria-current={activePanel === panel.id ? 'true' : undefined}
-                  onClick={() => {
-                    setSidebarOpen(true);
-                    focusPanel(panel.id);
-                  }}
-                >
-                  <Icon name={panel.icon} />
-                  <span className="tooltip" role="tooltip">{t(panel.labelKey)}</span>
-                </button>
-              ))}
+              {panels.map((panel) => {
+                const isActive =
+                  (sideViewIds as PanelId[]).includes(panel.id)
+                    ? sidebarOpen && sideView === panel.id
+                    : panel.id === 'execution' || panel.id === 'trial'
+                      ? bottomOpen && bottomTab === panel.id
+                      : false;
+                return (
+                  <button
+                    key={panel.id}
+                    type="button"
+                    className="icon-button"
+                    title={t(panel.labelKey)}
+                    aria-label={t(panel.labelKey)}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => focusPanel(panel.id)}
+                  >
+                    <Icon name={panel.icon} />
+                    <span className="tooltip" role="tooltip">{t(panel.labelKey)}</span>
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 className="icon-button activity-bottom"
@@ -438,75 +525,116 @@ export default function App() {
             {sidebarOpen && (
               <>
                 <aside className="side-view" style={{ width: sidebarWidth }}>
-                  <Panel {...panelProps('files')}>
+                  <div className="side-tabs" role="tablist" aria-label={t('WbExplorer')}>
+                    {panels.filter((panel) => (sideViewIds as PanelId[]).includes(panel.id)).map((panel) => (
+                      <button
+                        key={panel.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={sideView === panel.id}
+                        onClick={() => setSideView(panel.id as SideViewId)}
+                      >
+                        <Icon name={panel.icon} />
+                        <span>{t(panel.labelKey)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-files" aria-label={t('WbFilesTitle')} hidden={sideView !== 'files'}>
                     <LocalFolderPanel
-                      onUse={(folder, paths) => dispatch({
+                      initialFolder={workspace.scriptsFolder}
+                      onUse={(folder, paths) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: folder,
                         rollback: '',
                         source: folder,
                         selectedPaths: paths,
-                      })}
+                      }); }}
                     />
-                  </Panel>
-                  <Panel {...panelProps('sources')}>
+                  </section>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-sources" aria-label={t('WbSourcesTitle')} hidden={sideView !== 'sources'}>
                     <SourcePanel
                       sources={catalog.sources}
-                      onFolder={(folder) => dispatch({
+                      onFolder={(folder) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: folder,
                         rollback: workspace.rollbackFolder,
                         source: folder,
-                      })}
+                      }); }}
                     />
-                  </Panel>
-                  <Panel {...panelProps('plan')}>
+                  </section>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-plan" aria-label={t('WbPlanTitle')} hidden={sideView !== 'plan'}>
                     <PlanPanel
                       scriptsFolder={workspace.scriptsFolder}
                       rollbackFolder={workspace.rollbackFolder}
                       plan={workspace.plan}
                       selectedPath={workspace.scriptPath}
                       selectedPaths={workspace.selectedPaths}
-                      onFolders={(scripts, rollback) => dispatch({ type: 'folders', scripts, rollback })}
+                      onFolders={(scripts, rollback) => { clearDocuments(); dispatch({ type: 'folders', scripts, rollback }); }}
                       onPlan={(plan) => {
                         dispatch({ type: 'plan', plan });
                         setEditorOverride(null);
                       }}
-                      onSelect={(script) => dispatch({ type: 'script', script })}
+                      onSelect={openScript}
                       onToggle={(path) => {
                         const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
                         dispatch({
-                          type: 'folders',
-                          scripts: workspace.scriptsFolder,
-                          rollback: workspace.rollbackFolder,
+                          type: 'selection',
                           selectedPaths: current.includes(path)
                             ? current.filter((item) => item !== path)
                             : [...current, path],
                         });
                       }}
                     />
-                  </Panel>
-                  <Panel {...panelProps('connection')}>
+                  </section>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-snippets" aria-label={t('WbSnippetsTitle')} hidden={sideView !== 'snippets'}>
+                    <SnippetsPanel
+                      providerId={connection.providerId}
+                      onInsert={insertSnippet}
+                      onSelectEngine={() => focusPanel('connection')}
+                    />
+                  </section>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-connection" aria-label={t('WbConnectionTitle')} hidden={sideView !== 'connection'}>
                     <ConnectionFields
                       engines={catalog.engines}
                       profiles={catalog.profiles}
                       projects={catalog.projects}
                       value={connection}
                       onChange={setConnection}
-                      onProject={(project) => dispatch({
+                      onProfilesChange={(profiles) =>
+                        setCatalog((current) => (current ? { ...current, profiles } : current))}
+                      onProjectsChange={(projects) =>
+                        setCatalog((current) => (current ? { ...current, projects } : current))}
+                      onProject={(project) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: project.scriptsFolder,
                         rollback: project.rollbackFolder,
-                      })}
+                      }); }}
                     />
-                  </Panel>
-                  <Panel {...panelProps('history')}>
+                    <div className="quick-test">
+                      <strong>{t('WbQuickTest')}</strong>
+                      <div className="toolbar">
+                        <button
+                          type="button"
+                          onClick={() => setConnection({ ...emptyConnectionValue, providerId: 'sqlite', server: 'localhost', database: ':memory:' })}
+                        >
+                          {t('WbQuickSqlite')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConnection({ ...emptyConnectionValue, providerId: 'duckdb', server: 'localhost', database: ':memory:' })}
+                        >
+                          {t('WbQuickDuckDb')}
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-history" aria-label={t('WbHistoryTitle')} hidden={sideView !== 'history'}>
                     <HistoryPanel
                       entries={history}
                       onRepeat={onRepeat}
                       onClear={() => setHistory(clearHistory())}
                     />
-                  </Panel>
+                  </section>
                 </aside>
                 <ResizeHandle
                   orientation="vertical"
@@ -521,13 +649,81 @@ export default function App() {
 
             <div className="main-view">
               <div className="editor-view">
-                <Panel {...panelProps('editor')}>
-                  <div className="toolbar">
-                    <button type="button" onClick={() => void saveScript()} disabled={!workspace.scriptPath || !editorDirty}>
+                <section className="editor-shell" id="panel-editor" aria-label={t('WbEditorTitle')}>
+                  <div className="editor-tabs" role="tablist" aria-label={t('WbEditorTabs')}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isScratch}
+                      onClick={() => {
+                        dispatch({ type: 'script', script: null });
+                        setEditorOverride(null);
+                        setRollbackDraft(null);
+                        setEditorDirty(false);
+                      }}
+                    >
+                      <Icon name="editor" />
+                      {t('WbScratchTitle')}
+                    </button>
+                    {openScripts.map((script) => {
+                      const dirty = buffers[script.path] !== undefined || rollbackDrafts[script.path] !== undefined;
+                      return (
+                        <div
+                          key={script.path}
+                          className="editor-tab"
+                          data-active={workspace.selectedScript?.path === script.path || undefined}
+                        >
+                          <button type="button" role="tab" aria-selected={workspace.selectedScript?.path === script.path} onClick={() => openScript(script)}>
+                            {dirty && <span className="dirty-dot" aria-hidden="true" />}
+                            {fileName(script.path)}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`${t('WbCloseTab')}: ${fileName(script.path)}`}
+                            onClick={() => closeScript(script)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="toolbar editor-actions">
+                    <button type="button" className="action-button" onClick={() => void saveScript()} disabled={!workspace.scriptPath || !editorDirty}>
+                      <Icon name="save" />
                       {t('WbSave')}
                     </button>
-                    <button type="button" onClick={() => void saveRollback()} disabled={!workspace.scriptPath || !rollbackDraft}>
+                    <button type="button" className="action-button" onClick={() => void saveRollback()} disabled={!workspace.scriptPath || !rollbackDraft}>
+                      <span className="action-icon-pair"><Icon name="save" /><Icon name="undo" /></span>
                       {t('WbSaveRollback')}
+                    </button>
+                    <button
+                      type="button"
+                      className="action-button"
+                      onClick={runPreviewFromEditor}
+                      title={!workspace.scriptsFolder ? t('WbSelectFolderAction') : !connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      <Icon name="search" />
+                      {t('WebAnalyzeImpact')}
+                    </button>
+                    <button
+                      type="button"
+                      className="action-button primary"
+                      onClick={runTrialFromEditor}
+                      disabled={!editorValue.trim()}
+                      title={!connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      <Icon name="trial" />
+                      {t('WbRunTrial')}
+                    </button>
+                    <button
+                      type="button"
+                      className="action-button"
+                      onClick={runApplyFromEditor}
+                      title={!workspace.scriptsFolder ? t('WbSelectFolderAction') : !connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      <Icon name="execution" />
+                      {t('WebApplyPlan')}
                     </button>
                     {editorDirty && <span role="status">{t('WbUnsaved')}</span>}
                   </div>
@@ -548,14 +744,23 @@ export default function App() {
                         keywords={engine?.keywords ?? []}
                         onChange={(next) => {
                           setEditorOverride(next);
-                          setEditorDirty(true);
+                          setBuffers((current) => ({ ...current, [workspace.selectedScript!.path]: next }));
+                          setEditorDirty(next !== workspace.scriptContent);
                         }}
                       />
                     </>
                   ) : (
-                    <p role="status">{t('WebSelectScriptHint')}</p>
+                    <>
+                      <p role="status">{t('WbScratchHint')}</p>
+                      <SqlEditor
+                        label={t('WebScriptEditorLabel')}
+                        value={scratch}
+                        keywords={engine?.keywords ?? []}
+                        onChange={setScratch}
+                      />
+                    </>
                   )}
-                </Panel>
+                </section>
               </div>
 
               {bottomOpen ? (
@@ -569,11 +774,23 @@ export default function App() {
                     onChange={setBottomHeight}
                   />
                   <section className="bottom-view" style={{ height: bottomHeight }} aria-label={t('WbConsole')}>
-                    <div className="bottom-tabs" role="tablist">
-                      <button type="button" role="tab" aria-selected="true" onClick={() => focusPanel('execution')}>
+                    <div className="bottom-tabs" role="tablist" aria-label={t('WbConsole')}>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={bottomTab === 'execution'}
+                        onClick={() => setBottomTab('execution')}
+                      >
+                        <Icon name="execution" />
                         {t('WebExecutionTitle')}
                       </button>
-                      <button type="button" role="tab" aria-selected="false" onClick={() => focusPanel('trial')}>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={bottomTab === 'trial'}
+                        onClick={() => setBottomTab('trial')}
+                      >
+                        <Icon name="trial" />
                         {t('WbConsole')}
                       </button>
                       <button
@@ -586,19 +803,30 @@ export default function App() {
                       </button>
                     </div>
                     <div className="bottom-content">
-                      <Panel {...panelProps('execution')}>
-                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} />
+                      <section
+                        role="tabpanel"
+                        id="panel-execution"
+                        aria-label={t('WebExecutionTitle')}
+                        hidden={bottomTab !== 'execution'}
+                      >
+                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} />
                         <ExecutionPanel
                           context={context}
                           disabled={!workspace.scriptsFolder || !connection.providerId}
                           unsaved={editorDirty}
                           onSave={() => void saveScript()}
                           onResult={onResult}
+                          applySignal={applySignal}
                         />
                         <AiPanel
                           scriptPath={workspace.scriptPath}
                           providerId={connection.providerId}
-                          onInsert={setRollbackDraft}
+                          onInsert={(sql) => {
+                            setRollbackDraft(sql);
+                            if (workspace.scriptPath) {
+                              setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: sql }));
+                            }
+                          }}
                         />
                         {lastExecution && (
                           <ResultsPanel
@@ -607,15 +835,21 @@ export default function App() {
                             messages={lastExecution.messages}
                           />
                         )}
-                      </Panel>
-                      <Panel {...panelProps('trial')}>
+                      </section>
+                      <section
+                        role="tabpanel"
+                        id="panel-trial"
+                        aria-label={t('WbConsole')}
+                        hidden={bottomTab !== 'trial'}
+                      >
                         <p className="note">{t('WbConsoleHint')}</p>
                         <TrialPanel
                           connection={context.connection}
                           script={editorValue}
                           providerId={connection.providerId}
+                          runSignal={trialSignal}
                         />
-                      </Panel>
+                      </section>
                     </div>
                   </section>
                 </>

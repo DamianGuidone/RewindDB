@@ -205,6 +205,87 @@ Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los 
 
 **Verificación:** paridad **249 claves**, `npm test` **19/19**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **62/62**. Smoke HTTP: listado 200/400 dentro/fuera de raíz, guardado de script y rollback 200 con ruta `a_VOLVER.sql`, `selectedPaths=[a.sql]` → count 1 y `[]` → count 0; SPA 200, 404 API y fallback 200. Test de rendimiento estabilizado con `ThrowsAnyAsync<OperationCanceledException>` (TaskCanceledException es derivada).
 
+### UC-05 — implementado (Issue #24, rama `feat/gui-ide-tabs`, desde `main` post PR #23)
+
+**Archivos tocados:** `src/RewindDB.Web/src/App.tsx` (shell por tabs), `src/state/appState.ts` (`selection`, `script|null`), `src/components/{ManualDialog,Icons}.tsx`, `src/styles.css` (capa UC-05), `src/App.test.tsx`, `.resx` + JSON (264 claves), `docs/{GUI_MANUAL,MANUAL_USUARIO}.md`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `sideView` / `bottomTab` | Vista lateral activa y tab inferior real (`execution|trial`), con `tablist/tab/tabpanel` | Shell IDE |
+| Vistas ocultas montadas | Las vistas inactivas usan `hidden` para conservar listados y trial | `LocalFolderPanel`, `TrialPanel` |
+| Documentos abiertos | `openScripts`, `buffers[path]`, `rollbackDrafts[path]`; cierre pide confirmación si hay cambios | Editor por tabs |
+| Scratch | Documento `Borrador SQL` con `SELECT 1;` ejecutable en trial sin archivo | Primera prueba |
+| Presets `:memory:` | SQLite/DuckDB sin servidor desde Conexión | `ConnectionFields`, consola SQL |
+| `ManualDialog` (11 pestañas) | Primera prueba, seguridad, reversibilidad, flujo, GUI, archivos, motores, CLI, API, configuración y fallos | Cabecera, actividad y paleta |
+
+**Decisión:** tabs en lugar de paneles colapsables apilados; backend y casos de uso sin cambios. **Verificación:** `npm test` **22/22**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62, smoke SPA/health/404/fallback.
+
+### UC-06 — implementado (Issue #25, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Web/src/App.tsx` (señales y barra de acciones), `src/components/{PreviewPanel,ExecutionPanel,TrialPanel}.tsx`, `src/App.test.tsx`, `.resx` + JSON (267 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `previewSignal` | Cada incremento ejecuta el análisis una vez | `PreviewPanel` |
+| `trialSignal` | Cada incremento abre la transacción si falta y ejecuta el SQL actual | `TrialPanel` |
+| `applySignal` | Cada incremento deja `pending='apply'` listo para confirmar | `ExecutionPanel` |
+| Barra de acciones del editor | Guardar, Guardar rollback, Analizar impacto, Ejecutar prueba y Aplicar plan… siempre visibles | Editor |
+
+**Decisión:** las acciones principales viven junto al editor; sin carpeta/conexión abren la vista correcta con tooltip explicativo. Apply nunca escribe solo: la señal abre la confirmación existente. **Verificación:** `npm test` **25/25**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke SPA/health/404/fallback.
+
+### UC-07 — implementado (Issue #26, rama `feat/gui-ide-tabs`)
+
+Sin contratos nuevos: iconos `save`, `search`, `check`, `close`, `undo` en `Icons.tsx` y clase `action-button` en editor, consola y ejecución. Los nombres accesibles no cambian. Verificación: `npm test` **26/26**, `npm run build` OK.
+
+### UC-08 — implementado (Issue #27, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Web/src/snippets/catalog.ts` (nuevo, 36 snippets), `src/components/SnippetsPanel.tsx` (nuevo), `App.tsx`/`appState.ts`/`Icons.tsx` (vista `snippets`), `styles.css`, tests y `.resx` (277 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `Snippet` / `snippetsForEngine(id)` | Catálogo tipado por motor: versión, tablas, columnas, crear+rollback | `SnippetsPanel` |
+| Panel *Snippets* | Vista lateral por tabs filtrada por `providerId`; Insertar agrega al buffer, Copiar informa | Editor |
+
+**Verificación:** `npm test` **30/30**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke SPA/health/404/fallback.
+
+### UC-09 — implementado (Issue #28, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Api/Endpoints/ApiEndpoints.cs` (endpoints aditivos), `src/RewindDB.Web/openapi/v1.json` + `src/api/schema.d.ts` regenerados, `src/api/client.ts`, `src/components/ConnectionFields.tsx` (gestión), `src/App.tsx` (callbacks al catálogo), `src/styles.css` (dos columnas), tests y `.resx` (298 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `POST /api/profiles` · `DELETE /api/profiles/{name}` | Upsert/delete por nombre sobre `IProjectRepository`; valida motor conocido; devuelve la lista | `ConnectionFields` |
+| `POST /api/projects` · `DELETE /api/projects/{name}` | Upsert/delete por nombre; exige nombre y carpeta de scripts | `ConnectionFields` |
+| Vista *Conexión* | Campos en dos columnas; guardar/usar/eliminar perfiles y proyectos, sin contraseñas | Usuario |
+
+**Verificación:** `npm test` **34/34**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke CRUD con `APPDATA` temporal (alta de perfil/proyecto, 400 ante motor inválido, bajas) y SPA/health.
+
+### UC-10 — implementado (Issue #29, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Api/Dtos.cs` (`ScriptBrowseDto`/`ScriptDirectoryDto`), `Endpoints/ApiEndpoints.cs` (browse validado por `AllowedPathPolicy`), OpenAPI/schema regenerados, `src/api/client.ts`, `src/components/LocalFolderPanel.tsx` (árbol + precarga), `src/App.tsx` (`initialFolder`), `src/styles.css`, tests y `.resx` (301 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `GET /api/scripts/browse?folder=` | Sin carpeta: raíces permitidas; con carpeta: hijos inmediatos + padre si está permitido; 400 fuera de raíces, 404 si no existe | `LocalFolderPanel` |
+| Árbol *Explorar* | Expansión lazy; clic en carpeta carga input y lista `.sql` sin ejecutar | Editor/Plan |
+
+**Verificación:** `npm test` **37/37**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke browse (hijos en temporal, 400 en `C:\RewindDB\scripts`) y bundle nuevo.
+
+### UC-11 — implementado (Issue #30, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Infrastructure/Sources/SourceCredentialStore.cs` y `SourceConnectionTester.cs` (nuevos), plumbing de token opcional en los cinco proveedores remotos + `SourceProviderFactory`, `src/RewindDB.Api/{Dtos.cs,Endpoints/ApiEndpoints.cs,Program.cs}`, OpenAPI/schema regenerados, `src/api/client.ts`, `src/components/SourcePanel.tsx` (sección Conexiones), `src/styles.css`, tests (`SourceConnectionTests.cs` nuevo) y `.resx` (310 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `SourceCredentialStore` | Tokens sólo en memoria del proceso; prioridad sesión → entorno; estados `session/environment/none` | Fábrica de proveedores, endpoints |
+| `GET /api/sources/connections` | Estado por servicio (GitHub/Azure/GitLab/Git local) sin secretos | `SourcePanel` |
+| `POST /api/sources/connections/{service}` | Valida contra el servicio; si OK y vino token, lo deja en sesión; detalle + estados | `SourcePanel` |
+| `DELETE /api/sources/connections/{service}` | Quita el token de sesión; responde la lista | `SourcePanel` |
+
+**Decisión registrada:** sin OAuth en este paso (apps por servicio = decisión mayor); PAT validado y retenido sólo en el proceso de la API. La CLI no cambia: sin store, los proveedores usan sólo variables de entorno.
+
+**Verificación:** `npm test` **39/39**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **67/67**; smoke HTTP (token inválido 400 sin guardar, Git local válido, servicio desconocido 400) y bundle nuevo.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

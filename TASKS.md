@@ -1,6 +1,6 @@
 # TASKS.md — Plan de trabajo RewindDB v1
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-07
 
 Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a "En Progreso" cuando tiene caso de uso en `docs/use-cases/` y rama asignada (si se aisló).
 
@@ -41,6 +41,34 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-04 completo (Issue #22):** shell tipo IDE con iconos + tooltips (sin números), paneles redimensionables/colapsables, barra de estado con escudo, paleta `Ctrl+Shift+P`, manual integrado y diseño compacto; origen local `GET /api/scripts/list`; selección en plan/preview/apply; guardado de script y rollback; historial, atajos y persistencia. 249 claves `.resx`; `npm test` 19/19, `dotnet test` 62/62, build 0/0 y smoke sin regresiones.
 
+## Etapa 5 — GUI IDE por tabs (UC-05, en progreso)
+
+- [x] **UC-05 completo (Issue #24), rama `feat/gui-ide-tabs`:** shell por tabs (vistas laterales y panel inferior reales), tabs de documentos con buffers por ruta y cierre seguro, scratch ejecutable, presets SQLite/DuckDB `:memory:`, sistema visual UC-05 y manual por tareas (11 pestañas). `npm test` 22/22, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP. Especificación en `docs/use-cases/UC-05-gui-ide-tabs-ux.md`.
+
+## Etapa 6 — Acciones y resultados visibles (UC-06, en progreso)
+
+- [x] **UC-06 completo (Issue #25), rama `feat/gui-ide-tabs`:** barra de acciones siempre visible en el editor (guardar, guardar rollback, analizar impacto, ejecutar prueba y aplicar plan…); señales hacia preview/trial/apply con resultados en la tab correcta; sin prerrequisitos abre Conexión/Archivos. `npm test` 25/25, build OK, .NET 62/62 y smoke sin regresiones.
+
+## Etapa 7 — Botones con iconos (UC-07, en progreso)
+
+- [x] **UC-07 completo (Issue #26), rama `feat/gui-ide-tabs`:** iconos SVG (`save`, `search`, `check`, `close`, `undo`) en editor, consola y ejecución, con clase `action-button`; referencia SSMS sin su estética. `npm test` 26/26 y build OK.
+
+## Etapa 8 — Snippets por motor (UC-08, en progreso)
+
+- [x] **UC-08 completo (Issue #27), rama `feat/gui-ide-tabs`:** catálogo `src/snippets/catalog.ts` (9 motores × 4 snippets: versión, tablas, columnas, crear+rollback) y panel lateral *Snippets* con insertar/copiar. `npm test` 30/30, build OK, .NET 62/62, smoke y 277 claves `.resx`.
+
+## Etapa 9 — Gestión de conexión (UC-09, en progreso)
+
+- [x] **UC-09 completo (Issue #28), rama `feat/gui-ide-tabs`:** alta/baja de perfiles y proyectos desde Conexión (API aditiva + UI), campos en dos columnas y persistencia sin contraseñas en `%AppData%\RewindDB`. `npm test` 34/34, build OK, .NET 62/62, smoke CRUD aislado y 298 claves `.resx`.
+
+## Etapa 10 — Explorador de carpetas (UC-10, en progreso)
+
+- [x] **UC-10 completo (Issue #29), rama `feat/gui-ide-tabs`:** `GET /api/scripts/browse` (hijos inmediatos dentro de raíces permitidas) + árbol *Explorar* en Archivos locales, carpeta persistida precargada y raíces siempre visibles. `npm test` 37/37, build OK, .NET 62/62, smoke browse y 301 claves `.resx`.
+
+## Etapa 11 — Conexiones de orígenes (UC-11, en progreso)
+
+- [x] **UC-11 completo (Issue #30), rama `feat/gui-ide-tabs`:** login por servicio en *Orígenes remotos* — token PAT validado y retenido sólo en memoria del servidor (`SourceCredentialStore` + tester por servicio), estados sin secretos y prueba de repo para Git local. `npm test` 39/39, build OK, .NET 67/67, smoke HTTP y 310 claves `.resx`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
@@ -53,7 +81,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-03 y UC-04** en la rama `feat/gui-react-spa`: **completos**. La SPA es la única GUI, con shell tipo IDE y origen local. Siguiente paso: decidir el merge a `main`.
+- **UC-05 a UC-11 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones con iconos, snippets por motor, gestión de conexión, explorador de carpetas, conexiones de orígenes y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -69,4 +97,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **decidir el merge de `feat/gui-react-spa` a `main`** (UC-03 y UC-04 completos; Avalonia retirada). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 a UC-11 completos). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

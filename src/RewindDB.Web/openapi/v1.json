@@ -1,4 +1,4 @@
-{
+﻿{
   "openapi": "3.1.1",
   "info": {
     "title": "RewindDB API",
@@ -521,6 +521,103 @@
         }
       }
     },
+    "/api/sources/connections": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos",
+        "operationId": "ListSourceConnections",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceConnectionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources/connections/{service}": {
+      "post": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor",
+        "operationId": "TestSourceConnection",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceConnectionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceConnectionResultDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Quita el token de la sesión del servidor para un servicio",
+        "operationId": "RemoveSourceConnection",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceConnectionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles": {
       "get": {
         "tags": [
@@ -528,6 +625,38 @@
         ],
         "summary": "Perfiles guardados, sin contraseñas",
         "operationId": "ListProfiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Guarda o actualiza un perfil por nombre, sin contraseña",
+        "operationId": "SaveProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -552,6 +681,106 @@
         ],
         "summary": "Proyectos de despliegue guardados",
         "operationId": "ListProjects",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Guarda o actualiza un proyecto por nombre",
+        "operationId": "SaveProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{name}": {
+      "delete": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Elimina un perfil guardado",
+        "operationId": "DeleteProfile",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{name}": {
+      "delete": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Elimina un proyecto guardado",
+        "operationId": "DeleteProject",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -623,6 +852,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScriptListDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/browse": {
+      "get": {
+        "tags": [
+          "Scripts"
+        ],
+        "summary": "Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts",
+        "operationId": "BrowseLocalFolders",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptBrowseDto"
                 }
               }
             }
@@ -1215,6 +1474,41 @@
           }
         }
       },
+      "ScriptBrowseDto": {
+        "required": [
+          "folder",
+          "roots",
+          "parent",
+          "directories"
+        ],
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parent": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptDirectoryDto"
+            }
+          }
+        }
+      },
       "ScriptContentDto": {
         "required": [
           "path",
@@ -1241,6 +1535,21 @@
             "type": "string"
           },
           "content": {
+            "type": "string"
+          }
+        }
+      },
+      "ScriptDirectoryDto": {
+        "required": [
+          "path",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
             "type": "string"
           }
         }
@@ -1428,6 +1737,80 @@
                 "$ref": "#/components/schemas/SourceOptionsDto"
               }
             ]
+          }
+        }
+      },
+      "SourceConnectionDto": {
+        "required": [
+          "service",
+          "displayName",
+          "status",
+          "hasToken"
+        ],
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "hasToken": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceConnectionRequestDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "host": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "organization": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SourceConnectionResultDto": {
+        "required": [
+          "service",
+          "detail",
+          "connections"
+        ],
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceConnectionDto"
+            }
           }
         }
       },

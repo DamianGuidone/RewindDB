@@ -12,10 +12,10 @@ public sealed class GitHubPullRequestProvider : ISourceChangeProvider
     private readonly string? _owner;
     private readonly string? _repository;
 
-    public GitHubPullRequestProvider(IGitHubGateway? gateway = null, string? owner = null, string? repository = null)
+    public GitHubPullRequestProvider(IGitHubGateway? gateway = null, string? owner = null, string? repository = null, string? token = null)
     {
         _gateway = gateway ?? new OctokitGitHubGateway(
-            Environment.GetEnvironmentVariable("REWINDDB_GITHUB_TOKEN"));
+            token ?? Environment.GetEnvironmentVariable("REWINDDB_GITHUB_TOKEN"));
         _owner = owner;
         _repository = repository;
     }
