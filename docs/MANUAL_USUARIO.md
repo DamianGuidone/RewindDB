@@ -282,6 +282,53 @@ rewind source git list --path ./mi-repo
 
 En la GUI, el panel *Orígenes remotos* usa los mismos proveedores con opciones estructurales (`owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`) y materializa en una carpeta permitida. La sección *Conexiones* muestra el estado de cada servicio y permite pegar un token (PAT), probarlo contra el servicio y dejarlo activo **sólo en la memoria del servidor** (con *Quitar de la sesión* se borra); las variables de entorno de la tabla siguen funcionando como respaldo. Git local no se loguea: su prueba valida que la ruta sea un repositorio git. Los tokens nunca se persisten en disco ni se devuelven al navegador.
 
+### 8.1 Cómo obtener el token de cada servicio
+
+RewindDB **sólo lee** (lista ramas/shelvesets/MRs y descarga sus `.sql`): pedí siempre el alcance mínimo de lectura. En los tres servicios el valor se muestra **una sola vez** al crearlo: copialo en el momento y guardalo en tu gestor de contraseñas. Después lo pegás en la tarjeta del servicio (sección *Conexiones* de la GUI → **Probar conexión**) o lo dejás en la variable de entorno correspondiente.
+
+> **Seguridad:** un token equivale a una contraseña de tu cuenta, limitada a sus alcances. No lo commitees, no lo compartas por chat ni en capturas, y revocálo/rotálo desde la misma página de creación si salió de tu control. Usá un token por herramienta y la expiración más corta que te resulte práctica.
+
+#### GitHub (ramas y Pull Requests)
+
+Token **fine-grained** (recomendado):
+
+1. En GitHub: avatar → **Settings** → **Developer settings** (barra izquierda) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**. Atajo: `https://github.com/settings/personal-access-tokens/new`
+2. **Token name:** `RewindDB (lectura)`. **Expiration:** elegí una fecha (la organización puede limitar el máximo).
+3. **Resource owner:** tu usuario o la organización dueña de los repositorios que vas a leer.
+4. **Repository access:** *Only select repositories* y elegí sólo los repos que RewindDB va a consultar.
+5. **Permissions → Repository permissions:** `Contents = Read-only` (imprescindible: ramas, comparación y archivos) y, sólo si usás el origen *GitHub PR*, `Pull requests = Read-only`. `Metadata` queda en *Read-only* automáticamente.
+6. **Generate token**, copiá el valor (`github_pat_…`) de inmediato.
+7. Pegalo en la tarjeta **GitHub** de la GUI y pulsá **Probar conexión** (debe decir *Conectado como \<tu-usuario\>*), o exportá `REWINDDB_GITHUB_TOKEN`.
+
+Alternativa clásica (sólo si tu organización no admite fine-grained o necesitás todos tus repos): *Personal access tokens → Tokens (classic) → Generate new token (classic)* con el alcance **`repo`**. Es mucho más amplio: preferí el fine-grained. Si la organización usa SSO (SAML), autorizá el token desde la configuración de la organización. Detalle oficial: <https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens>
+
+#### Azure DevOps (shelvesets TFVC y Git Pull Requests)
+
+1. Entrá a tu organización: `https://dev.azure.com/<tu-organizacion>` (ese subdominio es el valor de *Organización* en la GUI y de `REWINDDB_AZURE_ORG`). Necesitás acceso **Basic** (un usuario Stakeholder no puede usar la API de código).
+2. Avatar → **User settings** → **Personal access tokens** → **New Token**. Atajo: `https://aex.dev.azure.com/<tu-organizacion>/_usersSettings/tokens`
+3. **Name:** `RewindDB (lectura)`. **Organization:** tu organización (token *org-scoped*; evitá los globales).
+4. **Expiration:** la más corta práctica (p. ej. 90 días).
+5. **Scopes:** *Show all scopes* → marcá sólo **Code = Read**. Ese alcance cubre tanto los shelvesets TFVC como los Pull Requests Git en lectura.
+6. **Create**, copiá el token de inmediato.
+7. Pegalo en la tarjeta **Azure DevOps** de la GUI junto con la *Organización* y pulsá **Probar conexión**, o exportá `REWINDDB_AZURE_PAT` (y `REWINDDB_AZURE_ORG`).
+
+Detalle oficial: <https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate>
+
+#### GitLab (Merge Requests)
+
+1. En GitLab: avatar → **Edit profile** → **Access** → **Personal access tokens**. Atajo en gitlab.com: `https://gitlab.com/-/user_settings/personal_access_tokens` (en una instancia propia, la misma ruta sobre tu host, p. ej. `https://gitlab.ejemplo.com/-/user_settings/personal_access_tokens`).
+2. **Generate token → Legacy token** (en la interfaz nueva). **Name:** `RewindDB (lectura)`.
+3. **Expiration date:** elegí una fecha (por defecto 365 días; tu instancia puede limitar el máximo).
+4. **Scopes:** `read_api` alcanza para listar MRs y leer sus archivos. Si tu instancia exige más para los archivos del repositorio, sumá `read_repository`.
+5. **Generate token**, copiá el valor (`glpat-…`) de inmediato: no se vuelve a mostrar.
+6. Pegalo en la tarjeta **GitLab** de la GUI (completá *Host* si no es gitlab.com) y pulsá **Probar conexión** (*Conectado como \<tu-usuario\>*), o exportá `REWINDDB_GITLAB_TOKEN` (y `REWINDDB_GITLAB_HOST` si aplica).
+
+Detalle oficial: <https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html>
+
+#### Git local
+
+No hay token: RewindDB lee los objetos del repositorio ya clonado en tu disco. La cuenta/credenciales del remoto no intervienen. Indicá la carpeta en el campo *Ruta* del panel (o `REWINDDB_GIT_PATH`) y pulsá **Probar conexión** en su tarjeta: debe responder *Repositorio válido: …\.git\*. La rama base es `main` salvo `REWINDDB_GIT_BASE` o el campo *Base*.
+
 ---
 
 ## 9. API HTTP

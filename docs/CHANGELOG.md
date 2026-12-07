@@ -2,6 +2,10 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Manual: cómo obtener el token de cada servicio
+
+- `docs(MANUAL_USUARIO)`: nueva **§8.1** con el paso a paso verificado contra la documentación oficial para obtener el PAT de **GitHub** (fine-grained: `Contents`/`Pull requests` en lectura sobre repos elegidos), **Azure DevOps** (org-scoped, `Code = Read`) y **GitLab** (`read_api`), con atajos directos, expiraciones, dónde pegar cada token (GUI o variable de entorno) y notas de seguridad. `GUI_MANUAL.md` enlaza a esta sección desde *Conexiones*. (Seguimiento de UC-11 / Issue #30.)
+
 ## 2026-12-07 — UC-11: conexiones a servicios de origen
 
 - **UC-11** (`docs/use-cases/UC-11-origenes-conexiones.md`) + Issue [#30](https://github.com/DamianGuidone/RewindDB/issues/30) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`fb5400d`).
