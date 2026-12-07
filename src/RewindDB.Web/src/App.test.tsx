@@ -406,6 +406,21 @@ it('prueba la conexion de un servicio y muestra el detalle', async () => {
   expect((tokenInput as HTMLInputElement).value).toBe('');
 });
 
+it('abre la ayuda de tokens desde Origenes remotos en la pestana correcta', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Orígenes remotos');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Orígenes remotos' });
+  fireEvent.click(within(panel).getByRole('button', { name: '¿Cómo obtengo el token?' }));
+
+  const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
+  expect(within(manual).getByRole('tab', { name: 'Tokens de conexión' })).toHaveAttribute('aria-selected', 'true');
+  expect(within(manual).getByText(/Fine-grained tokens/)).toBeInTheDocument();
+  expect(within(manual).getByText(/Code = Read/)).toBeInTheDocument();
+  expect(within(manual).getByText(/read_api/)).toBeInTheDocument();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

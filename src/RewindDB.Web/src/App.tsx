@@ -124,6 +124,12 @@ export default function App() {
   const [bottomHeight, setBottomHeight] = useState(220);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [manualSection, setManualSection] = useState<string | undefined>(undefined);
+
+  function openManual(section?: string) {
+    setManualSection(section);
+    setManualOpen(true);
+  }
   const [previewSignal, setPreviewSignal] = useState(0);
   const [trialSignal, setTrialSignal] = useState(0);
   const [applySignal, setApplySignal] = useState(0);
@@ -337,7 +343,7 @@ export default function App() {
   }
 
   const commands: Command[] = [
-    { id: 'manual', label: t('ManualOpen'), run: () => setManualOpen(true) },
+    { id: 'manual', label: t('ManualOpen'), run: () => openManual() },
     { id: 'files', label: t('WbFilesTitle'), run: () => focusPanel('files') },
     { id: 'plan', label: t('WebCalculatePlan'), run: () => focusPanel('plan') },
     { id: 'save', label: t('WbSave'), run: () => void saveScript() },
@@ -435,7 +441,7 @@ export default function App() {
             className="icon-button"
             title={t('ManualOpen')}
             aria-label={t('ManualOpen')}
-            onClick={() => setManualOpen(true)}
+            onClick={() => openManual()}
           >
             <Icon name="manual" />
             <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
@@ -515,7 +521,7 @@ export default function App() {
                 className="icon-button activity-bottom"
                 title={t('ManualOpen')}
                 aria-label={t('ManualOpen')}
-                onClick={() => setManualOpen(true)}
+                onClick={() => openManual()}
               >
                 <Icon name="manual" />
                 <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
@@ -554,6 +560,7 @@ export default function App() {
                   <section className="side-tabpanel" role="tabpanel" id="panel-sources" aria-label={t('WbSourcesTitle')} hidden={sideView !== 'sources'}>
                     <SourcePanel
                       sources={catalog.sources}
+                      onOpenTokensHelp={() => openManual('tokens')}
                       onFolder={(folder) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: folder,
@@ -876,7 +883,12 @@ export default function App() {
       </footer>
 
       <CommandPalette open={paletteOpen} commands={commands} onClose={() => setPaletteOpen(false)} />
-      <ManualDialog open={manualOpen} onClose={() => setManualOpen(false)} />
+      <ManualDialog
+        key={manualSection ?? 'first'}
+        open={manualOpen}
+        initialSectionId={manualSection}
+        onClose={() => setManualOpen(false)}
+      />
     </div>
   );
 }

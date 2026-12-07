@@ -5,6 +5,8 @@ import { Icon, type IconName } from './Icons';
 export interface ManualDialogProps {
   open: boolean;
   onClose: () => void;
+  /** Sección inicial al montar (p. ej. 'tokens' desde Orígenes remotos). */
+  initialSectionId?: string;
 }
 
 interface ManualSection {
@@ -14,10 +16,27 @@ interface ManualSection {
   body: string;
 }
 
-/** Manual integrado por pestañas: seguro, flujo, GUI, CLI, API, configuración y fallos. */
-export function ManualDialog({ open, onClose }: ManualDialogProps) {
+/** Manual integrado por pestañas: seguro, flujo, GUI, tokens, CLI, API, configuración y fallos. */
+export function ManualDialog({ open, onClose, initialSectionId }: ManualDialogProps) {
   const { t } = useI18n();
-  const [active, setActive] = useState(0);
+  const sections: ManualSection[] = [
+    { id: 'first', icon: 'trial', title: t('ManualFirstTitle'), body: t('ManualFirstText') },
+    { id: 'security', icon: 'shield', title: t('ManualSecurityTitle'), body: t('ManualSecurityText') },
+    { id: 'undo', icon: 'history', title: t('ManualUndoTitle'), body: t('ManualUndoText') },
+    { id: 'flow', icon: 'plan', title: t('ManualFlowTitle'), body: t('ManualFlowText') },
+    { id: 'gui', icon: 'files', title: t('ManualGuiTitle'), body: t('ManualGuiText') },
+    { id: 'files', icon: 'plan', title: t('ManualFilesTitle'), body: t('ManualFilesText') },
+    { id: 'engines', icon: 'connection', title: t('ManualEnginesTitle'), body: t('ManualEnginesText') },
+    { id: 'tokens', icon: 'sources', title: t('ManualTokensTitle'), body: t('ManualTokensText') },
+    { id: 'cli', icon: 'commands', title: t('ManualCliTitle'), body: t('ManualCliText') },
+    { id: 'api', icon: 'connection', title: t('ManualApiTitle'), body: t('ManualApiText') },
+    { id: 'config', icon: 'sources', title: t('ManualConfigTitle'), body: t('ManualConfigText') },
+    { id: 'trouble', icon: 'manual', title: t('ManualTroubleTitle'), body: t('ManualTroubleText') },
+  ];
+  const [active, setActive] = useState(() => {
+    const index = sections.findIndex((section) => section.id === initialSectionId);
+    return index >= 0 ? index : 0;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -29,20 +48,6 @@ export function ManualDialog({ open, onClose }: ManualDialogProps) {
   }, [open, onClose]);
 
   if (!open) return null;
-
-  const sections: ManualSection[] = [
-    { id: 'first', icon: 'trial', title: t('ManualFirstTitle'), body: t('ManualFirstText') },
-    { id: 'security', icon: 'shield', title: t('ManualSecurityTitle'), body: t('ManualSecurityText') },
-    { id: 'undo', icon: 'history', title: t('ManualUndoTitle'), body: t('ManualUndoText') },
-    { id: 'flow', icon: 'plan', title: t('ManualFlowTitle'), body: t('ManualFlowText') },
-    { id: 'gui', icon: 'files', title: t('ManualGuiTitle'), body: t('ManualGuiText') },
-    { id: 'files', icon: 'plan', title: t('ManualFilesTitle'), body: t('ManualFilesText') },
-    { id: 'engines', icon: 'connection', title: t('ManualEnginesTitle'), body: t('ManualEnginesText') },
-    { id: 'cli', icon: 'commands', title: t('ManualCliTitle'), body: t('ManualCliText') },
-    { id: 'api', icon: 'connection', title: t('ManualApiTitle'), body: t('ManualApiText') },
-    { id: 'config', icon: 'sources', title: t('ManualConfigTitle'), body: t('ManualConfigText') },
-    { id: 'trouble', icon: 'manual', title: t('ManualTroubleTitle'), body: t('ManualTroubleText') },
-  ];
 
   const current = sections[active] ?? sections[0];
 
@@ -81,7 +86,9 @@ export function ManualDialog({ open, onClose }: ManualDialogProps) {
 
         <section className="manual-card" role="tabpanel" aria-label={current.title}>
           <h3><Icon name={current.icon} /> {current.title}</h3>
-          <p>{current.body}</p>
+          {current.body.split('\n').filter(Boolean).map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
         </section>
 
         <section className="manual-card manual-shortcuts">

@@ -24,6 +24,8 @@ export interface SourcePanelProps {
   sources: Source[];
   /** Se llama con la carpeta ya materializada; habilita el cálculo del plan. */
   onFolder: (folder: string) => void;
+  /** Abre el manual integrado en la pestaña de tokens de conexión. */
+  onOpenTokensHelp?: () => void;
 }
 
 /**
@@ -31,7 +33,7 @@ export interface SourcePanelProps {
  * El token se escribe en un campo password, se valida contra el servicio y queda
  * sólo en la memoria del servidor: nunca se guarda en el navegador ni se devuelve.
  */
-export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
+export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanelProps) {
   const { t } = useI18n();
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? '');
   const [options, setOptions] = useState<Record<string, string>>({});
@@ -147,6 +149,11 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
 
       <h3>{t('SrcConnections')}</h3>
       <p className="note">{t('SrcTokenOnlySession')}</p>
+      {onOpenTokensHelp && (
+        <button type="button" className="link" onClick={onOpenTokensHelp}>
+          {t('SrcTokenHelp')}
+        </button>
+      )}
       {connections.map((connection) => (
         <div key={connection.service} className="connection-card">
           <div className="connection-head">

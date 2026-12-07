@@ -2,6 +2,16 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Planificación Etapas 12–17 (repo privado)
+
+- El PR #31 mergeó UC-05 a UC-11 a `main`; queda un commit sin mergear en `feat/gui-ide-tabs` (`bd6c539`). El repositorio pasó a **privado** hasta la publicación.
+- `docs(TASKS/AGENT)`: planificación completa con el protocolo habitual (spec UC antes del código, una unidad por vez, rama nueva desde `main`): Etapa 12 cierre de rama → UC-12 opciones por origen (Issue #32, nuevo) → UC-13 `AzureDevOpsRestClient` (#4) → UC-14 puertas CI con Node (#2) → UC-15 tests de integración opcionales (#5) → UC-16 auditoría y publicación `v0.1.0` (#1, con confirmación explícita y repo público).
+
+## 2026-12-07 — Manual de tokens dentro de la GUI
+
+- `feat(web)`: el manual integrado suma la pestaña **Tokens de conexión** (paso a paso por servicio, desde `.resx`) y la sección *Conexiones* de *Orígenes remotos* gana el botón **¿Cómo obtengo el token?**, que abre el manual directo en esa pestaña. El cuerpo del manual ahora admite párrafos múltiples por sección.
+- `test`: flujo completo desde *Orígenes remotos* hasta la pestaña correcta; 313 claves `.resx`. `npm test` **40/40**, `npm run build` OK. (Seguimiento de UC-11 / Issue #30.)
+
 ## 2026-12-07 — Manual: cómo obtener el token de cada servicio
 
 - `docs(MANUAL_USUARIO)`: nueva **§8.1** con el paso a paso verificado contra la documentación oficial para obtener el PAT de **GitHub** (fine-grained: `Contents`/`Pull requests` en lectura sobre repos elegidos), **Azure DevOps** (org-scoped, `Code = Read`) y **GitLab** (`read_api`), con atajos directos, expiraciones, dónde pegar cada token (GUI o variable de entorno) y notas de seguridad. `GUI_MANUAL.md` enlaza a esta sección desde *Conexiones*. (Seguimiento de UC-11 / Issue #30.)

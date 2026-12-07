@@ -69,20 +69,47 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-11 completo (Issue #30), rama `feat/gui-ide-tabs`:** login por servicio en *Orígenes remotos* — token PAT validado y retenido sólo en memoria del servidor (`SourceCredentialStore` + tester por servicio), estados sin secretos y prueba de repo para Git local. `npm test` 39/39, build OK, .NET 67/67, smoke HTTP y 310 claves `.resx`.
 
+## Etapa 12 — Cierre de la rama GUI (merge pendiente)
+
+- [ ] Mergear a `main` el commit `bd6c539` (manual de tokens dentro de la GUI, seguimiento de UC-11) y sincronizar `main` local; borrar `feat/gui-ide-tabs` tras el merge. UC-05 a UC-11 ya entraron a `main` por el PR #31.
+
+## Etapa 13 — Opciones por origen en Orígenes remotos (UC-12, Issue #32)
+
+- [ ] Mostrar sólo los campos que usa el origen seleccionado (hoy el formulario muestra los siete para todos). Sólo presentación: sin cambios de API ni CLI. Spec UC-12 antes del código, rama nueva desde `main`.
+
+## Etapa 14 — Cliente Azure compartido (UC-13, Issue #4)
+
+- [ ] Extraer `AzureDevOpsRestClient` (autenticación Basic con PAT hoy duplicada entre `AzureShelvesetProvider` y `AzureGitPullRequestProvider`) e inyectarlo en ambos, con tests contra `HttpMessageHandler` falso. Spec UC-13 antes del código.
+
+## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2)
+
+- [ ] El workflow `quality-gates` ya corre auditoría de secretos, build sin advertencias, tests funcionales y presupuestos de rendimiento. Falta: puerta **Node** de la SPA (`npm ci`/`test`/`build`) y verificar que los presupuestos del issue (5.000 scripts < 2 s, plan < 500 ms, 1.000 scripts < 60 s, cancelación < 100 ms) sean efectivamente los que corre la Puerta 5. Spec UC-14 antes del código.
+
+## Etapa 16 — Tests de integración opcionales (UC-15, Issue #5)
+
+- [ ] Marcar con `Trait Category=Integration`, habilitar sólo con credenciales por entorno y sin correrlos en CI por defecto: `dotnet test` verde sin credenciales, con mensaje claro si el servicio no responde. Spec UC-15 antes del código.
+
+## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
+
+- [ ] Auditoría de secretos en CI/repo, README público con quickstart, verificación de licencias de dependencias, `dotnet pack` del tool y aceptación: `dotnet tool install -g DamianGuidone.RewindDB` + `rewind providers` desde una máquina limpia. **Requiere dos decisiones explícitas:** el repo vuelve a público (hoy privado) y confirmación del usuario antes de publicar. Spec UC-16 antes de cualquier paso de publicación.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | #1 | Auditoría de secretos y publicación `v0.1.0` | v0.1.0 - Publicación | Backlog |
-| 2 | #2 | Puertas de calidad en CI | v0.1.0 - Publicación | Backlog (parcial: CI existe) |
-| 4 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Backlog |
-| 5 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Backlog |
+| 1 | #32 | Opciones sólo del origen seleccionado (nuevo) | — | Etapa 13 (UC-12) |
+| 2 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Etapa 14 (UC-13) |
+| 3 | #2 | Puertas de calidad en CI | v0.1.0 - Publicación | Etapa 15 (UC-14); parcial: CI .NET existe |
+| 4 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Etapa 16 (UC-15) |
+| 5 | #1 | Auditoría de secretos y publicación `v0.1.0` | v0.1.0 - Publicación | Etapa 17 (UC-16); requiere confirmación |
 | — | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Cerrada: GUI retirada en Fase 6 |
 
 ## En Progreso
 
-- **UC-05 a UC-11 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones con iconos, snippets por motor, gestión de conexión, explorador de carpetas, conexiones de orígenes y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
-- Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
+- **PR #31 mergeado:** UC-05 a UC-11 están en `main`. Queda un commit en `feat/gui-ide-tabs` sin mergear (`bd6c539`, manual de tokens en la GUI).
+- **Repo privado** (2026-12-07) hasta la publicación `v0.1.0`.
+- **Planificación etapas 12–17** cargada arriba (2026-12-07): cierre de rama → opciones por origen → refactor Azure → CI → integración → publicación. Cada etapa arranca con su UC en `docs/use-cases/` + rama nueva desde `main`.
+- Verificación manual de la GUI en escritorio: la seguís haciendo vos en el navegador (`:5173`); en este entorno no hay pantalla.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
 
@@ -97,4 +124,6 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 a UC-11 completos). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+1. **Mergear `bd6c539`** a `main` (PR de cierre de `feat/gui-ide-tabs`) y sincronizar.
+2. Confirmar el orden de las etapas 13–17; la primera unidad nueva es **UC-12 (Issue #32)**, con especificación previa en `docs/use-cases/` y rama nueva desde `main`.
+3. Issue #1 (publicación `v0.1.0` + repo público) requiere confirmación explícita antes de publicar.
