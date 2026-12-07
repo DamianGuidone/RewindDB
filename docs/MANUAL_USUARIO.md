@@ -329,6 +329,8 @@ Detalle oficial: <https://docs.gitlab.com/ee/user/profile/personal_access_tokens
 
 No hay token: RewindDB lee los objetos del repositorio ya clonado en tu disco. La cuenta/credenciales del remoto no intervienen. Indicá la carpeta en el campo *Ruta* del panel (o `REWINDDB_GIT_PATH`) y pulsá **Probar conexión** en su tarjeta: debe responder *Repositorio válido: …\.git\*. La rama base es `main` salvo `REWINDDB_GIT_BASE` o el campo *Base*.
 
+**Tests de integración (opcional):** `dotnet test --filter Category=Integration` corre Git local real contra un repo temporal y, sólo si están seteadas las variables de la tabla de §8, prueba GitHub/Azure/GitLab reales (si falta alguna, el test se omite con el motivo). La suite por defecto y CI nunca los ejecutan.
+
 ---
 
 ## 9. API HTTP

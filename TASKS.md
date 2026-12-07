@@ -87,7 +87,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 16 — Tests de integración opcionales (UC-15, Issue #5)
 
-- [ ] Marcar con `Trait Category=Integration`, habilitar sólo con credenciales por entorno y sin correrlos en CI por defecto: `dotnet test` verde sin credenciales, con mensaje claro si el servicio no responde. Spec UC-15 antes del código.
+- [x] `IntegrationFact` (xUnit 2.9: setea `Skip` según entorno) + clase `IntegrationTests` (`Category=Integration`): Git local real autocontenido; GitHub/Azure/GitLab sólo con sus variables completas y timeout de 60 s con mensaje claro. Puerta 4 de CI excluye `Integration`. Sin credenciales: 71 superados + 3 omitidos; filtro integración: 1 superado + 3 omitidos. Cola: **T2 ✔**.
 
 ## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
 
@@ -108,7 +108,7 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 3. Verificación: `gh run watch` del PR en verde (secretos + Node + build `-warnaserror` + funcionales + rendimiento); si un presupuesto de rendimiento se pasa sólo en el runner, documentar el margen aplicado en la spec en vez de relajar el límite en silencio.
 4. Docs + cierre del Issue #2 con el link al run verde.
 
-### T2 — UC-15 Tests de integración opcionales (Issue #5) · rama `feat/tests-integracion`
+### T2 — UC-15 Tests de integración opcionales (Issue #5) · rama `feat/tests-integracion` ✔
 
 1. Spec UC-15. Confirmar versión de xUnit (mecanismo de skip: `Assert.Skip` en v3).
 2. Nueva clase de integración con `[Trait("Category", "Integration")]`: Git local **real** sin red (repo temporal con commit `.sql` vía LibGit2Sharp) que corre siempre que `REWINDDB_GIT_PATH` exista; GitHub/Azure/GitLab sólo `ListAsync` si están completas sus variables de entorno, con skip explícito si falta alguna.
