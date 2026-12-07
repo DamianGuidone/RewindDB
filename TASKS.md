@@ -49,6 +49,10 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] **UC-06 completo (Issue #25), rama `feat/gui-ide-tabs`:** barra de acciones siempre visible en el editor (guardar, guardar rollback, analizar impacto, ejecutar prueba y aplicar plan…); señales hacia preview/trial/apply con resultados en la tab correcta; sin prerrequisitos abre Conexión/Archivos. `npm test` 25/25, build OK, .NET 62/62 y smoke sin regresiones.
 
+## Etapa 7 — Botones con iconos (UC-07, en progreso)
+
+- [ ] **UC-07 (Issue #26), rama `feat/gui-ide-tabs`:** iconos SVG para guardar, rollback, analizar, confirmar y descartar en editor, consola y ejecución; referencia SSMS sin su estética. Especificación previa en `docs/use-cases/UC-07-gui-botones-iconos.md`.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
