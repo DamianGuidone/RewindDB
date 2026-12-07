@@ -32,6 +32,7 @@ Que GitHub Actions corra, sin credenciales: auditoría de secretos, Node (SPA co
   - `actions/setup-node@v4` con `node-version: 24` y `cache: npm` (`cache-dependency-path: src/RewindDB.Web/package-lock.json`).
   - **Puerta 2 - SPA (TypeScript, tests y build)**: `npm ci && npm test && npm run build` en `src/RewindDB.Web`.
 - Sin cambios en las puertas .NET existentes ni en los presupuestos.
+- **Hallazgo del primer run (2026-12-07):** en un checkout limpio la SPA no resuelve `@rewinddb/db-connection-panel` porque su `dist/` está gitignoreado y su `package.json` apunta ahí. La Puerta 2 incluye entonces, antes de la SPA: `npm ci && npm test && npm run build` en `packages/db-connection-panel` (de paso, sus tests también quedan en CI).
 
 ## Riesgo conocido y mitigación
 
