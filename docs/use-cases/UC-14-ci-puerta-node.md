@@ -36,7 +36,9 @@ Que GitHub Actions corra, sin credenciales: auditoría de secretos, Node (SPA co
 
 ## Riesgo conocido y mitigación
 
-Los presupuestos son absolutos (`Stopwatch`) y el runner puede ser más lento que la máquina local. Si la Puerta 5 se pasa en Actions pero no local, se documenta el episodio en esta spec y se ajusta únicamente el *warm-up* del test afectado (nunca el límite) si el warm-up es la causa.
+Los presupuestos son absolutos (`Stopwatch`) y el runner puede ser más lento que la máquina local.
+
+**Episodio real (primer run):** la Puerta 2 pasó entera, pero `Cancelacion_MenosDe100Milisegundos` falló en el runner con «No exception was thrown»: el test cancelaba por tiempo fijo (20 ms) y el runner rápido terminaba los 1.000 scripts antes. Corrección: cancelación **determinista** vía un `CancellingReporter` que cancela al primer script reportado. El presupuesto de 100 ms no se tocó.
 
 ## Criterios de aceptación
 

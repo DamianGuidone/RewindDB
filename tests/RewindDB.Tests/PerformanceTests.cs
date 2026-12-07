@@ -2,6 +2,7 @@ using System.Diagnostics;
 using RewindDB.Application.Services;
 using RewindDB.Application.UseCases;
 using RewindDB.Domain.Entities;
+using RewindDB.Domain.Ports;
 using RewindDB.Infrastructure.Persistence;
 using RewindDB.Infrastructure.Providers;
 using RewindDB.Infrastructure.Time;
@@ -110,7 +111,10 @@ public class PerformanceTests
         {
             var provider = new SqliteProvider();
             var scripts = new FileSystemScriptRepository();
-            var reporter = new FakeReporter();
+            // Determinista (UC-14): el reporter cancela al primer script; con un delay
+            // fijo, en runners rápidos los 1.000 scripts terminan antes y no hay excepción.
+            using var cancellation = new CancellationTokenSource();
+            var reporter = new CancellingReporter(cancellation);
             var clock = new SystemClock();
             var tree = await scripts.LoadAsync(Path.Combine(root, "scripts"), null, CancellationToken.None);
             var plan = new BuildExecutionPlan().Execute(tree, new ExecutionOptions(CommitPerScript: true));
@@ -127,7 +131,6 @@ public class PerformanceTests
                 await warmUp.VerifyAsync(CancellationToken.None);
             }
 
-            using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(20));
             var timer = Stopwatch.StartNew();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 useCase.ExecuteAsync(
@@ -144,6 +147,23 @@ public class PerformanceTests
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    /// <summary>Cancela en el primer reporte de script; el presupuesto (100 ms) no cambia.</summary>
+    private sealed class CancellingReporter(CancellationTokenSource source) : IProgressReporter
+    {
+        private bool _cancelled;
+
+        public void Report(ScriptFile script, string message)
+        {
+            if (_cancelled) return;
+            _cancelled = true;
+            source.Cancel();
+        }
+
+        public void ReportMessage(string message) { }
+
+        public void ReportSummary(ExecutionReport report) { }
     }
 
     private static string CreateScriptTree(int count, int folders)
