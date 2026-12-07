@@ -2,6 +2,15 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-05: GUI por tabs, documentos y primera prueba inmediata
+
+- **UC-05** (`docs/use-cases/UC-05-gui-ide-tabs-ux.md`) + Issue [#24](https://github.com/DamianGuidone/RewindDB/issues/24) + rama `feat/gui-ide-tabs` (desde `main` post-merge PR #23). Especificación y diagrama commiteados antes del código (`e51654f`).
+- `feat(web)`: shell por **tabs reales** — la barra de actividad y la `tablist` lateral activan Archivos/Orígenes/Plan/Conexión/Historial (vistas ocultas montadas, sin perder estado); el panel inferior alterna Ejecución/Consola SQL con `aria-selected` correcto y sin remontar el trial.
+- `feat(web)`: **documentos por tabs** con buffer por ruta, punto dirty y cierre con confirmación; **Borrador SQL** ejecutable sin archivo y presets **SQLite/DuckDB `:memory:`** en Conexión para una primera prueba sin servidor.
+- `design(web)`: capa UC-05 sobre el sistema visual (tabs segmentadas, superficies, foco y scrollbars) y manual integrado ampliado a 11 pestañas (primera prueba, archivos, motores, CLI, API, configuración y fallos).
+- `docs`: `GUI_MANUAL.md` y `MANUAL_USUARIO.md` actualizados al shell por tabs; 264 claves `.resx` en paridad.
+- Verificación: `npm test` **22/22**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke SPA/health/404/fallback. Sin credenciales en el navegador.
+
 ## 2026-12-07 — Manual completo del sistema y de la GUI
 
 - `docs`: `docs/MANUAL_USUARIO.md` reescrito como guía completa (instalación, configuración, CLI con todos los comandos, nueve motores, seis orígenes, API con todos los endpoints, IA, seguridad, reversibilidad, recetas, desarrollo/verificación, solución de problemas y glosario). `docs/GUI_MANUAL.md` ampliado panel por panel (barra de actividad, archivos locales, orígenes, plan, conexión, editor, ejecución, consola de pruebas, historial, paleta, atajos y fallos).

@@ -26,6 +26,18 @@ const engine = {
   keywords: ['select', 'update'],
 };
 
+const extraEngines = [
+  engine,
+  {
+    id: 'sqlite', displayName: 'SQLite', supportsTransactionalDdl: true,
+    supportsSavepoints: true, statementTerminator: ';', notes: 'En memoria', keywords: ['select'],
+  },
+  {
+    id: 'duckdb', displayName: 'DuckDB', supportsTransactionalDdl: true,
+    supportsSavepoints: true, statementTerminator: ';', notes: 'En memoria', keywords: ['select'],
+  },
+];
+
 const execution = {
   executed: 1,
   errors: 0,
@@ -36,7 +48,7 @@ const execution = {
 
 const defaults: Record<string, unknown> = {
   'GET /api/health': { status: 'ok', engines: 1, sources: 1 },
-  'GET /api/engines': [engine],
+  'GET /api/engines': extraEngines,
   'GET /api/sources': [{ id: 'github', displayName: 'GitHub' }],
   'GET /api/profiles': [{
     name: 'local', providerId: 'postgresql', server: 'localhost', database: 'db',

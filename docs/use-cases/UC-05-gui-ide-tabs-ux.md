@@ -3,7 +3,7 @@
 - **ID:** UC-05
 - **Issue:** [#24](https://github.com/DamianGuidone/RewindDB/issues/24)
 - **Rama:** `feat/gui-ide-tabs` (desde `main` post-merge PR #23)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Fases 5.1–5.3 completadas
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -137,14 +137,14 @@ sequenceDiagram
 
 ## Fases
 
-1. [ ] **5.1 — Tabs del shell:** vistas laterales y panel inferior por tabs; actividad como selector de vista; estado conservado y accesible.
-2. [ ] **5.2 — Documentos y primera prueba:** tabs de editor con buffers por ruta, scratch ejecutable, cierre seguro y presets SQLite/DuckDB `:memory:`.
-3. [ ] **5.3 — Diseño y manual:** tokens/sistema visual consistente, manual integrado por tareas y guías externas sincronizadas.
+1. [x] **5.1 — Tabs del shell:** vistas laterales y panel inferior por tabs reales; actividad como selector de vista; estado conservado (vistas ocultas montadas) y accesible con `tablist/tab/tabpanel`.
+2. [x] **5.2 — Documentos y primera prueba:** tabs de editor con buffers por ruta, scratch ejecutable (`SELECT 1;`), cierre con confirmación si hay cambios y presets SQLite/DuckDB `:memory:` en Conexión.
+3. [x] **5.3 — Diseño y manual:** capa UC-05 sobre el sistema visual (tabs, foco, superficies), manual integrado con pestañas de primera prueba/archivos/motores y guías externas sincronizadas.
 
 ## Criterios de aceptación
 
-- [ ] `npm test` y `npm run build` en verde; `dotnet build`/`dotnet test` sin regresiones.
-- [ ] Smoke HTTP: SPA, health, listado, guardado y trial sin credenciales en el navegador.
-- [ ] Cambiar de vista/tab no pierde listados, buffers ni trials abiertos.
-- [ ] Una primera prueba SQL puede ejecutarse sin archivo y sin servidor (SQLite/DuckDB `:memory:`).
-- [ ] Manual integrado y externo explican cada panel y cada acción importante.
+- [x] `npm test` **22/22** y `npm run build` OK; `dotnet build` 0/0 y `dotnet test` **62/62**.
+- [x] Smoke HTTP: SPA con bundle nuevo 200, health ok (9 motores), 404 API y fallback 200; listado/guardado ya verificados en UC-04.
+- [x] Cambiar de vista/tab no pierde listados, buffers ni trials abiertos (vistas ocultas montadas; buffer por ruta).
+- [x] Una primera prueba SQL puede ejecutarse sin archivo y sin servidor: Borrador SQL + preset SQLite/DuckDB `:memory:`.
+- [x] Manual integrado (11 pestañas) y externo (`GUI_MANUAL.md`, 15 secciones) explican cada panel y acción importante.

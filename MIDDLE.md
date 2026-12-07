@@ -205,6 +205,21 @@ Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los 
 
 **Verificación:** paridad **249 claves**, `npm test` **19/19**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **62/62**. Smoke HTTP: listado 200/400 dentro/fuera de raíz, guardado de script y rollback 200 con ruta `a_VOLVER.sql`, `selectedPaths=[a.sql]` → count 1 y `[]` → count 0; SPA 200, 404 API y fallback 200. Test de rendimiento estabilizado con `ThrowsAnyAsync<OperationCanceledException>` (TaskCanceledException es derivada).
 
+### UC-05 — implementado (Issue #24, rama `feat/gui-ide-tabs`, desde `main` post PR #23)
+
+**Archivos tocados:** `src/RewindDB.Web/src/App.tsx` (shell por tabs), `src/state/appState.ts` (`selection`, `script|null`), `src/components/{ManualDialog,Icons}.tsx`, `src/styles.css` (capa UC-05), `src/App.test.tsx`, `.resx` + JSON (264 claves), `docs/{GUI_MANUAL,MANUAL_USUARIO}.md`.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `sideView` / `bottomTab` | Vista lateral activa y tab inferior real (`execution|trial`), con `tablist/tab/tabpanel` | Shell IDE |
+| Vistas ocultas montadas | Las vistas inactivas usan `hidden` para conservar listados y trial | `LocalFolderPanel`, `TrialPanel` |
+| Documentos abiertos | `openScripts`, `buffers[path]`, `rollbackDrafts[path]`; cierre pide confirmación si hay cambios | Editor por tabs |
+| Scratch | Documento `Borrador SQL` con `SELECT 1;` ejecutable en trial sin archivo | Primera prueba |
+| Presets `:memory:` | SQLite/DuckDB sin servidor desde Conexión | `ConnectionFields`, consola SQL |
+| `ManualDialog` (11 pestañas) | Primera prueba, seguridad, reversibilidad, flujo, GUI, archivos, motores, CLI, API, configuración y fallos | Cabecera, actividad y paleta |
+
+**Decisión:** tabs en lugar de paneles colapsables apilados; backend y casos de uso sin cambios. **Verificación:** `npm test` **22/22**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62, smoke SPA/health/404/fallback.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

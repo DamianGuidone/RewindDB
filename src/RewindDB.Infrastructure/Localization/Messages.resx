@@ -267,4 +267,19 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="ManualConfigText"><value>Secretos sólo por entorno: REWINDDB_DB_PASSWORD, tokens de Azure/GitHub/GitLab y claves de IA. Las rutas de archivos se limitan con RewindDB__AllowedRoots__0. Idioma con REWINDDB_CULTURE.</value></data>
   <data name="ManualTroubleTitle"><value>Si algo falla</value></data>
   <data name="ManualTroubleText"><value>Ruta fuera de raíz: configura AllowedRoots. Script que se omite: ya está en el journal, usa undo. Prueba desaparecida: expiró y se revirtió. Si editaste y no ves cambios al aplicar, guarda con Ctrl+S.</value></data>
+  <data name="WbScratchTitle"><value>Borrador SQL</value></data>
+  <data name="WbScratchHint"><value>Escribe SQL y ejecútalo en la consola de pruebas; no se guarda hasta que elijas un archivo.</value></data>
+  <data name="WbQuickTest"><value>Primera prueba rápida</value></data>
+  <data name="WbQuickSqlite"><value>SQLite en memoria</value></data>
+  <data name="WbQuickDuckDb"><value>DuckDB en memoria</value></data>
+  <data name="WbCloseUnsaved"><value>Cerrar sin guardar? Se perderán los cambios sin guardar.</value></data>
+  <data name="WbCloseTab"><value>Cerrar documento</value></data>
+  <data name="WbOpenDocuments"><value>Documentos abiertos</value></data>
+  <data name="WbEditorTabs"><value>Pestañas del editor</value></data>
+  <data name="ManualFirstTitle"><value>Tu primera prueba en 2 minutos</value></data>
+  <data name="ManualFirstText"><value>Abre Conexión, pulsa SQLite en memoria, escribe SELECT 1; en el borrador SQL y ejecútalo desde la pestaña Consola SQL. Verás filas y errores sin tocar ningún archivo ni servidor.</value></data>
+  <data name="ManualFilesTitle"><value>Archivos locales y selección</value></data>
+  <data name="ManualFilesText"><value>Lista una carpeta permitida, marca scripts y pulsa Usar selección. Los rollbacks *_VOLVER.sql se detectan solos. Los paths seleccionados llegan al plan, preview y apply: sólo se ejecuta lo marcado.</value></data>
+  <data name="ManualEnginesTitle"><value>Motores y orígenes</value></data>
+  <data name="ManualEnginesText"><value>Nueve motores: PostgreSQL, SQL Server, SQLite, MySQL, MariaDB, Oracle, DuckDB, CockroachDB y Firebird. Seis orígenes: carpeta local, Azure shelvesets/PR, GitHub rama/PR, GitLab MR y git local. El motor elegido cambia el resaltado y los avisos de DDL.</value></data>
 </root>

@@ -194,24 +194,24 @@ Cada script aplicado se registra en `rewinddb_journal`; volver a ejecutar el mis
 
 ## 6. GUI tipo IDE
 
-La GUI es un shell de trabajo: barra de actividad con iconos, barra lateral y panel inferior redimensionables, editor Monaco central, paleta de comandos y barra de estado. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
+La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra lateral con una vista por vez, editor Monaco central con tabs de documentos, panel inferior con tabs de ejecución/consola, paleta de comandos y barra de estado. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 
 ### 6.1 Resumen visual
 
 | Zona | Función |
 | --- | --- |
 | Barra de actividad | Iconos con tooltip: archivos, orígenes, plan, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
-| Barra lateral | Paneles colapsables; arrastrá el separador para cambiar el ancho. |
-| Editor central | Monaco con diff, minimapa y resaltado por motor. Guardá con `Ctrl+S`. |
-| Panel inferior | Resultados, impacto, IA y consola de pruebas. Arriba = más alto. |
+| Barra lateral | Una vista por vez (Archivos, Orígenes, Plan, Conexión, Historial); arrastrá el separador para cambiar el ancho. |
+| Editor central | Monaco con diff, minimapa y resaltado por motor; tabs de documentos con borrador propio. Guardá con `Ctrl+S`. |
+| Panel inferior | Tabs `Ejecución | Consola SQL` con resultados, impacto e IA. Arriba = más alto. |
 | Barra de estado | Motor, base, selección, estado de guardado, idioma y escudo de seguridad. |
 
 ### 6.2 Flujo en la GUI
 
 1. **Archivos locales:** escribí una carpeta y pulsá *Listar archivos*. La API devuelve la ruta canónica, las raíces permitidas y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*.
 2. **Plan:** *Calcular plan* muestra orden, rollback y origen. Podés desmarcar scripts.
-3. **Conexión:** elegí perfil/proyecto guardado o completá motor, servidor y base.
-4. **Editor:** seleccioná un script, editá y guardá. El diff contra `_VOLVER.sql` se activa con la casilla *Mostrar diff*.
+3. **Conexión:** elegí perfil/proyecto guardado, completá motor/servidor/base o usá los presets **SQLite/DuckDB en memoria** para una primera prueba sin servidor.
+4. **Editor:** seleccioná un script (se abre en su tab) o escribí en el **Borrador SQL**; editá y guardá. El diff contra `_VOLVER.sql` se activa con la casilla *Mostrar diff*.
 5. **Ejecución:** *Analizar impacto* es sólo lectura; *Aplicar plan…* pide confirmación y muestra el resumen; rollback y undo también.
 6. **Prueba:** la consola ejecuta SQL en una transacción, muestra filas/errores y permite *Confirmar* o *Descartar*.
 7. **Historial:** cada ejecución se registra; *Repetir* restaura la configuración.
@@ -386,7 +386,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 249 claves generadas desde los `.resx`.
+- GUI: selector es/en en caliente; 264 claves generadas desde los `.resx`.
 - Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 

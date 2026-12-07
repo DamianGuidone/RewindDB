@@ -43,7 +43,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 5 — GUI IDE por tabs (UC-05, en progreso)
 
-- [ ] **UC-05 (Issue #24), rama `feat/gui-ide-tabs`:** shell por tabs (vistas laterales y panel inferior), tabs de documentos con buffers y scratch ejecutable, presets SQLite/DuckDB `:memory:`, sistema visual moderno y manual por tareas. Especificación previa en `docs/use-cases/UC-05-gui-ide-tabs-ux.md`.
+- [x] **UC-05 completo (Issue #24), rama `feat/gui-ide-tabs`:** shell por tabs (vistas laterales y panel inferior reales), tabs de documentos con buffers por ruta y cierre seguro, scratch ejecutable, presets SQLite/DuckDB `:memory:`, sistema visual UC-05 y manual por tareas (11 pestañas). `npm test` 22/22, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP. Especificación en `docs/use-cases/UC-05-gui-ide-tabs-ux.md`.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -57,7 +57,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-05** en la rama `feat/gui-ide-tabs` (desde `main` post-merge PR #23): en progreso — tabs del shell, documentos, primera prueba y manual autónomo. UC-03/UC-04 ya están en `main`.
+- **UC-05** en la rama `feat/gui-ide-tabs` (desde `main` post-merge PR #23): **completo** — shell por tabs, documentos, primera prueba y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -73,4 +73,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **UC-05** en `feat/gui-ide-tabs` (GUI por tabs, primera prueba inmediata y manual autónomo). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 completo). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

@@ -56,8 +56,9 @@ export type AppAction =
       source?: string;
       selectedPaths?: string[] | null;
     }
+  | { type: 'selection'; selectedPaths: string[] | null }
   | { type: 'plan'; plan: Plan }
-  | { type: 'script'; script: Script }
+  | { type: 'script'; script: Script | null }
   | { type: 'content'; script: ScriptContent | null; rollback: ScriptContent | null }
   | { type: 'reset' };
 
@@ -76,10 +77,18 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         scriptContent: '',
         rollbackContent: '',
       };
+    case 'selection':
+      return { ...state, selectedPaths: action.selectedPaths };
     case 'plan':
       return { ...state, plan: action.plan, selectedScript: null, scriptPath: null };
     case 'script':
-      return { ...state, selectedScript: action.script };
+      return {
+        ...state,
+        selectedScript: action.script,
+        scriptPath: action.script?.path ?? null,
+        scriptContent: '',
+        rollbackContent: '',
+      };
     case 'content':
       return {
         ...state,
