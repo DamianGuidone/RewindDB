@@ -2,6 +2,82 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Manual completo del sistema y de la GUI
+
+- `docs`: `docs/MANUAL_USUARIO.md` reescrito como guía completa (instalación, configuración, CLI con todos los comandos, nueve motores, seis orígenes, API con todos los endpoints, IA, seguridad, reversibilidad, recetas, desarrollo/verificación, solución de problemas y glosario). `docs/GUI_MANUAL.md` ampliado panel por panel (barra de actividad, archivos locales, orígenes, plan, conexión, editor, ejecución, consola de pruebas, historial, paleta, atajos y fallos).
+- `feat(web)`: el manual integrado ahora tiene **ocho pestañas** (seguridad, volver atrás, flujo, GUI, CLI, API, configuración y fallos) más atajos; se abre desde cabecera, barra de actividad y `Ctrl+Shift+P`.
+- `i18n`: 249 claves `.resx` en paridad; JSON regenerados.
+- `test`: manual cubierto en `App.test.tsx` (pestañas y navegación); 19/19 SPA, `npm run build` OK.
+
+## 2026-12-07 — Refresh visual moderno y corrección del redimensionado
+
+- `fix(web)`: el panel inferior crecía al arrastrar hacia abajo; se invirtió el signo del delta y las flechas de teclado en `ResizeHandle` (horizontal: arriba/ArrowUp = más alto; vertical: derecha = más ancho). Tests nuevos cubren ambos ejes.
+- `design(web)`: sistema visual contemporáneo — superficies en capas, gradientes radiales suaves, blur en cabecera/barra de estado, acento azul/violeta, foco con halo, scrollbars discretas, microinteracciones y tipografía más cerrada. El alto contraste conserva negro/blanco/amarillo sin blur ni sombras.
+- `test`: 19/19 pruebas de la SPA (3 nuevas de redimensionado); `npm run build` OK y `dotnet build` 0/0.
+
+## 2026-12-07 — Refinamiento de la GUI: iconos, manual y diseño compacto
+
+- `feat(web)`: la barra de actividad sustituye los números por **iconos SVG con tooltip** y `aria-label`; la barra de estado añade un escudo con el tooltip de seguridad; cabecera reducida a una línea (sin tagline ni badge) y paddings/gaps compactos en todo el shell. Iconos reutilizables en `components/Icons.tsx`.
+- `feat(web)`: **manual de usuario integrado** (`ManualDialog`, `docs/GUI_MANUAL.md`) con seguridad por diseño, flujo, reversibilidad y atajos; accesible desde la cabecera, la barra de actividad y `Ctrl+Shift+P`. `Esc` lo cierra.
+- `docs`: manual enlazado desde `docs/MANUAL_USUARIO.md` y documentos vivos; 239 claves `.resx` en paridad.
+- `test`: estabilizado el flujo origen→plan (los nodos se vuelven a consultar dentro de `waitFor`/`act`); `npm test` **16/16**, `npm run build` OK, `dotnet build` 0/0 y `dotnet test` 62/62.
+
+## 2026-12-07 — UC-04: shell tipo IDE y origen local de archivos
+
+- **UC-04** (`docs/use-cases/UC-04-workbench-origen-local.md`) + Issue [#22](https://github.com/DamianGuidone/RewindDB/issues/22) + `docs/UX_REVIEW.md`. El usuario aprobó el workbench por fases con origen local vía API y, tras revisión intermedia, precisó el enfoque VS Code: espacio, paneles colapsables/redimensionables y superpoderes para probar BDs. Diseño commiteado antes del código (`4d8b486`).
+- `feat(web)`: shell tipo IDE con barra de actividad, barra lateral y panel inferior redimensionables (`ResizeHandle`), paneles colapsables, barra de estado y paleta de comandos (`Ctrl+Shift+P`); editor Monaco central y consola de pruebas en el panel inferior. `Panel` se extrajo fuera de `App` para evitar remontados que perdían el estado local.
+- `feat(api)`: `GET /api/scripts/list` (ruta canónica, raíces permitidas y `.sql` con rollback detectado), `PUT /api/scripts/content` y `PUT /api/scripts/rollback`, todos validados por `AllowedPathPolicy` y reutilizando `IScriptRepository`. `selectedPaths` en `PlanRequest`/`ApplyRequest`/`PreviewRequest` con `ApplySelection`: el usuario elige exactamente qué scripts se ejecutan. OpenAPI y cliente TS regenerados.
+- `feat(web)`: `LocalFolderPanel` con casillas y raíces visibles; guardado explícito del editor (`Ctrl+S`) y del rollback sugerido por IA; resumen antes de aplicar con aviso de cambios sin guardar; historial en `localStorage` con "Repetir"; atajos `Alt+1..8`; persistencia de carpeta/motor/idioma/tema. 229 claves `.resx` en paridad.
+- `fix(test)`: `PerformanceTests` usa `ThrowsAnyAsync<OperationCanceledException>` porque `TaskCanceledException` es una subclase y `Assert.ThrowsAsync` exigía el tipo exacto.
+- Verificación: `dotnet build` 0/0, `dotnet test` **62/62**, `npm test` **15/15**, `npm run build` OK. Smoke HTTP: listado 200/400, guardado 200 (`a_VOLVER.sql`), selección 1/0 scripts, SPA 200, 404 API y fallback 200. Sin credenciales en el navegador.
+- Rama `feat/gui-react-spa` sin merge a `main`; pendiente de decisión: fusionar o continuar con el backlog.
+
+## 2026-12-06 — Retiro de `RewindDB.Ui` (UC-03 Fase 6, decisión ejecutada)
+
+- **UC-03** + Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21): tras publicar `docs/PARIDAD_GUI.md`, el usuario decidió explícitamente **retirar Avalonia**. La SPA queda como único adaptador de entrega gráfica.
+- `refactor(ui)`: eliminado `src/RewindDB.Ui/` (`App.axaml`, `MainWindow`, `ThemeService`, `UiDependencies`, `UiProgressReporter`, `UiTextLocalizer`, proyecto). Quitado de `RewindDB.slnx` y de las referencias de `RewindDB.Tests.csproj`; eliminado `ThemeServiceTests.cs` (2 tests propios de la GUI).
+- `docs`: actualizados `README.md`, `docs/MANUAL_USUARIO.md`, `AGENT.md`, `TASKS.md`, `MIDDLE.md`, `UC-03` y `docs/PARIDAD_GUI.md` con la decisión y sus consecuencias. Se conserva la documentación histórica (UC-01, CHANGELOG y secciones previas de MIDDLE) como registro del adaptador retirado.
+- Verificación: `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` **62/62** (antes 64/64). SPA sin cambios: `npm test` 12/12 y `npm run build` OK.
+- Registrado: la verificación manual en escritorio/navegador no fue posible en este entorno (sin pantalla). Siguiente decisión pendiente: merge de `feat/gui-react-spa` a `main`.
+
+## 2026-12-06 — UC-03 Fase 6 (en progreso): matriz de paridad
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#21](https://github.com/DamianGuidone/RewindDB/issues/21) + rama `feat/gui-react-spa`. Diseño detallado commiteado antes de escribir la matriz (`6acd113`).
+- `docs`: nuevo `docs/PARIDAD_GUI.md` con 16 filas comparando Avalonia y la SPA (origen, plan, conexión, editor, preview, apply, rollback/undo, IA, trial, resultados, idioma, temas, accesibilidad, arranque y seguridad), evidencia por fila y brechas: la SPA supera a Avalonia en rollback/undo, perfiles/proyectos, Monaco y TTL de trials; Avalonia conserva tema claro y el SPA no; verificación manual pendiente.
+- `docs`: se registran las tres alternativas (conservar, retirar en commit separado o fusionar con ambas GUI) y la recomendación de **no retirar sin confirmación explícita**. La decisión se añadirá a la matriz, `AGENT.md` y este changelog cuando el usuario la comunique.
+- Sin código de producción ni cambios en el backend. Verificación previa sin regresiones: `dotnet build` 0/0, `dotnet test` 64/64, `npm test` 12/12 y smoke HTTP con cultura.
+
+## 2026-12-06 — UC-03 Fase 5: i18n y accesibilidad
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#20](https://github.com/DamianGuidone/RewindDB/issues/20) + rama `feat/gui-react-spa`. Diseño detallado commiteado antes del código (`875b625`).
+- `refactor(i18n)`: los `.resx` siguen siendo la fuente única; se añadieron 111 claves `Web*` (es-AR/en) para los textos de la SPA y se amplió `.opencode/tools/check_resx_parity.py` con `--json-out`, que valida paridad y genera `messages.es.json`/`messages.en.json`. Copia central en `E:\Damian\Proyectos\Agente`; Puerta 2i18n en CI con `git diff --exit-code`. Paridad: **187 claves**.
+- `feat(web)`: `I18nProvider`/`useI18n()` con `t(key, params)`, interpolación `{0}`/`{field}`/`{2:F2}`, cambio es/en en caliente, persistencia en `localStorage`, `document.lang` y `data-contrast`; `setApiCulture` envía `?culture=` en el cliente tipado. Todos los componentes consumen claves i18n (incluidas las etiquetas del paquete `db-connection-panel`).
+- `feat(api)`: `AmbientCultureTextLocalizer` resuelve `CurrentUICulture` por llamada y `RequestCultureMiddleware` lee `?culture=` o `Accept-Language` (es-AR/en, fallback es-AR). `DefaultThreadCurrentUICulture` es-AR para workers; los mensajes del reporter siguen al idioma elegido sin cambiar casos de uso.
+- `feat(a11y)`: tema con variables CSS y `[data-contrast='high']` (también `--db-panel-*`), Monaco `hc-black`, enlace de salto, `:focus-visible`, `aria-live`, `lang` dinámico, tablas con `th scope`, `fieldset/legend` y `prefers-reduced-motion`.
+- `test`: 2 tests nuevos de la SPA (12/12: cultura, interpolación, contraste) y 3 de .NET (64/64: localizador ambiental). `npm run build` OK, `dotnet build` 0/0. Smoke HTTP: `/api/preview?culture=en` y `Accept-Language: en-US` devuelven el aviso en inglés, `?culture=es-AR` en español; SPA 200, 404 API y fallback 200 sin regresiones.
+- Rama `feat/gui-react-spa` sin merge a `main`; siguiente hito: Fase 6 (matriz de paridad y decisión sobre Avalonia).
+
+## 2026-12-05 — UC-03 Fase 4: paridad de pantallas en la SPA
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#19](https://github.com/DamianGuidone/RewindDB/issues/19) + rama `feat/gui-react-spa`. El diseño detallado se commiteó antes que el código (`4d0812b`).
+- `feat(web)`: flujo completo en 6 pasos (origen, plan, conexión, editor, ejecución, prueba) con `App` como composition root, estado en `useReducer` (`src/state/appState.ts`) y operaciones asíncronas en `useAsync`. Componentes controlados y reutilizables en `src/components/`: `SourcePanel`, `PlanPanel`, `ConnectionFields`, `SqlEditor`, `PreviewPanel`, `ExecutionPanel`, `AiPanel`, `TrialPanel` y `ResultsPanel`.
+- `feat(editor)`: Monaco servido desde el bundle (`monaco-editor@0.53.0` + `@monaco-editor/react`, `loader.config` y worker de Vite), sin CDN; diff contra el rollback, minimapa y resaltado SQL con `EngineDto.keywords`. Versión fijada por `dompurify` (aviso alto en versiones posteriores); `npm audit` → 0 vulnerabilidades. Chunk diferido y fallback accesible en tests.
+- `feat(api)`: `EngineDto.Keywords` (aditivo) desde `IDbProvider.Keywords`; OpenAPI 3.1 y `schema.d.ts` regenerados, cliente TS ampliado con `Script`, `ExecutionOptions` y adaptadores de conexión sin password.
+- `feat(execution)`: preview, apply/rollback/undo con confirmación en dos pasos y opciones `ExecutionOptionsDto`; sugerencia IA como texto revisable que nunca se aplica automáticamente; trial con heartbeat de 60 s sólo con pestaña visible, confirmación/descarte y cierre ante 404 por TTL.
+- `test`: 5 tests nuevos de la SPA (10/10): flujo origen→plan→editor→apply, IA sin llamar a `/api/apply`, expiración 404, heartbeat visible/oculto y errores con reintento. Mock HTTP centralizado en `src/test/mockApi.ts`.
+- Verificación: `dotnet build` 0/0, `dotnet test` 61/61, `npm test` 10/10, `npm run build` OK, `npm audit` limpio y smoke HTTP (`/` con bundle nuevo 200, `/api/health` ok con 9 motores y keywords, `/api/no-existe` 404, fallback SPA 200). Sin credenciales en el navegador.
+- Rama `feat/gui-react-spa` sin merge a `main`; Avalonia sigue vigente. Siguiente hito: Fase 5 (i18n y accesibilidad).
+
+## 2026-12-04 — UC-03 Fase 3: endpoints lectores, rutas permitidas y TTL de trials
+
+- **UC-03** (`docs/use-cases/UC-03-gui-react-spa.md`) + Issue [#18](https://github.com/DamianGuidone/RewindDB/issues/18) + rama `feat/gui-react-spa`. La especificación detallada se commiteó antes que el código (`84312dd`).
+- `feat(api)`: `GET /api/scripts/content` (sólo `.sql`, 400 fuera de raíz), `POST /api/sources/changes` y `/api/sources/materialize`, `GET /api/profiles` y `/api/projects`, `POST /api/trials/{id}/heartbeat`. DTOs nuevos: `ScriptContentDto`, `SourceOptionsDto`, `SourceChangesDto`, `MaterializedScriptsDto`, `ProfileDto`, `ProjectDto`. Ninguno contiene tokens ni contraseñas.
+- `feat(security)`: `Infrastructure/Security/AllowedPathPolicy` resuelve rutas canónicas contra `RewindDB:AllowedRoots` (default CWD + temporal con aviso en logs); se aplica a las operaciones nuevas de archivos, sin romper los endpoints existentes.
+- `refactor(reuso)`: `SourceProviderFactory` + `SourceProviderOptions` centralizan los 6 orígenes y sus alias; la CLI usa la misma fábrica que la API. Sin secretos en las opciones.
+- `feat(trial)`: `Trial.LastActivityAt`, `Touch`, `TrialService.ExpireIdleAsync`, `TrialExpiryWorker` (`PeriodicTimer`, 30 s de barrido y 5 min de inactividad por defecto) y clave i18n `Trial_Expired` (76 claves en paridad). El worker revierte y elimina el trial: la siguiente llamada da 404.
+- `test`: 16 tests nuevos (política de rutas, fábrica de orígenes y TTL) → 61/61; 3 tests nuevos del cliente TS → 5/5. Verificación: `dotnet build` 0/0, `npm run build` OK, OpenAPI 3.1 y `schema.d.ts` regenerados. Smoke HTTP: 200/400/404 (contenido dentro/fuera de raíz, git local sin red, perfiles/proyectos, heartbeat y expiración forzada con rollback del worker).
+- Rama `feat/gui-react-spa` sin merge a `main`; siguiente hito: Fase 4 (paridad de pantallas).
+
 ## 2026-12-04 — UC-03 Fase 2: paquete reutilizable `db-connection-panel`
 
 - `feat(package)`: `packages/db-connection-panel` — panel de conexión React publicable (`npm pack`: 27 archivos, 10,2 kB) con React como *peer dependency*, sin `fetch`, sin secretos y sin dependencia de RewindDB. Contratos: `EngineOption`, `ConnectionValue`, `ConnectionField`, `ConnectionPanelProps`, `ConnectionFieldView`, `defaultConnectionFields`, `emptyConnectionValue`, `defaultLabels` y `validateConnection` (función pura).

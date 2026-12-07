@@ -18,18 +18,23 @@ public sealed class Trial
         Id = id;
         ProviderId = providerId;
         StartedAt = startedAt;
+        LastActivityAt = startedAt;
         DdlRollbackSafe = ddlRollbackSafe;
     }
 
     public string Id { get; }
     public string ProviderId { get; }
     public DateTimeOffset StartedAt { get; }
+    public DateTimeOffset LastActivityAt { get; private set; }
     public bool DdlRollbackSafe { get; }
     public TrialStatus Status { get; private set; } = TrialStatus.Open;
     public List<string> Warnings { get; } = [];
     public List<TrialStatementResult> Statements { get; } = [];
 
     public void AddWarning(string message) => Warnings.Add(message);
+
+    /// <summary>Registra actividad para el TTL del servidor (UC-03, Fase 3).</summary>
+    public void Touch(DateTimeOffset at) => LastActivityAt = at;
 
     public void Commit() => Status = TrialStatus.Committed;
 

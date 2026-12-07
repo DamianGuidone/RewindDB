@@ -6,7 +6,8 @@ public sealed record EngineDto(
     bool SupportsTransactionalDdl,
     bool SupportsSavepoints,
     string StatementTerminator,
-    string Notes);
+    string Notes,
+    IReadOnlyList<string> Keywords);
 
 public sealed record SourceDto(string Id, string DisplayName);
 
@@ -17,7 +18,8 @@ public sealed record TrialStatusDto(string Id, string Status);
 public sealed record PlanRequest(
     string ScriptsFolder,
     string? RollbackFolder,
-    bool DryRun = true);
+    bool DryRun = true,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record PlanDto(
     int Count,
@@ -48,7 +50,8 @@ public sealed record ApplyRequest(
     ConnectionDto Connection,
     string ScriptsFolder,
     string? RollbackFolder,
-    ExecutionOptionsDto? Options);
+    ExecutionOptionsDto? Options,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record RollbackRequest(
     ConnectionDto Connection,
@@ -85,7 +88,8 @@ public sealed record TrialResultDto(
 public sealed record PreviewRequest(
     ConnectionDto Connection,
     string ScriptsFolder,
-    string? RollbackFolder);
+    string? RollbackFolder,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record ImpactItemDto(
     string ScriptName,
@@ -115,3 +119,73 @@ public sealed record SuggestDto(
     bool IsVerified,
     bool CannotReverse,
     IReadOnlyList<string> Notes);
+
+// UC-03, Fase 3: contratos HTTP de los endpoints lectores. Ningún DTO contiene
+// tokens ni contraseñas; los secretos siguen siendo variables de entorno.
+
+public sealed record ScriptContentDto(string Path, string Content);
+
+public sealed record SourceOptionsDto(
+    string? Owner = null,
+    string? Repository = null,
+    string? BaseRef = null,
+    string? Project = null,
+    string? Host = null,
+    string? Path = null,
+    string? Organization = null);
+
+public sealed record SourceChangesRequest(string SourceId, SourceOptionsDto? Options = null);
+
+public sealed record SourceChangeDto(string Path, string Content, string Kind, string Origin);
+
+public sealed record SourceChangeSetDto(
+    string Id,
+    string Name,
+    string Origin,
+    IReadOnlyList<SourceChangeDto> Changes);
+
+public sealed record SourceChangesDto(string SourceId, IReadOnlyList<SourceChangeSetDto> Sets);
+
+public sealed record MaterializeSourceRequest(
+    string SourceId,
+    string ChangeId,
+    string OutputFolder,
+    SourceOptionsDto? Options = null);
+
+public sealed record MaterializedScriptDto(string Path, string Origin);
+
+public sealed record MaterializedScriptsDto(int Count, IReadOnlyList<MaterializedScriptDto> Scripts);
+
+public sealed record ProfileDto(
+    string Name,
+    string ProviderId,
+    string Server,
+    string Database,
+    string Authentication,
+    string? UserName,
+    int LoginTimeoutSeconds,
+    int QueryTimeoutSeconds);
+
+public sealed record ProjectDto(
+    string Name,
+    string ConnectionProfileName,
+    string Database,
+    string ScriptsFolder,
+    string RollbackFolder,
+    string LogsFolder,
+    bool Enabled);
+
+// UC-04: origen local y control de la selección/ escritura de scripts.
+public sealed record ScriptListItemDto(
+    string Path,
+    string Name,
+    string? RollbackPath,
+    bool Selected,
+    int Order);
+
+public sealed record ScriptListDto(
+    string Folder,
+    IReadOnlyList<string> Roots,
+    IReadOnlyList<ScriptListItemDto> Scripts);
+
+public sealed record ScriptContentWriteDto(string Path, string Content);

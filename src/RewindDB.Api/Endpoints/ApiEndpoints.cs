@@ -2,6 +2,8 @@ using RewindDB.Application.Services;
 using RewindDB.Application.UseCases;
 using RewindDB.Domain.Entities;
 using RewindDB.Domain.Ports;
+using RewindDB.Infrastructure.Security;
+using RewindDB.Infrastructure.Sources;
 
 namespace RewindDB.Api.Endpoints;
 
@@ -39,6 +41,7 @@ public static class ApiEndpoints
                 {
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
+                    ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(
                         root, new ExecutionOptions(DryRun: request.DryRun));
 
@@ -74,6 +77,7 @@ public static class ApiEndpoints
                     var options = request.Options ?? new ExecutionOptionsDto();
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
+                    ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(root, new ExecutionOptions(
                         options.CommitPerScript,
                         options.StopOnFirstError,
@@ -165,6 +169,7 @@ public static class ApiEndpoints
                     var preview = new PreviewImpact(provider, repository, text);
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
+                    ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(root, new ExecutionOptions(DryRun: true));
                     var profile = ToProfile(request.Connection);
                     var report = await preview.ExecuteAsync(
@@ -305,8 +310,242 @@ public static class ApiEndpoints
             .WithSummary("Descarta la transacción de prueba")
             .Produces<TrialStatusDto>();
 
+        // ---- UC-03, Fase 3: endpoints lectores y ciclo de vida de trials ----
+
+        app.MapGet("/api/scripts/content", async (
+                string? path,
+                AllowedPathPolicy policy,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var canonical = policy.Require(path, ".sql");
+                    if (!File.Exists(canonical))
+                        return Results.NotFound($"Script no encontrado: {canonical}");
+
+                    var content = await File.ReadAllTextAsync(canonical, cancellationToken);
+                    return Results.Ok(new ScriptContentDto(canonical, content));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("GetScriptContent")
+            .WithTags("Scripts")
+            .WithSummary("Lee un archivo .sql dentro de las raíces permitidas")
+            .Produces<ScriptContentDto>();
+
+        app.MapPost("/api/sources/changes", async (
+                SourceChangesRequest request,
+                SourceProviderFactory factory,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var provider = factory.Create(request.SourceId, ToOptions(request.Options));
+                    var sets = await provider.ListAsync(cancellationToken);
+                    var details = new List<SourceChangeSetDto>();
+                    foreach (var set in sets)
+                    {
+                        var full = set.Changes.Count == 0
+                            ? await provider.GetAsync(set.Id, cancellationToken)
+                            : set;
+                        details.Add(ToDto(full));
+                    }
+
+                    return Results.Ok(new SourceChangesDto(provider.Id, details));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("ListSourceChanges")
+            .WithTags("Sources")
+            .WithSummary("Lista conjuntos de cambios con sus scripts SQL y su origen")
+            .Produces<SourceChangesDto>();
+
+        app.MapPost("/api/sources/materialize", async (
+                MaterializeSourceRequest request,
+                SourceProviderFactory factory,
+                AllowedPathPolicy policy,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var provider = factory.Create(request.SourceId, ToOptions(request.Options));
+                    var changeSet = await provider.GetAsync(request.ChangeId, cancellationToken);
+                    var folder = policy.Require(request.OutputFolder);
+                    var scripts = await new SourceChangeMaterializer()
+                        .MaterializeAsync(changeSet, folder, cancellationToken);
+                    var items = scripts.Select(s => new MaterializedScriptDto(
+                        s.RelativePath, s.Origin ?? string.Empty)).ToArray();
+                    return Results.Ok(new MaterializedScriptsDto(items.Length, items));
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("MaterializeSourceChanges")
+            .WithTags("Sources")
+            .WithSummary("Materializa los cambios SQL de un conjunto en carpetas permitidas")
+            .Produces<MaterializedScriptsDto>();
+
+        app.MapGet("/api/profiles", async (
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var profiles = await repository.LoadProfilesAsync(cancellationToken);
+                return Results.Ok(profiles.Select(p => new ProfileDto(
+                    p.Name, p.ProviderId, p.Server, p.Database, p.Authentication.ToString(),
+                    p.UserName, p.LoginTimeoutSeconds, p.QueryTimeoutSeconds)).ToArray());
+            })
+            .WithName("ListProfiles")
+            .WithTags("Catalog")
+            .WithSummary("Perfiles guardados, sin contraseñas")
+            .Produces<ProfileDto[]>();
+
+        app.MapGet("/api/projects", async (
+                IProjectRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                var projects = await repository.LoadProjectsAsync(cancellationToken);
+                return Results.Ok(projects.Select(p => new ProjectDto(
+                    p.Name, p.ConnectionProfileName, p.Database, p.ScriptsFolder,
+                    p.RollbackFolder, p.LogsFolder, p.Enabled)).ToArray());
+            })
+            .WithName("ListProjects")
+            .WithTags("Catalog")
+            .WithSummary("Proyectos de despliegue guardados")
+            .Produces<ProjectDto[]>();
+
+        app.MapPost("/api/trials/{id}/heartbeat", (string id, TrialService trials, ITextLocalizer text) =>
+            {
+                try
+                {
+                    trials.Touch(id);
+                    return Results.Ok(new TrialStatusDto(id, "active"));
+                }
+                catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException)
+                {
+                    return Results.NotFound(text.Get("Trial_NotFound", id));
+                }
+            })
+            .WithName("TrialHeartbeat")
+            .WithTags("Trials")
+            .WithSummary("Renueva el TTL de una prueba abierta")
+            .Produces<TrialStatusDto>();
+
+        // ---- UC-04: origen local y guardado controlado de scripts ----
+
+        app.MapGet("/api/scripts/list", async (
+                string? folder,
+                AllowedPathPolicy policy,
+                IScriptRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var canonical = policy.Require(folder);
+                    if (!Directory.Exists(canonical))
+                        return Results.NotFound($"Carpeta no encontrada: {canonical}");
+
+                    var root = await repository.LoadAsync(canonical, null, cancellationToken);
+                    var scripts = root.AllScripts()
+                        .Select(s => new ScriptListItemDto(
+                            s.RelativePath, s.Name, s.RollbackPath, s.Selected, s.Order))
+                        .ToArray();
+                    return Results.Ok(new ScriptListDto(canonical, policy.Roots.ToArray(), scripts));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("ListLocalScripts")
+            .WithTags("Scripts")
+            .WithSummary("Lista los .sql de una carpeta local permitida y sus rollbacks")
+            .Produces<ScriptListDto>();
+
+        app.MapPut("/api/scripts/content", async (
+                ScriptContentWriteDto request,
+                AllowedPathPolicy policy,
+                IScriptRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var path = policy.Require(request.Path, ".sql");
+                    if (!File.Exists(path))
+                        return Results.NotFound($"Script no encontrado: {path}");
+
+                    await repository.SaveAsync(new ScriptFile(path), request.Content, cancellationToken);
+                    return Results.Ok(new ScriptContentDto(path, request.Content));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("SaveScriptContent")
+            .WithTags("Scripts")
+            .WithSummary("Guarda el contenido de un .sql dentro de las raíces permitidas")
+            .Produces<ScriptContentDto>();
+
+        app.MapPut("/api/scripts/rollback", async (
+                ScriptContentWriteDto request,
+                AllowedPathPolicy policy,
+                IScriptRepository repository,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var path = policy.Require(request.Path, ".sql");
+                    if (!File.Exists(path))
+                        return Results.NotFound($"Script no encontrado: {path}");
+
+                    var rollback = await repository.CreateRollbackAsync(
+                        new ScriptFile(path), request.Content, cancellationToken);
+                    return Results.Ok(new ScriptContentDto(rollback, request.Content));
+                }
+                catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("SaveScriptRollback")
+            .WithTags("Scripts")
+            .WithSummary("Crea o actualiza el rollback _VOLVER.sql junto al script")
+            .Produces<ScriptContentDto>();
+
         return app;
     }
+
+    /// <summary>
+    /// UC-04: si la SPA envía una selección, sólo esos scripts entran en el plan.
+    /// Las rutas son las canónicas devueltas por /api/scripts/list.
+    /// </summary>
+    private static void ApplySelection(ScriptGroup root, IReadOnlyList<string>? selectedPaths)
+    {
+        if (selectedPaths is null) return;
+        var selected = new HashSet<string>(selectedPaths, StringComparer.OrdinalIgnoreCase);
+        foreach (var script in root.AllScripts())
+            script.Selected = selected.Contains(script.RelativePath);
+    }
+
+    private static SourceProviderOptions ToOptions(SourceOptionsDto? dto) => dto is null
+        ? new SourceProviderOptions()
+        : new SourceProviderOptions(
+            dto.Owner, dto.Repository, dto.BaseRef, dto.Project, dto.Host, dto.Path, dto.Organization);
+
+    private static SourceChangeSetDto ToDto(SourceChangeSet set) => new(
+        set.Id,
+        set.Name,
+        set.Origin,
+        set.Changes.Select(c => new SourceChangeDto(
+            c.Path, c.Content, c.Kind.ToString(), c.Origin)).ToArray());
 
     private static EngineDto ToDto(IDbProvider provider) => new(
         provider.Id,
@@ -314,7 +553,8 @@ public static class ApiEndpoints
         provider.Capabilities.SupportsTransactionalDdl,
         provider.Capabilities.SupportsSavepoints,
         provider.Capabilities.StatementTerminator,
-        provider.Capabilities.Notes);
+        provider.Capabilities.Notes,
+        provider.Keywords);
 
     private static ConnectionProfile ToProfile(ConnectionDto dto) => new(
         dto.ProviderId, dto.ProviderId, dto.Server)

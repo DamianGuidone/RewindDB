@@ -46,6 +46,7 @@ public sealed class TrialService(
     {
         var (trial, session, provider) = _registry.Get(trialId);
         EnsureOpen(trial);
+        trial.Touch(clock.UtcNow);
 
         if (SqlScriptClassifier.ContainsDdl(script) && !trial.DdlRollbackSafe)
             trial.AddWarning(_text.Get("Trial_DdlWarning"));
@@ -75,6 +76,7 @@ public sealed class TrialService(
             var result = new TrialStatementResult(statement, clock.UtcNow - started, error, rows);
             results.Add(result);
             trial.Statements.Add(result);
+            trial.Touch(clock.UtcNow);
             reporter.ReportMessage($"[{trialId}] {_text.Get("Trial_Result", statement, error ?? _text.Get("Trial_Ok"))}");
         }
 
@@ -113,6 +115,49 @@ public sealed class TrialService(
             trial.Rollback();
             await session.DisposeAsync();
         }
+    }
+
+    /// <summary>Heartbeat de la SPA (UC-03, Fase 3): renueva el TTL del trial abierto.</summary>
+    public void Touch(string trialId)
+    {
+        var trial = _registry.Get(trialId).Trial;
+        EnsureOpen(trial);
+        trial.Touch(clock.UtcNow);
+    }
+
+    /// <summary>
+    /// Revierte y disposa las sesiones abiertas cuya inactividad supere el umbral.
+    /// Devuelve la cantidad de trials expirados; un id expirado desaparece del
+    /// registro, de modo que la siguiente llamada devuelve 404.
+    /// </summary>
+    public async Task<int> ExpireIdleAsync(TimeSpan idleTimeout, CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow;
+        var idle = _registry.All()
+            .Where(entry => entry.Trial.Status == TrialStatus.Open &&
+                            now - entry.Trial.LastActivityAt >= idleTimeout)
+            .ToArray();
+
+        foreach (var (trial, session) in idle)
+        {
+            try
+            {
+                await session.RollbackAsync(cancellationToken);
+                trial.Rollback();
+                reporter.ReportMessage($"[{trial.Id}] {_text.Get("Trial_Expired")}");
+            }
+            catch (Exception ex)
+            {
+                reporter.ReportMessage($"[{trial.Id}] {_text.Get("Trial_Error", "expire", ex.Message)}");
+            }
+            finally
+            {
+                await session.DisposeAsync();
+                _registry.Remove(trial.Id);
+            }
+        }
+
+        return idle.Length;
     }
 
     private void EnsureOpen(Trial trial)

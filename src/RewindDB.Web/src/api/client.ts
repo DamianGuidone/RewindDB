@@ -1,3 +1,4 @@
+import type { ConnectionValue } from '@rewinddb/db-connection-panel';
 import type { components, operations } from './schema';
 
 /** Tipos derivados del OpenAPI 3.1 generado desde la API (ver openapi/v1.json). */
@@ -20,6 +21,8 @@ export type Health = ResponseOf<operations['Health']>;
 export type Engine = components['schemas']['EngineDto'];
 export type Source = components['schemas']['SourceDto'];
 export type Plan = components['schemas']['PlanDto'];
+export type Script = components['schemas']['ScriptDto'];
+export type ExecutionOptions = components['schemas']['ExecutionOptionsDto'];
 export type PlanInput = Optional<components['schemas']['PlanRequest'], 'rollbackFolder' | 'dryRun'>;
 export type ApplyInput = Optional<
   WithConnection<components['schemas']['ApplyRequest']>,
@@ -45,6 +48,20 @@ export type Trial = components['schemas']['TrialDto'];
 export type TrialResult = components['schemas']['TrialResultDto'];
 export type TrialStatus = components['schemas']['TrialStatusDto'];
 
+// UC-03, Fase 3: contratos lectores y ciclo de vida de trials.
+export type ScriptContent = components['schemas']['ScriptContentDto'];
+export type SourceOptions = components['schemas']['SourceOptionsDto'];
+export type SourceChangesRequest = components['schemas']['SourceChangesRequest'];
+export type SourceChanges = components['schemas']['SourceChangesDto'];
+export type SourceChangeSet = components['schemas']['SourceChangeSetDto'];
+export type MaterializeSourceRequest = components['schemas']['MaterializeSourceRequest'];
+export type MaterializedScripts = components['schemas']['MaterializedScriptsDto'];
+export type ScriptListItem = components['schemas']['ScriptListItemDto'];
+export type ScriptList = components['schemas']['ScriptListDto'];
+export type ScriptContentWrite = components['schemas']['ScriptContentWriteDto'];
+export type Profile = components['schemas']['ProfileDto'];
+export type Project = components['schemas']['ProjectDto'];
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -55,8 +72,19 @@ export class ApiError extends Error {
   }
 }
 
+let apiCulture: 'es-AR' | 'en' | null = null;
+
+/** La SPA envía la misma cultura al servidor para que los mensajes coincidan. */
+export function setApiCulture(culture: 'es' | 'en'): void {
+  apiCulture = culture === 'en' ? 'en' : 'es-AR';
+}
+
+function withCulture(path: string): string {
+  return apiCulture ? `${path}${path.includes('?') ? '&' : '?'}culture=${apiCulture}` : path;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(withCulture(path), {
     ...init,
     headers: {
       Accept: 'application/json',
@@ -100,4 +128,53 @@ export const api = {
     post<TrialStatus>(`/api/trials/${encodeURIComponent(id)}/commit`, {}),
   rollbackTrial: (id: string) =>
     post<TrialStatus>(`/api/trials/${encodeURIComponent(id)}/rollback`, {}),
+  trialHeartbeat: (id: string) =>
+    post<TrialStatus>(`/api/trials/${encodeURIComponent(id)}/heartbeat`, {}),
+  scriptContent: (path: string) =>
+    request<ScriptContent>(`/api/scripts/content?path=${encodeURIComponent(path)}`),
+  sourceChanges: (body: SourceChangesRequest) =>
+    post<SourceChanges>('/api/sources/changes', body),
+  materializeSource: (body: MaterializeSourceRequest) =>
+    post<MaterializedScripts>('/api/sources/materialize', body),
+  profiles: () => request<Profile[]>('/api/profiles'),
+  projects: () => request<Project[]>('/api/projects'),
+  scriptList: (folder: string) =>
+    request<ScriptList>(`/api/scripts/list?folder=${encodeURIComponent(folder)}`),
+  saveScriptContent: (body: ScriptContentWrite) =>
+    request<ScriptContent>('/api/scripts/content', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  saveRollback: (body: ScriptContentWrite) =>
+    request<ScriptContent>('/api/scripts/rollback', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
 };
+
+/** Convierte el valor del panel reutilizable al DTO de la API (sin password). */
+export function connectionFromValue(value: ConnectionValue): ConnectionInput {
+  return {
+    providerId: value.providerId,
+    server: value.server,
+    database: value.database,
+    userName: value.userName || null,
+    loginTimeoutSeconds: Number(value.loginTimeoutSeconds ?? 5),
+    queryTimeoutSeconds: Number(value.queryTimeoutSeconds ?? 600),
+  };
+}
+
+export function connectionFromProfile(profile: Profile): ConnectionValue {
+  return {
+    providerId: profile.providerId,
+    server: profile.server,
+    database: profile.database,
+    userName: profile.userName ?? '',
+    loginTimeoutSeconds: Number(profile.loginTimeoutSeconds),
+    queryTimeoutSeconds: Number(profile.queryTimeoutSeconds),
+  };
+}
+
+export function isApiErrorStatus(cause: unknown, status: number): boolean {
+  return cause instanceof ApiError && cause.status === status;
+}

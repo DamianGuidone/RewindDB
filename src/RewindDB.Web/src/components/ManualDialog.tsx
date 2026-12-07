@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n/I18nProvider';
+import { Icon, type IconName } from './Icons';
+
+export interface ManualDialogProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+interface ManualSection {
+  id: string;
+  icon: IconName;
+  title: string;
+  body: string;
+}
+
+/** Manual integrado por pestañas: seguro, flujo, GUI, CLI, API, configuración y fallos. */
+export function ManualDialog({ open, onClose }: ManualDialogProps) {
+  const { t } = useI18n();
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const sections: ManualSection[] = [
+    { id: 'security', icon: 'shield', title: t('ManualSecurityTitle'), body: t('ManualSecurityText') },
+    { id: 'undo', icon: 'history', title: t('ManualUndoTitle'), body: t('ManualUndoText') },
+    { id: 'flow', icon: 'plan', title: t('ManualFlowTitle'), body: t('ManualFlowText') },
+    { id: 'gui', icon: 'files', title: t('ManualGuiTitle'), body: t('ManualGuiText') },
+    { id: 'cli', icon: 'commands', title: t('ManualCliTitle'), body: t('ManualCliText') },
+    { id: 'api', icon: 'connection', title: t('ManualApiTitle'), body: t('ManualApiText') },
+    { id: 'config', icon: 'sources', title: t('ManualConfigTitle'), body: t('ManualConfigText') },
+    { id: 'trouble', icon: 'manual', title: t('ManualTroubleTitle'), body: t('ManualTroubleText') },
+  ];
+
+  const current = sections[active] ?? sections[0];
+
+  return (
+    <div className="palette-backdrop" onMouseDown={onClose}>
+      <div
+        className="manual-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('ManualTitle')}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header className="manual-header">
+          <span className="manual-mark"><Icon name="shield" /></span>
+          <div>
+            <h2>{t('ManualTitle')}</h2>
+            <p className="note">{t('ManualIntro')}</p>
+          </div>
+          <button type="button" aria-label={t('WebCancel')} onClick={onClose}>×</button>
+        </header>
+
+        <div className="manual-tabs" role="tablist" aria-label={t('ManualOpen')}>
+          {sections.map((section, index) => (
+            <button
+              key={section.id}
+              type="button"
+              role="tab"
+              aria-selected={active === index}
+              onClick={() => setActive(index)}
+            >
+              <Icon name={section.icon} />
+              {section.title}
+            </button>
+          ))}
+        </div>
+
+        <section className="manual-card" role="tabpanel" aria-label={current.title}>
+          <h3><Icon name={current.icon} /> {current.title}</h3>
+          <p>{current.body}</p>
+        </section>
+
+        <section className="manual-card manual-shortcuts">
+          <h3><Icon name="manual" /> {t('ManualShortcutsTitle')}</h3>
+          <dl className="shortcuts">
+            <div><dt>Ctrl + S</dt><dd>{t('WbSave')}</dd></div>
+            <div><dt>Ctrl + Shift + P</dt><dd>{t('WbCommands')}</dd></div>
+            <div><dt>Alt + 1…8</dt><dd>{t('WbShortcuts')}</dd></div>
+            <div><dt>Esc</dt><dd>{t('WebCancel')}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  );
+}

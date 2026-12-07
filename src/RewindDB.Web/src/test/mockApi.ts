@@ -1,0 +1,158 @@
+import { vi } from 'vitest';
+
+export const jsonResponse = (body: unknown, status = 200) =>
+  ({
+    ok: status < 400,
+    status,
+    statusText: status < 400 ? 'OK' : 'Error',
+    json: async () => body,
+  }) as unknown as Response;
+
+export const problemResponse = (detail: string, status = 503) =>
+  ({
+    ok: false,
+    status,
+    statusText: 'Error',
+    json: async () => ({ detail }),
+  }) as unknown as Response;
+
+const engine = {
+  id: 'postgresql',
+  displayName: 'PostgreSQL',
+  supportsTransactionalDdl: true,
+  supportsSavepoints: true,
+  statementTerminator: ';',
+  notes: 'Motor de prueba',
+  keywords: ['select', 'update'],
+};
+
+const execution = {
+  executed: 1,
+  errors: 0,
+  elapsedSeconds: 0.1,
+  success: true,
+  messages: ['Aplicado correctamente'],
+};
+
+const defaults: Record<string, unknown> = {
+  'GET /api/health': { status: 'ok', engines: 1, sources: 1 },
+  'GET /api/engines': [engine],
+  'GET /api/sources': [{ id: 'github', displayName: 'GitHub' }],
+  'GET /api/profiles': [{
+    name: 'local', providerId: 'postgresql', server: 'localhost', database: 'db',
+    authentication: 'UserPassword', userName: 'user', loginTimeoutSeconds: 5, queryTimeoutSeconds: 600,
+  }],
+  'GET /api/projects': [{
+    name: 'proyecto', connectionProfileName: 'local', database: 'db',
+    scriptsFolder: 'C:\\scripts', rollbackFolder: 'C:\\scripts\\rollback',
+    logsFolder: 'C:\\logs', enabled: true,
+  }],
+  'POST /api/sources/changes': {
+    sourceId: 'github',
+    sets: [{
+      id: 'cambio-1', name: 'Cambio 1', origin: 'github',
+      changes: [{ path: 'a.sql', content: 'select 1;', kind: 'Added', origin: 'github' }],
+    }],
+  },
+  'POST /api/sources/materialize': {
+    count: 1,
+    scripts: [{ path: 'a.sql', origin: 'github' }],
+  },
+  'POST /api/plans': {
+    count: 1,
+    scripts: [{
+      order: 1,
+      path: 'C:\\scripts\\a.sql',
+      selected: true,
+      rollbackPath: 'C:\\scripts\\rollback\\a.sql',
+      origin: 'github',
+    }],
+  },
+  'GET /api/scripts/content': { path: 'C:\\scripts\\a.sql', content: 'select 1;' },
+  'GET /api/scripts/content/rollback': { path: 'C:\\scripts\\rollback\\a.sql', content: 'delete from t;' },
+  'POST /api/preview': {
+    count: 1, warnings: 1,
+    items: [{
+      scriptName: 'a.sql', statement: 'select 1', category: 'Read',
+      reversible: true, estimatedRows: 1, warnings: ['Revisar'],
+    }],
+  },
+  'POST /api/apply': execution,
+  'POST /api/rollback': execution,
+  'POST /api/undo': execution,
+  'POST /api/rollback-suggest': {
+    sql: 'delete from t;', providerId: 'postgresql', model: 'prueba',
+    isVerified: true, cannotReverse: false, notes: ['Revisar antes de usar'],
+  },
+  'POST /api/trials': {
+    id: 'trial-1', providerId: 'postgresql', ddlRollbackSafe: true, warnings: [],
+  },
+  'POST /api/trials/execute': {
+    statements: [{ statement: 'select 1', elapsedSeconds: 0.01, error: null, rows: [['1']] }],
+    warnings: [],
+  },
+  'POST /api/trials/commit': { id: 'trial-1', status: 'committed' },
+  'POST /api/trials/rollback': { id: 'trial-1', status: 'rolled back' },
+  'POST /api/trials/heartbeat': { id: 'trial-1', status: 'active' },
+  'GET /api/scripts/list': {
+    folder: 'C:\\scripts',
+    roots: ['C:\\scripts', 'C:\\temp'],
+    scripts: [{
+      path: 'C:\\scripts\\a.sql', name: 'a.sql',
+      rollbackPath: 'C:\\scripts\\a_VOLVER.sql', selected: true, order: 1,
+    }],
+  },
+  'PUT /api/scripts/content': { path: 'C:\\scripts\\a.sql', content: 'select 2;' },
+  'PUT /api/scripts/rollback': { path: 'C:\\scripts\\a_VOLVER.sql', content: 'delete from t;' },
+};
+
+function isResponse(value: unknown): value is Response {
+  return typeof value === 'object' && value !== null && 'ok' in value && 'status' in value;
+}
+
+/** Simula la API completa; `overrides` permite forzar errores por ruta. */
+export function stubApi(overrides: Record<string, unknown> = {}) {
+  const replies = { ...defaults, ...overrides };
+
+  const handler = async (input: string | URL | Request, init?: RequestInit) => {
+    const parsed = new URL(String(input), 'http://localhost');
+    const path = parsed.pathname;
+    const method = init?.method ?? 'GET';
+
+    if (path === '/api/scripts/list') {
+      const value = replies['GET /api/scripts/list'];
+      return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if (path === '/api/scripts/content') {
+      const key = method === 'PUT'
+        ? 'PUT /api/scripts/content'
+        : (parsed.searchParams.get('path') ?? '').includes('rollback')
+          ? 'GET /api/scripts/content/rollback'
+          : 'GET /api/scripts/content';
+      const value = replies[key];
+      return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if (path === '/api/scripts/rollback') {
+      const value = replies['PUT /api/scripts/rollback'];
+      return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    if (path.startsWith('/api/trials/')) {
+      const action = path.split('/').pop() ?? '';
+      const key = `POST /api/trials/${action}`;
+      const value = replies[key];
+      if (value === undefined) throw new Error(`Ruta sin mock: ${key}`);
+      return isResponse(value) ? value : jsonResponse(value);
+    }
+
+    // El cliente añade ?culture=; la ruta del mock es independiente de la cultura.
+    const key = `${method} ${path}`;
+    const value = replies[key];
+    if (value === undefined) throw new Error(`URL inesperada: ${key}`);
+    return isResponse(value) ? value : jsonResponse(value);
+  };
+
+  vi.stubGlobal('fetch', vi.fn(handler));
+}

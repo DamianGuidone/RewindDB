@@ -1,6 +1,6 @@
 # TASKS.md — Plan de trabajo RewindDB v1
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 Convención: **Backlog → En Progreso → Completadas**. Un ítem sólo pasa a "En Progreso" cuando tiene caso de uso en `docs/use-cases/` y rama asignada (si se aisló).
 
@@ -32,10 +32,14 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 1. [x] **Fase 1 — Cimientos completada:** `src/RewindDB.Web` (Vite 7/React 19/TS 5.9), cliente tipado desde OpenAPI, Vitest + Testing Library (2 tests), proxy Vite→API, `wwwroot` servido por la API y CI con Node (Puerta 2). Se corrigió además el DI roto de la API: los casos de uso con `IDbProvider` se componen por request y el motor se elige desde `Connection.ProviderId`; los endpoints declaran `.Produces<T>()` para generar esquemas de respuesta.
 2. [x] **Fase 2 — Paquete `db-connection-panel` completado:** `packages/db-connection-panel` publicable con `npm pack` (10 kB), 8 tests Vitest, build JS + `.d.ts` + CSS, Storybook con 7 historias (incluye `OtroProyecto` para demostrar reuso) y README con tabla de props. Contratos: `EngineOption`, `ConnectionValue` (estructurales), esquema `ConnectionField`, `validateConnection` puro, etiquetas traducibles y estilos temables. La SPA lo consume por `file:` con `resolve.dedupe`.
-3. [ ] Fase 3 — Endpoints lectores y TTL de trials: contenido de script, orígenes, perfiles/proyectos, rutas permitidas.
-4. [ ] Fase 4 — Paridad de pantallas: origen, plan, conexión, editor Monaco (diff/minimap), preview, apply, rollback, sugerencia IA, trial y resultados.
-5. [ ] Fase 5 — i18n y accesibilidad: JSON generado desde los `.resx`, cultura en caliente, alto contraste.
-6. [ ] Fase 6 — Cortina: matriz de paridad y decisión explícita sobre retirar o conservar `RewindDB.Ui`.
+3. [x] **Fase 3 — Endpoints lectores y TTL de trials completada:** `GET /api/scripts/content` (sólo `.sql`, `AllowedPathPolicy`), `POST /api/sources/changes` y `/materialize` (`SourceProviderFactory` compartida con la CLI), `GET /api/profiles` y `/api/projects`, heartbeat de trials, `Trial.LastActivityAt`, `ExpireIdleAsync` y `TrialExpiryWorker`. Issue [#18](https://github.com/DamianGuidone/RewindDB/issues/18). Build 0/0, 61/61 tests (16 nuevos), paridad 76 claves, OpenAPI y cliente TS regenerados, smoke HTTP (200/400/404 y expiración forzada).
+4. [x] **Fase 4 — Paridad de pantallas completada (Issue #19):** origen (cambios + materialización), plan con carga de contenido, perfiles/proyectos en la conexión, editor Monaco local con diff/minimap y keywords del motor, preview, apply/rollback/undo con confirmación explícita, sugerencia IA sin aplicación automática, trial con heartbeat y expiración, y panel de resultados. `EngineDto.keywords` añadido de forma aditiva; OpenAPI y cliente TS regenerados. `npm test` 10/10, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 61/61, smoke HTTP sin regresiones.
+5. [x] **Fase 5 — i18n y accesibilidad completada (Issue #20):** 187 claves `.resx` en paridad convertidas a JSON por el script central `check_resx_parity.py --json-out` (también en CI); `I18nProvider` con idioma es/en en caliente, `setApiCulture` y `AmbientCultureTextLocalizer` + `RequestCultureMiddleware` (?culture=/Accept-Language); texto de la SPA desde `.resx`, alto contraste persistente, foco visible, `aria-live`, `lang`, tema `hc-black` de Monaco. `npm test` 12/12, `dotnet test` 64/64, build 0/0, smoke con cultura en query y cabecera.
+6. [x] **Fase 6 — Cortina completada (Issue #21):** matriz en `docs/PARIDAD_GUI.md`; decisión explícita del usuario de **retirar `RewindDB.Ui`**. Commit separado: proyecto eliminado de `RewindDB.slnx`, referencia de tests y `ThemeServiceTests.cs`; documentación activa ajustada e histórica conservada. `dotnet build` 0/0, `dotnet test` **62/62**. Queda registrada la limitación: verificación manual en escritorio/navegador no posible en este entorno.
+
+## Etapa 4 — Workbench / IDE (UC-04, aprobado 2026-12-06)
+
+- [x] **UC-04 completo (Issue #22):** shell tipo IDE con iconos + tooltips (sin números), paneles redimensionables/colapsables, barra de estado con escudo, paleta `Ctrl+Shift+P`, manual integrado y diseño compacto; origen local `GET /api/scripts/list`; selección en plan/preview/apply; guardado de script y rollback; historial, atajos y persistencia. 249 claves `.resx`; `npm test` 19/19, `dotnet test` 62/62, build 0/0 y smoke sin regresiones.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -45,11 +49,11 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 | 2 | #2 | Puertas de calidad en CI | v0.1.0 - Publicación | Backlog (parcial: CI existe) |
 | 4 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Backlog |
 | 5 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Backlog |
-| 6 | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Backlog |
+| — | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Cerrada: GUI retirada en Fase 6 |
 
 ## En Progreso
 
-- **UC-03** en la rama `feat/gui-react-spa`: Fases 1 y 2 completadas; siguiente = Fase 3 (endpoints lectores y TTL de trials). Avalonia y React conviven.
+- **UC-03 y UC-04** en la rama `feat/gui-react-spa`: **completos**. La SPA es la única GUI, con shell tipo IDE y origen local. Siguiente paso: decidir el merge a `main`.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -65,4 +69,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **UC-03 Fase 3** (endpoints lectores y TTL de trials), en la rama `feat/gui-react-spa`. El backlog de GitHub queda en segundo plano; si se quiere avanzar en paralelo, la sugerencia es Issue #5 (tests de integración opcionales con `Trait Category=Integration`). Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar. Todo ítem requiere su caso de uso antes de escribir código.
+Prioridad vigente: **decidir el merge de `feat/gui-react-spa` a `main`** (UC-03 y UC-04 completos; Avalonia retirada). Después, el backlog: Issue #5 (tests de integración opcionales con `Trait Category=Integration`) como siguiente trabajo técnico. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

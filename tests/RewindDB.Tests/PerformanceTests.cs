@@ -129,7 +129,7 @@ public class PerformanceTests
 
             using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(20));
             var timer = Stopwatch.StartNew();
-            await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 useCase.ExecuteAsync(
                     new ConnectionProfile("perf", "sqlite", "local"),
                     ":memory:",

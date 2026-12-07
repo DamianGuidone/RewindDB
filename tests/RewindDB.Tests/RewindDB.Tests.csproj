@@ -22,7 +22,6 @@
     <ProjectReference Include="..\..\src\RewindDB.Domain\RewindDB.Domain.csproj" />
     <ProjectReference Include="..\..\src\RewindDB.Application\RewindDB.Application.csproj" />
     <ProjectReference Include="..\..\src\RewindDB.Infrastructure\RewindDB.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\RewindDB.Ui\RewindDB.Ui.csproj" />
   </ItemGroup>
 
 </Project>

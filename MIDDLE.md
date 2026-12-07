@@ -1,6 +1,6 @@
 # MIDDLE.md — Mapa de influencias cruzadas
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afectado al cambiarlo. Equivale al mapa de DTOs / commands / events / endpoints / hooks y componentes de UI en un proyecto React.
 
@@ -13,8 +13,8 @@ Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afecta
 | `IProjectRepository` | `JsonProjectRepository` | CLI `profiles`, GUI futura |
 | `ISourceChangeProvider` | 6 orígenes (`SourceProviderRegistry`) | `LoadScripts` + `SourceChangeMaterializer`, CLI `source …`, GUI WIP |
 | `IRollbackGenerator` | `OllamaRollbackGenerator`, `GeminiRollbackGenerator` (`RollbackGeneratorResolver`) | `SuggestRollback`, CLI `rollback-suggest`, endpoint `/api/rollback-suggest`, GUI WIP |
-| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`UiTextLocalizer` (wrapper de UI con `Switch(culture)`)** | Casi todos los casos de uso, CLI, API, GUI, **`TrialRegistry`** (claves `Ui*`, `Preview_*`, `Exec_*`, `Rollback_*`, `Trial_*`, `WarningPrefix`) |
-| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API), **`UiProgressReporter` (GUI, resumen localizado)** | `ExecutePlan`, `RollbackRunner`, `TrialService` |
+| `ITextLocalizer` | `ResourceTextLocalizer` (`Messages.resx` / `Messages.en.resx`), `PassthroughTextLocalizer`, **`AmbientCultureTextLocalizer`** (por request en la API) | Casi todos los casos de uso, CLI, API, SPA, **`TrialRegistry`** (claves `Ui*`, `Web*`, `Preview_*`, `Exec_*`, `Rollback_*`, `Trial_*`, `WarningPrefix`) |
+| `IProgressReporter` | `ConsoleReporter` (CLI), `ApiProgressReporter` (API, singleton con limitación monousuario) | `ExecutePlan`, `RollbackRunner`, `TrialService` |
 | `IClock` | `SystemClock` | `ExecutePlan`, `TrialService`, `RollbackRunner`, tests deterministas |
 
 ## Entidades que viajan entre capas
@@ -113,13 +113,97 @@ I/O-bound. Backend `Domain`/`Application`/`Infrastructure` **sin cambios estruct
 
 **Verificación:** 8 tests Vitest; `npm run build` genera JS + `.d.ts` + CSS; `npm pack --dry-run` → 27 archivos / 10.2 kB; Storybook compila con 7 historias (incluye `OtroProyecto`); SPA: 2 tests y build OK.
 
-**Contratos previstos para fases posteriores:**
+### Fase 3 — implementada (Issue #18, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Infrastructure/Security/AllowedPathPolicy.cs` (nuevo), `src/RewindDB.Infrastructure/Sources/SourceProviderFactory.cs` (nuevo), `src/RewindDB.Domain/Entities/Trial.cs`, `src/RewindDB.Application/Services/TrialService.cs`, `src/RewindDB.Api/{Program.cs,Dtos.cs,TrialExpiryWorker.cs,appsettings.json,Endpoints/ApiEndpoints.cs}`, `src/RewindDB.Cli/Program.cs`, `Messages.resx`/`Messages.en.resx`, `src/RewindDB.Web/{openapi/v1.json,src/api/schema.d.ts,src/api/client.ts,src/api/client.test.ts}`, `tests/RewindDB.Tests/Phase3Tests.cs` (nuevo), `docs/use-cases/UC-03-gui-react-spa.md`.
+
+| Contrato / endpoint | Definición | Consumidor |
+| --- | --- | --- |
+| `AllowedPathPolicy` | Raíces de `RewindDB:AllowedRoots` (default CWD + temporal, con aviso en logs); `Canonicalize` + prefijo de directorio, insensible a mayúsculas en Windows; `Require(path, ".sql")` | `/api/scripts/content`, `/api/sources/materialize` |
+| `SourceProviderOptions` / `SourceProviderFactory` | Opciones estructurales (`owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`), **sin tokens**; ids canónicos y alias de la CLI | API, CLI (fábrica compartida) |
+| `GET /api/scripts/content?path=…` → `ScriptContentDto` | 200 con ruta canónica y contenido; 400 fuera de raíz o extensión no `.sql`; 404 inexistente | Editor de la SPA (Fase 4) |
+| `POST /api/sources/changes` → `SourceChangesDto` | Conjuntos con id/nombre/origen y cambios (`path`, `content`, `kind`, `origin`); 400 si falla el proveedor | Selector de origen |
+| `POST /api/sources/materialize` → `MaterializedScriptsDto` | Materializa con `SourceChangeMaterializer` en carpeta permitida; devuelve `count` y `scripts[{path,origin}]` | Carga de plan desde origen |
+| `GET /api/profiles` → `ProfileDto[]`, `GET /api/projects` → `ProjectDto[]` | Catálogo desde `IProjectRepository` (`JsonProjectRepository` en `%AppData%\RewindDB`), sin contraseñas | SPA |
+| `POST /api/trials/{id}/heartbeat` → `TrialStatusDto` | `TrialService.Touch(id)`; 200 `active`, 404 si no existe o está cerrado | SPA (Fase 4) |
+| `Trial.LastActivityAt` / `Touch(at)` | Inicializado en `StartedAt`; actualizado en `BeginAsync` (implícito), `ExecuteAsync` y heartbeat | `TrialService` |
+| `TrialService.ExpireIdleAsync(TimeSpan, CancellationToken)` | Revierte + disposa + elimina del `TrialRegistry` los trials `Open` inactivos; reporta `Trial_Expired`; devuelve el número expirado | `TrialExpiryWorker` |
+| `TrialExpiryWorker` | `BackgroundService` con `PeriodicTimer`: `RewindDB:TrialSweepSeconds` (30) y `RewindDB:TrialIdleMinutes` (5); `beforeunload` no es red de seguridad | Host API |
+| Clave i18n `Trial_Expired` | "Prueba expirada por inactividad y revertida" / "Trial expired due to inactivity and rolled back" | Reporter de trials |
+
+**Notas:** los endpoints previos (`/api/plans`, `/api/apply`, …) conservan su contrato: la política de rutas se aplica sólo a las operaciones nuevas de archivos (limitación conocida hasta su adopción general). `SourceProviderFactory` sustituye el `switch` duplicado de la CLI. `SourceOptionsDto` nunca incluye tokens: el gateway los lee del entorno del servidor, igual que antes.
+
+**Verificación:** `dotnet build` 0/0; `dotnet test` **61/61** (45 previos + 16 nuevos); paridad **76 claves**; `npm test` 5/5 y `npm run build` OK; OpenAPI 3.1 y `schema.d.ts` regenerados. Smoke HTTP: contenido dentro/fuera de raíz 200/400, `/api/sources/changes` con git local y sin red → 200, perfiles/proyectos 200, heartbeat 200 y 404 tras expiración forzada (`TrialSweepSeconds=1`, `TrialIdleMinutes=0`, worker registró el rollback).
+
+### Fase 4 — implementada (Issue #19, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Api/Dtos.cs` (`EngineDto.Keywords`), `Endpoints/ApiEndpoints.cs` (`ToDto`), `src/RewindDB.Web/{openapi/v1.json,src/api/schema.d.ts,src/api/client.ts,src/App.tsx,src/App.test.tsx,src/styles.css,package.json,package-lock.json,vite.config.ts,README.md}` y nuevos `src/{state/appState.ts,hooks/useAsync.ts,test/mockApi.ts}` y `src/components/{SourcePanel,PlanPanel,SqlEditor,MonacoView,monacoSetup,PreviewPanel,ExecutionPanel,AiPanel,TrialPanel,ResultsPanel,ConnectionFields}.tsx` (+ `TrialPanel.test.tsx`).
 
 | Contrato | Definición | Consumidor |
 | --- | --- | --- |
-| Endpoints lectores nuevos | contenido de script, listado/uso de cambios de origen, perfiles/proyectos; validación de rutas permitidas | SPA (editor + origen) |
-| `Trial TTL / heartbeat` | `TrialService` revertirá trials inactivos en el servidor; `beforeunload` no es fiable | SPA, API |
-| i18n JSON | generado desde `Messages.resx` / `Messages.en.resx` (75 claves) en CI | SPA |
+| `EngineDto.Keywords: IReadOnlyList<string>` | Aditivo; viene de `IDbProvider.Keywords` (mismo origen que Avalonia) | `SqlEditor` (resaltado SQL), OpenAPI/`schema.d.ts` |
+| `AppState` / `appReducer` / `steps` | Estado único: paso, carpetas, plan, script activo y contenidos; 6 acciones | `App` (`useReducer`); sin lógica de dominio en el cliente |
+| `useAsync<T, A>` | `{ data, loading, error, run, setData }`; descarta respuestas tardías con un contador de generación | Todas las pantallas; `errorMessage` deriva `ApiError.message` |
+| `connectionFromValue` / `connectionFromProfile` / `isApiErrorStatus` | Adaptadores del valor del panel reutilizable al `ConnectionDto` (sin password) | `App`, `TrialPanel`, detección de 404 |
+| `SourcePanelProps` | `sources`, `onFolder(folder)`; construye `SourceOptions` con campos no vacíos | `api.sourceChanges` / `api.materializeSource` |
+| `PlanPanelProps` | `scriptsFolder`, `rollbackFolder`, `plan`, `selectedPath`, `onFolders`, `onPlan`, `onSelect` | `api.plans`; lista con `order` y `selected` |
+| `SqlEditorProps` | `value`, `original?`, `keywords?`, `onChange?`, `label?`; diff y minimapa en Monaco, `textarea` accesible en `VITEST` | Paso Editor; carga diferida (`MonacoView`) |
+| `PreviewPanelProps` / `ExecutionContext` | `connection`, `scriptsFolder`, `rollbackFolder` | `/api/preview`, `/api/apply`, `/api/rollback`, `/api/undo` |
+| `ExecutionPanel` (interno) | Confirmación en dos pasos; opciones `ExecutionOptionsDto` | Ninguna escritura sin confirmación explícita |
+| `AiPanelProps` | `scriptPath`, `providerId`, `onInsert?`; sugerencia en `textarea` de sólo lectura | `/api/rollback-suggest`; nunca llama a `apply`/`trial` |
+| `TrialPanelProps` | `connection`, `script`, `providerId`, `heartbeatMs?` (60 s en producción) | `/api/trials*`; heartbeat si la pestaña está visible; 404 cierra y avisa `Trial_Expired` |
+| `ConnectionFieldsProps` | `engines`, `profiles`, `projects`, `value`, `onChange`, `onProject?` | Envuelve `@rewinddb/db-connection-panel`; sin password |
+
+**Decisiones técnicas:** Monaco se sirve desde el bundle (`loader.config({ monaco })` + worker de Vite), **sin CDN**, para funcionar sin red; versión fijada en `monaco-editor@0.53.0` porque las superiores arrastraban `dompurify` con aviso alto (`npm audit` → 0 vulnerabilidades). El chunk de Monaco es diferido (2,5 MB sin comprimir, carga al abrir el Editor). El paquete de conexión sigue siendo reutilizable y ajeno a RewindDB.
+
+**Componentes UI afectados:** `SourcePanel`, `PlanPanel`, `ConnectionFields`, `SqlEditor`/`MonacoView`, `PreviewPanel`, `ExecutionPanel`, `AiPanel`, `TrialPanel`, `ResultsPanel`; navegación por 6 pasos en `App`.
+
+**Verificación:** `dotnet build` 0 errores / 0 advertencias; `dotnet test` **61/61**; `npm test` **10/10** (flujo completo, IA sin apply, expiración 404, heartbeat visible/oculto); `npm run build` OK; OpenAPI y `schema.d.ts` regenerados; `npm audit` limpio. Smoke HTTP: `/` nueva SPA 200, `/api/health` ok con 9 motores y 16 keywords, `/api/engines` con keywords, `/api/no-existe` 404, fallback SPA 200. Sin credenciales en el navegador. Avalonia sigue vigente hasta la Fase 6.
+
+### Fase 5 — implementada (Issue #20, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `.opencode/tools/check_resx_parity.py` (ampliar con `--json-out`; copia en `E:\Damian\Proyectos\Agente`), `.github/workflows/ci.yml` (Puerta 2i18n), `src/RewindDB.Infrastructure/Localization/{Messages.resx,Messages.en.resx,AmbientCultureTextLocalizer.cs}` (nuevo), `src/RewindDB.Api/{Program.cs,RequestCultureMiddleware.cs}` (nuevo), `tests/RewindDB.Tests/RequestCultureTests.cs` (nuevo), `src/RewindDB.Web/src/i18n/` (`I18nProvider.tsx`, JSON generados, test), `src/RewindDB.Web/src/{App.tsx,main.tsx,styles.css,api/client.ts,state/appState.ts,test/*}` y los 9 componentes con literales traducidos.
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `messages.es.json` / `messages.en.json` | 187 claves generadas desde los `.resx` (únicos textos fuente) | `I18nProvider` |
+| `I18nProvider` / `useI18n()` | `culture`, `setCulture`, `t(key, params?)`, `highContrast`, `setHighContrast`; fallback es-AR y valor por defecto fuera del provider | `App`, componentes, tests y Storybook |
+| `interpolate` | Sustituye `{nombre}`, `{0}` y `{2:F2}` | `t()` |
+| `setApiCulture` | Añade `?culture=es-AR|en` a las peticiones del cliente tipado | Todas las llamadas a la API |
+| `AmbientCultureTextLocalizer : ITextLocalizer` | Lee `CultureInfo.CurrentUICulture` en cada `Get`; fallback es-AR | API (en lugar del singleton con cultura fija) |
+| `RequestCultureMiddleware` | `?culture=` o `Accept-Language` → `es-AR`/`en`; `DefaultThreadCurrentUICulture` es-AR para workers | Host API; mensajes del `ApiProgressReporter` |
+| `steps[].labelKey` | Claves `WebStep*` en vez de texto en `appState.ts` | Navegación de `App` |
+| Tema `[data-contrast='high']` | Variables `--bg/--surface/--text/--accent/...` y `--db-panel-*`; persistencia en `localStorage`, Monaco `hc-black` | SPA y paquete de conexión |
+
+**Accesibilidad:** enlace de salto, `:focus-visible`, `aria-live`, `document.documentElement.lang`, `fieldset/legend`, `th scope` y `prefers-reduced-motion`. Los componentes siguen siendo controlados y reutilizables: el proveedor tiene valor por defecto para uso aislado.
+
+**Verificación:** paridad **187 claves**, `npm test` **12/12**, `dotnet test` **64/64** (3 nuevos), `npm run build` OK, `dotnet build` 0/0. Smoke HTTP: `/api/preview?culture=en` y `Accept-Language: en-US` → aviso en inglés, `?culture=es-AR` → español; `/` SPA 200, `/api/no-existe` 404, fallback 200. Sin cambios en casos de uso ni credenciales en el navegador.
+
+### Fase 6 — en progreso (Issue #21, rama `feat/gui-react-spa`)
+
+Sin contratos nuevos: es una fase documental. `docs/PARIDAD_GUI.md` compara los adaptadores `Ui` (Avalonia) y `Web` (SPA) por funcionalidad con evidencia de tests/smoke. Impacto registrado: la SPA cubre y supera rollback/undo, perfiles/proyectos, Monaco (diff/minimap/keywords) y TTL de trials. **Decisión ejecutada (2026-12-06): retirar `RewindDB.Ui`.** Se eliminó el proyecto de `RewindDB.slnx`, la referencia en `RewindDB.Tests.csproj` y `ThemeServiceTests.cs` (2 tests); la SPA queda como único adaptador gráfico. Documentación histórica (UC-01, CHANGELOG, secciones anteriores de este archivo) se conserva como registro. Verificación: `dotnet build` 0/0 y `dotnet test` **62/62**.
+
+### UC-04 — implementado (Issue #22, rama `feat/gui-react-spa`)
+
+**Archivos tocados:** `src/RewindDB.Api/Dtos.cs` (`ScriptListItemDto`, `ScriptListDto`, `ScriptContentWriteDto`; `selectedPaths` en `PlanRequest`/`ApplyRequest`/`PreviewRequest`), `Endpoints/ApiEndpoints.cs` (`ApplySelection`, endpoints de listado/guardado), `src/RewindDB.Web/{openapi/v1.json,src/api/schema.d.ts,src/api/client.ts,src/App.tsx,src/App.test.tsx,src/styles.css}`, nuevos `src/components/{LocalFolderPanel,HistoryPanel,CommandPalette,ResizeHandle}.tsx`, `src/state/{appState,history}.ts`, `src/test/mockApi.ts` y los `.resx` (229 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `GET /api/scripts/list?folder=` → `ScriptListDto` | Ruta canónica, raíces permitidas y `.sql` con `path`, `name`, `rollbackPath`, `selected`, `order` | `LocalFolderPanel` |
+| `PUT /api/scripts/content` → `ScriptContentDto` | Guarda un `.sql` vía `IScriptRepository.SaveAsync`; 400 fuera de raíz, 404 inexistente | Editor Monaco (`Ctrl+S`) |
+| `PUT /api/scripts/rollback` → `ScriptContentDto` | `CreateRollbackAsync` genera/actualiza `*_VOLVER.sql` | Borrador de IA |
+| `selectedPaths` | Filtra `ScriptGroup` por rutas canónicas (`ApplySelection`) antes de `BuildExecutionPlan` | `/api/plans`, `/api/apply`, `/api/preview` |
+| `AppState` (sin `step`) | Añade `selectedPaths`; fuente única de la selección y carpetas | Workbench/IDE |
+| `HistoryEntry` / `history.ts` | Historial en `localStorage` (`rewinddb.history`), sin secretos; "Repetir" restaura configuración | `HistoryPanel`, barra de estado |
+| `ResizeHandle` | Separador redimensionable con arrastre y flechas (`aria-valuenow`) | Barra lateral y panel inferior |
+| `CommandPalette` | Paleta `Ctrl+Shift+P` con acciones (idioma, contraste, guardar, paneles, manual) | Shell tipo IDE |
+| `Icon` / `panels[].icon` | Íconos SVG con stroke consistente; barra de actividad sin números, tooltip y `aria-label` por panel | Activity bar, cabecera, barra de estado |
+| `ManualDialog` | Manual integrado (seguridad, flujo, reversibilidad y atajos); `Esc` cierra | Cabecera, barra de actividad y paleta |
+| `Panel` (fuera de `App`) | Panel colapsable con `aria-expanded`; evitar remontados que pierden estado local | Todos los paneles |
+
+**Decisiones:** el usuario precisó que la herramienta debe sentirse como VS Code: aprovechamiento del espacio, paneles colapsables y redimensionables, barra de actividad, barra de estado, paleta de comandos y consola de pruebas SQL con filas/errores sobre cualquier motor. El backend sigue hexagonal: los endpoints son aditivos y reutilizan `IScriptRepository` + `AllowedPathPolicy`; el navegador nunca lee el sistema de archivos directamente.
+
+**Verificación:** paridad **249 claves**, `npm test` **19/19**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **62/62**. Smoke HTTP: listado 200/400 dentro/fuera de raíz, guardado de script y rollback 200 con ruta `a_VOLVER.sql`, `selectedPaths=[a.sql]` → count 1 y `[]` → count 0; SPA 200, 404 API y fallback 200. Test de rendimiento estabilizado con `ThrowsAnyAsync<OperationCanceledException>` (TaskCanceledException es derivada).
 
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 

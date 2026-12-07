@@ -5,7 +5,6 @@
     <Project Path="src/RewindDB.Cli/RewindDB.Cli.csproj" />
     <Project Path="src/RewindDB.Domain/RewindDB.Domain.csproj" />
     <Project Path="src/RewindDB.Infrastructure/RewindDB.Infrastructure.csproj" />
-    <Project Path="src/RewindDB.Ui/RewindDB.Ui.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RewindDB.Tests/RewindDB.Tests.csproj" />
