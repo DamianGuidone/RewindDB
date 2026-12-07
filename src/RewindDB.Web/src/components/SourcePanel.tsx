@@ -20,6 +20,16 @@ const optionFields: ReadonlyArray<{ key: keyof SourceOptions; labelKey: string }
   { key: 'organization', labelKey: 'WebOrganization' },
 ];
 
+/** UC-12: campos que consume cada proveedor (según SourceProviderFactory). */
+const fieldsBySource: Record<string, ReadonlyArray<keyof SourceOptions>> = {
+  'azure-shelveset': ['organization'],
+  'github-branch': ['owner', 'repository', 'baseRef'],
+  'github-pr': ['owner', 'repository'],
+  'azure-git-pr': ['organization', 'project', 'repository'],
+  'gitlab-mr': ['host', 'project'],
+  'git-local': ['path', 'baseRef'],
+};
+
 export interface SourcePanelProps {
   sources: Source[];
   /** Se llama con la carpeta ya materializada; habilita el cálculo del plan. */
@@ -58,9 +68,15 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
     return () => { alive = false; };
   }, []);
 
+  function visibleKeys(id: string): ReadonlyArray<keyof SourceOptions> {
+    return fieldsBySource[id] ?? optionFields.map((field) => field.key);
+  }
+
+  const visibleFields = optionFields.filter((field) => visibleKeys(sourceId).includes(field.key));
+
   function toOptions(values: Record<string, string>): SourceOptions | undefined {
     const filled: Record<string, string> = {};
-    for (const field of optionFields) {
+    for (const field of optionFields.filter((item) => visibleKeys(sourceId).includes(item.key))) {
       const value = values[field.key]?.trim();
       if (value) filled[field.key] = value;
     }
@@ -258,7 +274,7 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
           </select>
         </label>
         <div className="grid options">
-          {optionFields.map((field) => (
+          {visibleFields.map((field) => (
             <label key={field.key}>
               {t(field.labelKey)}
               <input

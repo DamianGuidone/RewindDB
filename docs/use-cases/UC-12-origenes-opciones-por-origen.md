@@ -3,7 +3,7 @@
 - **ID:** UC-12
 - **Issue:** [#32](https://github.com/DamianGuidone/RewindDB/issues/32)
 - **Rama:** `feat/gui-opciones-origen` (desde `main`, Etapa 12 ya mergeada)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Campos por origen y payload acotado verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -86,7 +86,7 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [ ] Al elegir cada origen se ven exactamente sus campos (tabla de arriba).
-- [ ] El request de búsqueda/materialización no incluye opciones de otros orígenes.
-- [ ] La sección *Conexiones* y el resto del panel funcionan igual que en UC-11.
-- [ ] `npm test` y `npm run build` verdes; sin regresiones en .NET.
+- [x] Al elegir cada origen se ven exactamente sus campos (tabla de arriba).
+- [x] El request de búsqueda/materialización no incluye opciones de otros orígenes.
+- [x] La sección *Conexiones* y el resto del panel funcionan igual que en UC-11.
+- [x] `npm test` **41/41** y `npm run build` OK; sin cambios en .NET.
