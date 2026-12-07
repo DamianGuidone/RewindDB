@@ -16,6 +16,8 @@ export type IconName =
   | 'check'
   | 'close'
   | 'undo'
+  | 'snippets'
+  | 'copy'
   | 'shield';
 
 const paths: Record<IconName, ReactNode> = {
@@ -96,6 +98,17 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M8.5 6 4 10.5 8.5 15" />
       <path d="M4.5 10.5H14a5 5 0 0 1 0 10h-3" />
+    </>
+  ),
+  snippets: (
+    <>
+      <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
     </>
   ),
   shield: (

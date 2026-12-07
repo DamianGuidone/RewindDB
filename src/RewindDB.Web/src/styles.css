@@ -1237,3 +1237,53 @@ textarea:focus {
 [data-contrast='high'] .editor-actions {
   background: #000;
 }
+
+/* UC-08: panel de snippets */
+.snippets-list {
+  gap: 0.5rem;
+}
+
+.snippet-card {
+  padding: 0.5rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.snippet-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+}
+
+.snippet-card pre {
+  max-height: 150px;
+  margin: 0;
+  padding: 0.45rem;
+  overflow: auto;
+  border-radius: 7px;
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.snippet-card details {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.snippet-card summary {
+  cursor: pointer;
+}
+
+[data-contrast='high'] .snippet-card {
+  background: #000;
+}
+
+[data-contrast='high'] .snippet-card pre {
+  background: #000;
+  border: 1px solid #fff;
+}

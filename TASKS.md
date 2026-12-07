@@ -55,7 +55,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 8 — Snippets por motor (UC-08, en progreso)
 
-- [ ] **UC-08 (Issue #27), rama `feat/gui-ide-tabs`:** catálogo de snippets para los nueve motores y panel lateral *Snippets* con insertar/copiar. Especificación previa en `docs/use-cases/UC-08-gui-snippets-por-motor.md`.
+- [x] **UC-08 completo (Issue #27), rama `feat/gui-ide-tabs`:** catálogo `src/snippets/catalog.ts` (9 motores × 4 snippets: versión, tablas, columnas, crear+rollback) y panel lateral *Snippets* con insertar/copiar. `npm test` 30/30, build OK, .NET 62/62, smoke y 277 claves `.resx`.
 
 ## Backlog (issues abiertos en GitHub)
 
@@ -69,7 +69,7 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## En Progreso
 
-- **UC-05 y UC-06 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones visibles y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
+- **UC-05, UC-06, UC-07 y UC-08 completos** en `feat/gui-ide-tabs`: shell por tabs, documentos, primera prueba, acciones con iconos, snippets por motor y manual autónomo. UC-03/UC-04 ya están en `main`. Siguiente paso: merge de esta rama o backlog #5.
 - Verificación manual de la GUI en escritorio (sin pantalla en este entorno); `feat/gui-real` ya fue fusionada en `main` y pusheada.
 
 ## Completadas (hitos previos, detalle en `docs/COLA_EJECUCION.md`)
@@ -85,4 +85,4 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Próximo ítem
 
-Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 y UC-06 completos; acciones y resultados visibles antes de publicar). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.
+Prioridad vigente: **merge de `feat/gui-ide-tabs` a `main`** (UC-05 a UC-08 completos). Después, backlog #5. Issue #1 (publicación `v0.1.0`) requiere confirmación explícita antes de publicar.

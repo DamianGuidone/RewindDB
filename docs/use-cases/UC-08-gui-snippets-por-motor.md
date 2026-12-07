@@ -3,7 +3,7 @@
 - **ID:** UC-08
 - **Issue:** [#27](https://github.com/DamianGuidone/RewindDB/issues/27)
 - **Rama:** `feat/gui-ide-tabs`
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Catálogo 9×4 y panel lateral verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -85,7 +85,7 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [ ] Los nueve motores tienen al menos versión, tablas, columnas y un ejemplo crear+rollback.
-- [ ] Insertar conserva el buffer actual y no ejecuta nada; Copiar informa el resultado.
-- [ ] Sin motor seleccionado se explica cómo elegirlo o usar un preset `:memory:`.
-- [ ] `npm test`, `npm run build`, `dotnet build`/`test` y smoke HTTP sin regresiones; paridad `.resx`.
+- [x] Los nueve motores tienen versión, tablas, columnas y un ejemplo crear+rollback (36 snippets).
+- [x] Insertar conserva el buffer actual y no ejecuta nada; Copiar informa el resultado.
+- [x] Sin motor seleccionado se explica cómo elegirlo o usar un preset `:memory:`.
+- [x] `npm test` **30/30**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke HTTP; 277 claves `.resx`.

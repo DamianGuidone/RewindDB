@@ -27,6 +27,7 @@ import { PreviewPanel } from './components/PreviewPanel';
 import { ResizeHandle } from './components/ResizeHandle';
 import { ResultsPanel } from './components/ResultsPanel';
 import { SourcePanel } from './components/SourcePanel';
+import { SnippetsPanel } from './components/SnippetsPanel';
 import { SqlEditor } from './components/SqlEditor';
 import { TrialPanel } from './components/TrialPanel';
 import { errorMessage, useAsync } from './hooks/useAsync';
@@ -81,11 +82,11 @@ function restoredState(): AppState {
   };
 }
 
-type SideViewId = 'files' | 'sources' | 'plan' | 'connection' | 'history';
+type SideViewId = 'files' | 'sources' | 'plan' | 'snippets' | 'connection' | 'history';
 type BottomTabId = 'execution' | 'trial';
 
 const SCRATCH_SQL = 'SELECT 1;\n';
-const sideViewIds: SideViewId[] = ['files', 'sources', 'plan', 'connection', 'history'];
+const sideViewIds: SideViewId[] = ['files', 'sources', 'plan', 'snippets', 'connection', 'history'];
 
 function fileName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -250,6 +251,19 @@ export default function App() {
     setEditorDirty(false);
   }
 
+  function insertSnippet(sql: string) {
+    const addition = sql.trim();
+    if (isScratch) {
+      setScratch((current) => (current.trim() ? `${current.replace(/\s+$/, '')}\n${addition}\n` : `${addition}\n`));
+      return;
+    }
+    const path = workspace.selectedScript!.path;
+    const next = editorValue.trim() ? `${editorValue.replace(/\s+$/, '')}\n${addition}\n` : `${addition}\n`;
+    setEditorOverride(next);
+    setBuffers((current) => ({ ...current, [path]: next }));
+    setEditorDirty(next !== workspace.scriptContent);
+  }
+
   async function saveScript() {
     if (!workspace.scriptPath) return;
     try {
@@ -331,6 +345,7 @@ export default function App() {
     { id: 'apply', label: t('WebApplyPlan'), run: runApplyFromEditor },
     { id: 'run-trial', label: t('WbRunTrial'), run: runTrialFromEditor },
     { id: 'console', label: t('WbConsole'), run: () => focusPanel('trial') },
+    { id: 'snippets', label: t('WbSnippetsTitle'), run: () => focusPanel('snippets') },
     { id: 'history', label: t('WbHistoryTitle'), run: () => focusPanel('history') },
     {
       id: 'language',
@@ -357,7 +372,7 @@ export default function App() {
         else if (rollbackDraft) void saveRollback();
         return;
       }
-      if (event.altKey && /^[1-8]$/.test(event.key)) {
+      if (event.altKey && /^[1-9]$/.test(event.key)) {
         const panel = panels[Number(event.key) - 1];
         if (panel) {
           event.preventDefault();
@@ -568,6 +583,13 @@ export default function App() {
                             : [...current, path],
                         });
                       }}
+                    />
+                  </section>
+                  <section className="side-tabpanel" role="tabpanel" id="panel-snippets" aria-label={t('WbSnippetsTitle')} hidden={sideView !== 'snippets'}>
+                    <SnippetsPanel
+                      providerId={connection.providerId}
+                      onInsert={insertSnippet}
+                      onSelectEngine={() => focusPanel('connection')}
                     />
                   </section>
                   <section className="side-tabpanel" role="tabpanel" id="panel-connection" aria-label={t('WbConnectionTitle')} hidden={sideView !== 'connection'}>

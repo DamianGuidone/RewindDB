@@ -31,6 +31,7 @@ Iconos con tooltip y `aria-label` (no números):
 | Carpeta | Panel *Archivos locales* | Archivos locales |
 | Rama | *Orígenes remotos* | Orígenes remotos |
 | Lista | *Plan* | Plan |
+| `</>` | *Snippets* | Snippets |
 | Base de datos | *Conexión* | Conexión |
 | Corchetes | *Editor* | Editor |
 | Play | *Ejecución* | Ejecución |
@@ -124,6 +125,12 @@ El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); l
 - **Nunca aparece un campo de password.** La autenticación con usuario resuelve la clave desde `REWINDDB_DB_PASSWORD` en el servidor.
 - El motor elegido gobierna el resaltado SQL de Monaco y las advertencias de DDL no reversible.
 - **Primera prueba rápida:** los botones **SQLite en memoria** y **DuckDB en memoria** configuran `:memory:` sin servidor. Son ideales para aprender y probar SQL sin tocar datos reales.
+
+---
+
+### Snippets por motor
+
+La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conexión, tablas, columnas y un ejemplo completo *crear + insertar + consultar* con su rollback (`DROP`). **Insertar** agrega el SQL al documento actual o al Borrador sin sobrescribir lo que escribiste y sin ejecutar nada; **Copiar** lo deja en el portapapeles. Si todavía no elegiste motor, el panel te lleva a *Conexión* (o a los presets SQLite/DuckDB `:memory:`). Después de insertar, ejecutalo con **Ejecutar prueba** del editor.
 
 ---
 

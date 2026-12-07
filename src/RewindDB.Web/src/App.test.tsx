@@ -283,6 +283,30 @@ it('muestra iconos en las acciones principales del editor', async () => {
   }
 });
 
+it('inserta un snippet del motor activo sin ejecutar nada', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await showSideView('Snippets');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Snippets' });
+  expect(within(panel).getByText(/current_database/)).toBeInTheDocument();
+  fireEvent.click(within(panel).getAllByRole('button', { name: 'Insertar en el editor' })[0]);
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  expect((within(editor).getByLabelText('Contenido del script') as HTMLTextAreaElement).value).toContain('current_database()');
+  expect(callsTo('/api/apply', 'POST').length).toBe(0);
+});
+
+it('avisa que falta elegir motor en el panel de snippets', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Snippets');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Snippets' });
+  expect(within(panel).getByText('Elegí un motor en Conexión para ver sus snippets.')).toBeInTheDocument();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

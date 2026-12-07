@@ -6,6 +6,7 @@ export type PanelId =
   | 'files'
   | 'sources'
   | 'plan'
+  | 'snippets'
   | 'connection'
   | 'editor'
   | 'execution'
@@ -16,6 +17,7 @@ export const panels: ReadonlyArray<{ id: PanelId; labelKey: string; icon: IconNa
   { id: 'files', labelKey: 'WbFilesTitle', icon: 'files' },
   { id: 'sources', labelKey: 'WbSourcesTitle', icon: 'sources' },
   { id: 'plan', labelKey: 'WbPlanTitle', icon: 'plan' },
+  { id: 'snippets', labelKey: 'WbSnippetsTitle', icon: 'snippets' },
   { id: 'connection', labelKey: 'WbConnectionTitle', icon: 'connection' },
   { id: 'editor', labelKey: 'WbEditorTitle', icon: 'editor' },
   { id: 'execution', labelKey: 'WbExecutionTitle', icon: 'execution' },

@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-08: panel de snippets por motor
+
+- **UC-08** (`docs/use-cases/UC-08-gui-snippets-por-motor.md`) + Issue [#27](https://github.com/DamianGuidone/RewindDB/issues/27) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`2b0b64a`).
+- `feat(web)`: catálogo tipado `src/snippets/catalog.ts` con **36 snippets** (9 motores × versión/conexión, tablas, columnas y crear+insertar+consultar con rollback) y panel lateral *Snippets* filtrado por el motor activo.
+- `feat(web)`: **Insertar** agrega el SQL al buffer actual (documento o Borrador) sin ejecutarlo ni sobrescribir borradores; **Copiar** informa el resultado. Sin motor se explica cómo elegirlo o usar un preset `:memory:`.
+- `test`: catálogo completo (9×4) e inserción sin ejecución; 277 claves `.resx`. `npm test` **30/30**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62 y smoke sin regresiones.
+
 ## 2026-12-07 — UC-07: botones de acción con iconos
 
 - **UC-07** (`docs/use-cases/UC-07-gui-botones-iconos.md`) + Issue [#26](https://github.com/DamianGuidone/RewindDB/issues/26): iconos SVG `save`, `search`, `check`, `close` y `undo` en la barra del editor, la consola de pruebas y el panel de ejecución, con clase `action-button`. Referencia SSMS en affordance, estética moderna retornada.

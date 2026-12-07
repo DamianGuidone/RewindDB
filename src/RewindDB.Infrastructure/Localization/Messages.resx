@@ -234,7 +234,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbHistoryEmpty"><value>Sin ejecuciones registradas.</value></data>
   <data name="WbRepeat"><value>Repetir</value></data>
   <data name="WbCollapse"><value>Plegar o desplegar panel</value></data>
-  <data name="WbShortcuts"><value>Atajos: Ctrl+S guardar · Alt+1..7 paneles</value></data>
+  <data name="WbShortcuts"><value>Atajos: Ctrl+S guardar · Alt+1..9 paneles</value></data>
   <data name="WbClearHistory"><value>Limpiar historial</value></data>
   <data name="WbAllScripts"><value>todos</value></data>
   <data name="WbCommands"><value>Paleta de comandos</value></data>
@@ -285,4 +285,14 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbRunTrial"><value>Ejecutar prueba</value></data>
   <data name="WbSelectEngine"><value>Elegí un motor en Conexión</value></data>
   <data name="WbSelectFolderAction"><value>Elegí una carpeta de scripts</value></data>
+  <data name="WbSnippetsTitle"><value>Snippets</value></data>
+  <data name="SnipVersion"><value>Versión y conexión</value></data>
+  <data name="SnipTables"><value>Tablas del esquema</value></data>
+  <data name="SnipColumns"><value>Columnas de una tabla</value></data>
+  <data name="SnipCreateRollback"><value>Crear, insertar y revertir</value></data>
+  <data name="SnipInsert"><value>Insertar en el editor</value></data>
+  <data name="SnipCopy"><value>Copiar SQL</value></data>
+  <data name="SnipCopied"><value>SQL copiado.</value></data>
+  <data name="SnipNoEngine"><value>Elegí un motor en Conexión para ver sus snippets.</value></data>
+  <data name="SnipRollback"><value>Rollback</value></data>
 </root>
