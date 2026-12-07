@@ -81,9 +81,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 - [x] Extraer `AzureDevOpsRestClient` e inyectarlo en `AzureShelvesetProvider`, `AzureGitPullRequestProvider` y `SourceConnectionTester`, con tests contra `HttpMessageHandler` falso. `dotnet build` 0/0, `dotnet test` 70/70. Rama `feat/azure-rest-client`; especificación en `docs/use-cases/UC-13-azure-rest-client.md`. Seguimiento en paralelo en los issues #4, #2, #5 y #1 (comentarios de planificación ya cargados).
 
-## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2)
+## Etapa 15 — Puertas de calidad en CI (UC-14, Issue #2, en progreso)
 
-- [ ] El workflow `quality-gates` ya corre auditoría de secretos, build sin advertencias, tests funcionales y presupuestos de rendimiento. Falta: puerta **Node** de la SPA (`npm ci`/`test`/`build`) y verificar que los presupuestos del issue (5.000 scripts < 2 s, plan < 500 ms, 1.000 scripts < 60 s, cancelación < 100 ms) sean efectivamente los que corre la Puerta 5. Spec UC-14 antes del código.
+- [ ] El workflow `quality-gates` ya corre auditoría de secretos, build sin advertencias, tests funcionales y presupuestos de rendimiento (los 4 presupuestos ya están implementados en `PerformanceTests.cs`). Falta: puerta **Node** de la SPA (`npm ci`/`test`/`build`). Spec UC-14 antes del código, rama `feat/ci-puerta-node`; especificación en `docs/use-cases/UC-14-ci-puerta-node.md`. Cola: **T1**.
 
 ## Etapa 16 — Tests de integración opcionales (UC-15, Issue #5)
 
@@ -97,9 +97,9 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec UC commiteada → código → verificación indicada → docs vivas (TASKS/MIDDLE/AGENT/CHANGELOG) → commit + push + PR → merge (merge commit) + sync de `main` + borrar rama → comentario/cierre en GitHub**. Si una verificación falla dos veces seguidas o aparece una decisión no prevista en la cola, se para y se avisa con el diagnóstico antes de seguir.
 
-### T0 — Mergear UC-13 (PR #35, Issue #4 ya cerrado)
+### T0 — Mergear UC-13 (PR #35, Issue #4 ya cerrado) ✔
 
-- Merge del PR #35 a `main`, `git pull`, borrar `feat/azure-rest-client` (local y remoto).
+- Merge del PR #35 a `main`, `git pull`, borrar `feat/azure-rest-client` (local y remoto). Hecho el 2026-12-07 (merge `2c9fec0`).
 
 ### T1 — UC-14 Puerta Node en CI (Issue #2) · rama `feat/ci-puerta-node`
 
