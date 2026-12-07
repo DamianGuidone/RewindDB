@@ -71,11 +71,11 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 12 — Cierre de la rama GUI (merge pendiente)
 
-- [ ] Mergear a `main` el commit `bd6c539` (manual de tokens dentro de la GUI, seguimiento de UC-11) y sincronizar `main` local; borrar `feat/gui-ide-tabs` tras el merge. UC-05 a UC-11 ya entraron a `main` por el PR #31.
+- [x] Mergear a `main` el commit `bd6c539` (manual de tokens dentro de la GUI, seguimiento de UC-11) y sincronizar `main` local; borrar `feat/gui-ide-tabs` tras el merge. UC-05 a UC-11 ya entraron a `main` por el PR #31. Hecho vía PR #33 (merge `3237078`); rama eliminada en local y remoto.
 
-## Etapa 13 — Opciones por origen en Orígenes remotos (UC-12, Issue #32)
+## Etapa 13 — Opciones por origen en Orígenes remotos (UC-12, Issue #32, en progreso)
 
-- [ ] Mostrar sólo los campos que usa el origen seleccionado (hoy el formulario muestra los siete para todos). Sólo presentación: sin cambios de API ni CLI. Spec UC-12 antes del código, rama nueva desde `main`.
+- [ ] Mostrar sólo los campos que usa el origen seleccionado (hoy el formulario muestra los siete para todos). Sólo presentación: sin cambios de API ni CLI. Spec UC-12 antes del código, rama nueva desde `main` (`feat/gui-opciones-origen`); especificación en `docs/use-cases/UC-12-origenes-opciones-por-origen.md`.
 
 ## Etapa 14 — Cliente Azure compartido (UC-13, Issue #4)
 
