@@ -45,7 +45,7 @@ jobs:
         run: dotnet build RewindDB.slnx --no-restore -c Release -warnaserror
 
       - name: Puerta 4 - Tests funcionales
-        run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category!=Performance" --verbosity normal
+        run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category!=Performance&Category!=Integration" --verbosity normal
 
       - name: Puerta 5 - Presupuestos de rendimiento
         run: dotnet test RewindDB.slnx --no-build -c Release --filter "Category=Performance" --verbosity normal

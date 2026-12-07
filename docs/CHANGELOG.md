@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-15: tests de integración opcionales
+
+- **UC-15** (`docs/use-cases/UC-15-tests-integracion.md`) + Issue [#5](https://github.com/DamianGuidone/RewindDB/issues/5) + rama `feat/tests-integracion` (cola T2). Especificación commiteada antes del código (`2c80116`).
+- `test`: `IntegrationFactAttribute` (xUnit 2.9: `Skip` según variables de entorno, ya que `Assert.Skip` es de v3) e `IntegrationTests` con `Category=Integration`: Git local real autocontenido (repo temporal vía factory) y GitHub/Azure/GitLab gateados por sus variables, con timeout de 60 s y falla clara si el servicio no responde.
+- `ci`: Puerta 4 excluye también `Integration` — nunca corren por defecto ni en CI.
+- Verificación: sin credenciales `dotnet test` **71 superados + 3 omitidos**; filtro `Category=Integration`: 1 superado + 3 omitidos. Documentado en `MANUAL_USUARIO` §8.
+
 ## 2026-12-07 — UC-14: Puerta Node en CI
 
 - **UC-14** (`docs/use-cases/UC-14-ci-puerta-node.md`) + Issue [#2](https://github.com/DamianGuidone/RewindDB/issues/2) + rama `feat/ci-puerta-node` (cola T1). Especificación commiteada antes del código (`8269c9e`).

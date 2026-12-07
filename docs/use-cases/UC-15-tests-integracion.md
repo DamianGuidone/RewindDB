@@ -3,7 +3,7 @@
 - **ID:** UC-15
 - **Issue:** [#5](https://github.com/DamianGuidone/RewindDB/issues/5)
 - **Rama:** `feat/tests-integracion` (desde `main`; cola T2)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Gate por entorno y exclusión en CI verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -41,8 +41,8 @@ Poder validar contra servicios reales (GitHub/Azure/GitLab) y contra un repo git
 
 ## Criterios de aceptación
 
-- [ ] `dotnet test` sin credenciales: verde, con los remotos **omitidos (skipped)** y mensaje claro.
-- [ ] `dotnet test --filter Category=Integration` sin credenciales: Git local corre y pasa; remotos skipped.
-- [ ] Con credenciales completas, cada remoto ejecuta su `ListAsync` real (o falla con mensaje claro si el servicio no responde).
-- [ ] CI (Puerta 4) no ejecuta ningún test `Category=Integration`.
-- [ ] Documentado en `MANUAL_USUARIO` §8 cómo correrlos.
+- [x] `dotnet test` sin credenciales: verde (71 superados, 3 omitidos), con los remotos **omitidos (skipped)** y mensaje claro.
+- [x] `dotnet test --filter Category=Integration` sin credenciales: Git local corre y pasa; remotos skipped (1 superado, 3 omitidos).
+- [x] Con credenciales completas, cada remoto ejecuta su `ListAsync` real (o falla con mensaje claro si el servicio no responde). *(Sin credenciales reales en este entorno: verificado el mecanismo de gate/skip y el fallo claro por diseño; la corrida contra servicios reales queda para el entorno del usuario.)*
+- [x] CI (Puerta 4) no ejecuta ningún test `Category=Integration` (filtro `Category!=Performance&Category!=Integration`).
+- [x] Documentado en `MANUAL_USUARIO` §8 cómo correrlos.
