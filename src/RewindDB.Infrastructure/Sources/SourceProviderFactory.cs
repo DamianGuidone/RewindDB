@@ -25,6 +25,14 @@ public sealed record SourceProviderOptions(
 /// </summary>
 public sealed class SourceProviderFactory
 {
+    private readonly SourceCredentialStore _credentials;
+
+    // UC-11: el store es opcional (CLI/tests); sin store, los proveedores usan sólo el entorno.
+    public SourceProviderFactory(SourceCredentialStore? credentials = null)
+    {
+        _credentials = credentials ?? new SourceCredentialStore();
+    }
+
     public ISourceChangeProvider Create(
         string sourceId,
         SourceProviderOptions? options = null,
@@ -34,11 +42,16 @@ public sealed class SourceProviderFactory
 
         return Normalize(sourceId) switch
         {
-            "azure-shelveset" => new AzureShelvesetProvider(o.Organization, httpClient: httpClient),
-            "github-branch" => new GitHubBranchProvider(owner: o.Owner, repository: o.Repository, baseRef: o.BaseRef),
-            "github-pr" => new GitHubPullRequestProvider(owner: o.Owner, repository: o.Repository),
-            "azure-git-pr" => new AzureGitPullRequestProvider(o.Organization, o.Project, o.Repository, httpClient),
-            "gitlab-mr" => new GitLabMergeRequestProvider(o.Host, o.Project, httpClient),
+            "azure-shelveset" => new AzureShelvesetProvider(o.Organization,
+                personalAccessToken: _credentials.GetToken("azure"), httpClient: httpClient),
+            "github-branch" => new GitHubBranchProvider(owner: o.Owner, repository: o.Repository,
+                baseRef: o.BaseRef, token: _credentials.GetToken("github")),
+            "github-pr" => new GitHubPullRequestProvider(owner: o.Owner, repository: o.Repository,
+                token: _credentials.GetToken("github")),
+            "azure-git-pr" => new AzureGitPullRequestProvider(o.Organization, o.Project, o.Repository, httpClient,
+                personalAccessToken: _credentials.GetToken("azure")),
+            "gitlab-mr" => new GitLabMergeRequestProvider(o.Host, o.Project, httpClient,
+                token: _credentials.GetToken("gitlab")),
             "git-local" => new LocalGitProvider(o.Path, o.BaseRef),
             _ => throw new ArgumentException($"Origen desconocido: {sourceId}", nameof(sourceId))
         };

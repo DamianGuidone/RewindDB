@@ -386,6 +386,26 @@ it('elimina un perfil guardado y actualiza la lista', async () => {
     expect(within(connection).queryByRole('button', { name: 'Eliminar local' })).toBeNull());
 });
 
+it('prueba la conexion de un servicio y muestra el detalle', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Orígenes remotos');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Orígenes remotos' });
+  expect(await within(panel).findByText('Configurado en esta sesión')).toBeInTheDocument();
+  expect(within(panel).getByText('Configurado por entorno')).toBeInTheDocument();
+
+  const tokenInput = within(panel).getByLabelText('Token (PAT) GitHub');
+  expect(tokenInput).toHaveAttribute('type', 'password');
+  fireEvent.change(tokenInput, { target: { value: 'token-de-prueba' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Probar conexión GitHub' }));
+
+  expect(await within(panel).findByText('Conectado como octocat')).toBeInTheDocument();
+  expect(callsTo('/api/sources/connections/github', 'POST').length).toBe(1);
+  expect(within(panel).getByRole('button', { name: 'Quitar de la sesión GitHub' })).toBeInTheDocument();
+  expect((tokenInput as HTMLInputElement).value).toBe('');
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

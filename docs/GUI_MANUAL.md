@@ -95,6 +95,8 @@ Si la carpeta no tiene `.sql`, el panel lo indica y el botón *Usar selección* 
 
 Para traer cambios de Azure DevOps, GitHub o GitLab.
 
+**Conexiones (login por servicio):** arriba del todo, la sección *Conexiones* muestra el estado de cada servicio —*Configurado por entorno*, *Configurado en esta sesión* o *Sin configurar*— sin mostrar nunca el secreto. Pegá el token (PAT) en el campo password (en Azure sumá la *Organización*; en GitLab, el *Host*) y pulsá **Probar conexión**: se valida contra el servicio y, si es válido, queda activo sólo en la memoria del servidor (no se guarda en disco ni vuelve al navegador). Con **Quitar de la sesión** se borra y vuelve a valer el entorno, si existe. *Git local* no se loguea: su botón prueba que la *Ruta* de Opciones sea un repositorio válido.
+
 1. Elegí el origen del desplegable.
 2. Completá sólo las opciones que correspondan: `owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`.
 3. **Buscar cambios** lista conjuntos (shelvesets, ramas, PR/MR) con nombre y origen.
@@ -102,7 +104,7 @@ Para traer cambios de Azure DevOps, GitHub o GitLab.
 5. Indicá la **carpeta de salida** (dentro de las raíces permitidas) y pulsá **Materializar**.
 6. La SPA fija esa carpeta como origen de scripts.
 
-Las opciones son públicas: **no hay campo de token ni de password**. Los secretos se leen del entorno del servidor. Cada script conserva su origen, visible en el plan.
+Las opciones del formulario son públicas (sin secretos). El token se carga sólo en la sección *Conexiones*, viaja una vez a la API local, se valida y queda en memoria del servidor hasta quitarlo o reiniciar; también siguen funcionando las variables de entorno. Cada script conserva su origen, visible en el plan.
 
 ---
 

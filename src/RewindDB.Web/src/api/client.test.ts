@@ -36,6 +36,22 @@ it('envía el origen y sus opciones sin secretos al listar cambios', async () =>
   });
 });
 
+it('consulta, prueba y quita conexiones a servicios de origen', async () => {
+  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) =>
+    jsonResponse({ service: 'github', detail: 'ok', connections: [] }));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await api.sourceConnections();
+  await api.testSourceConnection('github', { token: 'secreto' });
+  await api.removeSourceConnection('git local');
+
+  expect(fetchMock.mock.calls.map(([input, init]) => [String(input), init?.method])).toEqual([
+    ['/api/sources/connections', undefined],
+    ['/api/sources/connections/github', 'POST'],
+    ['/api/sources/connections/git%20local', 'DELETE'],
+  ]);
+});
+
 it('explora carpetas con y sin carpeta elegida', async () => {
   const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) =>
     jsonResponse({ folder: null, roots: ['C:\\'], parent: null, directories: [] }));

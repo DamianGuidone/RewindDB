@@ -319,4 +319,13 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbExploreFolder"><value>Explorar</value></data>
   <data name="WbExploreHint"><value>Navegá las raíces permitidas con Explorar, o escribí una carpeta y pulsá Listar archivos.</value></data>
   <data name="WbNoFolders"><value>Sin subcarpetas.</value></data>
+  <data name="SrcConnections"><value>Conexiones</value></data>
+  <data name="SrcToken"><value>Token (PAT)</value></data>
+  <data name="SrcTestConnection"><value>Probar conexión</value></data>
+  <data name="SrcRemoveSession"><value>Quitar de la sesión</value></data>
+  <data name="SrcConfiguredEnv"><value>Configurado por entorno</value></data>
+  <data name="SrcConfiguredSession"><value>Configurado en esta sesión</value></data>
+  <data name="SrcNotConfigured"><value>Sin configurar</value></data>
+  <data name="SrcLocalNote"><value>Sin login: se prueba la ruta indicada en «Ruta» (Opciones).</value></data>
+  <data name="SrcTokenOnlySession"><value>El token queda sólo en la memoria del servidor: no se guarda en disco ni se devuelve al navegador.</value></data>
 </root>

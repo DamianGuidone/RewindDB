@@ -1431,3 +1431,39 @@ textarea:focus {
 [data-contrast='high'] .folder-tree {
   background: #000;
 }
+
+/* UC-11: tarjetas de conexión a servicios de origen */
+.connection-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  margin-top: 0.4rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.connection-card > label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.connection-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.connection-head strong {
+  font-size: 0.82rem;
+}
+
+.connection-card .toolbar {
+  margin-top: 0;
+}
+
+[data-contrast='high'] .connection-card {
+  background: #000;
+}

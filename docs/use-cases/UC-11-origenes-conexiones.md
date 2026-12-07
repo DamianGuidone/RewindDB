@@ -3,7 +3,7 @@
 - **ID:** UC-11
 - **Issue:** [#30](https://github.com/DamianGuidone/RewindDB/issues/30)
 - **Rama:** `feat/gui-ide-tabs`
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Login por servicio con PAT en memoria del servidor verificado
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -106,8 +106,8 @@ sequenceDiagram
 
 ## Criterios de aceptación
 
-- [ ] La vista muestra el estado de GitHub, Azure, GitLab y Git local sin exponer secretos.
-- [ ] Un token válido se prueba contra el servicio, queda en sesión y habilita *Buscar cambios*; uno inválido muestra error y no se guarda.
-- [ ] Quitar de la sesión vuelve al estado anterior (entorno o sin configurar).
-- [ ] Las variables de entorno siguen funcionando igual (CLI incluida).
-- [ ] `npm test`, `npm run build`, `dotnet build`/`test` y smoke HTTP sin regresiones; paridad `.resx`.
+- [x] La vista muestra el estado de GitHub, Azure, GitLab y Git local sin exponer secretos.
+- [x] Un token válido se prueba contra el servicio, queda en sesión y habilita *Buscar cambios*; uno inválido muestra error y no se guarda.
+- [x] Quitar de la sesión vuelve al estado anterior (entorno o sin configurar).
+- [x] Las variables de entorno siguen funcionando igual (CLI incluida: la fábrica sin store sólo usa entorno).
+- [x] `npm test` **39/39**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **67/67** (5 nuevos del tester con HTTP simulado); smoke HTTP (token inválido 400 sin guardar, Git local válido, servicio desconocido 400) y 310 claves `.resx`.

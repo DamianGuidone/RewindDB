@@ -280,7 +280,7 @@ rewind source gitlab use 42 --project grupo/proyecto --out ./scripts
 rewind source git list --path ./mi-repo
 ```
 
-En la GUI, el panel *Orígenes remotos* usa los mismos proveedores con opciones estructurales (`owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`) y materializa en una carpeta permitida. **Nunca** incluye tokens.
+En la GUI, el panel *Orígenes remotos* usa los mismos proveedores con opciones estructurales (`owner`, `repository`, `baseRef`, `project`, `host`, `path`, `organization`) y materializa en una carpeta permitida. La sección *Conexiones* muestra el estado de cada servicio y permite pegar un token (PAT), probarlo contra el servicio y dejarlo activo **sólo en la memoria del servidor** (con *Quitar de la sesión* se borra); las variables de entorno de la tabla siguen funcionando como respaldo. Git local no se loguea: su prueba valida que la ruta sea un repositorio git. Los tokens nunca se persisten en disco ni se devuelven al navegador.
 
 ---
 
@@ -387,7 +387,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 301 claves generadas desde los `.resx`.
+- GUI: selector es/en en caliente; 310 claves generadas desde los `.resx`.
 - Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 

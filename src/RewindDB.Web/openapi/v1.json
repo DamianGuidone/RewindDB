@@ -521,6 +521,103 @@
         }
       }
     },
+    "/api/sources/connections": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos",
+        "operationId": "ListSourceConnections",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceConnectionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources/connections/{service}": {
+      "post": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor",
+        "operationId": "TestSourceConnection",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceConnectionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceConnectionResultDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sources"
+        ],
+        "summary": "Quita el token de la sesión del servidor para un servicio",
+        "operationId": "RemoveSourceConnection",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceConnectionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles": {
       "get": {
         "tags": [
@@ -1640,6 +1737,80 @@
                 "$ref": "#/components/schemas/SourceOptionsDto"
               }
             ]
+          }
+        }
+      },
+      "SourceConnectionDto": {
+        "required": [
+          "service",
+          "displayName",
+          "status",
+          "hasToken"
+        ],
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "hasToken": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceConnectionRequestDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "host": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "organization": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SourceConnectionResultDto": {
+        "required": [
+          "service",
+          "detail",
+          "connections"
+        ],
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceConnectionDto"
+            }
           }
         }
       },

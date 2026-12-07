@@ -58,6 +58,9 @@ export type MaterializeSourceRequest = components['schemas']['MaterializeSourceR
 export type MaterializedScripts = components['schemas']['MaterializedScriptsDto'];
 export type ScriptListItem = components['schemas']['ScriptListItemDto'];
 export type ScriptDirectory = components['schemas']['ScriptDirectoryDto'];
+export type SourceConnection = components['schemas']['SourceConnectionDto'];
+export type SourceConnectionRequest = components['schemas']['SourceConnectionRequestDto'];
+export type SourceConnectionResult = components['schemas']['SourceConnectionResultDto'];
 export type ScriptBrowse = components['schemas']['ScriptBrowseDto'];
 export type ScriptList = components['schemas']['ScriptListDto'];
 export type ScriptContentWrite = components['schemas']['ScriptContentWriteDto'];
@@ -138,6 +141,11 @@ export const api = {
     post<SourceChanges>('/api/sources/changes', body),
   materializeSource: (body: MaterializeSourceRequest) =>
     post<MaterializedScripts>('/api/sources/materialize', body),
+  sourceConnections: () => request<SourceConnection[]>('/api/sources/connections'),
+  testSourceConnection: (service: string, body: SourceConnectionRequest) =>
+    post<SourceConnectionResult>(`/api/sources/connections/${encodeURIComponent(service)}`, body),
+  removeSourceConnection: (service: string) =>
+    request<SourceConnection[]>(`/api/sources/connections/${encodeURIComponent(service)}`, { method: 'DELETE' }),
   profiles: () => request<Profile[]>('/api/profiles'),
   saveProfile: (body: Profile) => post<Profile[]>('/api/profiles', body),
   deleteProfile: (name: string) =>

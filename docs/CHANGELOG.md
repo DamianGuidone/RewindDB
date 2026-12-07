@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-11: conexiones a servicios de origen
+
+- **UC-11** (`docs/use-cases/UC-11-origenes-conexiones.md`) + Issue [#30](https://github.com/DamianGuidone/RewindDB/issues/30) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`fb5400d`).
+- Diagnóstico: no había login en la GUI; las credenciales sólo podían venir de variables de entorno del servidor y el estado no se mostraba nunca.
+- `feat(api)`: `SourceCredentialStore` en memoria (sesión → entorno) y `SourceConnectionTester` por servicio (GitHub `/user`, Azure proyectos con Basic PAT, GitLab `/api/v4/user`, Git local con LibGit2Sharp). Endpoints `GET/POST/DELETE /api/sources/connections[/{service}]` que **nunca devuelven el token**. Plumbing de token opcional en proveedores: la CLI queda intacta (sin store = sólo entorno).
+- `feat(web)`: sección *Conexiones* en *Orígenes remotos* con estado por servicio, campo de token tipo password, **Probar conexión** (valida y deja en sesión) y **Quitar de la sesión**. Git local prueba la ruta de Opciones sin login.
+- `test`: tester con HTTP simulado (Bearer/Basic/PRIVATE-TOKEN, inválido no guarda, repo local) y GUI sin exponer el token; 310 claves `.resx`. `npm test` **39/39**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **67/67** y smoke HTTP.
+
 ## 2026-12-07 — UC-10: explorador de carpetas en Archivos locales
 
 - **UC-10** (`docs/use-cases/UC-10-gui-explorador-carpetas.md`) + Issue [#29](https://github.com/DamianGuidone/RewindDB/issues/29) + rama `feat/gui-ide-tabs`. Especificación commiteada antes del código (`37984f3`).

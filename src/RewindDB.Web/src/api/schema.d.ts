@@ -277,6 +277,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sources/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos */
+        get: operations["ListSourceConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sources/connections/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor */
+        post: operations["TestSourceConnection"];
+        /** Quita el token de la sesión del servidor para un servicio */
+        delete: operations["RemoveSourceConnection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profiles": {
         parameters: {
             query?: never;
@@ -611,6 +646,23 @@ export interface components {
         SourceChangesRequest: {
             sourceId: string;
             options?: null | components["schemas"]["SourceOptionsDto"];
+        };
+        SourceConnectionDto: {
+            service: string;
+            displayName: string;
+            status: string;
+            hasToken: boolean;
+        };
+        SourceConnectionRequestDto: {
+            token?: null | string;
+            host?: null | string;
+            organization?: null | string;
+            path?: null | string;
+        };
+        SourceConnectionResultDto: {
+            service: string;
+            detail: string;
+            connections: components["schemas"]["SourceConnectionDto"][];
         };
         SourceDto: {
             id: string;
@@ -1067,6 +1119,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaterializedScriptsDto"];
+                };
+            };
+        };
+    };
+    ListSourceConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceConnectionDto"][];
+                };
+            };
+        };
+    };
+    TestSourceConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceConnectionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceConnectionResultDto"];
+                };
+            };
+        };
+    };
+    RemoveSourceConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceConnectionDto"][];
                 };
             };
         };

@@ -49,6 +49,10 @@ builder.Services.AddSingleton(sp =>
     new AllowedPathPolicy(sp.GetRequiredService<IConfiguration>()
         .GetSection("RewindDB:AllowedRoots").Get<string[]>()));
 
+// UC-11: credenciales de orígenes sólo en memoria del proceso.
+builder.Services.AddSingleton<SourceCredentialStore>();
+builder.Services.AddSingleton(sp => new SourceConnectionTester(
+    store: sp.GetRequiredService<SourceCredentialStore>()));
 builder.Services.AddSingleton<SourceProviderFactory>();
 builder.Services.AddSingleton<IProjectRepository>(_ =>
     new JsonProjectRepository(Path.Combine(

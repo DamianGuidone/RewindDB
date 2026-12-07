@@ -1,12 +1,14 @@
-import { useI18n } from '../i18n/I18nProvider';
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   api,
   type Source,
   type SourceChangeSet,
+  type SourceConnection,
   type SourceOptions,
 } from '../api/client';
-import { useAsync } from '../hooks/useAsync';
+import { errorMessage, useAsync } from '../hooks/useAsync';
+import { useI18n } from '../i18n/I18nProvider';
+import { Icon } from './Icons';
 
 const optionFields: ReadonlyArray<{ key: keyof SourceOptions; labelKey: string }> = [
   { key: 'owner', labelKey: 'WebOwner' },
@@ -24,17 +26,35 @@ export interface SourcePanelProps {
   onFolder: (folder: string) => void;
 }
 
-/** Selector de origen y materialización. Sin credenciales: las opciones son públicas. */
+/**
+ * Conexiones a servicios de origen (UC-11) + selector de origen y materialización.
+ * El token se escribe en un campo password, se valida contra el servicio y queda
+ * sólo en la memoria del servidor: nunca se guarda en el navegador ni se devuelve.
+ */
 export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
   const { t } = useI18n();
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? '');
   const [options, setOptions] = useState<Record<string, string>>({});
   const [changeId, setChangeId] = useState('');
   const [outputFolder, setOutputFolder] = useState('');
+  const [connections, setConnections] = useState<SourceConnection[]>([]);
+  const [tokens, setTokens] = useState<Record<string, string>>({});
+  const [extras, setExtras] = useState<Record<string, string>>({});
+  const [connBusy, setConnBusy] = useState<string | null>(null);
+  const [connDetail, setConnDetail] = useState<Record<string, string>>({});
+  const [connError, setConnError] = useState<Record<string, string>>({});
   const changes = useAsync(async (id: string) => (await api.sourceChanges({ sourceId: id, options: toOptions(options) })).sets);
   const materialize = useAsync(async (id: string, folder: string) =>
     api.materializeSource({ sourceId: sourceId, changeId: id, outputFolder: folder, options: toOptions(options) }));
   const sets: SourceChangeSet[] = changes.data ?? [];
+
+  useEffect(() => {
+    let alive = true;
+    api.sourceConnections()
+      .then((result) => { if (alive) setConnections(result); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
 
   function toOptions(values: Record<string, string>): SourceOptions | undefined {
     const filled: Record<string, string> = {};
@@ -47,6 +67,55 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
 
   function onOptionChange(key: string, event: ChangeEvent<HTMLInputElement>) {
     setOptions((previous) => ({ ...previous, [key]: event.target.value }));
+  }
+
+  function statusText(connection: SourceConnection): string {
+    return connection.status === 'session' ? t('SrcConfiguredSession')
+      : connection.status === 'environment' ? t('SrcConfiguredEnv')
+      : connection.status === 'local' ? t('SrcLocalNote')
+      : t('SrcNotConfigured');
+  }
+
+  async function testConnection(connection: SourceConnection) {
+    const service = connection.service;
+    setConnBusy(service);
+    setConnError((current) => ({ ...current, [service]: '' }));
+    setConnDetail((current) => ({ ...current, [service]: '' }));
+    try {
+      const typedToken = tokens[service]?.trim() || undefined;
+      const result = await api.testSourceConnection(service, service === 'git-local'
+        ? { path: options.path?.trim() || undefined }
+        : {
+            token: typedToken,
+            organization: service === 'azure'
+              ? extras.azure?.trim() || options.organization?.trim() || undefined
+              : undefined,
+            host: service === 'gitlab' ? extras.gitlab?.trim() || undefined : undefined,
+          });
+      setConnections(result.connections);
+      setConnDetail((current) => ({ ...current, [service]: result.detail }));
+      if (typedToken) {
+        setTokens((current) => ({ ...current, [service]: '' }));
+      }
+    } catch (cause) {
+      setConnError((current) => ({ ...current, [service]: errorMessage(cause) }));
+    } finally {
+      setConnBusy(null);
+    }
+  }
+
+  async function removeConnection(connection: SourceConnection) {
+    const service = connection.service;
+    setConnBusy(service);
+    setConnError((current) => ({ ...current, [service]: '' }));
+    try {
+      setConnections(await api.removeSourceConnection(service));
+      setConnDetail((current) => ({ ...current, [service]: '' }));
+    } catch (cause) {
+      setConnError((current) => ({ ...current, [service]: errorMessage(cause) }));
+    } finally {
+      setConnBusy(null);
+    }
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -75,6 +144,93 @@ export function SourcePanel({ sources, onFolder }: SourcePanelProps) {
   return (
     <section className="card" aria-labelledby="source-title">
       <h2 id="source-title">{t('WbSourcesTitle')}</h2>
+
+      <h3>{t('SrcConnections')}</h3>
+      <p className="note">{t('SrcTokenOnlySession')}</p>
+      {connections.map((connection) => (
+        <div key={connection.service} className="connection-card">
+          <div className="connection-head">
+            <strong>{connection.displayName}</strong>
+            {connection.status !== 'local' && (
+              <span className="badge">{statusText(connection)}</span>
+            )}
+          </div>
+          {connection.service === 'git-local' ? (
+            <p className="note">{t('SrcLocalNote')}</p>
+          ) : (
+            <>
+              <label>
+                {t('SrcToken')}
+                <input
+                  type="password"
+                  autoComplete="off"
+                  aria-label={`${t('SrcToken')} ${connection.displayName}`}
+                  value={tokens[connection.service] ?? ''}
+                  onChange={(event) =>
+                    setTokens((current) => ({ ...current, [connection.service]: event.target.value }))}
+                />
+              </label>
+              {connection.service === 'azure' && (
+                <label>
+                  {t('WebOrganization')}
+                  <input
+                    aria-label={t('WebOrganization')}
+                    autoComplete="off"
+                    placeholder="mi-organizacion"
+                    value={extras.azure ?? ''}
+                    onChange={(event) =>
+                      setExtras((current) => ({ ...current, azure: event.target.value }))}
+                  />
+                </label>
+              )}
+              {connection.service === 'gitlab' && (
+                <label>
+                  {t('WebHost')}
+                  <input
+                    aria-label={t('WebHost')}
+                    autoComplete="off"
+                    placeholder="https://gitlab.com"
+                    value={extras.gitlab ?? ''}
+                    onChange={(event) =>
+                      setExtras((current) => ({ ...current, gitlab: event.target.value }))}
+                  />
+                </label>
+              )}
+            </>
+          )}
+          <div className="toolbar">
+            <button
+              type="button"
+              className="action-button"
+              aria-label={`${t('SrcTestConnection')} ${connection.displayName}`}
+              disabled={connBusy === connection.service}
+              onClick={() => void testConnection(connection)}
+            >
+              <Icon name="check" />
+              {t('SrcTestConnection')}
+            </button>
+            {connection.status === 'session' && (
+              <button
+                type="button"
+                className="action-button"
+                aria-label={`${t('SrcRemoveSession')} ${connection.displayName}`}
+                disabled={connBusy === connection.service}
+                onClick={() => void removeConnection(connection)}
+              >
+                <Icon name="close" />
+                {t('SrcRemoveSession')}
+              </button>
+            )}
+          </div>
+          {connDetail[connection.service] && (
+            <p role="status" className="note">{connDetail[connection.service]}</p>
+          )}
+          {connError[connection.service] && (
+            <p role="alert" className="error-text">{connError[connection.service]}</p>
+          )}
+        </div>
+      ))}
+
       <form onSubmit={onSubmit} className="stack">
         <label>
           {t('WebOrigin')}

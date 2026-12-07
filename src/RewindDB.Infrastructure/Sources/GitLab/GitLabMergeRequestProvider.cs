@@ -11,12 +11,14 @@ public sealed class GitLabMergeRequestProvider : ISourceChangeProvider
 {
     private readonly string? _host;
     private readonly string? _project;
+    private readonly string? _token;
     private readonly HttpClient _http;
 
-    public GitLabMergeRequestProvider(string? host = null, string? project = null, HttpClient? httpClient = null)
+    public GitLabMergeRequestProvider(string? host = null, string? project = null, HttpClient? httpClient = null, string? token = null)
     {
         _host = host;
         _project = project;
+        _token = token;
         _http = httpClient ?? new HttpClient();
     }
 
@@ -89,7 +91,7 @@ public sealed class GitLabMergeRequestProvider : ISourceChangeProvider
     private async Task<HttpResponseMessage> SendGetAsync(string relativeUrl, CancellationToken cancellationToken)
     {
         var host = _host ?? Environment.GetEnvironmentVariable("REWINDDB_GITLAB_HOST") ?? "https://gitlab.com";
-        var token = Environment.GetEnvironmentVariable("REWINDDB_GITLAB_TOKEN")
+        var token = _token ?? Environment.GetEnvironmentVariable("REWINDDB_GITLAB_TOKEN")
             ?? throw new InvalidOperationException("Falta REWINDDB_GITLAB_TOKEN");
 
         using var request = new HttpRequestMessage(HttpMethod.Get, host.TrimEnd('/') + relativeUrl);

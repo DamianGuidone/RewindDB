@@ -271,6 +271,21 @@ Sin contratos nuevos: iconos `save`, `search`, `check`, `close`, `undo` en `Icon
 
 **Verificación:** `npm test` **37/37**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` 62/62; smoke browse (hijos en temporal, 400 en `C:\RewindDB\scripts`) y bundle nuevo.
 
+### UC-11 — implementado (Issue #30, rama `feat/gui-ide-tabs`)
+
+**Archivos tocados:** `src/RewindDB.Infrastructure/Sources/SourceCredentialStore.cs` y `SourceConnectionTester.cs` (nuevos), plumbing de token opcional en los cinco proveedores remotos + `SourceProviderFactory`, `src/RewindDB.Api/{Dtos.cs,Endpoints/ApiEndpoints.cs,Program.cs}`, OpenAPI/schema regenerados, `src/api/client.ts`, `src/components/SourcePanel.tsx` (sección Conexiones), `src/styles.css`, tests (`SourceConnectionTests.cs` nuevo) y `.resx` (310 claves).
+
+| Contrato | Definición | Consumidor |
+| --- | --- | --- |
+| `SourceCredentialStore` | Tokens sólo en memoria del proceso; prioridad sesión → entorno; estados `session/environment/none` | Fábrica de proveedores, endpoints |
+| `GET /api/sources/connections` | Estado por servicio (GitHub/Azure/GitLab/Git local) sin secretos | `SourcePanel` |
+| `POST /api/sources/connections/{service}` | Valida contra el servicio; si OK y vino token, lo deja en sesión; detalle + estados | `SourcePanel` |
+| `DELETE /api/sources/connections/{service}` | Quita el token de sesión; responde la lista | `SourcePanel` |
+
+**Decisión registrada:** sin OAuth en este paso (apps por servicio = decisión mayor); PAT validado y retenido sólo en el proceso de la API. La CLI no cambia: sin store, los proveedores usan sólo variables de entorno.
+
+**Verificación:** `npm test` **39/39**, `npm run build` OK, `dotnet build` 0/0, `dotnet test` **67/67**; smoke HTTP (token inválido 400 sin guardar, Git local válido, servicio desconocido 400) y bundle nuevo.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

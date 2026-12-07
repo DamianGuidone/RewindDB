@@ -81,6 +81,28 @@ const defaults: Record<string, unknown> = {
       logsFolder: 'C:\\logs', enabled: true,
     },
   ],
+  'GET /api/sources/connections': [
+    { service: 'github', displayName: 'GitHub', status: 'none', hasToken: false },
+    { service: 'azure', displayName: 'Azure DevOps', status: 'session', hasToken: true },
+    { service: 'gitlab', displayName: 'GitLab', status: 'environment', hasToken: true },
+    { service: 'git-local', displayName: 'Git local', status: 'local', hasToken: false },
+  ],
+  'POST /api/sources/connections/github': {
+    service: 'github',
+    detail: 'Conectado como octocat',
+    connections: [
+      { service: 'github', displayName: 'GitHub', status: 'session', hasToken: true },
+      { service: 'azure', displayName: 'Azure DevOps', status: 'session', hasToken: true },
+      { service: 'gitlab', displayName: 'GitLab', status: 'environment', hasToken: true },
+      { service: 'git-local', displayName: 'Git local', status: 'local', hasToken: false },
+    ],
+  },
+  'DELETE /api/sources/connections/github': [
+    { service: 'github', displayName: 'GitHub', status: 'none', hasToken: false },
+    { service: 'azure', displayName: 'Azure DevOps', status: 'session', hasToken: true },
+    { service: 'gitlab', displayName: 'GitLab', status: 'environment', hasToken: true },
+    { service: 'git-local', displayName: 'Git local', status: 'local', hasToken: false },
+  ],
   'POST /api/sources/changes': {
     sourceId: 'github',
     sets: [{

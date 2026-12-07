@@ -319,4 +319,13 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbExploreFolder"><value>Browse</value></data>
   <data name="WbExploreHint"><value>Browse the allowed roots with Browse, or type a folder and click List files.</value></data>
   <data name="WbNoFolders"><value>No subfolders.</value></data>
+  <data name="SrcConnections"><value>Connections</value></data>
+  <data name="SrcToken"><value>Token (PAT)</value></data>
+  <data name="SrcTestConnection"><value>Test connection</value></data>
+  <data name="SrcRemoveSession"><value>Remove from session</value></data>
+  <data name="SrcConfiguredEnv"><value>Configured by environment</value></data>
+  <data name="SrcConfiguredSession"><value>Configured in this session</value></data>
+  <data name="SrcNotConfigured"><value>Not configured</value></data>
+  <data name="SrcLocalNote"><value>No login: tests the path in “Path” (Options).</value></data>
+  <data name="SrcTokenOnlySession"><value>The token stays only in server memory: never stored on disk or sent back to the browser.</value></data>
 </root>

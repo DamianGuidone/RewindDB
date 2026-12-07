@@ -393,6 +393,57 @@ public static class ApiEndpoints
             .WithSummary("Materializa los cambios SQL de un conjunto en carpetas permitidas")
             .Produces<MaterializedScriptsDto>();
 
+        // UC-11: conexiones a servicios de origen (tokens sólo en memoria del servidor).
+        app.MapGet("/api/sources/connections", (SourceCredentialStore store) =>
+                Results.Ok(ToConnectionDtos(store)))
+            .WithName("ListSourceConnections")
+            .WithTags("Sources")
+            .WithSummary("Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos")
+            .Produces<SourceConnectionDto[]>();
+
+        app.MapPost("/api/sources/connections/{service}", async (
+                string service,
+                SourceConnectionRequestDto request,
+                SourceCredentialStore store,
+                SourceConnectionTester tester,
+                CancellationToken cancellationToken) =>
+            {
+                var normalized = service.ToLowerInvariant();
+                if (normalized is not ("github" or "azure" or "gitlab" or "git-local"))
+                    return Results.BadRequest($"Servicio desconocido: {service}");
+
+                try
+                {
+                    var detail = await tester.TestAsync(new SourceConnectionProbe(
+                        normalized, request.Token, request.Host, request.Organization, request.Path),
+                        cancellationToken);
+                    if (normalized != "git-local" && !string.IsNullOrWhiteSpace(request.Token))
+                        store.Set(normalized, request.Token);
+                    return Results.Ok(new SourceConnectionResultDto(normalized, detail, ToConnectionDtos(store)));
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("TestSourceConnection")
+            .WithTags("Sources")
+            .WithSummary("Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor")
+            .Produces<SourceConnectionResultDto>();
+
+        app.MapDelete("/api/sources/connections/{service}", (string service, SourceCredentialStore store) =>
+            {
+                var normalized = service.ToLowerInvariant();
+                if (normalized is not ("github" or "azure" or "gitlab" or "git-local"))
+                    return Results.BadRequest($"Servicio desconocido: {service}");
+                store.Remove(normalized);
+                return Results.Ok(ToConnectionDtos(store));
+            })
+            .WithName("RemoveSourceConnection")
+            .WithTags("Sources")
+            .WithSummary("Quita el token de la sesión del servidor para un servicio")
+            .Produces<SourceConnectionDto[]>();
+
         app.MapGet("/api/profiles", async (
                 IProjectRepository repository,
                 CancellationToken cancellationToken) =>
@@ -684,6 +735,19 @@ public static class ApiEndpoints
     private static ProjectDto ToProjectDto(DeploymentProject project) => new(
         project.Name, project.ConnectionProfileName, project.Database,
         project.ScriptsFolder, project.RollbackFolder, project.LogsFolder, project.Enabled);
+
+    private static SourceConnectionDto[] ToConnectionDtos(SourceCredentialStore store) =>
+        new (string Service, string DisplayName)[]
+        {
+            ("github", "GitHub"),
+            ("azure", "Azure DevOps"),
+            ("gitlab", "GitLab"),
+            ("git-local", "Git local")
+        }.Select(item => item.Service == "git-local"
+            ? new SourceConnectionDto(item.Service, item.DisplayName, "local", false)
+            : new SourceConnectionDto(item.Service, item.DisplayName,
+                store.GetStatus(item.Service), store.GetStatus(item.Service) != "none"))
+        .ToArray();
 
     private static string TrimPath(string path)
     {
