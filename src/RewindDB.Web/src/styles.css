@@ -1467,3 +1467,39 @@ textarea:focus {
 [data-contrast='high'] .connection-card {
   background: #000;
 }
+
+/* UC-17: barra de estado accionable y preferencias del editor */
+.status-bar button.status-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+
+.status-bar button.status-link:hover:not(:disabled) {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.editor-prefs {
+  font-size: 0.75rem;
+}
+
+.editor-prefs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.editor-prefs select {
+  width: auto;
+}
+
+[data-contrast='high'] .status-bar button.status-link:hover:not(:disabled) {
+  text-decoration: underline;
+}

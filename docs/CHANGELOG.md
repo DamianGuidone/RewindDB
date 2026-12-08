@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-17: shell y barra de estado profesionales
+
+- **UC-17** (`docs/use-cases/UC-17-shell-estado-profesional.md`) + Issue [#39](https://github.com/DamianGuidone/RewindDB/issues/39) + rama `feat/shell-estado-profesional`. Especificación commiteada antes del código (`2d21265`); el plan de completitud entró por PR #52.
+- `feat(web)`: la barra de estado es accionable —Motor/Base abren *Conexión*, el conteo abre *Plan*, «Cambios sin guardar» guarda el script y, con error de API, aparece **Reintentar**— y el editor suma preferencias persistidas (tamaño de fuente, ajuste de línea, minimapa) aplicadas a Monaco en vivo.
+- `test`: navegación desde la barra, guardado desde el indicador y persistencia de preferencias; 316 claves `.resx`. `npm test` **43/43**, `npm run build` OK.
+
 ## 2026-12-07 — Plan de completitud GUI (Etapas 18–30)
 
 - `docs(PLAN_COMPLETITUD_GUI)`: relevamiento panel por panel (shell, archivos, orígenes, plan, conexión, editor, ejecución, preview, consola, snippets, historial, IA, ayuda, preferencias) y cola de 13 unidades (**UC-17→UC-29**, Issues #39–#51), una por interacción, desde la barra de estado y la prueba de conexión real hasta la decisión escritorio/PWA (gate). Sin cambios de código en esta entrada.

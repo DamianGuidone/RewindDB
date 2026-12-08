@@ -43,6 +43,29 @@ interface Catalog {
   projects: Project[];
 }
 
+interface EditorPrefs {
+  fontSize: number;
+  wordWrap: boolean;
+  minimap: boolean;
+}
+
+const EDITOR_FONT_SIZES = [11, 12, 13, 14, 16, 18];
+
+function savedEditorPrefs(): EditorPrefs {
+  try {
+    const raw = localStorage.getItem('rewinddb.editorPrefs');
+    if (!raw) return { fontSize: 13, wordWrap: false, minimap: true };
+    const parsed = JSON.parse(raw) as Partial<EditorPrefs>;
+    return {
+      fontSize: EDITOR_FONT_SIZES.includes(parsed.fontSize ?? -1) ? parsed.fontSize! : 13,
+      wordWrap: typeof parsed.wordWrap === 'boolean' ? parsed.wordWrap : false,
+      minimap: typeof parsed.minimap === 'boolean' ? parsed.minimap : true,
+    };
+  } catch {
+    return { fontSize: 13, wordWrap: false, minimap: true };
+  }
+}
+
 interface SavedWorkspace {
   scriptsFolder: string;
   rollbackFolder: string;
@@ -111,6 +134,7 @@ export default function App() {
   const [rollbackDraft, setRollbackDraft] = useState<string | null>(null);
   const [editorDirty, setEditorDirty] = useState(false);
   const [showDiff, setShowDiff] = useState(true);
+  const [editorPrefs, setEditorPrefs] = useState<EditorPrefs>(savedEditorPrefs);
   const [sideView, setSideView] = useState<SideViewId>('files');
   const [bottomTab, setBottomTab] = useState<BottomTabId>('execution');
   const [openScripts, setOpenScripts] = useState<Script[]>([]);
@@ -141,6 +165,10 @@ export default function App() {
   });
 
   useEffect(() => setApiCulture(culture), [culture]);
+
+  useEffect(() => {
+    localStorage.setItem('rewinddb.editorPrefs', JSON.stringify(editorPrefs));
+  }, [editorPrefs]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -734,6 +762,39 @@ export default function App() {
                     </button>
                     {editorDirty && <span role="status">{t('WbUnsaved')}</span>}
                   </div>
+                  <div className="toolbar editor-prefs">
+                    <label>
+                      {t('WbEditorFontSize')}
+                      <select
+                        aria-label={t('WbEditorFontSize')}
+                        value={editorPrefs.fontSize}
+                        onChange={(event) =>
+                          setEditorPrefs((current) => ({ ...current, fontSize: Number(event.target.value) }))}
+                      >
+                        {EDITOR_FONT_SIZES.map((size) => (
+                          <option key={size} value={size}>{size}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={editorPrefs.wordWrap}
+                        onChange={(event) =>
+                          setEditorPrefs((current) => ({ ...current, wordWrap: event.target.checked }))}
+                      />
+                      {t('WbWordWrap')}
+                    </label>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={editorPrefs.minimap}
+                        onChange={(event) =>
+                          setEditorPrefs((current) => ({ ...current, minimap: event.target.checked }))}
+                      />
+                      {t('WbMinimap')}
+                    </label>
+                  </div>
                   {workspace.selectedScript ? (
                     <>
                       <p role="status">
@@ -749,6 +810,9 @@ export default function App() {
                         value={editorValue}
                         original={showDiff ? effectiveRollback || undefined : undefined}
                         keywords={engine?.keywords ?? []}
+                        fontSize={editorPrefs.fontSize}
+                        wordWrap={editorPrefs.wordWrap}
+                        minimap={editorPrefs.minimap}
                         onChange={(next) => {
                           setEditorOverride(next);
                           setBuffers((current) => ({ ...current, [workspace.selectedScript!.path]: next }));
@@ -763,6 +827,9 @@ export default function App() {
                         label={t('WebScriptEditorLabel')}
                         value={scratch}
                         keywords={engine?.keywords ?? []}
+                        fontSize={editorPrefs.fontSize}
+                        wordWrap={editorPrefs.wordWrap}
+                        minimap={editorPrefs.minimap}
                         onChange={setScratch}
                       />
                     </>
@@ -876,10 +943,32 @@ export default function App() {
           <span className="tooltip" role="tooltip">{t('ManualSecurityTitle')}</span>
         </span>
         <span>{t('WebServiceStatus')}: <strong>{catalog?.health.status ?? '—'}</strong></span>
-        <span>{t('WebEngine')}: {connection.providerId || '—'}</span>
-        <span>{t('UiDatabase')}: {connection.database || '—'}</span>
-        <span>{t('WbSelectedCount', [String(workspace.selectedPaths?.length ?? workspace.plan?.scripts.length ?? 0), String(workspace.plan?.scripts.length ?? 0)])}</span>
-        <span>{editorDirty ? t('WbUnsaved') : t('WbSaved')}</span>
+        {error && (
+          <button
+            type="button"
+            className="status-link"
+            aria-label={`${t('WebRetry')}: ${t('WebServiceStatus')}`}
+            onClick={() => setAttempt((value) => value + 1)}
+          >
+            {t('WebRetry')}
+          </button>
+        )}
+        <button type="button" className="status-link" onClick={() => focusPanel('connection')}>
+          {t('WebEngine')}: {connection.providerId || '—'}
+        </button>
+        <button type="button" className="status-link" onClick={() => focusPanel('connection')}>
+          {t('UiDatabase')}: {connection.database || '—'}
+        </button>
+        <button type="button" className="status-link" onClick={() => focusPanel('plan')}>
+          {t('WbSelectedCount', [String(workspace.selectedPaths?.length ?? workspace.plan?.scripts.length ?? 0), String(workspace.plan?.scripts.length ?? 0)])}
+        </button>
+        {editorDirty && workspace.scriptPath ? (
+          <button type="button" className="status-link" onClick={() => void saveScript()}>
+            {t('WbUnsaved')}
+          </button>
+        ) : (
+          <span>{editorDirty ? t('WbUnsaved') : t('WbSaved')}</span>
+        )}
       </footer>
 
       <CommandPalette open={paletteOpen} commands={commands} onClose={() => setPaletteOpen(false)} />

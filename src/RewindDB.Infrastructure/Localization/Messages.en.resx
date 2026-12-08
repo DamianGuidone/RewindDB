@@ -319,6 +319,9 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbExploreFolder"><value>Browse</value></data>
   <data name="WbExploreHint"><value>Browse the allowed roots with Browse, or type a folder and click List files.</value></data>
   <data name="WbNoFolders"><value>No subfolders.</value></data>
+  <data name="WbEditorFontSize"><value>Font size</value></data>
+  <data name="WbWordWrap"><value>Word wrap</value></data>
+  <data name="WbMinimap"><value>Minimap</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>
