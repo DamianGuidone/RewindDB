@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-33: Caché PWA obsoleta y MANUAL_USUARIO atrasado
+
+- **UC-33** (`docs/use-cases/UC-33-cache-pwa-manual.md`) + Issue [#72](https://github.com/DamianGuidone/RewindDB/issues/72) + rama `fix/sw-cache-manual`. Detectado por el usuario («creo que no estás modificando el manual dentro de la aplicación»): el manual integrado sí había cambiado (UC-32), pero el service worker servía el shell viejo desde caché tras cada deploy.
+- `fix(pwa)`: `sw.js` pasa a `rewinddb-v2` (la activación elimina `v1`) y las navegaciones van **network-first** con respaldo en caché; assets con hash cache-first y `/api/*` siempre por red. Un deploy nuevo ahora se ve al recargar.
+- `docs`: `MANUAL_USUARIO.md` actualizado al flujo actual —generar rollbacks desde la BD, vista Rollback, diff vs BD, ejecutar selección, grilla SSMS, depuración por pasos, planes, manual guiado (§6.4)—, endpoints nuevos en §9.1 (`object-definition`, `explain`, `connections/test`, `journal/list`, `ai/status`), fila de reversibilidad en §12, receta A renumerada y «447 claves» en §13.
+- `test`: expectativas PWA a v2 + `navigate`; pwa 3/3 y build OK con el SW nuevo en `dist`.
+
 ## 2026-12-08 — UC-32: Manual GUI guiado con pasos y capturas del sistema
 
 - **UC-32** (`docs/use-cases/UC-32-manual-guiado.md`) + Issue [#70](https://github.com/DamianGuidone/RewindDB/issues/70) + rama `feat/manual-gui-visual`. Pedido del usuario: el programa es difícil de entender desde cero; reforzar el manual de la GUI con lectura cómoda y capturas.

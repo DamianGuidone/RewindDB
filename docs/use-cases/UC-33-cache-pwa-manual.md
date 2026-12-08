@@ -3,7 +3,7 @@
 - **ID:** UC-33
 - **Issue:** [#72](https://github.com/DamianGuidone/RewindDB/issues/72)
 - **Rama:** `fix/sw-cache-manual` (desde `main`; Etapa 34)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Caché v2 network-first y manual de usuario actualizado
 
 ## Diagnóstico (detectado por el usuario)
 
@@ -17,6 +17,6 @@
 
 ## Criterios de aceptación
 
-- [ ] Con la PWA instalada, un deploy nuevo se refleja al recargar (network-first en navegaciones) y las cachés viejas se eliminan al activar.
-- [ ] `MANUAL_USUARIO.md` describe el flujo actual completo (UC-30/31/32) y deja de citar cifras viejas.
-- [ ] Tests de la PWA actualizados; `npm test` y build en verde.
+- [x] Con la PWA instalada, un deploy nuevo se refleja al recargar (network-first en navegaciones) y las cachés viejas se eliminan al activar.
+- [x] `MANUAL_USUARIO.md` describe el flujo actual completo (UC-30/31/32) y deja de citar cifras viejas.
+- [x] Tests de la PWA actualizados; `npm test` (pwa 3/3) y build en verde con `sw.js` v2 en `dist`.
