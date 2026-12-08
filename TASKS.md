@@ -137,7 +137,7 @@ Plan de una unidad por interacción (spec UC previa + rama desde `main` + verifi
 - [x] **Etapa 21 · UC-20 (Issue #42):** Panel Plan profesional —`FolderTree` compartido en ambas carpetas, selección masiva (todo/ninguno/invertir sobre la selección efectiva), estadísticas y refresco post-guardado (`planRefreshed`). `npm test` 47/47, build OK. Rama `feat/plan-profesional`.
 - [x] **Etapa 22 · UC-21 (Issue #43):** Editor profesional —formato SQL propio (protege strings/comentarios), guardar-como con guarda anti-sobrescritura, detección de cambios externos (recarga/borrador con banner) y completado Monaco con keywords del motor + 5 snippets. `npm test` 53/53, build OK, 338 claves `.resx`. Rama `feat/editor-profesional`.
 - [x] **Etapa 23 · UC-22 (Issue #44):** Ejecución profesional —`ExecutionResultDto.Scripts` por script, cancelar con `AbortSignal` (aviso sin alerta), *Reintentar fallidos* acotado y checkbox dry-run. `npm test` 56/56, `dotnet test` 71+3, smoke SQLite, 347 claves `.resx`. Rama `feat/ejecucion-profesional`.
-- [ ] **Etapa 24 · UC-23 (Issue #45):** Preview e IA completos (exportar reporte, estado del proveedor IA).
+- [ ] **Etapa 24 · UC-23 (Issue #45, en progreso):** Preview e IA completos (exportar reporte CSV, estado del proveedor IA vía `GET /api/ai/status`, nota de warnings). Spec en `docs/use-cases/UC-23-preview-ia-completos.md`, rama `feat/preview-ia-completo`.
 - [ ] **Etapa 25 · UC-24 (Issue #46):** Consola de pruebas completa (TTL visible, historial de sesión, exportar CSV).
 - [ ] **Etapa 26 · UC-25 (Issue #47):** Historial y journal del servidor por conexión (+ filtros).
 - [ ] **Etapa 27 · UC-26 (Issue #48):** Orígenes completo (explorador de salida, preview pre-materializar, presets por origen).
