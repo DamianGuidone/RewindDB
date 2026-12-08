@@ -1687,3 +1687,23 @@ textarea:focus {
   gap: 0.6rem;
   margin-top: 0.6rem;
 }
+
+/* UC-35: secuencia con drag & drop */
+.group-row td {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.order-cell {
+  white-space: nowrap;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--muted);
+  padding: 0 0.2rem;
+}
+
+tr.drag-over {
+  outline: 2px solid var(--accent);
+}

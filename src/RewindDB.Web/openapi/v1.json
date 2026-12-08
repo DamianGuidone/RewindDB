@@ -1814,6 +1814,15 @@
               "null",
               "string"
             ]
+          },
+          "selectedPaths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

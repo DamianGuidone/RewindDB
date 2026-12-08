@@ -66,7 +66,8 @@ public sealed record ApplyRequest(
 public sealed record RollbackRequest(
     ConnectionDto Connection,
     string ScriptsFolder,
-    string? RollbackFolder);
+    string? RollbackFolder,
+    IReadOnlyList<string>? SelectedPaths = null);
 
 public sealed record ScriptResultDto(
     string Name,

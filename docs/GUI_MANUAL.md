@@ -87,7 +87,7 @@ Origen preferido cuando los `.sql` están en tu máquina.
 3. Marcá o desmarcá scripts con las casillas. El contador muestra *N de M seleccionados*.
 4. Pulsá **Usar selección**: se fijan la carpeta y las rutas elegidas. El plan, preview y apply usarán sólo esas rutas.
 
-**Importante:** el navegador no lee tu disco. Todo pasa por `GET /api/scripts/list`, validado contra `AllowedRoots`. Si la carpeta está fuera, verás un error `400` y las raíces permitidas. Configurá `RewindDB__AllowedRoots__0` si querés incluir otro directorio.
+**Importante:** el navegador no lee tu disco: todo pasa por la API local (`GET /api/scripts/browse` / `list`), validado contra las raíces permitidas. Sin configuración, las raíces son las **unidades locales de esta máquina** (la API corre acá, en `localhost`), así que podés recorrer cualquier carpeta. Si definís `RewindDB__AllowedRoots__0`, el acceso se restringe a esas raíces (fuera de ellas verás el error `400` con la lista permitida). No expongas la API fuera de `localhost` sin restringir `AllowedRoots`.
 
 Si la carpeta no tiene `.sql`, el panel lo indica y el botón *Usar selección* queda deshabilitado.
 

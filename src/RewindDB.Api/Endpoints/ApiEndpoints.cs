@@ -98,7 +98,8 @@ public static class ApiEndpoints
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
                     ApplySelection(root, request.SelectedPaths);
                     var plan = builder.Execute(
-                        root, new ExecutionOptions(DryRun: request.DryRun));
+                        root, new ExecutionOptions(DryRun: request.DryRun),
+                        orderedPaths: request.SelectedPaths);
 
                     var scripts = plan.Scripts.Select(s => new ScriptDto(
                         s.Order, s.RelativePath, s.Selected, s.RollbackPath, s.Origin)).ToArray();
@@ -137,7 +138,7 @@ public static class ApiEndpoints
                         options.CommitPerScript,
                         options.StopOnFirstError,
                         options.RollbackSuccessfulOnFailure,
-                        options.DryRun));
+                        options.DryRun), orderedPaths: request.SelectedPaths);
 
                     var profile = ToProfile(request.Connection);
                     var report = await executor.ExecuteAsync(
@@ -173,6 +174,19 @@ public static class ApiEndpoints
                     var scripts = root.AllScripts()
                         .Where(s => s.RollbackPath is not null && s.RollbackSelected)
                         .ToArray();
+                    if (request.SelectedPaths is { Count: > 0 })
+                    {
+                        // UC-35: misma secuencia que apply; el runner la invierte.
+                        var positions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                        for (var i = 0; i < request.SelectedPaths.Count; i++)
+                        {
+                            positions.TryAdd(request.SelectedPaths[i], i);
+                        }
+
+                        scripts = scripts
+                            .OrderBy(s => positions.TryGetValue(s.RelativePath, out var index) ? index : int.MaxValue)
+                            .ToArray();
+                    }
                     var profile = ToProfile(request.Connection);
                     var report = await executor.ExecuteAsync(
                         profile, profile.Database, scripts, CancellationToken.None);
@@ -379,7 +393,9 @@ public static class ApiEndpoints
                     var root = await repository.LoadAsync(
                         request.ScriptsFolder, request.RollbackFolder, CancellationToken.None);
                     ApplySelection(root, request.SelectedPaths);
-                    var plan = builder.Execute(root, new ExecutionOptions(DryRun: true));
+                    var plan = builder.Execute(
+                        root, new ExecutionOptions(DryRun: true),
+                        orderedPaths: request.SelectedPaths);
                     var profile = ToProfile(request.Connection);
                     var report = await preview.ExecuteAsync(
                         profile, profile.Database, plan.Scripts, CancellationToken.None);

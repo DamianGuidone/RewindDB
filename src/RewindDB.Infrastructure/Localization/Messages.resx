@@ -145,6 +145,12 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="DiffEdit"><value>Editor</value></data>
   <data name="DiffRollback"><value>Diff vs rollback</value></data>
   <data name="DiffDb"><value>Diff vs BD</value></data>
+  <data name="DiffCompare"><value>Original vs rollback</value></data>
+  <data name="DiffCompareNote"><value>{0}: izquierda definición vigente en BD · derecha rollback guardado.</value></data>
+  <data name="PlanMoveUp"><value>Subir</value></data>
+  <data name="PlanMoveDown"><value>Bajar</value></data>
+  <data name="PlanOrder"><value>Orden</value></data>
+  <data name="PlanRootFolder"><value>Raíz</value></data>
   <data name="DiffNoRollback"><value>Este script no tiene rollback todavía: generá uno desde la BD o con la selección.</value></data>
   <data name="CompareDb"><value>Comparar vs BD</value></data>
   <data name="DbObjectExists"><value>El objeto existe en la BD ({0}). Izquierda: BD · Derecha: archivo.</value></data>
@@ -300,7 +306,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="ManualApiTitle"><value>API HTTP</value></data>
   <data name="ManualApiText"><value>health, engines, sources, plans, apply, rollback, preview, undo, trials, scripts y orígenes. La cultura viaja en ?culture= o Accept-Language. Documentación en /swagger y /openapi/v1.json.</value></data>
   <data name="ManualConfigTitle"><value>Configuración</value></data>
-  <data name="ManualConfigText"><value>Secretos sólo por entorno: REWINDDB_DB_PASSWORD, tokens de Azure/GitHub/GitLab y claves de IA. Las rutas de archivos se limitan con RewindDB__AllowedRoots__0. Idioma con REWINDDB_CULTURE.</value></data>
+  <data name="ManualConfigText"><value>Secretos sólo por entorno: REWINDDB_DB_PASSWORD, tokens de Azure/GitHub/GitLab y claves de IA. Sin AllowedRoots se recorren las unidades locales de esta máquina; para restringirlas, definí RewindDB__AllowedRoots__0 (recomendado antes de exponer la API fuera de localhost). Idioma con REWINDDB_CULTURE.</value></data>
   <data name="ManualTroubleTitle"><value>Si algo falla</value></data>
   <data name="ManualTroubleText"><value>Ruta fuera de raíz: configura AllowedRoots. Script que se omite: ya está en el journal, usa undo. Prueba desaparecida: expiró y se revirtió. Si editaste y no ves cambios al aplicar, guarda con Ctrl+S.</value></data>
   <data name="WbScratchTitle"><value>Borrador SQL</value></data>
@@ -325,7 +331,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="ManualFilesSteps1"><value>Escribí la carpeta de tus .sql y pulsá Listar archivos (sólo se aceptan raíces permitidas por el servidor).</value></data>
   <data name="ManualFilesSteps2"><value>Marcá los scripts que vas a usar y pulsá Usar selección.</value></data>
   <data name="ManualFilesSteps3"><value>Los rollbacks *_VOLVER.sql se detectan solos junto a cada script.</value></data>
-  <data name="ManualFilesTip"><value>La carpeta debe estar dentro de las raíces permitidas (RewindDB:AllowedRoots). Si el servidor la rechaza, el mensaje exacto se muestra en el panel.</value></data>
+  <data name="ManualFilesTip"><value>Sin configuración, la app recorre las unidades locales de esta máquina (la API corre acá). Para restringir el acceso, definí RewindDB:AllowedRoots en el servidor.</value></data>
   <data name="ManualFilesCaption"><value>Archivos locales: listar una carpeta permitida y elegir los scripts.</value></data>
   <data name="ManualFlowSteps1"><value>En Plan pulsá Calcular plan y revisá orden y selección.</value></data>
   <data name="ManualFlowSteps2"><value>Si falta un rollback, pulsá Generar: se crea desde la definición vigente en la BD y lo revisás en la vista Rollback.</value></data>

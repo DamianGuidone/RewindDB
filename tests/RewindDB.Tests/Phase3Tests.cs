@@ -41,14 +41,20 @@ public class Phase3Tests
     }
 
     [Fact]
-    public void PoliticaDeRutas_SinConfiguracionUsaDirectorioDeTrabajoYTemporal()
+    public void PoliticaDeRutas_SinConfiguracionRecorreLasUnidadesLocales()
     {
         var policy = new AllowedPathPolicy();
 
         Assert.True(policy.UsingDefaults);
-        Assert.Equal(2, policy.Roots.Count);
+        Assert.True(policy.Roots.Count >= 2);
         Assert.True(policy.IsAllowed(Path.Combine(Directory.GetCurrentDirectory(), "scripts", "uno.sql")));
         Assert.True(policy.IsAllowed(Path.Combine(Path.GetTempPath(), "uno.sql")));
+        // UC-36: la raíz del filesystem local está permitida por defecto.
+        var fsRoot = Path.GetPathRoot(Directory.GetCurrentDirectory());
+        Assert.False(string.IsNullOrEmpty(fsRoot));
+        Assert.Contains(policy.Roots, r => r.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            .Equals(fsRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), StringComparison.OrdinalIgnoreCase));
+        Assert.True(policy.IsAllowed(Path.Combine(fsRoot!, "scripts", "uno.sql")));
         Assert.False(policy.IsAllowed(null));
     }
 

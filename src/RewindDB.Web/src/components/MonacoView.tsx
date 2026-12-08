@@ -69,7 +69,7 @@ export default function MonacoView({
   if (original !== undefined) {
     return (
       <DiffEditor
-        height="320px"
+        height="420px"
         language="sql"
         original={original}
         modified={value}

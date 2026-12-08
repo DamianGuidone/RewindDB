@@ -27,6 +27,10 @@ export interface PlanPanelProps {
   /** Scripts que ya tienen un borrador de rollback generado sin guardar. */
   generatedPaths?: string[];
   rollbackBusy?: boolean;
+  /** UC-35: orden manual persistido (drag & drop); manda sobre el del servidor. */
+  orderPaths?: string[];
+  /** UC-35: avisa el nuevo orden completo del listado al soltar o mover. */
+  onReorder?: (paths: string[]) => void;
 }
 
 /** Calcula el orden de ejecución y permite elegir el script a editar. */
@@ -47,6 +51,8 @@ export function PlanPanel({
   onSaveGenerated,
   generatedPaths = [],
   rollbackBusy = false,
+  orderPaths = [],
+  onReorder,
 }: PlanPanelProps) {
   const { t } = useI18n();
   const [exploringFor, setExploringFor] = useState<'scripts' | 'rollback' | null>(null);
@@ -68,6 +74,54 @@ export function PlanPanel({
   const generatedSelected = plan
     ? plan.scripts.filter((script) => !script.rollbackPath && generatedPaths.includes(script.path))
     : [];
+
+  // UC-35: orden visible = manual persistido primero; el resto conserva el del servidor.
+  const displayedScripts = (() => {
+    if (!plan || orderPaths.length === 0) return plan?.scripts ?? [];
+    const positions = new Map(orderPaths.map((path, index) => [path, index]));
+    return plan.scripts
+      .map((script, index) => ({ script, index }))
+      .sort((a, b) =>
+        (positions.get(a.script.path) ?? Number.MAX_SAFE_INTEGER) -
+        (positions.get(b.script.path) ?? Number.MAX_SAFE_INTEGER) || a.index - b.index)
+      .map((entry) => entry.script);
+  })();
+
+  const [dragPath, setDragPath] = useState<string | null>(null);
+  const [dragOverPath, setDragOverPath] = useState<string | null>(null);
+
+  function folderLabel(path: string): string {
+    const base = scriptsFolder;
+    const relative = base && path.toLowerCase().startsWith(base.toLowerCase())
+      ? path.slice(base.length)
+      : path;
+    const parts = relative.split(/[\\/]+/).filter(Boolean);
+    const dirs = parts.slice(0, -1);
+    return dirs.length > 0 ? dirs.join('/') : t('PlanRootFolder');
+  }
+
+  function moveBy(path: string, delta: number) {
+    if (!onReorder) return;
+    const paths = displayedScripts.map((script) => script.path);
+    const from = paths.indexOf(path);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= paths.length) return;
+    [paths[from], paths[to]] = [paths[to], paths[from]];
+    onReorder(paths);
+  }
+
+  function dropOn(targetPath: string) {
+    if (!onReorder || !dragPath || dragPath === targetPath) return;
+    const paths = displayedScripts.map((script) => script.path);
+    const from = paths.indexOf(dragPath);
+    const to = paths.indexOf(targetPath);
+    setDragPath(null);
+    setDragOverPath(null);
+    if (from < 0 || to < 0) return;
+    const [moved] = paths.splice(from, 1);
+    paths.splice(to, 0, moved);
+    onReorder(paths);
+  }
 
   async function onSubmit() {
     if (!scriptsFolder.trim()) return;
@@ -221,6 +275,7 @@ export function PlanPanel({
         <table className="data">
           <thead>
             <tr>
+              <th scope="col">{t('PlanOrder')}</th>
               <th scope="col">{t('WbInclude')}</th>
               <th scope="col">{t('WebNumber')}</th>
               <th scope="col">{t('WebScript')}</th>
@@ -230,8 +285,49 @@ export function PlanPanel({
             </tr>
           </thead>
           <tbody>
-            {plan.scripts.map((script) => (
-              <tr key={script.path}>
+            {displayedScripts.flatMap((script, index) => {
+              const label = folderLabel(script.path);
+              const showGroup = index === 0 || label !== folderLabel(displayedScripts[index - 1].path);
+              const groupCount = displayedScripts.filter((s) => folderLabel(s.path) === label).length;
+              const rows = [];
+              if (showGroup) {
+                rows.push(
+                  <tr key={`group-${script.path}`} className="group-row">
+                    <td colSpan={7}>{label} ({groupCount})</td>
+                  </tr>,
+                );
+              }
+              rows.push(
+              <tr
+                key={script.path}
+                draggable={!!onReorder}
+                className={dragOverPath === script.path ? 'drag-over' : undefined}
+                onDragStart={(event) => { setDragPath(script.path); event.dataTransfer?.setData('text/plain', script.path); }}
+                onDragOver={(event) => { event.preventDefault(); setDragOverPath(script.path); }}
+                onDragLeave={() => setDragOverPath(null)}
+                onDrop={(event) => { event.preventDefault(); dropOn(script.path); }}
+              >
+                <td className="order-cell">
+                  <span className="drag-handle" aria-hidden="true">⠿</span>{' '}
+                  <button
+                    type="button"
+                    className="link"
+                    aria-label={`${t('PlanMoveUp')}: ${script.path}`}
+                    disabled={!onReorder || index === 0}
+                    onClick={() => moveBy(script.path, -1)}
+                  >
+                    ↑
+                  </button>{' '}
+                  <button
+                    type="button"
+                    className="link"
+                    aria-label={`${t('PlanMoveDown')}: ${script.path}`}
+                    disabled={!onReorder || index === displayedScripts.length - 1}
+                    onClick={() => moveBy(script.path, 1)}
+                  >
+                    ↓
+                  </button>
+                </td>
                 <td>
                   <input
                     type="checkbox"
@@ -240,7 +336,7 @@ export function PlanPanel({
                     onChange={() => onToggle(script.path)}
                   />
                 </td>
-                <td>{String(script.order)}</td>
+                <td>{String(index + 1)}</td>
                 <td>
                   <button
                     type="button"
@@ -282,8 +378,10 @@ export function PlanPanel({
                 </td>
                 <td>{script.origin ?? t('WebNone')}</td>
                 <td>{effectiveSelected.includes(script.path) ? t('WebYes') : t('WebNo')}</td>
-              </tr>
-            ))}
+              </tr>,
+              );
+              return rows;
+            })}
           </tbody>
         </table>
       )}

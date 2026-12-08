@@ -137,7 +137,7 @@ export default function App() {
   const [editorDirty, setEditorDirty] = useState(false);
   // UC-30: vista Script|Rollback, comparación en 3 modos y selección del editor.
   const [editorView, setEditorView] = useState<'script' | 'rollback'>('script');
-  const [diffMode, setDiffMode] = useState<'edit' | 'rollback' | 'db'>('edit');
+  const [diffMode, setDiffMode] = useState<'edit' | 'rollback' | 'db' | 'compare'>('edit');
   const [dbInfo, setDbInfo] = useState<ObjectDefinition | null>(null);
   const [dbBusy, setDbBusy] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
@@ -157,6 +157,15 @@ export default function App() {
   const [openScripts, setOpenScripts] = useState<Script[]>([]);
   const [buffers, setBuffers] = useState<Record<string, string>>({});
   const [rollbackDrafts, setRollbackDrafts] = useState<Record<string, string>>({});
+  // UC-35: orden manual del listado (drag & drop), persistido entre sesiones.
+  const [planOrder, setPlanOrder] = useState<string[]>(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('rewinddb.planOrder') ?? '[]') as unknown;
+      return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
   const [scratch, setScratch] = useState(SCRATCH_SQL);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -204,6 +213,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('rewinddb.editorPrefs', JSON.stringify(editorPrefs));
   }, [editorPrefs]);
+
+  useEffect(() => {
+    localStorage.setItem('rewinddb.planOrder', JSON.stringify(planOrder));
+  }, [planOrder]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -304,6 +317,16 @@ export default function App() {
     if (id === 'editor') {
       document.getElementById('panel-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }
+
+  function handleReorder(paths: string[]) {
+    setPlanOrder(paths);
+    const selected = new Set(
+      workspace.selectedPaths
+        ?? workspace.plan?.scripts.filter((script) => script.selected).map((script) => script.path)
+        ?? [],
+    );
+    dispatch({ type: 'selection', selectedPaths: paths.filter((path) => selected.has(path)) });
   }
 
   function openScript(script: Script) {
@@ -594,7 +617,7 @@ export default function App() {
     }
   }
 
-  async function compareWithDb() {
+  async function compareWithDb(targetMode: 'db' | 'compare' = 'db') {
     if (!connection.providerId) {
       focusPanel('connection');
       return;
@@ -607,7 +630,7 @@ export default function App() {
         script: editorView === 'rollback' ? effectiveRollback : editorValue,
       });
       setDbInfo(definition);
-      setDiffMode('db');
+      setDiffMode(targetMode);
       if (!definition.supported) setDbError(definition.detail);
     } catch (cause: unknown) {
       setDbError(errorMessage(cause));
@@ -955,6 +978,8 @@ export default function App() {
                       onSelect={openScript}
                       onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
                       onOpenHelp={openManual}
+                      orderPaths={planOrder}
+                      onReorder={handleReorder}
                       onGenerateRollback={connection.providerId ? (script) => {
                         setRollbackBusy(true);
                         void generateRollbackForScript(script)
@@ -1270,19 +1295,30 @@ export default function App() {
                         {editorView === 'script' && (
                           <>
                             <span role="radiogroup" aria-label={t('DiffMode')} className="diff-mode">
-                              {(['edit', 'rollback', 'db'] as const).map((mode) => (
+                              {(['edit', 'rollback', 'db', 'compare'] as const).map((mode) => (
                                 <label key={mode} className="check">
                                   <input
                                     type="radio"
                                     name="diff-mode"
                                     checked={diffMode === mode}
-                                    onChange={() => setDiffMode(mode)}
+                                    onChange={() => {
+                                      setDiffMode(mode);
+                                      if ((mode === 'db' || mode === 'compare') && !dbInfo) {
+                                        void compareWithDb(mode);
+                                      }
+                                    }}
                                   />
-                                  {mode === 'edit' ? t('DiffEdit') : mode === 'rollback' ? t('DiffRollback') : t('DiffDb')}
+                                  {mode === 'edit'
+                                    ? t('DiffEdit')
+                                    : mode === 'rollback'
+                                      ? t('DiffRollback')
+                                      : mode === 'db'
+                                        ? t('DiffDb')
+                                        : t('DiffCompare')}
                                 </label>
                               ))}
                             </span>
-                            <button type="button" className="action-button" onClick={() => void compareWithDb()} disabled={dbBusy}>
+                            <button type="button" className="action-button" onClick={() => void compareWithDb(diffMode === 'compare' ? 'compare' : 'db')} disabled={dbBusy}>
                               <Icon name="search" />
                               {dbBusy ? t('PlanGenerating') : t('CompareDb')}
                             </button>
@@ -1311,17 +1347,22 @@ export default function App() {
                             : t('DbObjectNew', [dbInfo.objectName ?? ''])}
                         </p>
                       )}
+                      {editorView === 'script' && diffMode === 'compare' && dbInfo?.supported && (
+                        <p role="status" className="note">
+                          {t('DiffCompareNote', [dbInfo.objectName ?? ''])}
+                        </p>
+                      )}
                       {dbError && editorView === 'script' && (
                         <p role="alert" className="error-text">{dbError}</p>
                       )}
                       {rollbackStatus && <p role="status" className="note">{rollbackStatus}</p>}
                       <SqlEditor
-                        label={editorView === 'rollback' ? t('RollbackEditorLabel') : t('WebScriptEditorLabel')}
-                        value={editorView === 'rollback' ? effectiveRollback : editorValue}
+                        label={editorView === 'rollback' || diffMode === 'compare' ? t('RollbackEditorLabel') : t('WebScriptEditorLabel')}
+                        value={editorView === 'rollback' || diffMode === 'compare' ? effectiveRollback : editorValue}
                         original={editorView === 'script'
                           ? diffMode === 'rollback'
                             ? effectiveRollback || undefined
-                            : diffMode === 'db'
+                            : diffMode === 'db' || diffMode === 'compare'
                               ? (dbInfo ? dbInfo.definitionSql ?? '' : undefined)
                               : undefined
                           : undefined}
@@ -1329,7 +1370,7 @@ export default function App() {
                         fontSize={editorPrefs.fontSize}
                         wordWrap={editorPrefs.wordWrap}
                         minimap={editorPrefs.minimap}
-                        onChange={editorView === 'rollback' ? handleRollbackChange : handleScriptChange}
+                        onChange={editorView === 'rollback' || diffMode === 'compare' ? handleRollbackChange : handleScriptChange}
                         onSelectionChange={setSelectionSql}
                         currentLine={editorView === 'script' ? debugLine : null}
                       />

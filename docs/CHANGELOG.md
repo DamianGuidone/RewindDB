@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-35 + UC-36: Secuencia con drag & drop, comparación dividida y acceso libre a carpetas
+
+- **UC-35** (`docs/use-cases/UC-35-secuencia-drag-compare.md`) + Issue [#76](https://github.com/DamianGuidone/RewindDB/issues/76) y **UC-36** (`docs/use-cases/UC-36-acceso-local-carpetas.md`) + Issue [#77](https://github.com/DamianGuidone/RewindDB/issues/77), misma rama `feat/secuencia-drag-compare` (commits separados). Pedido del usuario: recuperar la comodidad del prototipo —gestionar el listado, comparación en pantalla principal— y poder recorrer el árbol local libremente.
+- `feat(web)`: el Plan es ahora la **secuencia**: scripts agrupados por carpeta, reordenamiento con **drag & drop** (y botones ↑/↓ accesibles), orden persistido en el navegador y respetado por ejecución; el editor suma el modo **Original vs rollback** (definición vigente en BD contra el `_VOLVER.sql` editable) en el diff dividido a pantalla principal, junto a los modos vs rollback y vs BD.
+- `feat(api)`: `BuildExecutionPlan` acepta `orderedPaths` (la selección enviada define la secuencia) y lo propagan plans/apply/preview; `/api/rollback` suma `SelectedPaths` opcional y ordena antes de invertir. OpenAPI/`schema.d.ts` regenerados.
+- `feat(rutas)`: sin `AllowedRoots` explícito, las raíces por defecto son las **unidades locales** de la máquina donde corre la API (+cwd/temp) — antes sólo cwd/temp—; con configuración explícita no se expande nada. Textos y docs con la advertencia de no exponer la API sin restringir.
+- `test`: orden del cliente en backend, reordenamiento persistido que llega a apply en ese orden, modo Original vs rollback, y política de rutas con unidades locales; `npm test` **82/82**, `dotnet test` **92+3**, builds OK, browse E2E verificado (roots `C:\ D:\ E:\ F:\`), capturas recapturadas con la interfaz nueva, 453 claves `.resx`.
+
 ## 2026-12-08 — UC-34: Publicación v0.2.0, GitHub Pages con capturas y repo protegido
 
 - **UC-34** (`docs/use-cases/UC-34-publicacion-pages.md`) + Issue [#74](https://github.com/DamianGuidone/RewindDB/issues/74) + rama `feat/pages-publicacion`.
