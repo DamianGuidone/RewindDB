@@ -45,4 +45,5 @@ public sealed record TrialStatementResult(
     string Statement,
     TimeSpan Elapsed,
     string? Error,
-    IReadOnlyList<object?[]>? Rows = null);
+    IReadOnlyList<object?[]>? Rows = null,
+    IReadOnlyList<string>? Columns = null);

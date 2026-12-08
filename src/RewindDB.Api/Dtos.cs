@@ -97,7 +97,8 @@ public sealed record TrialStatementDto(
     string Statement,
     double ElapsedSeconds,
     string? Error,
-    IReadOnlyList<object?[]>? Rows);
+    IReadOnlyList<object?[]>? Rows,
+    IReadOnlyList<string>? Columns = null);
 
 public sealed record TrialResultDto(
     IReadOnlyList<TrialStatementDto> Statements,
@@ -152,6 +153,15 @@ public sealed record ObjectDefinitionDto(
     string? ObjectName,
     string? DefinitionSql,
     string? SuggestedRollbackSql,
+    string Detail);
+
+// UC-31: plan de ejecucion sin ejecutar la sentencia.
+public sealed record ExplainRequest(ConnectionDto Connection, string Statement);
+
+public sealed record ExplainDto(
+    bool Supported,
+    string? Format,
+    string? PlanText,
     string Detail);
 
 // UC-03, Fase 3: contratos HTTP de los endpoints lectores. Ningún DTO contiene

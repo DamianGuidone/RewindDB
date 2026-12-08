@@ -1552,3 +1552,67 @@ textarea:focus {
 .editor-compare {
   align-items: center;
 }
+
+/* UC-31: grilla de resultados, depuración por pasos y planes */
+.debug-current-line {
+  background: rgba(63, 185, 80, 0.22);
+}
+
+.results-grid-scroll {
+  overflow: auto;
+  max-height: 320px;
+  border: 1px solid var(--border, #3a3f4a);
+}
+
+.results-grid-table {
+  margin: 0;
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+}
+
+.results-grid-table thead th {
+  position: sticky;
+  top: 0;
+}
+
+.results-grid-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-null {
+  color: var(--muted, #8b94a5);
+  font-style: italic;
+}
+
+.statement-result {
+  margin: 0.6rem 0;
+}
+
+.debug-list {
+  margin: 0.3rem 0;
+  padding-left: 1.2rem;
+}
+
+.debug-list li.debug-current {
+  background: rgba(63, 185, 80, 0.18);
+  font-weight: 600;
+}
+
+.debug-breakpoint {
+  color: #e5534b;
+  padding: 0 0.3rem;
+}
+
+.plan-text {
+  overflow: auto;
+  max-height: 300px;
+  padding: 0.5rem;
+  border: 1px solid var(--border, #3a3f4a);
+  white-space: pre;
+}
+
+.plan-tree ul {
+  margin: 0.15rem 0 0.15rem 1rem;
+}

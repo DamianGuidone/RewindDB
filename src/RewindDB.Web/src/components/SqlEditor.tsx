@@ -9,6 +9,8 @@ export interface SqlEditorProps {
   onChange?: (value: string) => void;
   /** UC-30: texto seleccionado en el editor (ejecutar selección / rollback desde selección). */
   onSelectionChange?: (text: string) => void;
+  /** UC-31: línea actual del debug paso a paso (sólo Monaco real). */
+  currentLine?: number | null;
   label?: string;
   fontSize?: number;
   wordWrap?: boolean;
@@ -20,7 +22,7 @@ export interface SqlEditorProps {
  * inicial y las pruebas (jsdom, sin layout) no dependan de él. En tests se
  * usa un textarea accesible con el mismo contrato.
  */
-export function SqlEditor({ value, original, keywords = [], onChange, onSelectionChange, label, fontSize, wordWrap, minimap }: SqlEditorProps) {
+export function SqlEditor({ value, original, keywords = [], onChange, onSelectionChange, currentLine, label, fontSize, wordWrap, minimap }: SqlEditorProps) {
   function reportSelection(target: HTMLTextAreaElement) {
     const { selectionStart, selectionEnd } = target;
     onSelectionChange?.(
@@ -53,6 +55,7 @@ export function SqlEditor({ value, original, keywords = [], onChange, onSelectio
         keywords={keywords}
         onChange={onChange}
         onSelectionChange={onSelectionChange}
+        currentLine={currentLine}
         fontSize={fontSize}
         wordWrap={wordWrap}
         minimap={minimap}

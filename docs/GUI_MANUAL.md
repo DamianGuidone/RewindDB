@@ -180,10 +180,13 @@ Los mensajes del reporter aparecen en el panel de resultados. Cada ejecución se
 1. Asegurate de tener un motor y una base en *Conexión* (o un preset **SQLite/DuckDB en memoria**) y SQL en el editor: un script abierto o el **Borrador SQL**.
 2. Pulsá **Probar (abrir transacción)**: la API devuelve un id de trial.
 3. Pulsá **Ejecutar sentencias**: se ejecuta el SQL del editor dentro de la transacción; se muestran sentencia, tiempo, error y filas.
-4. Elegí:
+4. **Resultados estilo SSMS:** cada consulta de lectura muestra su grilla con nombres de columna reales, numeración, `NULL` atenuado y botones para copiar como TSV/CSV.
+5. **Ver plan** (en consultas de lectura) calcula el plan de ejecución **sin ejecutar** la sentencia: árbol JSON en PostgreSQL/MySQL/DuckDB, XML en SQL Server y texto en SQLite (otros motores avisan que no está soportado).
+6. **Depuración por pasos:** *Iniciar depuración* abre la transacción y pausa en la primera sentencia; marcá breakpoints con el círculo de cada sentencia, avanzá con **Paso**, seguí hasta el próximo breakpoint con **Continuar** y cerrá con **Detener y descartar** (rollback) o **Confirmar**. La línea actual se resalta en el editor. El paso es por sentencia: dentro de un SP el cuerpo se ejecuta atómico.
+7. Elegí:
    - **Confirmar** para hacer permanente,
    - **Descartar** para revertir.
-5. Mientras la pestaña está visible, la SPA envía heartbeat cada 60 s. Si hay inactividad, el servidor revierte y la GUI avisa con un mensaje y cierra el modo prueba.
+8. Mientras la pestaña está visible, la SPA envía heartbeat cada 60 s. Si hay inactividad, el servidor revierte y la GUI avisa con un mensaje y cierra el modo prueba.
 
 Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quieras confirmar.
 

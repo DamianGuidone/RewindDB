@@ -47,10 +47,25 @@ public sealed class FakeSession : IDbSession
 
     public Dictionary<string, IReadOnlyList<object?[]>> QueryResults { get; } = new();
 
+    public Dictionary<string, IReadOnlyList<string>> QueryColumnResults { get; } = new();
+
     public Task<IReadOnlyList<object?[]>> QueryAsync(string sql, CancellationToken cancellationToken) =>
         Task.FromResult(QueryResults.TryGetValue(sql, out var rows)
             ? rows
             : Array.Empty<object?[]>());
+
+    public Task<DbQueryResult> QueryWithColumnsAsync(string sql, CancellationToken cancellationToken)
+    {
+        var rows = QueryResults.TryGetValue(sql, out var found)
+            ? found
+            : Array.Empty<object?[]>();
+        IReadOnlyList<string> columns = QueryColumnResults.TryGetValue(sql, out var named)
+            ? named
+            : Enumerable.Range(1, rows.FirstOrDefault()?.Length ?? 0)
+                .Select(i => $"col{i}")
+                .ToArray();
+        return Task.FromResult(new DbQueryResult(columns, rows));
+    }
 
     public Task CommitAsync(CancellationToken cancellationToken)
     {

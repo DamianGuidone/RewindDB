@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcula el plan de ejecución de un SELECT/WITH sin ejecutarlo */
+        post: operations["GetExplainPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/status": {
         parameters: {
             query?: never;
@@ -589,6 +606,16 @@ export interface components {
             messages: string[];
             scripts: components["schemas"]["ScriptResultDto"][];
         };
+        ExplainDto: {
+            supported: boolean;
+            format: null | string;
+            planText: null | string;
+            detail: string;
+        };
+        ExplainRequest: {
+            connection: components["schemas"]["ConnectionDto"];
+            statement: string;
+        };
         HealthDto: {
             status: string;
             /** Format: int32 */
@@ -824,6 +851,7 @@ export interface components {
             elapsedSeconds: number | string;
             error: null | string;
             rows: null | unknown[][];
+            columns?: null | string[];
         };
         TrialStatusDto: {
             id: string;
@@ -1068,6 +1096,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObjectDefinitionDto"];
+                };
+            };
+        };
+    };
+    GetExplainPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExplainRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainDto"];
                 };
             };
         };

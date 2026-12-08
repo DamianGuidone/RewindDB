@@ -3,7 +3,7 @@
 - **ID:** UC-31
 - **Issue:** [#68](https://github.com/DamianGuidone/RewindDB/issues/68)
 - **Rama:** `feat/grilla-debug` (desde `main`; Etapa 32)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Grilla SSMS, depuración por pasos y planes verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -52,7 +52,7 @@ Tres carencias de la consola de pruebas, todas resolubles sobre el trial existen
 
 ## Criterios de aceptación
 
-- [ ] La consola muestra grillas con encabezados reales, NULL, errores y copiar TSV/CSV; sin datos, degradada como hoy.
-- [ ] Modo paso a paso: breakpoints, Paso, Continuar hasta breakpoint, Detener y descartar (rollback); la línea actual se resalta en el editor.
-- [ ] «Ver plan» trae el plan sin ejecutar la sentencia (json/xml/text según motor) o explica por qué no se puede.
-- [ ] Tests .NET (columnas/planificador/trial) y SPA (grilla, pasos, plan); `npm test`, `dotnet test`, builds y CI en verde; textos desde `.resx`.
+- [x] La consola muestra grillas con encabezados reales, NULL, errores y copiar TSV/CSV; sin datos, degradada como hoy.
+- [x] Modo paso a paso: breakpoints, Paso, Continuar hasta breakpoint, Detener y descartar (rollback); la línea actual se resalta en el editor.
+- [x] «Ver plan» trae el plan sin ejecutar la sentencia (json/xml/text según motor) o explica por qué no se puede.
+- [x] Tests .NET (columnas/planificador/trial) y SPA (grilla, pasos, plan); `npm test` **79/79**, `dotnet test` **91+3**, builds OK, smoke SQLite E2E (columnas y plan), 412 claves `.resx`, 0 advertencias.

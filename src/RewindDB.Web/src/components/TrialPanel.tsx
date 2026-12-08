@@ -1,16 +1,26 @@
 import { useI18n } from '../i18n/I18nProvider';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage } from '../hooks/useAsync';
 import {
   api,
   isApiErrorStatus,
   type ConnectionInput,
+  type ExplainPlan,
   type Trial,
   type TrialResult,
 } from '../api/client';
+import { splitStatements } from '../utils/splitStatements';
+import { ExecutionPlanView } from './ExecutionPlanView';
 import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
+import { ResultsGrid, type GridCell } from './ResultsGrid';
 import { ResultsPanel } from './ResultsPanel';
+
+type TrialStatement = TrialResult['statements'][number];
+
+function isReadOnlyUi(statement: string): boolean {
+  return /^\s*(select|with)\b/i.test(statement);
+}
 
 export interface TrialPanelProps {
   connection: ConnectionInput;
@@ -25,10 +35,12 @@ export interface TrialPanelProps {
   onOpenHelp?: (sectionId: string) => void;
   /** Se avisa cada ejecución exitosa (UC-28: paso 3 del onboarding). */
   onExecuted?: () => void;
+  /** UC-31: línea actual de la depuración paso a paso (para resaltarla en el editor). */
+  onDebugLine?: (line: number | null) => void;
 }
 
 /** Modo prueba: transacción explícita con TTL y heartbeat del lado de la SPA. */
-export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000, runSignal, runSelection, onOpenHelp, onExecuted }: TrialPanelProps) {
+export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000, runSignal, runSelection, onOpenHelp, onExecuted, onDebugLine }: TrialPanelProps) {
   const { t } = useI18n();
   const [trial, setTrial] = useState<Trial | null>(null);
   const [result, setResult] = useState<TrialResult | null>(null);
@@ -39,6 +51,15 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
   const [sessionHistory, setSessionHistory] = useState<
     { at: string; sql: string; statements: number; errors: number }[]
   >([]);
+  // UC-31: planes por sentencia y depuración por pasos.
+  const [plans, setPlans] = useState<Record<number, ExplainPlan>>({});
+  const [planBusyIndex, setPlanBusyIndex] = useState<number | null>(null);
+  const debugStatements = useMemo(() => splitStatements(script), [script]);
+  const [debugActive, setDebugActive] = useState(false);
+  const [debugIndex, setDebugIndex] = useState<number | null>(null);
+  const [breakpoints, setBreakpoints] = useState<number[]>([]);
+  const [debugResults, setDebugResults] = useState<TrialStatement[]>([]);
+  const [debugBusy, setDebugBusy] = useState(false);
   const expiresAtRef = useRef<number | null>(null);
   const durationRef = useRef<number | null>(null);
 
@@ -146,6 +167,113 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
     }
   }
 
+  async function ensureTrial(): Promise<Trial | null> {
+    if (trial) return trial;
+    const opened = await call(() => api.beginTrial(connection));
+    if (!opened) return null;
+    setTrial(opened);
+    setResult(null);
+    setNotice(null);
+    armCountdown(opened.expiresAtUtc);
+    return opened;
+  }
+
+  async function executeDebugStatement(index: number): Promise<boolean> {
+    const active = await ensureTrial();
+    if (!active) return false;
+    const sql = debugStatements[index]?.text ?? '';
+    if (!sql.trim()) return false;
+    const executed = await call(() => api.executeInTrial(active.id, sql));
+    if (!executed) return false;
+    setDebugResults((previous) => [...previous, ...executed.statements]);
+    recordHistory(sql, executed);
+    renewCountdown();
+    onExecuted?.();
+    return true;
+  }
+
+  function startDebug() {
+    setDebugActive(true);
+    setDebugResults([]);
+    setDebugIndex(debugStatements.length > 0 ? 0 : null);
+    void ensureTrial();
+  }
+
+  async function stepDebug() {
+    const index = debugIndex ?? 0;
+    if (index >= debugStatements.length) return;
+    setDebugBusy(true);
+    try {
+      if (await executeDebugStatement(index)) {
+        setDebugIndex(index + 1 >= debugStatements.length ? null : index + 1);
+      }
+    } finally {
+      setDebugBusy(false);
+    }
+  }
+
+  async function continueDebug() {
+    let index = debugIndex ?? 0;
+    if (index >= debugStatements.length) return;
+    setDebugBusy(true);
+    try {
+      // La sentencia actual siempre se ejecuta; luego se frena en el próximo breakpoint.
+      if (await executeDebugStatement(index)) {
+        index += 1;
+        while (index < debugStatements.length && !breakpoints.includes(index)) {
+          if (!(await executeDebugStatement(index))) break;
+          index += 1;
+        }
+      }
+      setDebugIndex(index >= debugStatements.length ? null : index);
+    } finally {
+      setDebugBusy(false);
+    }
+  }
+
+  function stopDebug() {
+    setDebugActive(false);
+    setDebugIndex(null);
+    setDebugResults([]);
+    if (trial) void onClose('rollback');
+  }
+
+  function toggleBreakpoint(index: number) {
+    setBreakpoints((previous) =>
+      previous.includes(index)
+        ? previous.filter((item) => item !== index)
+        : [...previous, index]);
+  }
+
+  async function showPlan(index: number, statement: string) {
+    setPlanBusyIndex(index);
+    try {
+      const plan = await api.explain({ connection, statement });
+      setPlans((previous) => ({ ...previous, [index]: plan }));
+    } catch (cause: unknown) {
+      setPlans((previous) => ({
+        ...previous,
+        [index]: { supported: false, format: null, planText: null, detail: errorMessage(cause) },
+      }));
+    } finally {
+      setPlanBusyIndex(null);
+    }
+  }
+
+  useEffect(() => {
+    onDebugLine?.(
+      debugActive && debugIndex !== null
+        ? debugStatements[debugIndex]?.startLine ?? null
+        : null,
+    );
+  }, [debugActive, debugIndex, debugStatements, onDebugLine]);
+
+  useEffect(() => {
+    setDebugActive(false);
+    setDebugIndex(null);
+    setDebugResults([]);
+  }, [script]);
+
   const lastRunSignal = useRef(runSignal ?? 0);
   useEffect(() => {
     if (!runSignal || runSignal === lastRunSignal.current) return;
@@ -249,6 +377,67 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
       {trial && trial.warnings.length > 0 && (
         <ul className="messages">{trial.warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul>
       )}
+      {debugStatements.length > 0 && (
+        <section className="debug-panel" aria-label={t('DebugTitle')}>
+          <h3>{t('DebugTitle')}</h3>
+          <div className="toolbar">
+            <button type="button" className="action-button" onClick={startDebug} disabled={busy || debugBusy || debugActive || !providerId}>
+              <Icon name="trial" />
+              {t('DebugStart')}
+            </button>
+            <button type="button" className="action-button" onClick={() => void stepDebug()} disabled={busy || debugBusy || !debugActive || debugIndex === null}>
+              <Icon name="execution" />
+              {t('DebugStep')}
+            </button>
+            <button type="button" className="action-button" onClick={() => void continueDebug()} disabled={busy || debugBusy || !debugActive || debugIndex === null}>
+              <Icon name="refresh" />
+              {t('DebugContinue')}
+            </button>
+            <button type="button" className="action-button" onClick={stopDebug} disabled={!debugActive}>
+              <Icon name="close" />
+              {t('DebugStop')}
+            </button>
+          </div>
+          {debugActive && debugIndex !== null && (
+            <p role="status" className="note">
+              {t('DebugCurrent', [String(debugIndex + 1), String(debugStatements.length)])}
+            </p>
+          )}
+          {debugActive && debugIndex === null && debugResults.length > 0 && (
+            <p role="status" className="note">{t('DebugDone')}</p>
+          )}
+          <ol className="debug-list">
+            {debugStatements.map((statement, index) => (
+              <li
+                key={index}
+                data-current={index === debugIndex || undefined}
+                className={index === debugIndex ? 'debug-current' : undefined}
+              >
+                <button
+                  type="button"
+                  className="link debug-breakpoint"
+                  aria-pressed={breakpoints.includes(index)}
+                  aria-label={t('DebugBreakpoint', [String(index + 1)])}
+                  onClick={() => toggleBreakpoint(index)}
+                >
+                  {breakpoints.includes(index) ? '●' : '○'}
+                </button>
+                {index === debugIndex ? '▶ ' : ''}
+                <code>{statement.text.replace(/\s+/g, ' ').slice(0, 80)}</code>
+              </li>
+            ))}
+          </ol>
+          {debugResults.map((statement, index) => (
+            statement.rows ? (
+              <ResultsGrid
+                key={index}
+                columns={statement.columns}
+                rows={statement.rows as unknown as GridCell[][]}
+              />
+            ) : null
+          ))}
+        </section>
+      )}
       {result && (
         <>
           <div className="toolbar">
@@ -277,6 +466,33 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
               ))}
             </tbody>
           </table>
+          {result.statements.map((statement, index) => (
+            statement.rows ? (
+              <figure key={`grid-${index}`} className="statement-result">
+                <figcaption>{t('WebStatement')} {index + 1}</figcaption>
+                <ResultsGrid
+                  columns={statement.columns}
+                  rows={statement.rows as unknown as GridCell[][]}
+                />
+                {!statement.error && isReadOnlyUi(statement.statement) && (
+                  <button
+                    type="button"
+                    className="action-button"
+                    onClick={() => void showPlan(index, statement.statement)}
+                    disabled={planBusyIndex === index}
+                  >
+                    <Icon name="search" />
+                    {t('PlanView')}
+                  </button>
+                )}
+                {plans[index]?.supported ? (
+                  <ExecutionPlanView format={plans[index].format} planText={plans[index].planText} />
+                ) : plans[index] ? (
+                  <p role="status" className="note">{plans[index].detail}</p>
+                ) : null}
+              </figure>
+            ) : null
+          ))}
           <ResultsPanel title={t('WebTrialWarnings')} messages={result.warnings} />
         </>
       )}

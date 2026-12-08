@@ -177,8 +177,21 @@ const defaults: Record<string, unknown> = {
     id: 'trial-1', providerId: 'postgresql', ddlRollbackSafe: true, warnings: [],
     expiresAtUtc: new Date(Date.now() + 5 * 60_000).toISOString(),
   },
+  'POST /api/explain': {
+    supported: true, format: 'json',
+    planText: JSON.stringify([{
+      Plan: {
+        'Plan Node Type': 'Seq Scan', 'Relation Name': 'ventas', 'Plan Rows': 1,
+        Plans: [{ 'Plan Node Type': 'Result', 'Plan Rows': 1 }],
+      },
+    }]),
+    detail: 'Plan calculado sin ejecutar la sentencia.',
+  },
   'POST /api/trials/execute': {
-    statements: [{ statement: 'select 1', elapsedSeconds: 0.01, error: null, rows: [['1']] }],
+    statements: [{
+      statement: 'select 1', elapsedSeconds: 0.01, error: null,
+      columns: ['id', 'nombre'], rows: [[1, 'uno'], [2, null]],
+    }],
     warnings: [],
   },
   'POST /api/trials/commit': { id: 'trial-1', status: 'committed' },

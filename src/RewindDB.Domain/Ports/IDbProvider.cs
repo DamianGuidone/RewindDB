@@ -27,6 +27,8 @@ public interface IDbSession : IAsyncDisposable
     Task VerifyAsync(CancellationToken cancellationToken);
     Task ExecuteAsync(string statement, CancellationToken cancellationToken);
     Task<IReadOnlyList<object?[]>> QueryAsync(string sql, CancellationToken cancellationToken);
+    /// <summary>UC-31: como QueryAsync pero conservando los nombres de columna.</summary>
+    Task<DbQueryResult> QueryWithColumnsAsync(string sql, CancellationToken cancellationToken);
     Task CommitAsync(CancellationToken cancellationToken);
     Task RollbackAsync(CancellationToken cancellationToken);
     Task<string?> ReadJournalAsync(string scriptKey, CancellationToken cancellationToken);

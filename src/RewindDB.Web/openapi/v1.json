@@ -297,6 +297,37 @@
         }
       }
     },
+    "/api/explain": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Calcula el plan de ejecución de un SELECT/WITH sin ejecutarlo",
+        "operationId": "GetExplainPlan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/status": {
       "get": {
         "tags": [
@@ -1286,6 +1317,50 @@
             "items": {
               "$ref": "#/components/schemas/ScriptResultDto"
             }
+          }
+        }
+      },
+      "ExplainDto": {
+        "required": [
+          "supported",
+          "format",
+          "planText",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "ExplainRequest": {
+        "required": [
+          "connection",
+          "statement"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          },
+          "statement": {
+            "type": "string"
           }
         }
       },
@@ -2338,6 +2413,15 @@
             ],
             "items": {
               "type": "array"
+            }
+          },
+          "columns": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
             }
           }
         }
