@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-43a: Paneles flotantes internos (paso 24)
+
+- **UC-43a** (`docs/use-cases/UC-43a-paneles-flotantes.md`) + Issue [#103](https://github.com/DamianGuidone/RewindDB/issues/103) + rama `feat/paneles-flotantes`.
+- `feat(layout)`: **paneles flotantes** —cualquier `DockPanel` abierto se desancla con el botón del header (íconos `float`/`dock`) como ventana interna sobre la app: se **mueve** arrastrando el título y se **redimensiona** desde la esquina inferior derecha—; el rectángulo (`x`, `y`, ancho, alto) persiste en `rewinddb.layout.v1` (`DockPanelState.floating`, validado al parsear) y al anclar el panel vuelve a su zona/tamaño dockeado **sin remontar contenido**. Los presets anclan todo.
+- `test`: estado puro (rectángulo válido/inválido, preset ancla), componente (desanclar/anclar, mover y redimensionar con MouseEvent reales porque jsdom no traslada `clientX` en `fireEvent.pointer*` sobre `window`) y cableado en App (Plan flotante persistido); `npm test` **125/125**, build OK, 511 claves `.resx`, flotante verificado visualmente vía CDP.
+
 ## 2026-12-08 — UC-41b: Presets de layout y pestañas entre zonas (paso 23)
 
 - **UC-41b** (`docs/use-cases/UC-41b-presets-pestanas.md`) + Issue [#101](https://github.com/DamianGuidone/RewindDB/issues/101) + rama `feat/layout-presets-pestanas`.

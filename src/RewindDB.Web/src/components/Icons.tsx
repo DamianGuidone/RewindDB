@@ -21,7 +21,9 @@ export type IconName =
   | 'snippets'
   | 'copy'
   | 'refresh'
-  | 'shield';
+  | 'shield'
+  | 'float'
+  | 'dock';
 
 const paths: Record<IconName, ReactNode> = {
   files: (
@@ -137,6 +139,18 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3 5 5.5v5c0 4.5 3 7.8 7 9.5 4-1.7 7-5 7-9.5v-5z" />
       <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  float: (
+    <>
+      <path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" />
+      <path d="M4 9.5h16" />
+    </>
+  ),
+  dock: (
+    <>
+      <path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" />
+      <path d="M9 9.5v5" />
     </>
   ),
 };
