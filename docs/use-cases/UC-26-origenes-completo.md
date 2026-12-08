@@ -3,7 +3,7 @@
 - **ID:** UC-26
 - **Issue:** [#48](https://github.com/DamianGuidone/RewindDB/issues/48)
 - **Rama:** `feat/origenes-completo` (desde `main`; Paso 9 directo — UC-24/consola queda pendiente antes de UC-28)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Explorador, preview y presets verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -37,7 +37,7 @@ Sólo presentación en la SPA, sobre piezas existentes: el `FolderTree` comparti
 
 ## Criterios de aceptación
 
-- [ ] La salida se puede elegir desde el árbol permitido.
-- [ ] Al elegir un conjunto se ve su preview (archivos, tipo y contenido) antes de materializar.
-- [ ] Guardar preset y cambiar de origen restaura las opciones al volver.
-- [ ] `npm test` y builds en verde; sin cambios de API.
+- [x] La salida se puede elegir desde el árbol permitido.
+- [x] Al elegir un conjunto se ve su preview (archivos, tipo y contenido) antes de materializar.
+- [x] Guardar preset y cambiar de origen restaura las opciones al volver.
+- [x] `npm test` **60/60** y builds en verde; sin cambios de API; 357 claves `.resx`.

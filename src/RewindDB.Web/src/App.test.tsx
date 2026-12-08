@@ -773,6 +773,40 @@ it('carga el journal del servidor con filtro en Historial', async () => {
   expect(within(history).getByText('C:\\scripts\\b.sql')).toBeInTheDocument();
 });
 
+it('explora la carpeta de salida, previsualiza antes de materializar y guarda presets por origen', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Orígenes remotos');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Orígenes remotos' });
+  const origin = within(panel).getByLabelText('Origen');
+
+  // Preset: owner en github-branch, guardar, salir y volver.
+  fireEvent.change(origin, { target: { value: 'github-branch' } });
+  fireEvent.change(within(panel).getByLabelText('Propietario'), { target: { value: 'mi-owner' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Guardar preset' }));
+  expect(await within(panel).findByText('Preset guardado para este origen.')).toBeInTheDocument();
+  fireEvent.change(origin, { target: { value: 'git-local' } });
+  fireEvent.change(origin, { target: { value: 'github-branch' } });
+  await vi.waitFor(() =>
+    expect(within(panel).getByLabelText('Propietario')).toHaveValue('mi-owner'));
+
+  // Preview: buscar cambios, elegir conjunto y ver el contenido sin materializar.
+  fireEvent.click(within(panel).getByRole('button', { name: 'Buscar cambios' }));
+  const radio = await within(panel).findByRole('radio');
+  fireEvent.click(radio);
+  expect(await within(panel).findByText(/Vista previa antes de materializar/)).toBeInTheDocument();
+  expect(within(panel).getByText('a.sql')).toBeInTheDocument();
+  expect(within(panel).getByText('select 1;')).toBeInTheDocument();
+  expect(callsTo('/api/sources/materialize', 'POST').length).toBe(0);
+
+  // Explorador de salida: elegir la carpeta desde el árbol.
+  fireEvent.click(within(panel).getByRole('button', { name: /Explorar: Carpeta de salida/ }));
+  fireEvent.click(await within(panel).findByRole('button', { name: 'scripts' }));
+  await vi.waitFor(() =>
+    expect(within(panel).getByRole('textbox', { name: /Carpeta de salida/ })).toHaveValue('C:\\scripts'));
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

@@ -360,6 +360,9 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="HistLoadJournal"><value>Load journal</value></data>
   <data name="HistAppliedAt"><value>Applied</value></data>
   <data name="HistJournalEmpty"><value>No journal entries for this connection.</value></data>
+  <data name="SrcSavePreset"><value>Save preset</value></data>
+  <data name="SrcPresetSaved"><value>Preset saved for this origin.</value></data>
+  <data name="SrcMaterializePreview"><value>Preview before materializing</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>
