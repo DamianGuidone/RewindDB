@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { api, type Plan, type Script } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
@@ -31,6 +31,8 @@ export interface PlanPanelProps {
   orderPaths?: string[];
   /** UC-35: avisa el nuevo orden completo del listado al soltar o mover. */
   onReorder?: (paths: string[]) => void;
+  /** UC-37: false cuando el shell ya pone el encabezado (panel de trabajo). */
+  showHeading?: boolean;
 }
 
 /** Calcula el orden de ejecución y permite elegir el script a editar. */
@@ -53,6 +55,7 @@ export function PlanPanel({
   rollbackBusy = false,
   orderPaths = [],
   onReorder,
+  showHeading = true,
 }: PlanPanelProps) {
   const { t } = useI18n();
   const [exploringFor, setExploringFor] = useState<'scripts' | 'rollback' | null>(null);
@@ -87,8 +90,12 @@ export function PlanPanel({
       .map((entry) => entry.script);
   })();
 
-  const [dragPath, setDragPath] = useState<string | null>(null);
-  const [dragOverPath, setDragOverPath] = useState<string | null>(null);
+  // UC-37: arrastre por puntero desde el handle. El draggable HTML5 sobre
+  // <tr> no iniciaba el drag en el navegador (checkbox/links lo cancelaban).
+  const [draggingPath, setDraggingPath] = useState<string | null>(null);
+  const [insertIndex, setInsertIndex] = useState<number | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
+  const dragRef = useRef<{ path: string; from: number; insert: number } | null>(null);
 
   function folderLabel(path: string): string {
     const base = scriptsFolder;
@@ -110,18 +117,63 @@ export function PlanPanel({
     onReorder(paths);
   }
 
-  function dropOn(targetPath: string) {
-    if (!onReorder || !dragPath || dragPath === targetPath) return;
-    const paths = displayedScripts.map((script) => script.path);
-    const from = paths.indexOf(dragPath);
-    const to = paths.indexOf(targetPath);
-    setDragPath(null);
-    setDragOverPath(null);
-    if (from < 0 || to < 0) return;
-    const [moved] = paths.splice(from, 1);
-    paths.splice(to, 0, moved);
-    onReorder(paths);
+  function computeInsertIndex(clientY: number): number {
+    for (let i = 0; i < displayedScripts.length; i++) {
+      const el = rowRefs.current.get(displayedScripts[i].path);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) return i;
+    }
+    return displayedScripts.length;
   }
+
+  function startPointerDrag(event: ReactPointerEvent, path: string) {
+    if (!onReorder) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const from = displayedScripts.findIndex((script) => script.path === path);
+    if (from < 0) return;
+    dragRef.current = { path, from, insert: from };
+    setDraggingPath(path);
+    setInsertIndex(from);
+  }
+
+  useEffect(() => {
+    if (!draggingPath) return;
+
+    function onMove(event: PointerEvent) {
+      if (!dragRef.current) return;
+      const index = computeInsertIndex(event.clientY);
+      dragRef.current.insert = index;
+      setInsertIndex(index);
+    }
+
+    function finish(commit: boolean) {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      setDraggingPath(null);
+      setInsertIndex(null);
+      if (!commit || !drag || !onReorder) return;
+      if (drag.insert === drag.from || drag.insert === drag.from + 1) return;
+      const paths = displayedScripts.map((script) => script.path);
+      const [moved] = paths.splice(drag.from, 1);
+      paths.splice(drag.insert > drag.from ? drag.insert - 1 : drag.insert, 0, moved);
+      onReorder(paths);
+    }
+
+    const onUp = () => finish(true);
+    const onCancel = () => finish(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
+    // displayedScripts/onReorder se releen al soltar; el arrastre no los cambia.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draggingPath]);
 
   async function onSubmit() {
     if (!scriptsFolder.trim()) return;
@@ -135,11 +187,17 @@ export function PlanPanel({
   }
 
   return (
-    <section className="card" aria-labelledby="plan-title">
-      <div className="panel-title-row">
-        <h2 id="plan-title">{t('WebStepPlan')}</h2>
-        <HelpButton sectionId="flow" onOpenHelp={onOpenHelp} />
-      </div>
+    <section
+      className="card plan-panel"
+      aria-labelledby={showHeading ? 'plan-title' : undefined}
+      aria-label={showHeading ? undefined : t('WbPlanTitle')}
+    >
+      {showHeading && (
+        <div className="panel-title-row">
+          <h2 id="plan-title">{t('WebStepPlan')}</h2>
+          <HelpButton sectionId="flow" onOpenHelp={onOpenHelp} />
+        </div>
+      )}
       <div className="grid">
         <label>
           {t('WebScriptsFolder')}
@@ -200,7 +258,7 @@ export function PlanPanel({
             <button
               type="button"
               className="action-button"
-              onClick={() => onSelectPaths(plan.scripts.map((script) => script.path))}
+              onClick={() => onSelectPaths(displayedScripts.map((script) => script.path))}
             >
               <Icon name="check" />
               {t('WbSelectAll')}
@@ -217,7 +275,7 @@ export function PlanPanel({
               type="button"
               className="action-button"
               onClick={() => onSelectPaths(
-                plan.scripts.filter((script) => !effectiveSelected.includes(script.path)).map((script) => script.path),
+                displayedScripts.filter((script) => !effectiveSelected.includes(script.path)).map((script) => script.path),
               )}
             >
               <Icon name="refresh" />
@@ -272,7 +330,8 @@ export function PlanPanel({
       {build.error && <p role="alert" className="error-text">{build.error}</p>}
 
       {plan && (
-        <table className="data">
+        <div className="plan-table-wrap">
+        <table className="data plan-table">
           <thead>
             <tr>
               <th scope="col">{t('PlanOrder')}</th>
@@ -289,7 +348,15 @@ export function PlanPanel({
               const label = folderLabel(script.path);
               const showGroup = index === 0 || label !== folderLabel(displayedScripts[index - 1].path);
               const groupCount = displayedScripts.filter((s) => folderLabel(s.path) === label).length;
+              const selected = effectiveSelected.includes(script.path);
               const rows = [];
+              if (insertIndex === index) {
+                rows.push(
+                  <tr key={`drop-${index}`} className="drop-line" aria-hidden="true">
+                    <td colSpan={7} />
+                  </tr>,
+                );
+              }
               if (showGroup) {
                 rows.push(
                   <tr key={`group-${script.path}`} className="group-row">
@@ -300,15 +367,28 @@ export function PlanPanel({
               rows.push(
               <tr
                 key={script.path}
-                draggable={!!onReorder}
-                className={dragOverPath === script.path ? 'drag-over' : undefined}
-                onDragStart={(event) => { setDragPath(script.path); event.dataTransfer?.setData('text/plain', script.path); }}
-                onDragOver={(event) => { event.preventDefault(); setDragOverPath(script.path); }}
-                onDragLeave={() => setDragOverPath(null)}
-                onDrop={(event) => { event.preventDefault(); dropOn(script.path); }}
+                ref={(el) => {
+                  if (el) rowRefs.current.set(script.path, el);
+                  else rowRefs.current.delete(script.path);
+                }}
+                className={[
+                  selected ? 'row-selected' : 'row-unselected',
+                  script.path === selectedPath ? 'row-open' : undefined,
+                  script.path === draggingPath ? 'row-dragging' : undefined,
+                ].filter(Boolean).join(' ')}
               >
                 <td className="order-cell">
-                  <span className="drag-handle" aria-hidden="true">⠿</span>{' '}
+                  <button
+                    type="button"
+                    className="drag-handle"
+                    aria-label={t('PlanDragHandle', [script.path])}
+                    title={t('PlanDragHandle', [script.path])}
+                    disabled={!onReorder}
+                    onPointerDown={(event) => startPointerDrag(event, script.path)}
+                    onClick={(event) => event.preventDefault()}
+                  >
+                    ⠿
+                  </button>{' '}
                   <button
                     type="button"
                     className="link"
@@ -336,11 +416,16 @@ export function PlanPanel({
                     onChange={() => onToggle(script.path)}
                   />
                 </td>
-                <td>{String(index + 1)}</td>
+                <td className="plan-num">
+                  <span className={selected ? 'order-badge order-badge-selected' : 'order-badge'}>
+                    {index + 1}
+                  </span>
+                </td>
                 <td>
                   <button
                     type="button"
-                    className="link"
+                    className="link script-link"
+                    title={script.path}
                     aria-current={script.path === selectedPath ? 'true' : undefined}
                     onClick={() => onSelect(script)}
                   >
@@ -349,7 +434,12 @@ export function PlanPanel({
                 </td>
                 <td>
                   {script.rollbackPath ? (
-                    script.rollbackPath
+                    <span className="rollback-cell">
+                      <span className="rollback-ok" title={script.rollbackPath}>
+                        <span aria-hidden="true">✓</span> {t('PlanWithRollback')}
+                      </span>
+                      <span className="rollback-path" title={script.rollbackPath}>{script.rollbackPath}</span>
+                    </span>
                   ) : generatedPaths.includes(script.path) ? (
                     <button
                       type="button"
@@ -382,8 +472,14 @@ export function PlanPanel({
               );
               return rows;
             })}
+            {insertIndex === displayedScripts.length && displayedScripts.length > 0 && (
+              <tr className="drop-line" aria-hidden="true">
+                <td colSpan={7} />
+              </tr>
+            )}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );

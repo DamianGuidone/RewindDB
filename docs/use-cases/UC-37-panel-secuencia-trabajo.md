@@ -3,7 +3,7 @@
 - **ID:** UC-37
 - **Issue:** [#79](https://github.com/DamianGuidone/RewindDB/issues/79)
 - **Rama:** `feat/panel-secuencia-trabajo` (desde `main`; Etapa 38)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Panel de trabajo, drag por puntero y resaltados verificados (tests + mouse real vía CDP)
 
 ## Objetivo (pedido del usuario)
 
@@ -29,7 +29,7 @@ Tres correcciones concretas:
 
 ## Criterios de aceptación
 
-- [ ] La secuencia se trabaja en un panel del área principal, colapsable, sin depender de la barra lateral angosta.
-- [ ] Arrastrar desde el handle reordena (test de puntero), muestra línea de inserción y persiste el orden; ↑/↓ siguen funcionando.
-- [ ] Los estados (seleccionado, abierto, con/sin rollback, borrador) se distinguen por color + borde/forma.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] La secuencia se trabaja en un panel del área principal, colapsable, sin depender de la barra lateral angosta.
+- [x] Arrastrar desde el handle reordena (test de puntero + drag real con mouse vía CDP: `01_ventas` quedó segunda), muestra línea de inserción y persiste el orden; ↑/↓ siguen funcionando.
+- [x] Los estados (seleccionado, abierto, con/sin rollback, borrador) se distinguen por color + borde/forma.
+- [x] `npm test` **84/84** y build en verde; textos nuevos desde `.resx` (457 claves); capturas recapturadas con la interfaz nueva.

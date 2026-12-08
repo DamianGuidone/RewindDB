@@ -150,6 +150,10 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="PlanMoveUp"><value>Move up</value></data>
   <data name="PlanMoveDown"><value>Move down</value></data>
   <data name="PlanOrder"><value>Order</value></data>
+  <data name="PlanHide"><value>Hide sequence</value></data>
+  <data name="PlanShow"><value>Show sequence</value></data>
+  <data name="PlanWithRollback"><value>with rollback</value></data>
+  <data name="PlanDragHandle"><value>Drag to reorder: {0}</value></data>
   <data name="PlanRootFolder"><value>Root</value></data>
   <data name="DiffNoRollback"><value>This script has no rollback yet: generate one from the DB or from the selection.</value></data>
   <data name="CompareDb"><value>Compare vs DB</value></data>

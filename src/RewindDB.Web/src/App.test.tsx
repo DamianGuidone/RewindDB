@@ -19,6 +19,11 @@ async function loadApp() {
 }
 
 async function showSideView(label: string) {
+  // UC-37: Plan es panel de trabajo principal; se abre desde la barra de actividad.
+  if (label === 'Plan') {
+    fireEvent.click(screen.getByRole('button', { name: 'Plan' }));
+    return;
+  }
   fireEvent.click(screen.getByRole('tab', { name: label }));
 }
 
@@ -1001,6 +1006,46 @@ it('compara el original en BD contra el rollback en el editor dividido', async (
   expect(within(editor).getByLabelText('Contenido del rollback')).toHaveValue('delete from t;');
   expect(within(editor).getByText(/derecha rollback guardado/)).toBeInTheDocument();
   expect(callsTo('/api/apply').length).toBe(0);
+});
+
+it('arrastra con el puntero desde el handle y persiste el orden', async () => {
+  stubApi({
+    'POST /api/plans': {
+      count: 2,
+      scripts: [
+        { order: 1, path: 'C:\\scripts\\a.sql', selected: true, rollbackPath: null, origin: 'local' },
+        { order: 2, path: 'C:\\scripts\\b.sql', selected: true, rollbackPath: null, origin: 'local' },
+      ],
+    },
+  });
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  const handle = within(plan).getByRole('button', { name: 'Arrastrar para reordenar: C:\\scripts\\a.sql' });
+  fireEvent.pointerDown(handle, { clientY: 0 });
+  fireEvent.pointerMove(window, { clientY: 9999 });
+  fireEvent.pointerUp(window);
+
+  await vi.waitFor(() =>
+    expect(JSON.parse(localStorage.getItem('rewinddb.planOrder') ?? '[]'))
+      .toEqual(['C:\\scripts\\b.sql', 'C:\\scripts\\a.sql']));
+});
+
+it('el panel de trabajo de la secuencia colapsa y persiste', async () => {
+  stubApi();
+  await loadApp();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  expect(within(plan).getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
+  fireEvent.click(within(plan).getByRole('button', { name: 'Ocultar secuencia' }));
+  expect(within(plan).queryByRole('button', { name: 'Calcular plan' })).toBeNull();
+  expect(localStorage.getItem('rewinddb.planOpen')).toBe('0');
+
+  fireEvent.click(within(plan).getByRole('button', { name: 'Mostrar secuencia' }));
+  expect(within(plan).getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
