@@ -53,6 +53,7 @@
   "DockExpand": "Expandir panel",
   "DockFloat": "Desanclar (flotante)",
   "DockPin": "Fijar panel abierto",
+  "DockRedockHint": "Doble clic en el título para anclar",
   "DockResize": "Redimensionar panel {0}",
   "DockUnpin": "Auto-ocultar panel",
   "DockZoneBottom": "Abajo",

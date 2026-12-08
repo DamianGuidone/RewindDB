@@ -3,7 +3,7 @@
 - **ID:** UC-43b
 - **Issue:** [#105](https://github.com/DamianGuidone/RewindDB/issues/105) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/flotantes-foco-zorder` (desde `main`; Etapa 50)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Z-order verificado visualmente
 
 ## Objetivo
 
@@ -21,8 +21,8 @@ Completar los paneles flotantes de UC-43a: cuando hay varias ventanas internas, 
 
 ## Criterios de aceptación
 
-- [ ] Con dos flotantes, tocar/enfocar el de atrás lo trae al frente (z-index mayor y marca activa) y el orden persiste tras recargar el layout guardado.
-- [ ] Desanclar trae la ventana al frente; anclar la quita del orden.
-- [ ] Doble clic en el título de una ventana flotante la ancla en su zona dockeada, sin remontar contenido.
-- [ ] Layout sin `floatingOrder` (UC-43a) y presets cargan sin romper.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] Con dos flotantes, tocar/enfocar el de atrás lo trae al frente (z-index mayor y marca activa) y el orden persiste tras recargar el layout guardado.
+- [x] Desanclar trae la ventana al frente; anclar la quita del orden.
+- [x] Doble clic en el título de una ventana flotante la ancla en su zona dockeada, sin remontar contenido.
+- [x] Layout sin `floatingOrder` (UC-43a) y presets cargan sin romper.
+- [x] `npm test` y build en verde; textos nuevos desde `.resx` (512 claves); z-order verificado visualmente.

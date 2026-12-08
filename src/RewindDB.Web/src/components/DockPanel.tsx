@@ -36,6 +36,12 @@ export interface DockPanelProps {
   floating?: FloatingRect | null;
   /** UC-43a: desanclar/anclar y persistir mover/redimensionar (null = anclar). */
   onFloatingChange?: (rect: FloatingRect | null) => void;
+  /** UC-43b: z-index inline del modo flotante (base 35 + orden). */
+  zIndex?: number;
+  /** UC-43b: marca la ventana flotante activa (al frente). */
+  floatingActive?: boolean;
+  /** UC-43b: trae la ventana al frente al tocarla o enfocarla. */
+  onBringToFront?: () => void;
   children: ReactNode;
 }
 
@@ -74,6 +80,9 @@ export function DockPanel({
   onDragStateChange,
   floating,
   onFloatingChange,
+  zIndex,
+  floatingActive,
+  onBringToFront,
   children,
 }: DockPanelProps) {
   const { t } = useI18n();
@@ -203,6 +212,12 @@ export function DockPanel({
     if (autoHidden) setPeek(true);
   }
 
+  /** UC-43b: el foco dentro de la ventana flotante la trae al frente. */
+  function handleFocusIn() {
+    handlePointerEnter();
+    if (isFloating) onBringToFront?.();
+  }
+
   function handlePointerLeave(event: React.PointerEvent) {
     if (!autoHidden) return;
     const next = event.relatedTarget as Node | null;
@@ -278,9 +293,12 @@ export function DockPanel({
         role="region"
         aria-label={title}
         className={`dock-strip dock-strip-${zone}${isFloating ? ' dock-floating-strip' : ''}`}
-        style={isFloating && rect ? { position: 'fixed', left: rect.x, top: rect.y } : undefined}
+        style={isFloating && rect
+          ? { position: 'fixed', left: rect.x, top: rect.y, ...(zIndex !== undefined ? { zIndex } : {}) }
+          : undefined}
         onPointerEnter={handlePointerEnter}
-        onFocus={handlePointerEnter}
+        onPointerDownCapture={isFloating ? () => onBringToFront?.() : undefined}
+        onFocus={handleFocusIn}
       >
         <button
           type="button"
@@ -300,23 +318,25 @@ export function DockPanel({
   return (
     <section
       ref={rootRef}
-      className={`dock-panel dock-panel-${zone}${isFloating ? ' dock-floating' : ''}${peek ? ' dock-peek' : ''}`}
+      className={`dock-panel dock-panel-${zone}${isFloating ? ' dock-floating' : ''}${isFloating && floatingActive ? ' dock-floating-active' : ''}${peek ? ' dock-peek' : ''}`}
       style={isFloating && rect
-        ? { position: 'fixed', left: rect.x, top: rect.y, width: rect.width, height: rect.height }
+        ? { position: 'fixed', left: rect.x, top: rect.y, width: rect.width, height: rect.height, ...(zIndex !== undefined ? { zIndex } : {}) }
         : vertical ? { width: effectiveWidth } : bottom ? { height: effectiveHeight } : undefined}
       role={asTabPanel ? 'tabpanel' : undefined}
       id={`panel-${panelId}`}
       aria-label={title}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      onFocus={handlePointerEnter}
+      onPointerDownCapture={isFloating ? () => onBringToFront?.() : undefined}
+      onFocus={handleFocusIn}
       onBlur={handleFocusOut}
     >
       <div className="dock-header">
         <h2
           className={onZoneChange || isFloating ? 'dock-title dock-draggable' : 'dock-title'}
-          title={!isFloating && onZoneChange ? t('DockDragHint', [title]) : undefined}
+          title={isFloating ? t('DockRedockHint') : onZoneChange ? t('DockDragHint', [title]) : undefined}
           onPointerDown={isFloating ? startWindowMove : onZoneChange ? startHeaderDrag : undefined}
+          onDoubleClick={isFloating ? () => onFloatingChange?.(null) : undefined}
         >
           <Icon name={icon} /> {title}
         </h2>

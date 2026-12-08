@@ -3,11 +3,13 @@ import {
   DEFAULT_TAB_GROUP,
   DEFAULT_TAB_ORDER,
   defaultLayoutState,
+  bringFloatingToFront,
   layoutWithPreset,
   loadLayoutState,
   migrateLegacyPlanOpen,
   moveTabToGroup,
   parseLayoutState,
+  removeFromFloatingOrder,
   reorderTabInGroup,
   resetLayoutState,
   saveLayoutState,
@@ -155,6 +157,32 @@ it('aplicar un preset ancla los paneles flotantes', () => {
   }));
 
   expect(layoutWithPreset(floating, 'sequence').panels.plan.floating).toBeUndefined();
+});
+
+it('floatingOrder: defaults, sanitizado y traer al frente', () => {
+  expect(parseLayoutState(null).floatingOrder).toEqual([]);
+  expect(parseLayoutState(JSON.stringify({ version: 1, panels: {} })).floatingOrder).toEqual([]);
+
+  const dirty = parseLayoutState(JSON.stringify({
+    version: 1,
+    panels: {},
+    floatingOrder: ['plan', 'nope', 'plan', 'bottom', 42],
+  }));
+  expect(dirty.floatingOrder).toEqual(['plan', 'bottom']);
+
+  const front = bringFloatingToFront(dirty, 'plan');
+  expect(front.floatingOrder).toEqual(['bottom', 'plan']);
+  // Ya al frente: misma referencia (sin re-render ni guardado extra).
+  expect(bringFloatingToFront(front, 'plan')).toBe(front);
+
+  expect(removeFromFloatingOrder(front, 'plan').floatingOrder).toEqual(['bottom']);
+  expect(removeFromFloatingOrder(front, 'left')).toBe(front);
+});
+
+it('aplicar un preset vacía el orden de flotantes', () => {
+  const custom = bringFloatingToFront(defaultLayoutState(), 'plan');
+
+  expect(layoutWithPreset(custom, 'sequence').floatingOrder).toEqual([]);
 });
 
 it('sin layout guardado migra rewinddb.planOpen', () => {

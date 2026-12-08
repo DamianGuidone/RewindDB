@@ -56,6 +56,8 @@ export interface LayoutState {
   tabOrder: string[];
   /** UC-41b: grupo (contenedor) de cada pestaña lógica. */
   tabGroup: Record<string, TabGroupId>;
+  /** UC-43b: orden de flotantes de atrás hacia adelante (el último está al frente). */
+  floatingOrder: string[];
 }
 
 export const LAYOUT_STORAGE_KEY = 'rewinddb.layout.v1';
@@ -81,7 +83,15 @@ export function defaultLayoutState(): LayoutState {
     taskBar: [...DEFAULT_TASK_BAR],
     tabOrder: [...DEFAULT_TAB_ORDER],
     tabGroup: { ...DEFAULT_TAB_GROUP },
+    floatingOrder: [],
   };
+}
+
+function sanitizeFloatingOrder(value: unknown, knownPanelIds: string[]): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter(
+    (id): id is string => typeof id === 'string' && knownPanelIds.includes(id),
+  ))];
 }
 
 function isStringArray(value: unknown): value is string[] {
@@ -160,6 +170,10 @@ export function parseLayoutState(raw: string | null): LayoutState {
       taskBar,
       tabOrder: sanitizeTabOrder(parsed.tabOrder),
       tabGroup: sanitizeTabGroup(parsed.tabGroup),
+      floatingOrder: sanitizeFloatingOrder(
+        parsed.floatingOrder,
+        Object.keys(fallback.panels),
+      ),
     };
   } catch {
     return fallback;
@@ -323,7 +337,29 @@ export function layoutWithPreset(current: LayoutState, presetId: LayoutPresetId)
     taskBar: [...current.taskBar],
     tabOrder: [...DEFAULT_TAB_ORDER],
     tabGroup: { ...DEFAULT_TAB_GROUP },
+    floatingOrder: [],
   };
+}
+
+/** UC-43b: reemplaza el orden de flotantes (persiste con el layout). */
+export function withFloatingOrder(layout: LayoutState, floatingOrder: string[]): LayoutState {
+  return { ...layout, floatingOrder: [...floatingOrder] };
+}
+
+/** UC-43b: trae un flotante al frente (no-op, misma referencia, si ya lo está). */
+export function bringFloatingToFront(layout: LayoutState, panelId: string): LayoutState {
+  const order = layout.floatingOrder.filter((id) => id !== panelId);
+  if (order.length === layout.floatingOrder.length - 1
+    && layout.floatingOrder[layout.floatingOrder.length - 1] === panelId) {
+    return layout;
+  }
+  return withFloatingOrder(layout, [...order, panelId]);
+}
+
+/** UC-43b: quita un panel del orden al anclarlo (no-op si no estaba). */
+export function removeFromFloatingOrder(layout: LayoutState, panelId: string): LayoutState {
+  if (!layout.floatingOrder.includes(panelId)) return layout;
+  return withFloatingOrder(layout, layout.floatingOrder.filter((id) => id !== panelId));
 }
 
 /** UC-41b: restablecer = defaults completos. */

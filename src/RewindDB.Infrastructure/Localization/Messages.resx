@@ -335,6 +335,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="TabGroupEmpty"><value>Este grupo no tiene pestañas. Mové una desde el otro grupo.</value></data>
   <data name="DockFloat"><value>Desanclar (flotante)</value></data>
   <data name="DockDock"><value>Anclar panel</value></data>
+  <data name="DockRedockHint"><value>Doble clic en el título para anclar</value></data>
   <data name="DockDragHint"><value>Arrastrar para anclar en otra zona: {0}</value></data>
   <data name="DockZoneLeft"><value>Izquierda</value></data>
   <data name="DockZoneLeftMiddle"><value>Izquierda-medio</value></data>
