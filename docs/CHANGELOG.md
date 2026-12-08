@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-44a: Gate de decisión de empaquetado nativo (paso 26, abierto)
+
+- **UC-44a** (`docs/use-cases/UC-44a-gate-nativo.md`) + Issue [#107](https://github.com/DamianGuidone/RewindDB/issues/107) + rama `feat/gate-44a-decision`. **Sin código de empaquetado.**
+- `docs(gate)`: comparativa **Tauri 2 vs Electron vs PWA reforzada** contra el contexto real (API .NET como sidecar por RID, SPA servida por la propia API para conservar origen y layout en `localStorage`, instalador, abrir `.sql` desde el Explorador, auto-update, toolchain de CI). Recomendación: **Tauri 2** + PWA permanente; Electron reconfirmado como descartado por peso (antecedente UC-29).
+- La cola de layout queda **detenida en el gate** (paso 26/27): UC-44b no arranca hasta la decisión explícita del usuario, que se registra en la spec y en la issue #107 (abierta).
+
 ## 2026-12-08 — UC-43b: Foco/z-order de flotantes y doble clic para anclar (paso 25)
 
 - **UC-43b** (`docs/use-cases/UC-43b-foco-zorder.md`) + Issue [#105](https://github.com/DamianGuidone/RewindDB/issues/105) + rama `feat/flotantes-foco-zorder`.
