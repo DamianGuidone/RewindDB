@@ -1211,7 +1211,7 @@ it('arrastra el header del Plan a otra zona y persiste la nueva zona', async () 
 
 function layoutGuardado() {
   return JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-    panels?: Record<string, { zone?: string; open?: boolean; height?: number }>;
+    panels?: Record<string, { zone?: string; open?: boolean; height?: number; floating?: { x: number; y: number; width: number; height: number } }>;
     tabOrder?: string[];
     tabGroup?: Record<string, string>;
   };
@@ -1334,6 +1334,27 @@ it('Esc cancela el movimiento de pestaña sin cambiar el grupo', async () => {
   await vi.waitFor(() =>
     expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull());
   expect(layoutGuardado().tabGroup?.history).toBe('left');
+});
+
+it('desancla el Plan como flotante, persiste el rectángulo y ancla de nuevo', async () => {
+  stubApi();
+  await loadApp();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  fireEvent.click(within(plan).getByRole('button', { name: 'Desanclar (flotante)' }));
+
+  await vi.waitFor(() => {
+    const layout = layoutGuardado();
+    expect(layout.panels?.plan?.floating?.width).toBe(460);
+  });
+  expect(document.querySelector('#panel-plan.dock-floating')).not.toBeNull();
+
+  fireEvent.click(within(plan).getByRole('button', { name: 'Anclar panel' }));
+  await vi.waitFor(() => {
+    expect(layoutGuardado().panels?.plan?.floating).toBeUndefined();
+  });
+  expect(document.querySelector('#panel-plan.dock-floating')).toBeNull();
+  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

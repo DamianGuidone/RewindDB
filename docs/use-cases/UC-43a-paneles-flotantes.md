@@ -3,7 +3,7 @@
 - **ID:** UC-43a
 - **Issue:** [#103](https://github.com/DamianGuidone/RewindDB/issues/103) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/paneles-flotantes` (desde `main`; Etapa 49)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Flotante verificado visualmente
 
 ## Objetivo
 
@@ -22,8 +22,8 @@ Que **cualquier `DockPanel` abierto** pueda desanclarse como **ventana interna f
 
 ## Criterios de aceptación
 
-- [ ] El botón del header desancla cualquier panel abierto como ventana flotante sobre la app; el botón ancla de nuevo y el panel vuelve a su zona/tamaño dockeado.
-- [ ] Arrastrar el título mueve la ventana y persiste la posición; la esquina redimensiona y persiste el tamaño.
-- [ ] El contenido conserva su estado al flotar/anclar (mismo montaje).
-- [ ] Layout sin el campo nuevo y presets cargan sin romper.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`; flotante verificado visualmente.
+- [x] El botón del header desancla cualquier panel abierto como ventana flotante sobre la app; el botón ancla de nuevo y el panel vuelve a su zona/tamaño dockeado.
+- [x] Arrastrar el título mueve la ventana y persiste la posición; la esquina redimensiona y persiste el tamaño.
+- [x] El contenido conserva su estado al flotar/anclar (mismo montaje).
+- [x] Layout sin el campo nuevo y presets cargan sin romper.
+- [x] `npm test` y build en verde; textos nuevos desde `.resx` (511 claves); flotante verificado visualmente.

@@ -133,6 +133,30 @@ it('los presets fijan paneles y restablecen pestañas conservando la barra', () 
   expect(resetLayoutState()).toEqual(defaultLayoutState());
 });
 
+it('el rectángulo flotante válido se conserva y el inválido se descarta sin perder el panel', () => {
+  const ok = parseLayoutState(JSON.stringify({
+    version: 1,
+    panels: { plan: { zone: 'right', open: true, pinned: true, floating: { x: 10, y: 20, width: 400, height: 300 } } },
+  }));
+  expect(ok.panels.plan.floating).toEqual({ x: 10, y: 20, width: 400, height: 300 });
+
+  const bad = parseLayoutState(JSON.stringify({
+    version: 1,
+    panels: { plan: { zone: 'right', open: true, pinned: true, floating: { x: 'a' } } },
+  }));
+  expect(bad.panels.plan).toMatchObject({ zone: 'right', open: true });
+  expect(bad.panels.plan.floating).toBeUndefined();
+});
+
+it('aplicar un preset ancla los paneles flotantes', () => {
+  const floating = parseLayoutState(JSON.stringify({
+    version: 1,
+    panels: { plan: { zone: 'right', open: true, pinned: true, floating: { x: 1, y: 2, width: 300, height: 200 } } },
+  }));
+
+  expect(layoutWithPreset(floating, 'sequence').panels.plan.floating).toBeUndefined();
+});
+
 it('sin layout guardado migra rewinddb.planOpen', () => {
   localStorage.setItem('rewinddb.planOpen', '0');
 

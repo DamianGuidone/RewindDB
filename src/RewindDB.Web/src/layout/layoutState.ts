@@ -12,12 +12,22 @@ export type DockZone =
   | 'bottom-middle'
   | 'bottom';
 
+/** UC-43a: rectángulo de un panel flotante (ventana interna). */
+export interface FloatingRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface DockPanelState {
   zone: DockZone;
   open: boolean;
   pinned: boolean;
   width?: number;
   height?: number;
+  /** UC-43a: si está presente, el panel flota como ventana interna en ese rectángulo. */
+  floating?: FloatingRect;
 }
 
 /** UC-41b: grupos de pestañas lógicas (contenedor explorador / inferior). */
@@ -102,6 +112,14 @@ function sanitizeTabGroup(value: unknown): Record<string, TabGroupId> {
   return group;
 }
 
+function isFloatingRect(value: unknown): value is FloatingRect {
+  if (typeof value !== 'object' || value === null) return false;
+  const rect = value as Record<string, unknown>;
+  return ['x', 'y', 'width', 'height'].every(
+    (key) => typeof rect[key] === 'number' && Number.isFinite(rect[key]),
+  );
+}
+
 function isPanelState(value: unknown): value is DockPanelState {
   if (typeof value !== 'object' || value === null) return false;
   const panel = value as Partial<DockPanelState>;
@@ -123,7 +141,11 @@ export function parseLayoutState(raw: string | null): LayoutState {
     }
     const panels: Record<string, DockPanelState> = {};
     for (const [id, panel] of Object.entries(parsed.panels)) {
-      if (isPanelState(panel)) panels[id] = panel;
+      if (isPanelState(panel)) {
+        const clean = { ...panel };
+        if (clean.floating !== undefined && !isFloatingRect(clean.floating)) delete clean.floating;
+        panels[id] = clean;
+      }
     }
     // El panel conocido conserva sus defaults si falta en el guardado.
     for (const [id, panel] of Object.entries(fallback.panels)) {

@@ -1499,6 +1499,8 @@ export default function App() {
 
             <DockPanel
               panelId="left"
+              floating={leftDock?.floating ?? null}
+              onFloatingChange={(rect) => updateLeftDock({ floating: rect ?? undefined })}
               title={t((panels.find((panel) => panel.id === explorerActive)?.labelKey ?? 'WbFilesTitle'))}
               icon={panels.find((panel) => panel.id === explorerActive)?.icon ?? 'files'}
               zone={leftDock?.zone ?? 'left'}
@@ -1538,6 +1540,8 @@ export default function App() {
 
             <DockPanel
               panelId="left-middle"
+              floating={leftMiddleDock?.floating ?? null}
+              onFloatingChange={(rect) => updateZoneDock('left-middle', { floating: rect ?? undefined })}
               title={t('ZoneDetailTitle')}
               icon="editor"
               zone="left-middle"
@@ -1898,6 +1902,8 @@ export default function App() {
 
               <DockPanel
                 panelId="bottom"
+                floating={bottomDock?.floating ?? null}
+                onFloatingChange={(rect) => updateBottomDock({ floating: rect ?? undefined })}
                 title={t('WbConsole')}
                 icon={panels.find((panel) => panel.id === bottomActive)?.icon ?? 'execution'}
                 zone={bottomDock?.zone ?? 'bottom'}
@@ -1954,6 +1960,8 @@ export default function App() {
               </DockPanel>
               <DockPanel
                 panelId="bottom-middle"
+                floating={bottomMiddleDock?.floating ?? null}
+                onFloatingChange={(rect) => updateZoneDock('bottom-middle', { floating: rect ?? undefined })}
                 title={t('WbConsole')}
                 icon="trial"
                 zone="bottom-middle"
@@ -1987,6 +1995,8 @@ export default function App() {
               </div>
                 <DockPanel
                   panelId="right-middle"
+                  floating={rightMiddleDock?.floating ?? null}
+                  onFloatingChange={(rect) => updateZoneDock('right-middle', { floating: rect ?? undefined })}
                   title={t('ZonePreviewTitle')}
                   icon="search"
                   zone="right-middle"
@@ -2017,6 +2027,8 @@ export default function App() {
                 </DockPanel>
                 <DockPanel
                   panelId="plan"
+                  floating={planDock?.floating ?? null}
+                  onFloatingChange={(rect) => updatePlanDock({ floating: rect ?? undefined })}
                   asTabPanel
                   title={t('WbPlanTitle')}
                   icon="plan"

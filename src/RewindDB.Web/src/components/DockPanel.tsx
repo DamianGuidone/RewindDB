@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import type { DockZone } from '../layout/layoutState';
+import type { DockZone, FloatingRect } from '../layout/layoutState';
 import { Icon, type IconName } from './Icons';
 import { ResizeHandle } from './ResizeHandle';
 
@@ -32,6 +32,10 @@ export interface DockPanelProps {
   onZoneChange?: (zone: DockZone) => void;
   /** UC-41a: el shell muestra/oculta el overlay de zonas durante el arrastre. */
   onDragStateChange?: (dragging: boolean, hoverZone: DockZone | null) => void;
+  /** UC-43a: rectángulo flotante; null/undefined = anclado. */
+  floating?: FloatingRect | null;
+  /** UC-43a: desanclar/anclar y persistir mover/redimensionar (null = anclar). */
+  onFloatingChange?: (rect: FloatingRect | null) => void;
   children: ReactNode;
 }
 
@@ -68,6 +72,8 @@ export function DockPanel({
   onWidthChange,
   onZoneChange,
   onDragStateChange,
+  floating,
+  onFloatingChange,
   children,
 }: DockPanelProps) {
   const { t } = useI18n();
@@ -85,6 +91,113 @@ export function DockPanel({
   useEffect(() => {
     if (open) setPeek(false);
   }, [open]);
+
+  // UC-43a: rectángulo vivo durante mover/redimensionar; se persiste al soltar.
+  const isFloating = !!floating;
+  const [liveRect, setLiveRect] = useState<FloatingRect | null>(floating ?? null);
+  useEffect(() => {
+    if (floating) setLiveRect(floating);
+  }, [floating]);
+  const rect = liveRect ?? floating ?? null;
+
+  function defaultFloatingRect(): FloatingRect {
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+    const width = clamp(vertical ? effectiveWidth : 560, Math.min(minWidth, vw - 16), Math.max(minWidth, vw - 32));
+    const height = clamp(bottom ? effectiveHeight : 340, 200, Math.max(200, vh - 32));
+    const x = clamp((vw - width) / 2, 8, Math.max(8, vw - width - 8));
+    const y = clamp(Math.round(vh * 0.12), 8, Math.max(8, vh - height - 8));
+    return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) };
+  }
+
+  function toggleFloating() {
+    if (!onFloatingChange) return;
+    onFloatingChange(isFloating ? null : defaultFloatingRect());
+  }
+
+  /** UC-43a: arrastra la ventana flotante desde el título. */
+  function startWindowMove(event: React.PointerEvent) {
+    if (!isFloating || !rect) return;
+    event.preventDefault();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const origin = { ...rect };
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    let active = false;
+    let current = origin;
+
+    function onMove(next: PointerEvent) {
+      if (!active) {
+        if (Math.hypot(next.clientX - startX, next.clientY - startY) < 4) return;
+        active = true;
+      }
+      current = {
+        ...origin,
+        x: Math.max(0, Math.min(next.clientX - (startX - origin.x), Math.max(0, vw - 80))),
+        y: Math.max(0, Math.min(next.clientY - (startY - origin.y), Math.max(0, vh - 40))),
+      };
+      setLiveRect(current);
+    }
+
+    function finish(commit: boolean) {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finishUp);
+      window.removeEventListener('pointercancel', finishCancel);
+      if (!active) return;
+      if (commit) onFloatingChange?.(current);
+      else setLiveRect(origin);
+    }
+
+    const finishUp = () => finish(true);
+    const finishCancel = () => finish(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', finishUp);
+    window.addEventListener('pointercancel', finishCancel);
+  }
+
+  /** UC-43a: redimensiona la ventana flotante desde la esquina inferior derecha. */
+  function startCornerResize(event: React.PointerEvent) {
+    if (!isFloating || !rect) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const origin = { ...rect };
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    let active = false;
+    let current = origin;
+
+    function onMove(next: PointerEvent) {
+      if (!active) {
+        if (Math.hypot(next.clientX - startX, next.clientY - startY) < 4) return;
+        active = true;
+      }
+      current = {
+        ...origin,
+        width: Math.max(260, Math.min(origin.width + (next.clientX - startX), vw)),
+        height: Math.max(180, Math.min(origin.height + (next.clientY - startY), vh)),
+      };
+      setLiveRect(current);
+    }
+
+    function finish(commit: boolean) {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finishUp);
+      window.removeEventListener('pointercancel', finishCancel);
+      if (!active) return;
+      if (commit) onFloatingChange?.(current);
+      else setLiveRect(origin);
+    }
+
+    const finishUp = () => finish(true);
+    const finishCancel = () => finish(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', finishUp);
+    window.addEventListener('pointercancel', finishCancel);
+  }
 
   function handlePointerEnter() {
     if (autoHidden) setPeek(true);
@@ -164,7 +277,8 @@ export function DockPanel({
         ref={rootRef}
         role="region"
         aria-label={title}
-        className={`dock-strip dock-strip-${zone}`}
+        className={`dock-strip dock-strip-${zone}${isFloating ? ' dock-floating-strip' : ''}`}
+        style={isFloating && rect ? { position: 'fixed', left: rect.x, top: rect.y } : undefined}
         onPointerEnter={handlePointerEnter}
         onFocus={handlePointerEnter}
       >
@@ -186,8 +300,10 @@ export function DockPanel({
   return (
     <section
       ref={rootRef}
-      className={`dock-panel dock-panel-${zone}${peek ? ' dock-peek' : ''}`}
-      style={vertical ? { width: effectiveWidth } : bottom ? { height: effectiveHeight } : undefined}
+      className={`dock-panel dock-panel-${zone}${isFloating ? ' dock-floating' : ''}${peek ? ' dock-peek' : ''}`}
+      style={isFloating && rect
+        ? { position: 'fixed', left: rect.x, top: rect.y, width: rect.width, height: rect.height }
+        : vertical ? { width: effectiveWidth } : bottom ? { height: effectiveHeight } : undefined}
       role={asTabPanel ? 'tabpanel' : undefined}
       id={`panel-${panelId}`}
       aria-label={title}
@@ -198,15 +314,27 @@ export function DockPanel({
     >
       <div className="dock-header">
         <h2
-          className={onZoneChange ? 'dock-title dock-draggable' : 'dock-title'}
-          title={onZoneChange ? t('DockDragHint', [title]) : undefined}
-          onPointerDown={onZoneChange ? startHeaderDrag : undefined}
+          className={onZoneChange || isFloating ? 'dock-title dock-draggable' : 'dock-title'}
+          title={!isFloating && onZoneChange ? t('DockDragHint', [title]) : undefined}
+          onPointerDown={isFloating ? startWindowMove : onZoneChange ? startHeaderDrag : undefined}
         >
           <Icon name={icon} /> {title}
         </h2>
         {badge && <span className="dock-badge">{badge}</span>}
         <span className="dock-spacer" />
         {headerExtra}
+        {onFloatingChange && (
+          <button
+            type="button"
+            className="icon-button"
+            aria-pressed={isFloating}
+            aria-label={t(isFloating ? 'DockDock' : 'DockFloat')}
+            title={t(isFloating ? 'DockDock' : 'DockFloat')}
+            onClick={toggleFloating}
+          >
+            <Icon name={isFloating ? 'dock' : 'float'} />
+          </button>
+        )}
         <button
           type="button"
           className="icon-button"
@@ -229,7 +357,15 @@ export function DockPanel({
         </button>
       </div>
       <div className="dock-body">{children}</div>
-      {onWidthChange && vertical && (
+      {isFloating && onFloatingChange && (
+        <div
+          role="separator"
+          aria-label={t('DockResize', [title])}
+          className="dock-float-resize"
+          onPointerDown={startCornerResize}
+        />
+      )}
+      {onWidthChange && vertical && !isFloating && (
         <ResizeHandle
           orientation="vertical"
           invert={onRight}
@@ -241,7 +377,7 @@ export function DockPanel({
           onReset={() => onWidthChange(defaultWidth)}
         />
       )}
-      {onHeightChange && bottom && (
+      {onHeightChange && bottom && !isFloating && (
         <ResizeHandle
           orientation="horizontal"
           value={effectiveHeight}
