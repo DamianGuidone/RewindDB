@@ -26,7 +26,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'pg-columns',
       engine: 'postgresql',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza rewind_demo por tu tabla.\nSELECT table_name, column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = current_schema()\n  AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
+      sql: "-- <table>\nSELECT table_name, column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = current_schema()\n  AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
     },
     {
       id: 'pg-create',
@@ -53,7 +53,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'ss-columns',
       engine: 'sql-server',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza rewind_demo por tu tabla.\nSELECT t.name AS table_name, c.name AS column_name, ty.name AS data_type\nFROM sys.columns AS c\nJOIN sys.tables AS t ON c.object_id = t.object_id\nJOIN sys.types AS ty ON c.user_type_id = ty.user_type_id\nWHERE t.name = 'rewind_demo'\nORDER BY c.column_id;",
+      sql: "-- <table>\nSELECT t.name AS table_name, c.name AS column_name, ty.name AS data_type\nFROM sys.columns AS c\nJOIN sys.tables AS t ON c.object_id = t.object_id\nJOIN sys.types AS ty ON c.user_type_id = ty.user_type_id\nWHERE t.name = 'rewind_demo'\nORDER BY c.column_id;",
     },
     {
       id: 'ss-create',
@@ -80,7 +80,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'lite-columns',
       engine: 'sqlite',
       titleKey: 'SnipColumns',
-      sql: '-- Reemplaza rewind_demo por tu tabla.\nPRAGMA table_info(rewind_demo);',
+      sql: '-- <table>\nPRAGMA table_info(rewind_demo);',
     },
     {
       id: 'lite-create',
@@ -107,7 +107,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'my-columns',
       engine: 'mysql',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza rewind_demo por tu tabla.\nSELECT table_name, column_name, column_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = DATABASE() AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
+      sql: "-- <table>\nSELECT table_name, column_name, column_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = DATABASE() AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
     },
     {
       id: 'my-create',
@@ -134,7 +134,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'maria-columns',
       engine: 'mariadb',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza rewind_demo por tu tabla.\nSELECT table_name, column_name, column_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = DATABASE() AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
+      sql: "-- <table>\nSELECT table_name, column_name, column_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = DATABASE() AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
     },
     {
       id: 'maria-create',
@@ -161,7 +161,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'ora-columns',
       engine: 'oracle',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza REWIND_DEMO por tu tabla.\nSELECT table_name, column_name, data_type, nullable\nFROM user_tab_columns\nWHERE table_name = 'REWIND_DEMO'\nORDER BY column_id;",
+      sql: "-- <TABLE>\nSELECT table_name, column_name, data_type, nullable\nFROM user_tab_columns\nWHERE table_name = 'REWIND_DEMO'\nORDER BY column_id;",
     },
     {
       id: 'ora-create',
@@ -188,7 +188,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'duck-columns',
       engine: 'duckdb',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza rewind_demo por tu tabla.\nSELECT table_name, column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_name = 'rewind_demo'\nORDER BY ordinal_position;",
+      sql: "-- <table>\nSELECT table_name, column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_name = 'rewind_demo'\nORDER BY ordinal_position;",
     },
     {
       id: 'duck-create',
@@ -215,7 +215,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'roach-columns',
       engine: 'cockroachdb',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza rewind_demo por tu tabla.\nSELECT table_name, column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = 'public' AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
+      sql: "-- <table>\nSELECT table_name, column_name, data_type, is_nullable\nFROM information_schema.columns\nWHERE table_schema = 'public' AND table_name = 'rewind_demo'\nORDER BY ordinal_position;",
     },
     {
       id: 'roach-create',
@@ -242,7 +242,7 @@ const CATALOG: Record<string, Snippet[]> = {
       id: 'fb-columns',
       engine: 'firebird',
       titleKey: 'SnipColumns',
-      sql: "-- Reemplaza REWIND_DEMO por tu tabla.\nSELECT TRIM(r.RDB$RELATION_NAME) AS table_name, TRIM(rf.RDB$FIELD_NAME) AS column_name\nFROM RDB$RELATION_FIELDS rf\nJOIN RDB$RELATIONS r ON rf.RDB$RELATION_ID = r.RDB$RELATION_ID\nWHERE TRIM(r.RDB$RELATION_NAME) = 'REWIND_DEMO'\nORDER BY rf.RDB$FIELD_POSITION;",
+      sql: "-- <TABLE>\nSELECT TRIM(r.RDB$RELATION_NAME) AS table_name, TRIM(rf.RDB$FIELD_NAME) AS column_name\nFROM RDB$RELATION_FIELDS rf\nJOIN RDB$RELATIONS r ON rf.RDB$RELATION_ID = r.RDB$RELATION_ID\nWHERE TRIM(r.RDB$RELATION_NAME) = 'REWIND_DEMO'\nORDER BY rf.RDB$FIELD_POSITION;",
     },
     {
       id: 'fb-create',
