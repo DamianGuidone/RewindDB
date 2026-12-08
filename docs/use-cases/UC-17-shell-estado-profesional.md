@@ -3,7 +3,7 @@
 - **ID:** UC-17
 - **Issue:** [#39](https://github.com/DamianGuidone/RewindDB/issues/39)
 - **Rama:** `feat/shell-estado-profesional` (desde `main`; Etapa 18 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Barra accionable y preferencias persistidas verificadas
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -37,7 +37,7 @@ Sólo presentación en la SPA: reutiliza `focusPanel`, `saveScript` y el estado 
 
 ## Criterios de aceptación
 
-- [ ] Motor/Base y el conteo de selección abren su panel al hacer clic; «Cambios sin guardar» guarda el script.
-- [ ] Con error de API, la barra de estado ofrece Reintentar.
-- [ ] Fuente/ajuste/minimapa se configuran desde el editor, aplican al instante y persisten tras recargar.
-- [ ] `npm test` y `npm run build` verdes; textos nuevos desde `.resx` (es/en).
+- [x] Motor/Base y el conteo de selección abren su panel al hacer clic; «Cambios sin guardar» guarda el script.
+- [x] Con error de API, la barra de estado ofrece Reintentar.
+- [x] Fuente/ajuste/minimapa se configuran desde el editor, aplican al instante y persisten tras recargar.
+- [x] `npm test` **43/43** y `npm run build` OK; textos nuevos desde `.resx` (316 claves).

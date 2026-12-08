@@ -454,6 +454,38 @@ it('muestra solo las opciones del origen seleccionado y envia solo esas', async 
   expect(within(panel).getAllByLabelText('Servidor')).toHaveLength(1);
 });
 
+it('la barra de estado abre Conexion y Plan y guarda desde los cambios sin guardar', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const statusBar = screen.getByRole('contentinfo');
+  fireEvent.click(within(statusBar).getByRole('button', { name: /Motor:/ }));
+  expect((document.getElementById('panel-connection') as HTMLElement).hidden).toBe(false);
+
+  fireEvent.click(within(statusBar).getByRole('button', { name: /de \d+ seleccionados/ }));
+  expect((document.getElementById('panel-plan') as HTMLElement).hidden).toBe(false);
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), { target: { value: 'select 7;' } });
+  fireEvent.click(within(statusBar).getByRole('button', { name: /Hay cambios sin guardar/ }));
+  await vi.waitFor(() => expect(callsTo('/api/scripts/content', 'PUT').length).toBe(1));
+});
+
+it('persiste las preferencias del editor', async () => {
+  stubApi();
+  await loadApp();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Tamaño de fuente'), { target: { value: '16' } });
+  fireEvent.click(within(editor).getByLabelText('Ajuste de línea'));
+
+  const stored = JSON.parse(localStorage.getItem('rewinddb.editorPrefs') ?? '{}') as Record<string, unknown>;
+  expect(stored).toMatchObject({ fontSize: 16, wordWrap: true, minimap: true });
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

@@ -8,6 +8,9 @@ export interface SqlEditorProps {
   keywords?: readonly string[];
   onChange?: (value: string) => void;
   label?: string;
+  fontSize?: number;
+  wordWrap?: boolean;
+  minimap?: boolean;
 }
 
 /**
@@ -15,7 +18,7 @@ export interface SqlEditorProps {
  * inicial y las pruebas (jsdom, sin layout) no dependan de él. En tests se
  * usa un textarea accesible con el mismo contrato.
  */
-export function SqlEditor({ value, original, keywords = [], onChange, label }: SqlEditorProps) {
+export function SqlEditor({ value, original, keywords = [], onChange, label, fontSize, wordWrap, minimap }: SqlEditorProps) {
   const fallback = (
     <textarea
       className="sql-fallback"
@@ -35,6 +38,9 @@ export function SqlEditor({ value, original, keywords = [], onChange, label }: S
         original={original}
         keywords={keywords}
         onChange={onChange}
+        fontSize={fontSize}
+        wordWrap={wordWrap}
+        minimap={minimap}
       />
     </Suspense>
   );

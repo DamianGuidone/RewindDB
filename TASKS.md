@@ -131,7 +131,7 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 
 Plan de una unidad por interacción (spec UC previa + rama desde `main` + verificación + PR/merge + cierre del issue). Detalle por panel en el documento de plan.
 
-- [ ] **Etapa 18 · UC-17 (Issue #39, en progreso):** shell y barra de estado profesionales (estado accionable permanente + preferencias de editor persistidas). Spec en `docs/use-cases/UC-17-shell-estado-profesional.md`, rama `feat/shell-estado-profesional`.
+- [x] **Etapa 18 · UC-17 (Issue #39):** shell y barra de estado profesionales —indicadores accionables (conexión/plan/guardar/reintentar) y preferencias de editor persistidas (fuente, ajuste, minimapa). `npm test` 43/43, build OK, 316 claves `.resx`. Rama `feat/shell-estado-profesional`.
 - [ ] **Etapa 19 · UC-18 (Issue #40):** probar conexión real (endpoint nuevo) + advertencia DDL por motor + campos del paquete localizados.
 - [ ] **Etapa 20 · UC-19 (Issue #41):** Archivos locales completo (árbol carpeta+archivo, recientes, filtro, crear `.sql`, refresco).
 - [ ] **Etapa 21 · UC-20 (Issue #42):** Panel Plan profesional (exploradores de carpeta, selección masiva, estadísticas, refresco post-guardado).

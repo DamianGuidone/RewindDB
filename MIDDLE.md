@@ -302,6 +302,10 @@ Sólo presentación en `SourcePanel`: `fieldsBySource` mapea cada origen a sus c
 
 UC-15: `IntegrationFact` + `IntegrationTests` (`Category=Integration`), Git local real autocontenido y remotos gateados por entorno; CI los excluye. UC-16: auditoría de secretos OK, licencias al día, metadatos de empaquetado (`PackageReadmeFile`, `RepositoryUrl`), `dotnet pack` verificado desde instalación limpia y Release `v0.1.0` en GitHub con el `.nupkg`; push a nuget.org manual del usuario. **Cola T0–T3 completa; sin issues abiertos.**
 
+### UC-17 — implementado (Issue #39, rama `feat/shell-estado-profesional`)
+
+Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/reintentar vía `focusPanel`/`saveScript`/`setAttempt`) y preferencias del editor persistidas (`rewinddb.editorPrefs` → props `fontSize`/`wordWrap`/`minimap` en `SqlEditor`/`MonacoView`), con fila `.editor-prefs` sobre el código. Sin cambios de API. Verificación: `npm test` **43/43**, `npm run build` OK, 316 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

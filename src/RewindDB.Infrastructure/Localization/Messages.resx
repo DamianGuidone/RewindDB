@@ -319,6 +319,9 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbExploreFolder"><value>Explorar</value></data>
   <data name="WbExploreHint"><value>Navegá las raíces permitidas con Explorar, o escribí una carpeta y pulsá Listar archivos.</value></data>
   <data name="WbNoFolders"><value>Sin subcarpetas.</value></data>
+  <data name="WbEditorFontSize"><value>Tamaño de fuente</value></data>
+  <data name="WbWordWrap"><value>Ajuste de línea</value></data>
+  <data name="WbMinimap"><value>Minimapa</value></data>
   <data name="SrcConnections"><value>Conexiones</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Probar conexión</value></data>
