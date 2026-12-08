@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-29: PWA instalable (decisión escritorio/PWA)
+
+- **UC-29** (`docs/use-cases/UC-29-pwa-instalable.md`) + Issue [#51](https://github.com/DamianGuidone/RewindDB/issues/51) + rama `feat/pwa-instalable`. Gate cumplido: el usuario eligió **PWA instalable** (Tauri diferido por costo de toolchain/firma/empaquetado .NET; Electron descartado). Spec commiteada antes del código (`664c4b6`).
+- `feat(web)`: `manifest.webmanifest` (standalone, colores de la app), íconos 192/512/maskable generados por programa (cilindro + flecha rewind), `sw.js` con pre-cache del shell y **`/api/*` siempre por red**, registro del SW sólo en producción y enlaces en el HTML.
+- `test`: manifest instalable con íconos existentes, bypass de API en el SW y enlace en el HTML; `npm test` **67/67**, `npm run build` OK (dist con manifest/sw/íconos). **Plan de completitud GUI completo (UC-17→UC-29).**
+
 ## 2026-12-07 — UC-28: Ayuda contextual, onboarding y accesibilidad
 
 - **UC-28** (`docs/use-cases/UC-28-ayuda-contextual.md`) + Issue [#50](https://github.com/DamianGuidone/RewindDB/issues/50) + rama `feat/ayuda-contextual`. Especificación commiteada antes del código (`5623be0`).
