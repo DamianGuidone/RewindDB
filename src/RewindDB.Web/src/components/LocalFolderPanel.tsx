@@ -9,6 +9,7 @@ import {
 import { useI18n } from '../i18n/I18nProvider';
 import { errorMessage, useAsync } from '../hooks/useAsync';
 import { FolderTree } from './FolderTree';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 
 export interface LocalFolderPanelProps {
@@ -18,6 +19,7 @@ export interface LocalFolderPanelProps {
   onUse: (folder: string, paths: string[]) => void;
   /** Abre un archivo del árbol o de la lista en el editor. */
   onOpenScript?: (item: ScriptListItem, folder: string) => void;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 function loadRecents(): string[] {
@@ -32,7 +34,7 @@ function loadRecents(): string[] {
 }
 
 /** Listado de .sql de una carpeta local, leído siempre por la API, con explorador de árbol. */
-export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: LocalFolderPanelProps) {
+export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript, onOpenHelp }: LocalFolderPanelProps) {
   const { t } = useI18n();
   const [folder, setFolder] = useState(initialFolder);
   const [checked, setChecked] = useState<string[]>([]);
@@ -154,6 +156,10 @@ export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: Lo
 
   return (
     <div className="stack">
+      <div className="panel-title-row">
+        <h3>{t('WbFilesTitle')}</h3>
+        <HelpButton sectionId="files" onOpenHelp={onOpenHelp} />
+      </div>
       <form onSubmit={onList} className="toolbar">
         <label>
           {t('WbLocalFolder')}

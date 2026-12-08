@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api, type ConnectionInput, type JournalEntryItem } from '../api/client';
 import { errorMessage } from '../hooks/useAsync';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 import type { HistoryEntry } from '../state/history';
 
@@ -9,12 +10,13 @@ export interface HistoryPanelProps {
   entries: HistoryEntry[];
   /** Conexión actual para consultar el journal del servidor (UC-25). */
   connection: ConnectionInput;
+  onOpenHelp?: (sectionId: string) => void;
   onRepeat: (entry: HistoryEntry) => void;
   onClear: () => void;
 }
 
 /** Registro local de ejecuciones + journal del servidor para la conexión actual. */
-export function HistoryPanel({ entries, connection, onRepeat, onClear }: HistoryPanelProps) {
+export function HistoryPanel({ entries, connection, onRepeat, onClear, onOpenHelp }: HistoryPanelProps) {
   const { t } = useI18n();
   const [serverEntries, setServerEntries] = useState<JournalEntryItem[] | null>(null);
   const [journalFilter, setJournalFilter] = useState('');
@@ -39,6 +41,10 @@ export function HistoryPanel({ entries, connection, onRepeat, onClear }: History
 
   return (
     <div className="stack">
+      <div className="panel-title-row">
+        <h3>{t('WbHistoryTitle')}</h3>
+        <HelpButton sectionId="undo" onOpenHelp={onOpenHelp} />
+      </div>
       <div className="toolbar">
         <button type="button" onClick={onClear} disabled={entries.length === 0}>
           {t('WbClearHistory')}

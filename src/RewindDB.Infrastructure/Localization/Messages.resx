@@ -373,6 +373,15 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="SnipMySnippets"><value>Mis snippets</value></data>
   <data name="SnipTitle"><value>Título</value></data>
   <data name="SnipSql"><value>SQL</value></data>
+  <data name="ManualSnippetsTitle"><value>Snippets</value></data>
+  <data name="ManualSnippetsText"><value>La vista Snippets trae fragmentos listos por motor: versión/conexión, tablas, columnas y un ejemplo completo crear+insertar+consultar con su rollback. Insertar agrega el SQL al documento actual o al Borrador sin ejecutarlo; Copiar lo deja en el portapapeles. Podés buscar por título o SQL y crear los tuyos (se guardan por motor en este navegador).</value></data>
+  <data name="OnboardTitle"><value>Primeros pasos</value></data>
+  <data name="OnboardStepEngine"><value>Elegí un motor o un preset en memoria</value></data>
+  <data name="OnboardStepSnippet"><value>Insertá un snippet o escribí SQL</value></data>
+  <data name="OnboardStepTrial"><value>Ejecutá tu primera prueba</value></data>
+  <data name="OnboardHide"><value>Ocultar</value></data>
+  <data name="OnboardDone"><value>Listo</value></data>
+  <data name="OnboardPending"><value>Pendiente</value></data>
   <data name="SrcConnections"><value>Conexiones</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Probar conexión</value></data>

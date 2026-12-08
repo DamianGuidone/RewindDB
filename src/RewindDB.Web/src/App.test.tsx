@@ -430,7 +430,8 @@ it('muestra solo las opciones del origen seleccionado y envia solo esas', async 
   const origin = within(panel).getByLabelText('Origen');
 
   // azure-shelveset (por defecto): Organización en la tarjeta de conexión + en el formulario.
-  expect(within(panel).getAllByLabelText('Organización')).toHaveLength(2);
+  await vi.waitFor(() =>
+    expect(within(panel).getAllByLabelText('Organización')).toHaveLength(2));
   expect(within(panel).queryByLabelText('Propietario')).toBeNull();
 
   fireEvent.change(origin, { target: { value: 'gitlab-mr' } });
@@ -833,6 +834,27 @@ it('busca snippets y crea los propios persistentes', async () => {
   fireEvent.click(within(panel).getByRole('button', { name: 'Eliminar Mi consulta' }));
   await vi.waitFor(() => expect(within(panel).queryByText('Mi consulta')).toBeNull());
   expect(JSON.parse(localStorage.getItem('rewinddb.customSnippets') ?? '[]')).toHaveLength(0);
+});
+
+it('la ayuda de Archivos abre el manual en su seccion', async () => {
+  stubApi();
+  await loadApp();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  fireEvent.click(within(files).getByRole('button', { name: 'Manual de usuario' }));
+  const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
+  expect(within(manual).getByRole('tab', { name: 'Archivos locales y selección' })).toHaveAttribute('aria-selected', 'true');
+});
+
+it('muestra los primeros pasos y los oculta persistiendo', async () => {
+  stubApi();
+  await loadApp();
+
+  expect(screen.getByText('Primeros pasos')).toBeInTheDocument();
+  expect(screen.getByText(/Elegí un motor o un preset en memoria/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }));
+  expect(screen.queryByText('Primeros pasos')).toBeNull();
+  expect(localStorage.getItem('rewinddb.onboardingDone')).toBe('1');
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

@@ -9,6 +9,7 @@ import {
 import { errorMessage, useAsync } from '../hooks/useAsync';
 import { useI18n } from '../i18n/I18nProvider';
 import { FolderTree } from './FolderTree';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 
 function loadPreset(sourceId: string): Record<string, string> {
@@ -49,6 +50,7 @@ export interface SourcePanelProps {
   onFolder: (folder: string) => void;
   /** Abre el manual integrado en la pestaña de tokens de conexión. */
   onOpenTokensHelp?: () => void;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 /**
@@ -56,7 +58,7 @@ export interface SourcePanelProps {
  * El token se escribe en un campo password, se valida contra el servicio y queda
  * sólo en la memoria del servidor: nunca se guarda en el navegador ni se devuelve.
  */
-export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanelProps) {
+export function SourcePanel({ sources, onFolder, onOpenTokensHelp, onOpenHelp }: SourcePanelProps) {
   const { t } = useI18n();
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? '');
   const [options, setOptions] = useState<Record<string, string>>(() => loadPreset(sources[0]?.id ?? ''));
@@ -186,7 +188,10 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
 
   return (
     <section className="card" aria-labelledby="source-title">
-      <h2 id="source-title">{t('WbSourcesTitle')}</h2>
+      <div className="panel-title-row">
+        <h2 id="source-title">{t('WbSourcesTitle')}</h2>
+        <HelpButton sectionId="tokens" onOpenHelp={onOpenHelp} />
+      </div>
 
       <h3>{t('SrcConnections')}</h3>
       <p className="note">{t('SrcTokenOnlySession')}</p>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { api, type ConnectionInput, type ImpactReport } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 import { ResultsPanel } from './ResultsPanel';
 
@@ -17,10 +18,11 @@ export interface PreviewPanelProps {
   disabled?: boolean;
   /** Señal del editor: cada incremento ejecuta el análisis una vez. */
   runSignal?: number;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 /** Impacto estimado: sólo lectura, nunca escribe en la base de datos. */
-export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps) {
+export function PreviewPanel({ context, disabled, runSignal, onOpenHelp }: PreviewPanelProps) {
   const { t } = useI18n();
   const preview = useAsync(async () =>
     api.preview({
@@ -71,7 +73,10 @@ export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps
 
   return (
     <section className="card" aria-labelledby="preview-title">
-      <h2 id="preview-title">{t('WebPreviewTitle')}</h2>
+      <div className="panel-title-row">
+        <h2 id="preview-title">{t('WebPreviewTitle')}</h2>
+        <HelpButton sectionId="flow" onOpenHelp={onOpenHelp} />
+      </div>
       <button type="button" className="action-button" onClick={onPreview} disabled={disabled || preview.loading}>
         <Icon name="search" />
         {preview.loading ? t('WebAnalyzing') : t('WebAnalyzeImpact')}

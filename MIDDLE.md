@@ -346,6 +346,10 @@ Sólo presentación en `SourcePanel`: `FolderTree` para la carpeta de salida, pr
 
 `SnippetsPanel` normaliza catálogo y propios a `PanelSnippet[]` filtrable por texto; propios en `rewinddb.customSnippets` (`{id, engine, title, sql, rollback}`) con alta por formulario (motor por defecto = actual) y borrado por id. Comentarios del catálogo neutralizados a `-- <table>`/`-- <TABLE>`. Sin cambios de API. Verificación: `npm test` **62/62**, build OK, 367 claves `.resx`.
 
+### UC-28 — implementado (Issue #50, rama `feat/ayuda-contextual`)
+
+`HelpButton` compartido cableado al `openManual(section)` existente en 9 paneles (sección nueva `snippets` en `ManualDialog`); onboarding en `App` con pasos derivados (`providerId`, documento/SQL distinto del borrador, `firstTrialDone` vía `onExecuted` de `TrialPanel`) y persistencia `rewinddb.onboardingDone`/`firstTrialDone`; `autoFocus` en el cierre del manual y `aria-live="polite"` en el footer. Verificación: `npm test` **64/64**, build OK, 376 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

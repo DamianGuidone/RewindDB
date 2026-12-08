@@ -8,6 +8,7 @@ import {
   type Trial,
   type TrialResult,
 } from '../api/client';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 import { ResultsPanel } from './ResultsPanel';
 
@@ -19,10 +20,13 @@ export interface TrialPanelProps {
   heartbeatMs?: number;
   /** Señal del editor: cada incremento abre la prueba si falta y ejecuta el SQL actual. */
   runSignal?: number;
+  onOpenHelp?: (sectionId: string) => void;
+  /** Se avisa cada ejecución exitosa (UC-28: paso 3 del onboarding). */
+  onExecuted?: () => void;
 }
 
 /** Modo prueba: transacción explícita con TTL y heartbeat del lado de la SPA. */
-export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000, runSignal }: TrialPanelProps) {
+export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000, runSignal, onOpenHelp, onExecuted }: TrialPanelProps) {
   const { t } = useI18n();
   const [trial, setTrial] = useState<Trial | null>(null);
   const [result, setResult] = useState<TrialResult | null>(null);
@@ -68,6 +72,7 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
       setResult(executed);
       recordHistory(sql, executed);
       renewCountdown();
+      onExecuted?.();
     }
   }
 
@@ -193,7 +198,10 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
 
   return (
     <section className="card" aria-labelledby="trial-title">
-      <h2 id="trial-title">{t('UiTrial')}</h2>
+      <div className="panel-title-row">
+        <h2 id="trial-title">{t('UiTrial')}</h2>
+        <HelpButton sectionId="first" onOpenHelp={onOpenHelp} />
+      </div>
       <p role="status">
         {trial ? (
           <>

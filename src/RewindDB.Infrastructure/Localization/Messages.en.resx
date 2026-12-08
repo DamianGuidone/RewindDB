@@ -373,6 +373,15 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="SnipMySnippets"><value>My snippets</value></data>
   <data name="SnipTitle"><value>Title</value></data>
   <data name="SnipSql"><value>SQL</value></data>
+  <data name="ManualSnippetsTitle"><value>Snippets</value></data>
+  <data name="ManualSnippetsText"><value>The Snippets view brings ready-made fragments per engine: version/connection, tables, columns and a full create+insert+query example with its rollback. Insert appends the SQL to the current document or the Scratch without running it; Copy puts it on the clipboard. You can search by title or SQL and create your own (stored per engine in this browser).</value></data>
+  <data name="OnboardTitle"><value>Getting started</value></data>
+  <data name="OnboardStepEngine"><value>Choose an engine or an in-memory preset</value></data>
+  <data name="OnboardStepSnippet"><value>Insert a snippet or write SQL</value></data>
+  <data name="OnboardStepTrial"><value>Run your first trial</value></data>
+  <data name="OnboardHide"><value>Hide</value></data>
+  <data name="OnboardDone"><value>Done</value></data>
+  <data name="OnboardPending"><value>Pending</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>

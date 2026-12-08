@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { snippetEngines, snippetsForEngine } from '../snippets/catalog';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 
 export interface SnippetsPanelProps {
   providerId: string;
   onInsert: (sql: string) => void;
   onSelectEngine: () => void;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 interface CustomSnippet {
@@ -41,7 +43,7 @@ function loadCustoms(): CustomSnippet[] {
 }
 
 /** Snippets del motor activo: buscar, insertar o copiar, nunca ejecutar solo. Incluye los propios (UC-27). */
-export function SnippetsPanel({ providerId, onInsert, onSelectEngine }: SnippetsPanelProps) {
+export function SnippetsPanel({ providerId, onInsert, onSelectEngine, onOpenHelp }: SnippetsPanelProps) {
   const { t } = useI18n();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
@@ -157,7 +159,10 @@ export function SnippetsPanel({ providerId, onInsert, onSelectEngine }: Snippets
 
   return (
     <div className="stack snippets-list">
-      <p role="status"><code>{providerId}</code></p>
+      <div className="panel-title-row">
+        <p role="status"><code>{providerId}</code></p>
+        <HelpButton sectionId="snippets" onOpenHelp={onOpenHelp} />
+      </div>
       <label>
         {t('SnipSearch')}
         <input

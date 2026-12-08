@@ -15,6 +15,7 @@ import {
 } from '../api/client';
 import { errorMessage } from '../hooks/useAsync';
 import { useI18n } from '../i18n/I18nProvider';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 
 export interface ConnectionFieldsProps {
@@ -26,6 +27,7 @@ export interface ConnectionFieldsProps {
   onProject?: (project: Project) => void;
   onProfilesChange?: (profiles: Profile[]) => void;
   onProjectsChange?: (projects: Project[]) => void;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 const emptyProject: Project = {
@@ -51,6 +53,7 @@ export function ConnectionFields({
   onProject,
   onProfilesChange,
   onProjectsChange,
+  onOpenHelp,
 }: ConnectionFieldsProps) {
   const { t } = useI18n();
   const [profileName, setProfileName] = useState('');
@@ -188,7 +191,10 @@ export function ConnectionFields({
 
   return (
     <section className="card connection-fields" aria-labelledby="connection-title">
-      <h2 id="connection-title">{t('WebStepConnection')}</h2>
+      <div className="panel-title-row">
+        <h2 id="connection-title">{t('WebStepConnection')}</h2>
+        <HelpButton sectionId="first" onOpenHelp={onOpenHelp} />
+      </div>
       {error && (
         <p className="error-text" role="alert">
           {error}

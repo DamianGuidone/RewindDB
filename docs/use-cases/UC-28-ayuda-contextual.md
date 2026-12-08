@@ -3,7 +3,7 @@
 - **ID:** UC-28
 - **Issue:** [#50](https://github.com/DamianGuidone/RewindDB/issues/50)
 - **Rama:** `feat/ayuda-contextual` (desde `main`; Etapa 29 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Ayuda por panel y onboarding verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -40,7 +40,7 @@ Sólo SPA: el manual integrado ya soporta abrir en una sección (`initialSection
 
 ## Criterios de aceptación
 
-- [ ] Cada panel listado tiene botón de ayuda que abre el manual en su sección.
-- [ ] La tarjeta de primeros pasos aparece en la primera visita, sus pasos navegan y se marca/hide correctamente (persistido).
-- [ ] El manual recibe foco al abrirse y la barra de estado anuncia cambios.
-- [ ] `npm test` y builds en verde; textos nuevos desde `.resx`.
+- [x] Cada panel listado tiene botón de ayuda que abre el manual en su sección.
+- [x] La tarjeta de primeros pasos aparece en la primera visita, sus pasos navegan y se marca/hide correctamente (persistido).
+- [x] El manual recibe foco al abrirse y la barra de estado anuncia cambios.
+- [x] `npm test` **64/64** y builds en verde; textos nuevos desde `.resx` (376 claves).
