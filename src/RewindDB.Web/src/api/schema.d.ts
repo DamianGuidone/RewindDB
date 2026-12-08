@@ -157,6 +157,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/object-definition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trae la definición vigente del objeto del script y sugiere su rollback (sólo lectura) */
+        post: operations["GetObjectDefinition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/status": {
         parameters: {
             query?: never;
@@ -617,6 +634,19 @@ export interface components {
             outputFolder: string;
             options?: null | components["schemas"]["SourceOptionsDto"];
         };
+        ObjectDefinitionDto: {
+            supported: boolean;
+            exists: boolean;
+            objectType: null | string;
+            objectName: null | string;
+            definitionSql: null | string;
+            suggestedRollbackSql: null | string;
+            detail: string;
+        };
+        ObjectDefinitionRequest: {
+            connection: components["schemas"]["ConnectionDto"];
+            script: string;
+        };
         PlanDto: {
             /** Format: int32 */
             count: number | string;
@@ -1014,6 +1044,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuggestDto"];
+                };
+            };
+        };
+    };
+    GetObjectDefinition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectDefinitionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectDefinitionDto"];
                 };
             };
         };

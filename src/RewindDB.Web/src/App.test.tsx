@@ -857,6 +857,83 @@ it('muestra los primeros pasos y los oculta persistiendo', async () => {
   expect(localStorage.getItem('rewinddb.onboardingDone')).toBe('1');
 });
 
+it('genera el rollback faltante desde la BD, lo revisa en la vista Rollback y lo guarda', async () => {
+  stubApi({
+    'POST /api/plans': {
+      count: 1,
+      scripts: [{ order: 1, path: 'C:\\scripts\\a.sql', selected: true, rollbackPath: null, origin: 'local' }],
+    },
+  });
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  fireEvent.click(within(plan).getByRole('button', { name: 'Generar: C:\\scripts\\a.sql' }));
+  expect(await within(plan).findByRole('button', { name: 'Guardar generados (1)' })).toBeInTheDocument();
+  expect(callsTo('/api/scripts/rollback', 'PUT').length).toBe(0);
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Vista'), { target: { value: 'rollback' } });
+  expect(within(editor).getByLabelText('Contenido del rollback'))
+    .toHaveValue('CREATE OR ALTER PROCEDURE dbo.usp_Vender AS SELECT 0;');
+
+  fireEvent.click(within(plan).getByRole('button', { name: 'Guardar generados (1)' }));
+  await vi.waitFor(() => expect(callsTo('/api/scripts/rollback', 'PUT').length).toBe(1));
+});
+
+it('compara el script contra la BD y usa el original como rollback', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), {
+    target: { value: 'CREATE OR ALTER PROCEDURE dbo.usp_Vender AS SELECT 9;' },
+  });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Comparar vs BD' }));
+  expect(await within(editor).findByText(/El objeto existe en la BD \(dbo\.usp_Vender\)/)).toBeInTheDocument();
+
+  fireEvent.click(within(editor).getByRole('button', { name: 'Usar original como rollback' }));
+  expect(within(editor).getByLabelText('Contenido del rollback'))
+    .toHaveValue('CREATE OR ALTER PROCEDURE dbo.usp_Vender AS SELECT 0;');
+  expect(callsTo('/api/apply').length).toBe(0);
+});
+
+it('ejecuta solo la selección en la consola y crea el rollback desde la selección', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  const textarea = within(editor).getByLabelText('Contenido del script') as HTMLTextAreaElement;
+  fireEvent.change(textarea, { target: { value: 'select 1; select 2;' } });
+  textarea.selectionStart = 0;
+  textarea.selectionEnd = 9;
+  fireEvent.select(textarea);
+
+  const runSelection = within(editor).getByRole('button', { name: 'Ejecutar selección' });
+  await vi.waitFor(() => expect(runSelection).toBeEnabled());
+  fireEvent.click(runSelection);
+  const executeCalls = () => vi.mocked(globalThis.fetch).mock.calls
+    .filter(([input]) => String(input).includes('/api/trials/trial-1/execute'));
+  await vi.waitFor(() => expect(executeCalls().length).toBe(1));
+  const body = String(executeCalls()[0]?.[1]?.body ?? '');
+  expect(body).toContain('select 1;');
+  expect(body).not.toContain('select 2');
+
+  fireEvent.click(within(editor).getByRole('button', { name: 'Rollback con selección' }));
+  const rollback = within(editor).getByLabelText('Contenido del rollback') as HTMLTextAreaElement;
+  expect(rollback.value).toContain('delete from t;');
+  expect(rollback.value).toContain('-- Agregado desde la selección');
+  expect(rollback.value).toContain('select 1;');
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

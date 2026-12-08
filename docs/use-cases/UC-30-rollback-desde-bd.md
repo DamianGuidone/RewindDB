@@ -3,7 +3,7 @@
 - **ID:** UC-30
 - **Issue:** [#66](https://github.com/DamianGuidone/RewindDB/issues/66)
 - **Rama:** `feat/rollback-desde-bd` (desde `main`)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Rollback desde BD, diff vs BD, vista Rollback y ejecutar selección verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -51,10 +51,10 @@ La mejora trae la **definición vigente del objeto desde la propia BD** (sólo l
 
 ## Criterios de aceptación
 
-- [ ] El Plan muestra el estado por fila y permite generar el rollback faltante (individual y en lote) y guardarlo sólo con clic explícito.
-- [ ] El editor compara el archivo contra la definición vigente en la BD (existe / es nuevo / no soportado) en modo diff.
-- [ ] «Usar original como rollback» deja un borrador revisable; nada se escribe a disco sin confirmación.
-- [ ] El endpoint es de sólo lectura (no ejecuta el script ni crea journal) y responde `Supported=false` claro fuera de la matriz.
-- [ ] La vista Rollback permite revisar/editar el borrador generado antes de guardarlo.
-- [ ] Ejecutar selección corre sólo el fragmento (por la Consola de pruebas) y Rollback con selección crea/agrega el borrador.
-- [ ] Tests .NET del parser/catálogo/rollback y de la SPA del flujo nuevo; `npm test`, `dotnet test`, builds y CI en verde.
+- [x] El Plan muestra el estado por fila y permite generar el rollback faltante (individual y en lote) y guardarlo sólo con clic explícito.
+- [x] El editor compara el archivo contra la definición vigente en la BD (existe / es nuevo / no soportado) en modo diff.
+- [x] «Usar original como rollback» deja un borrador revisable; nada se escribe a disco sin confirmación.
+- [x] El endpoint es de sólo lectura (no ejecuta el script ni crea journal) y responde `Supported=false` claro fuera de la matriz.
+- [x] La vista Rollback permite revisar/editar el borrador generado antes de guardarlo.
+- [x] Ejecutar selección corre sólo el fragmento (por la Consola de pruebas) y Rollback con selección crea/agrega el borrador.
+- [x] Tests .NET del parser/catálogo/rollback (14) y de la SPA del flujo nuevo (3); `npm test` **70/70**, `dotnet test` **87+3**, builds OK, smoke SQLite del endpoint en verde; 398 claves `.resx`.

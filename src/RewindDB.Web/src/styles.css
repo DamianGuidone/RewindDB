@@ -1530,3 +1530,25 @@ textarea:focus {
 .onboarding li {
   margin: 0.15rem 0;
 }
+
+/* UC-30: rollback desde BD, diff vs BD y selección */
+.badge-missing {
+  color: var(--warn, #d29922);
+  font-weight: 600;
+}
+
+.badge-draft {
+  color: var(--ok, #3fb68b);
+  font-weight: 600;
+}
+
+.diff-mode {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+}
+
+.editor-compare {
+  align-items: center;
+}

@@ -166,6 +166,13 @@ const defaults: Record<string, unknown> = {
     sql: 'delete from t;', providerId: 'postgresql', model: 'prueba',
     isVerified: true, cannotReverse: false, notes: ['Revisar antes de usar'],
   },
+  'POST /api/object-definition': {
+    supported: true, exists: true,
+    objectType: 'PROCEDURE', objectName: 'dbo.usp_Vender',
+    definitionSql: 'CREATE PROCEDURE dbo.usp_Vender AS SELECT 1;',
+    suggestedRollbackSql: 'CREATE OR ALTER PROCEDURE dbo.usp_Vender AS SELECT 0;',
+    detail: 'La definición vigente está en la BD.',
+  },
   'POST /api/trials': {
     id: 'trial-1', providerId: 'postgresql', ddlRollbackSafe: true, warnings: [],
     expiresAtUtc: new Date(Date.now() + 5 * 60_000).toISOString(),

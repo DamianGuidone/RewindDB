@@ -9,6 +9,7 @@ import {
   type Engine,
   type ExecutionResult,
   type Health,
+  type ObjectDefinition,
   type Profile,
   type Project,
   type Script,
@@ -134,7 +135,16 @@ export default function App() {
   const [editorOverride, setEditorOverride] = useState<string | null>(null);
   const [rollbackDraft, setRollbackDraft] = useState<string | null>(null);
   const [editorDirty, setEditorDirty] = useState(false);
-  const [showDiff, setShowDiff] = useState(true);
+  // UC-30: vista Script|Rollback, comparación en 3 modos y selección del editor.
+  const [editorView, setEditorView] = useState<'script' | 'rollback'>('script');
+  const [diffMode, setDiffMode] = useState<'edit' | 'rollback' | 'db'>('edit');
+  const [dbInfo, setDbInfo] = useState<ObjectDefinition | null>(null);
+  const [dbBusy, setDbBusy] = useState(false);
+  const [dbError, setDbError] = useState<string | null>(null);
+  const [selectionSql, setSelectionSql] = useState('');
+  const [selectionRun, setSelectionRun] = useState<{ sql: string; signal: number } | null>(null);
+  const [rollbackBusy, setRollbackBusy] = useState(false);
+  const [rollbackStatus, setRollbackStatus] = useState<string | null>(null);
   const [editorPrefs, setEditorPrefs] = useState<EditorPrefs>(savedEditorPrefs);
   const loadedContentRef = useRef<string | null>(null);
   const [externalContent, setExternalContent] = useState<string | null>(null);
@@ -238,6 +248,10 @@ export default function App() {
           setEditorOverride(buffered ?? script.content);
           setEditorDirty(buffered !== undefined && buffered !== script.content);
           setRollbackDraft(draft ?? null);
+          setEditorView('script');
+          setDbInfo(null);
+          setDbError(null);
+          setSelectionSql('');
         }
       } catch (cause: unknown) {
         if (!controller.signal.aborted) setError(errorMessage(cause));
@@ -349,7 +363,8 @@ export default function App() {
   }
 
   function formatCurrent() {
-    if (workspace.selectedScript) handleScriptChange(formatSql(editorValue));
+    if (workspace.selectedScript && editorView === 'rollback') handleRollbackChange(formatSql(effectiveRollback));
+    else if (workspace.selectedScript) handleScriptChange(formatSql(editorValue));
     else setScratch(formatSql(scratch));
   }
 
@@ -468,18 +483,175 @@ export default function App() {
   async function saveRollback() {
     if (!workspace.scriptPath || !rollbackDraft) return;
     try {
-      await api.saveRollback({ path: workspace.scriptPath, content: rollbackDraft });
+      const content = rollbackDraft;
+      await api.saveRollback({ path: workspace.scriptPath, content });
       setRollbackDrafts((current) => {
         const next = { ...current };
         delete next[workspace.scriptPath!];
         return next;
       });
       setRollbackDraft(null);
+      dispatch({
+        type: 'content',
+        script: { path: workspace.scriptPath, content: workspace.scriptContent },
+        rollback: { path: workspace.scriptPath, content },
+      });
       setSaveStatus(t('WbSaved'));
       await refreshPlanIfLoaded();
     } catch (cause: unknown) {
       setError(errorMessage(cause));
     }
+  }
+
+  // UC-30: rollback autogenerado desde la BD (borrador revisable, nunca se guarda solo).
+  async function generateRollbackForScript(script: Script): Promise<boolean> {
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return false;
+    }
+    const buffered = buffers[script.path];
+    const content = buffered
+      ?? (script.path === workspace.scriptPath
+        ? editorValue
+        : (await api.scriptContent(script.path)).content);
+    const definition = await api.objectDefinition({
+      connection: connectionFromValue(connection),
+      script: content,
+    });
+    if (script.path === workspace.scriptPath) setDbInfo(definition);
+    if (!definition.supported || !definition.suggestedRollbackSql) {
+      setRollbackStatus(definition.detail);
+      return false;
+    }
+    const sql = definition.suggestedRollbackSql;
+    setRollbackDrafts((current) => ({ ...current, [script.path]: sql }));
+    if (script.path === workspace.scriptPath) setRollbackDraft(sql);
+    setRollbackStatus(null);
+    return true;
+  }
+
+  async function generateMissingRollbacks() {
+    const plan = workspace.plan;
+    if (!plan || rollbackBusy) return;
+    const selected = workspace.selectedPaths
+      ?? plan.scripts.filter((script) => script.selected).map((script) => script.path);
+    const targets = plan.scripts.filter(
+      (script) => selected.includes(script.path) && !script.rollbackPath && !rollbackDrafts[script.path],
+    );
+    if (targets.length === 0) return;
+    setRollbackBusy(true);
+    let generated = 0;
+    let failed = 0;
+    try {
+      for (const script of targets) {
+        try {
+          if (await generateRollbackForScript(script)) generated += 1;
+          else failed += 1;
+        } catch {
+          failed += 1;
+        }
+      }
+      setRollbackStatus(t('RollbackGenSummary', [String(generated), String(failed)]));
+    } finally {
+      setRollbackBusy(false);
+    }
+  }
+
+  async function saveGeneratedRollbacks() {
+    if (rollbackBusy) return;
+    const plan = workspace.plan;
+    const entries = Object.entries(rollbackDrafts).filter(
+      ([path]) => plan?.scripts.some((script) => script.path === path && !script.rollbackPath),
+    );
+    if (entries.length === 0) return;
+    setRollbackBusy(true);
+    try {
+      for (const [path, content] of entries) {
+        await api.saveRollback({ path, content });
+      }
+      const currentPath = workspace.scriptPath;
+      const currentSaved = currentPath ? entries.find(([path]) => path === currentPath)?.[1] : undefined;
+      setRollbackDrafts((current) => {
+        const next = { ...current };
+        for (const [path] of entries) delete next[path];
+        return next;
+      });
+      if (currentPath && currentSaved !== undefined) {
+        setRollbackDraft(null);
+        dispatch({
+          type: 'content',
+          script: { path: currentPath, content: workspace.scriptContent },
+          rollback: { path: currentPath, content: currentSaved },
+        });
+      }
+      setRollbackStatus(t('RollbackSavedAll', [String(entries.length)]));
+      await refreshPlanIfLoaded();
+    } catch (cause: unknown) {
+      setError(errorMessage(cause));
+    } finally {
+      setRollbackBusy(false);
+    }
+  }
+
+  async function compareWithDb() {
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    setDbBusy(true);
+    setDbError(null);
+    try {
+      const definition = await api.objectDefinition({
+        connection: connectionFromValue(connection),
+        script: editorView === 'rollback' ? effectiveRollback : editorValue,
+      });
+      setDbInfo(definition);
+      setDiffMode('db');
+      if (!definition.supported) setDbError(definition.detail);
+    } catch (cause: unknown) {
+      setDbError(errorMessage(cause));
+    } finally {
+      setDbBusy(false);
+    }
+  }
+
+  function useDbAsRollback() {
+    const sql = dbInfo?.suggestedRollbackSql;
+    if (!sql || !workspace.scriptPath) return;
+    setRollbackDraft(sql);
+    setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: sql }));
+    setEditorView('rollback');
+    setDiffMode('edit');
+  }
+
+  function handleRollbackChange(next: string) {
+    if (!workspace.scriptPath) return;
+    setRollbackDraft(next);
+    setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: next }));
+  }
+
+  function runSelection() {
+    if (!selectionSql.trim()) return;
+    if (!connection.providerId) {
+      focusPanel('connection');
+      return;
+    }
+    openBottom('trial');
+    setSelectionRun((previous) => ({
+      sql: selectionSql,
+      signal: (previous?.signal ?? 0) + 1,
+    }));
+  }
+
+  function rollbackFromSelection() {
+    if (!workspace.scriptPath || !selectionSql.trim()) return;
+    const current = rollbackDraft ?? workspace.rollbackContent ?? '';
+    const next = current.trim()
+      ? `${current.replace(/\s+$/, '')}\n\n-- Agregado desde la selección\n${selectionSql.trim()}\n`
+      : `${selectionSql.trim()}\n`;
+    handleRollbackChange(next);
+    setEditorView('rollback');
+    setDiffMode('edit');
   }
 
   function openBottom(tab: BottomTabId) {
@@ -782,6 +954,17 @@ export default function App() {
                       onSelect={openScript}
                       onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
                       onOpenHelp={openManual}
+                      onGenerateRollback={connection.providerId ? (script) => {
+                        setRollbackBusy(true);
+                        void generateRollbackForScript(script)
+                          .then((generated) => { if (generated) openScript(script); })
+                          .catch((cause: unknown) => setRollbackStatus(errorMessage(cause)))
+                          .finally(() => setRollbackBusy(false));
+                      } : undefined}
+                      onGenerateMissing={connection.providerId ? () => void generateMissingRollbacks() : undefined}
+                      onSaveGenerated={() => void saveGeneratedRollbacks()}
+                      generatedPaths={Object.keys(rollbackDrafts)}
+                      rollbackBusy={rollbackBusy}
                       onToggle={(path) => {
                         const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
                         dispatch({
@@ -891,6 +1074,7 @@ export default function App() {
                         setEditorOverride(null);
                         setRollbackDraft(null);
                         setEditorDirty(false);
+                        setSelectionSql('');
                       }}
                     >
                       <Icon name="editor" />
@@ -946,6 +1130,16 @@ export default function App() {
                     >
                       <Icon name="trial" />
                       {t('WbRunTrial')}
+                    </button>
+                    <button
+                      type="button"
+                      className="action-button"
+                      onClick={runSelection}
+                      disabled={!selectionSql.trim() || !connection.providerId}
+                      title={!connection.providerId ? t('WbSelectEngine') : undefined}
+                    >
+                      <Icon name="execution" />
+                      {t('RunSelection')}
                     </button>
                     <button
                       type="button"
@@ -1056,19 +1250,86 @@ export default function App() {
                         <code>{workspace.selectedScript.path}</code>
                         {engine ? ` · ${t('WebEngineInline')} ${engine.displayName}` : ''}
                       </p>
-                      <label className="check">
-                        <input type="checkbox" checked={showDiff} onChange={(event) => setShowDiff(event.target.checked)} />
-                        {t('WebShowDiff')}
-                      </label>
+                      <div className="toolbar editor-compare">
+                        <label>
+                          {t('EditorView')}{' '}
+                          <select
+                            aria-label={t('EditorView')}
+                            value={editorView}
+                            onChange={(event) => {
+                              setEditorView(event.target.value as 'script' | 'rollback');
+                              setDiffMode('edit');
+                              setSelectionSql('');
+                            }}
+                          >
+                            <option value="script">{t('EditorViewScript')}</option>
+                            <option value="rollback">{t('EditorViewRollback')}</option>
+                          </select>
+                        </label>
+                        {editorView === 'script' && (
+                          <>
+                            <span role="radiogroup" aria-label={t('DiffMode')} className="diff-mode">
+                              {(['edit', 'rollback', 'db'] as const).map((mode) => (
+                                <label key={mode} className="check">
+                                  <input
+                                    type="radio"
+                                    name="diff-mode"
+                                    checked={diffMode === mode}
+                                    onChange={() => setDiffMode(mode)}
+                                  />
+                                  {mode === 'edit' ? t('DiffEdit') : mode === 'rollback' ? t('DiffRollback') : t('DiffDb')}
+                                </label>
+                              ))}
+                            </span>
+                            <button type="button" className="action-button" onClick={() => void compareWithDb()} disabled={dbBusy}>
+                              <Icon name="search" />
+                              {dbBusy ? t('PlanGenerating') : t('CompareDb')}
+                            </button>
+                            {dbInfo?.suggestedRollbackSql && (
+                              <button type="button" className="action-button" onClick={useDbAsRollback}>
+                                <Icon name="undo" />
+                                {t('UseDbAsRollback')}
+                              </button>
+                            )}
+                            {selectionSql.trim() && (
+                              <button type="button" className="action-button" onClick={rollbackFromSelection}>
+                                <Icon name="undo" />
+                                {t('SelectionRollback')}
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                      {editorView === 'script' && diffMode === 'rollback' && !effectiveRollback && (
+                        <p className="note">{t('DiffNoRollback')}</p>
+                      )}
+                      {editorView === 'script' && diffMode === 'db' && dbInfo?.supported && (
+                        <p role="status" className="note">
+                          {dbInfo.exists
+                            ? t('DbObjectExists', [dbInfo.objectName ?? ''])
+                            : t('DbObjectNew', [dbInfo.objectName ?? ''])}
+                        </p>
+                      )}
+                      {dbError && editorView === 'script' && (
+                        <p role="alert" className="error-text">{dbError}</p>
+                      )}
+                      {rollbackStatus && <p role="status" className="note">{rollbackStatus}</p>}
                       <SqlEditor
-                        label={t('WebScriptEditorLabel')}
-                        value={editorValue}
-                        original={showDiff ? effectiveRollback || undefined : undefined}
+                        label={editorView === 'rollback' ? t('RollbackEditorLabel') : t('WebScriptEditorLabel')}
+                        value={editorView === 'rollback' ? effectiveRollback : editorValue}
+                        original={editorView === 'script'
+                          ? diffMode === 'rollback'
+                            ? effectiveRollback || undefined
+                            : diffMode === 'db'
+                              ? (dbInfo ? dbInfo.definitionSql ?? '' : undefined)
+                              : undefined
+                          : undefined}
                         keywords={engine?.keywords ?? []}
                         fontSize={editorPrefs.fontSize}
                         wordWrap={editorPrefs.wordWrap}
                         minimap={editorPrefs.minimap}
-                        onChange={handleScriptChange}
+                        onChange={editorView === 'rollback' ? handleRollbackChange : handleScriptChange}
+                        onSelectionChange={setSelectionSql}
                       />
                     </>
                   ) : (
@@ -1082,6 +1343,7 @@ export default function App() {
                         wordWrap={editorPrefs.wordWrap}
                         minimap={editorPrefs.minimap}
                         onChange={setScratch}
+                        onSelectionChange={setSelectionSql}
                       />
                     </>
                   )}
@@ -1174,6 +1436,7 @@ export default function App() {
                           script={editorValue}
                           providerId={connection.providerId}
                           runSignal={trialSignal}
+                          runSelection={selectionRun}
                           onOpenHelp={openManual}
                           onExecuted={markFirstTrialDone}
                         />
