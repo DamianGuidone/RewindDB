@@ -486,6 +486,23 @@ it('persiste las preferencias del editor', async () => {
   expect(stored).toMatchObject({ fontSize: 16, wordWrap: true, minimap: true });
 });
 
+it('prueba la conexion real y muestra la reversibilidad DDL', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Conexión');
+  fireEvent.click(screen.getByRole('button', { name: 'SQLite en memoria' }));
+
+  const panel = screen.getByRole('tabpanel', { name: 'Conexión' });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Probar conexión' }));
+
+  expect(await within(panel).findByText(/SQLite OK/)).toBeInTheDocument();
+  expect(within(panel).getByText(/DDL reversible \(transaccional\)/)).toBeInTheDocument();
+  expect(callsTo('/api/connections/test', 'POST').length).toBe(1);
+  const body = JSON.parse(String(callsTo('/api/connections/test', 'POST')[0][1]?.body)) as Record<string, unknown>;
+  expect(body).toMatchObject({ providerId: 'sqlite', database: ':memory:' });
+  expect(body).not.toHaveProperty('password');
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

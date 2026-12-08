@@ -25,6 +25,34 @@ public static class ApiEndpoints
             .WithSummary("Motores de base de datos soportados y sus capacidades")
             .Produces<EngineDto[]>();
 
+        // UC-18: prueba de conexión sin ejecutar SQL del usuario (sin password en el body).
+        app.MapPost("/api/connections/test", async (
+                ConnectionDto request,
+                IDbProviderResolver engines,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var provider = engines.Get(request.ProviderId);
+                    await using var session = await provider.OpenAsync(
+                        ToProfile(request), request.Database, cancellationToken);
+                    await session.VerifyAsync(cancellationToken);
+                    return Results.Ok(new ConnectionTestResultDto(
+                        provider.Id,
+                        provider.DisplayName,
+                        provider.Capabilities.SupportsTransactionalDdl,
+                        $"{provider.DisplayName} OK"));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("TestConnection")
+            .WithTags("Catalog")
+            .WithSummary("Abre y verifica la conexión contra el motor, sin ejecutar SQL del usuario")
+            .Produces<ConnectionTestResultDto>();
+
         app.MapGet("/api/sources", (ISourceProviderResolver resolver) =>
                 Results.Ok(resolver.All.Select(p => new SourceDto(p.Id, p.DisplayName)).ToArray()))
             .WithName("ListSources")

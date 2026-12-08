@@ -56,6 +56,37 @@
         }
       }
     },
+    "/api/connections/test": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Abre y verifica la conexión contra el motor, sin ejecutar SQL del usuario",
+        "operationId": "TestConnection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionTestResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sources": {
       "get": {
         "tags": [
@@ -1005,6 +1036,29 @@
             ],
             "format": "int32",
             "default": 600
+          }
+        }
+      },
+      "ConnectionTestResultDto": {
+        "required": [
+          "providerId",
+          "displayName",
+          "ddlReversible",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "ddlReversible": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
           }
         }
       },

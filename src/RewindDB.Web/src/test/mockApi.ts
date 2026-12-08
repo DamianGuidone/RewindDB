@@ -48,6 +48,9 @@ const execution = {
 
 const defaults: Record<string, unknown> = {
   'GET /api/health': { status: 'ok', engines: 1, sources: 1 },
+  'POST /api/connections/test': {
+    providerId: 'sqlite', displayName: 'SQLite', ddlReversible: true, detail: 'SQLite OK',
+  },
   'GET /api/engines': extraEngines,
   'GET /api/sources': [
     { id: 'azure-shelveset', displayName: 'Azure DevOps (TFVC shelvesets)' },

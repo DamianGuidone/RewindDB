@@ -322,6 +322,11 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbEditorFontSize"><value>Font size</value></data>
   <data name="WbWordWrap"><value>Word wrap</value></data>
   <data name="WbMinimap"><value>Minimap</value></data>
+  <data name="ConnTestConnection"><value>Test connection</value></data>
+  <data name="ConnDdlReversible"><value>Reversible DDL (transactional)</value></data>
+  <data name="ConnDdlNotReversible"><value>DDL is NOT reversible: implicit commit</value></data>
+  <data name="ConnLoginTimeout"><value>Login timeout (s)</value></data>
+  <data name="ConnQueryTimeout"><value>Query timeout (s)</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>
