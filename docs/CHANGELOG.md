@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Docs: README y GitHub Pages actualizados tras la cola de layout
+
+- **Issue [#112](https://github.com/DamianGuidone/RewindDB/issues/112)** + rama `docs/readme-pages-actualizacion`. Sólo documentación/sitio, sin cambios de código.
+- `docs(readme)`: conteo al día (92 tests .NET + 131 de la SPA, verificado con `dotnet test`), última release publicada (**v0.2.0**) enlazada correctamente y **captura nueva** de la ventana actual (barra de tareas, menú y 7 zonas) más una de ventana flotante en `docs/manual/`.
+- `docs(site)`: `docs-site` con la captura principal nueva y una figura flotante en la galería de *Interfaz*, textos del layout acomodable (zonas, pestañas, presets, flotantes con z-order), §16 Idioma y temas corregida (fuera la referencia a Avalonia/`ThemeService`), conteos de tests al día y *Estado y roadmap* con la cola UC-38→UC-43 completa, el gate UC-44a cerrado (**Tauri 2 + PWA**) y UC-44b como pendiente. Sitio verificado renderizado en local.
+
 ## 2026-12-08 — Docs: manuales actualizados tras la cola de layout (UC-38 → UC-44a)
 
 - **Issue [#110](https://github.com/DamianGuidone/RewindDB/issues/110)** + rama `docs/actualizar-manuales-layout`. Sólo documentación, sin cambios de código.
