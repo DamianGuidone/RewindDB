@@ -1533,7 +1533,8 @@
           "folder",
           "roots",
           "parent",
-          "directories"
+          "directories",
+          "files"
         ],
         "type": "object",
         "properties": {
@@ -1556,6 +1557,12 @@
             ]
           },
           "directories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptDirectoryDto"
+            }
+          },
+          "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ScriptDirectoryDto"

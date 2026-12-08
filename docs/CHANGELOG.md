@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-19: Archivos locales completo
+
+- **UC-19** (`docs/use-cases/UC-19-archivos-completo.md`) + Issue [#41](https://github.com/DamianGuidone/RewindDB/issues/41) + rama `feat/archivos-completo`. Especificación commiteada antes del código (`22b0dc8`).
+- `feat(api)`: `ScriptBrowseDto` suma `Files` (`.sql` inmediatos) y `PUT /api/scripts/content` crea el archivo cuando el directorio padre existe y está permitido (404 si no), sin tocar la validación `AllowedPathPolicy`.
+- `feat(web)`: árbol carpeta+archivo con apertura en el editor (también desde la tabla), recientes (5 en `localStorage`), filtro por nombre, creación de `.sql` con guarda anti-sobrescritura y **Actualizar** que conserva las marcas.
+- `test`: apertura desde árbol, refresco con marcas, filtro, creación y recientes; smoke HTTP de browse+PUT. `npm test` **46/46**, `dotnet test` 71+3 omitidos, 328 claves `.resx`.
+
 ## 2026-12-07 — UC-18: probar conexión real
 
 - **UC-18** (`docs/use-cases/UC-18-probar-conexion.md`) + Issue [#40](https://github.com/DamianGuidone/RewindDB/issues/40) + rama `feat/probar-conexion`. Especificación commiteada antes del código (`36e8c22`).

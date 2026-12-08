@@ -616,6 +616,7 @@ export interface components {
             roots: string[];
             parent: null | string;
             directories: components["schemas"]["ScriptDirectoryDto"][];
+            files: components["schemas"]["ScriptDirectoryDto"][];
         };
         ScriptContentDto: {
             path: string;

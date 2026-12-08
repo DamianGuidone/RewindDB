@@ -310,6 +310,10 @@ Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/r
 
 `POST /api/connections/test` (`ConnectionDto` → `ConnectionTestResultDto` con `DdlReversible`): abre con `OpenAsync` + `VerifyAsync` vía el `ToProfile` existente —mismo patrón que trials—; la contraseña sigue resolviéndose en el servidor y nunca viaja en el body. En la SPA, `ConnectionFields` pasa `fields` localizados y cablea el submit a la prueba, mostrando reversibilidad DDL o el error del proveedor. Verificación: `npm test` **44/44**, `dotnet test` 71+3 omitidos, smoke SQLite OK / inválido 400, 321 claves `.resx`.
 
+### UC-19 — implementado (Issue #41, rama `feat/archivos-completo`)
+
+`ScriptBrowseDto.Files` (`.sql` inmediatos ordenados) y `PUT /api/scripts/content` que crea si el padre existe/permitido. En la SPA: árbol carpeta+archivo (`browseByPath` cachea dirs+files), `openFile` resuelve el item desde un listado fresco y `App.openLocalScript` fija carpetas/selección sin cerrar tabs; recientes en `localStorage` (5), filtro visual, crear con guarda de duplicado contra la lista vigente y refresco con merge de marcas. Verificación: `npm test` **46/46**, `dotnet test` 71+3, smoke browse/PUT, 328 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
