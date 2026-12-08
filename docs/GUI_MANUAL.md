@@ -115,6 +115,7 @@ Las opciones del formulario son públicas (sin secretos). El token se carga sól
 3. La tabla muestra: casilla de inclusión, orden, ruta, rollback, origen y si está seleccionado.
 4. Podés desmarcar scripts directamente aquí: se recalcula la selección sin volver al origen.
 5. Pulsá el botón de una ruta para cargarla en el editor.
+6. **Rollbacks faltantes:** la columna *Rollback* muestra el estado por archivo. En los que no tienen, **Generar** crea el borrador desde la definición vigente en la BD (sin IA); **Generar rollbacks faltantes (n)** lo hace para todos los seleccionados y **Guardar generados (n)** persiste los `*_VOLVER.sql` —nada se escribe hasta ese clic—. Los borradores se revisan en la **vista Rollback** del editor.
 
 El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
 
@@ -142,11 +143,13 @@ La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conex
 
 - Cada script abierto desde el plan tiene su **tab** con buffer propio: si editás y cambiás de tab, el borrador se conserva, con un punto ámbar de cambios sin guardar.
 - Cerrá una tab con `×`. Si hay cambios sin guardar, se pide confirmación; si cancelás, el borrador permanece.
-- **Mostrar diff** alterna entre el editor simple y el diff contra `*_VOLVER.sql` (con minimapa).
+- **Vista Script | Rollback:** el mismo editor edita el script o su `*_VOLVER.sql` (borrador o archivo). Ahí revisás lo generado desde la BD o desde la selección antes de guardar.
+- **Comparar** tiene tres modos: *Editor*, *Diff vs rollback* y *Diff vs BD*. **Comparar vs BD** trae la definición vigente del objeto (SP/función/vista/trigger) desde la base: izquierda = BD, derecha = archivo; si el objeto es nuevo lo dice, y **Usar original como rollback** deja la definición como borrador. Motores soportados: SQL Server, PostgreSQL/Cockroach, MySQL/MariaDB y SQLite (resto: la IA/manual).
+- **Ejecutar selección** (con texto marcado) corre sólo ese fragmento en la Consola de pruebas (transacción reversible); **Rollback con selección** crea el borrador con el fragmento o lo agrega al existente. Patrón recuperado de la versión simplificada `ApplyDB.py`.
 - El resaltado usa las palabras clave del motor (`EngineDto.keywords`).
 - Editá y pulsá **Guardar** o `Ctrl+S`: `PUT /api/scripts/content` escribe el archivo permitido.
 - Si hay cambios sin guardar, la barra de estado y el panel de ejecución lo advierten. **Apply ejecuta el archivo en disco, no el borrador**: guardá primero.
-- **Guardar rollback** aparece cuando insertás una sugerencia de IA; escribe el `*_VOLVER.sql` con `PUT /api/scripts/rollback`.
+- **Guardar rollback** persiste el borrador (generado, desde selección o sugerencia IA) con `PUT /api/scripts/rollback`.
 - **Barra de acciones del editor (siempre visible):** *Analizar impacto* muestra el reporte en la tab Ejecución; *Ejecutar prueba* abre la transacción si falta, ejecuta el SQL actual y muestra filas/errores en la Consola SQL; *Aplicar plan…* abre la confirmación existente (nunca escribe solo). Si falta conexión o carpeta, la acción abre la vista correcta y lo explica con tooltip.
 - ¿Recién empezás? La tab **Borrador SQL** trae `SELECT 1;` listo para ejecutar en la consola de pruebas sin crear ningún archivo.
 

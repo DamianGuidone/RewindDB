@@ -50,6 +50,8 @@ export type JournalEntryItem = components['schemas']['JournalEntryDto'];
 export type JournalList = components['schemas']['JournalListDto'];
 export type ImpactReport = components['schemas']['ImpactReportDto'];
 export type Suggestion = components['schemas']['SuggestDto'];
+export type ObjectDefinition = components['schemas']['ObjectDefinitionDto'];
+export type ObjectDefinitionInput = WithConnection<components['schemas']['ObjectDefinitionRequest']>;
 export type Trial = components['schemas']['TrialDto'];
 export type TrialResult = components['schemas']['TrialResultDto'];
 export type TrialStatus = components['schemas']['TrialStatusDto'];
@@ -139,6 +141,8 @@ export const api = {
   preview: (body: PreviewInput) => post<ImpactReport>('/api/preview', body),
   undo: (body: UndoInput, signal?: AbortSignal) => post<ExecutionResult>('/api/undo', body, signal),
   suggest: (body: SuggestInput) => post<Suggestion>('/api/rollback-suggest', body),
+  objectDefinition: (body: ObjectDefinitionInput) =>
+    post<ObjectDefinition>('/api/object-definition', body),
   aiStatus: () => request<AiStatus>('/api/ai/status'),
   journalList: (body: ConnectionInput) => post<JournalList>('/api/journal/list', body),
   beginTrial: (connection: ConnectionInput) => post<Trial>('/api/trials', { connection }),

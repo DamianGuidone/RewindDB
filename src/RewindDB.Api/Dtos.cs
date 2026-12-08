@@ -142,6 +142,18 @@ public sealed record SuggestDto(
     bool CannotReverse,
     IReadOnlyList<string> Notes);
 
+// UC-30: comparacion contra la BD y rollback autogenerado (solo lectura).
+public sealed record ObjectDefinitionRequest(ConnectionDto Connection, string Script);
+
+public sealed record ObjectDefinitionDto(
+    bool Supported,
+    bool Exists,
+    string? ObjectType,
+    string? ObjectName,
+    string? DefinitionSql,
+    string? SuggestedRollbackSql,
+    string Detail);
+
 // UC-03, Fase 3: contratos HTTP de los endpoints lectores. Ningún DTO contiene
 // tokens ni contraseñas; los secretos siguen siendo variables de entorno.
 

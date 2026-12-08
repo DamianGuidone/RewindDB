@@ -7,6 +7,8 @@ export interface SqlEditorProps {
   original?: string;
   keywords?: readonly string[];
   onChange?: (value: string) => void;
+  /** UC-30: texto seleccionado en el editor (ejecutar selección / rollback desde selección). */
+  onSelectionChange?: (text: string) => void;
   label?: string;
   fontSize?: number;
   wordWrap?: boolean;
@@ -18,14 +20,26 @@ export interface SqlEditorProps {
  * inicial y las pruebas (jsdom, sin layout) no dependan de él. En tests se
  * usa un textarea accesible con el mismo contrato.
  */
-export function SqlEditor({ value, original, keywords = [], onChange, label, fontSize, wordWrap, minimap }: SqlEditorProps) {
+export function SqlEditor({ value, original, keywords = [], onChange, onSelectionChange, label, fontSize, wordWrap, minimap }: SqlEditorProps) {
+  function reportSelection(target: HTMLTextAreaElement) {
+    const { selectionStart, selectionEnd } = target;
+    onSelectionChange?.(
+      selectionStart !== null && selectionEnd !== null && selectionEnd > selectionStart
+        ? target.value.slice(selectionStart, selectionEnd)
+        : '',
+    );
+  }
+
   const fallback = (
     <textarea
       className="sql-fallback"
       aria-label={label ?? 'Contenido del script'}
       value={value}
       readOnly={onChange === undefined}
-      onChange={(event) => onChange?.(event.target.value)}
+      onChange={(event) => { onChange?.(event.target.value); reportSelection(event.currentTarget); }}
+      onSelect={(event) => reportSelection(event.currentTarget)}
+      onClick={(event) => reportSelection(event.currentTarget)}
+      onKeyUp={(event) => reportSelection(event.currentTarget)}
     />
   );
 
@@ -38,6 +52,7 @@ export function SqlEditor({ value, original, keywords = [], onChange, label, fon
         original={original}
         keywords={keywords}
         onChange={onChange}
+        onSelectionChange={onSelectionChange}
         fontSize={fontSize}
         wordWrap={wordWrap}
         minimap={minimap}

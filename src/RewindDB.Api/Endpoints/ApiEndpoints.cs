@@ -2,6 +2,7 @@ using RewindDB.Application.Services;
 using RewindDB.Application.UseCases;
 using RewindDB.Domain.Entities;
 using RewindDB.Domain.Ports;
+using RewindDB.Infrastructure.Providers;
 using RewindDB.Infrastructure.Security;
 using RewindDB.Infrastructure.Sources;
 
@@ -209,6 +210,59 @@ public static class ApiEndpoints
             .WithTags("AI")
             .WithSummary("Sugiere un rollback sin aplicarlo; requiere revisión humana")
             .Produces<SuggestDto>();
+
+        // UC-30: definición vigente en la BD (sólo lectura) + rollback autogenerado.
+        // No usa VerifyAsync: comparar nunca crea el journal ni ejecuta el script.
+        app.MapPost("/api/object-definition", async (
+                ObjectDefinitionRequest request,
+                IDbProviderResolver engines,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var parsed = ObjectCatalog.Parse(request.Script ?? string.Empty);
+                    if (parsed is null)
+                    {
+                        return Results.Ok(new ObjectDefinitionDto(
+                            false, false, null, null, null, null,
+                            "No se detectó un CREATE/ALTER de PROCEDURE, FUNCTION, TRIGGER o VIEW en el script."));
+                    }
+
+                    var providerId = request.Connection.ProviderId;
+                    var query = ObjectCatalog.BuildDefinitionQuery(providerId, parsed);
+                    if (query is null)
+                    {
+                        return Results.Ok(new ObjectDefinitionDto(
+                            false, false, parsed.ObjectType, parsed.QualifiedName, null, null,
+                            $"El motor {providerId} no soporta traer la definición de {parsed.ObjectType} en esta versión; usá la sugerencia con IA o escribí el rollback a mano."));
+                    }
+
+                    var provider = engines.Get(providerId);
+                    await using var session = await provider.OpenAsync(
+                        ToProfile(request.Connection), request.Connection.Database, cancellationToken);
+                    var rows = await session.QueryAsync(query, cancellationToken);
+                    var definition = ObjectCatalog.ComposeDefinition(providerId, parsed, rows);
+                    var exists = !string.IsNullOrWhiteSpace(definition);
+                    return Results.Ok(new ObjectDefinitionDto(
+                        true,
+                        exists,
+                        parsed.ObjectType,
+                        parsed.QualifiedName,
+                        definition,
+                        ObjectCatalog.BuildRollback(providerId, parsed, definition),
+                        exists
+                            ? "La definición vigente está en la BD: compará el script contra ella."
+                            : "El objeto no existe en la BD: el script lo crea nuevo."));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("GetObjectDefinition")
+            .WithTags("Catalog")
+            .WithSummary("Trae la definición vigente del objeto del script y sugiere su rollback (sólo lectura)")
+            .Produces<ObjectDefinitionDto>();
 
         // UC-23: estado de proveedores IA sin ejecutar ninguna sugerencia.
         app.MapGet("/api/ai/status", async (CancellationToken cancellationToken) =>

@@ -20,13 +20,15 @@ export interface TrialPanelProps {
   heartbeatMs?: number;
   /** Señal del editor: cada incremento abre la prueba si falta y ejecuta el SQL actual. */
   runSignal?: number;
+  /** UC-30: ejecutar sólo este fragmento (selección del editor) al cambiar la señal. */
+  runSelection?: { sql: string; signal: number } | null;
   onOpenHelp?: (sectionId: string) => void;
   /** Se avisa cada ejecución exitosa (UC-28: paso 3 del onboarding). */
   onExecuted?: () => void;
 }
 
 /** Modo prueba: transacción explícita con TTL y heartbeat del lado de la SPA. */
-export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000, runSignal, onOpenHelp, onExecuted }: TrialPanelProps) {
+export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_000, runSignal, runSelection, onOpenHelp, onExecuted }: TrialPanelProps) {
   const { t } = useI18n();
   const [trial, setTrial] = useState<Trial | null>(null);
   const [result, setResult] = useState<TrialResult | null>(null);
@@ -164,6 +166,27 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
     // Sólo la señal dispara la ejecución; trial/script se leen al ejecutarla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runSignal]);
+
+  const lastSelectionSignal = useRef(0);
+  useEffect(() => {
+    if (!runSelection || runSelection.signal === lastSelectionSignal.current) return;
+    lastSelectionSignal.current = runSelection.signal;
+    if (!providerId || !runSelection.sql.trim()) return;
+    void (async () => {
+      let active = trial;
+      if (!active) {
+        active = await call(() => api.beginTrial(connection));
+        if (!active) return;
+        setTrial(active);
+        setResult(null);
+        setNotice(null);
+        armCountdown(active.expiresAtUtc);
+      }
+      await executeSql(runSelection.sql, active.id);
+    })();
+    // Sólo la señal dispara la ejecución; trial/conexión se leen al ejecutarla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runSelection]);
 
   useEffect(() => {
     if (!trial) {

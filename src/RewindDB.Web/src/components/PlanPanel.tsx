@@ -18,6 +18,15 @@ export interface PlanPanelProps {
   onToggle: (path: string) => void;
   onSelectPaths: (paths: string[]) => void;
   onOpenHelp?: (sectionId: string) => void;
+  /** UC-30: generar el rollback faltante de un script (desde la BD). */
+  onGenerateRollback?: (script: Script) => void;
+  /** UC-30: generar los rollbacks faltantes de los seleccionados. */
+  onGenerateMissing?: () => void;
+  /** UC-30: guardar los rollbacks generados (borradores) en disco. */
+  onSaveGenerated?: () => void;
+  /** Scripts que ya tienen un borrador de rollback generado sin guardar. */
+  generatedPaths?: string[];
+  rollbackBusy?: boolean;
 }
 
 /** Calcula el orden de ejecución y permite elegir el script a editar. */
@@ -33,6 +42,11 @@ export function PlanPanel({
   onToggle,
   onSelectPaths,
   onOpenHelp,
+  onGenerateRollback,
+  onGenerateMissing,
+  onSaveGenerated,
+  generatedPaths = [],
+  rollbackBusy = false,
 }: PlanPanelProps) {
   const { t } = useI18n();
   const [exploringFor, setExploringFor] = useState<'scripts' | 'rollback' | null>(null);
@@ -47,6 +61,13 @@ export function PlanPanel({
   // Selección vigente: el override del workspace manda; si no hay, la del último plan calculado.
   const effectiveSelected: string[] = selectedPaths ??
     (plan?.scripts.filter((script) => script.selected).map((script) => script.path) ?? []);
+
+  const missingSelected = plan
+    ? plan.scripts.filter((script) => effectiveSelected.includes(script.path) && !script.rollbackPath)
+    : [];
+  const generatedSelected = plan
+    ? plan.scripts.filter((script) => !script.rollbackPath && generatedPaths.includes(script.path))
+    : [];
 
   async function onSubmit() {
     if (!scriptsFolder.trim()) return;
@@ -166,6 +187,32 @@ export function PlanPanel({
               String(plan.scripts.filter((script) => !script.rollbackPath).length),
             ])}
           </p>
+          {(onGenerateMissing && missingSelected.length > 0) || (onSaveGenerated && generatedSelected.length > 0) ? (
+            <div className="toolbar">
+              {onGenerateMissing && missingSelected.length > 0 && (
+                <button
+                  type="button"
+                  className="action-button"
+                  disabled={rollbackBusy}
+                  onClick={onGenerateMissing}
+                >
+                  <Icon name="undo" />
+                  {rollbackBusy ? t('PlanGenerating') : t('PlanGenerateMissing', [String(missingSelected.length)])}
+                </button>
+              )}
+              {onSaveGenerated && generatedSelected.length > 0 && (
+                <button
+                  type="button"
+                  className="action-button primary"
+                  disabled={rollbackBusy}
+                  onClick={onSaveGenerated}
+                >
+                  <Icon name="save" />
+                  {t('PlanSaveGenerated', [String(generatedSelected.length)])}
+                </button>
+              )}
+            </div>
+          ) : null}
         </>
       )}
       {build.error && <p role="alert" className="error-text">{build.error}</p>}
@@ -204,7 +251,35 @@ export function PlanPanel({
                     {script.path}
                   </button>
                 </td>
-                <td>{script.rollbackPath ?? t('WebNone')}</td>
+                <td>
+                  {script.rollbackPath ? (
+                    script.rollbackPath
+                  ) : generatedPaths.includes(script.path) ? (
+                    <button
+                      type="button"
+                      className="link badge-draft"
+                      aria-label={`${t('PlanDraftReady')}: ${script.path}`}
+                      onClick={() => onSelect(script)}
+                    >
+                      {t('PlanDraftReady')}
+                    </button>
+                  ) : onGenerateRollback ? (
+                    <>
+                      <span className="badge-missing">{t('WbNoRollback')}</span>{' '}
+                      <button
+                        type="button"
+                        className="link"
+                        disabled={rollbackBusy}
+                        aria-label={`${t('PlanGenerateRollback')}: ${script.path}`}
+                        onClick={() => onGenerateRollback(script)}
+                      >
+                        {t('PlanGenerateRollback')}
+                      </button>
+                    </>
+                  ) : (
+                    t('WebNone')
+                  )}
+                </td>
                 <td>{script.origin ?? t('WebNone')}</td>
                 <td>{effectiveSelected.includes(script.path) ? t('WebYes') : t('WebNo')}</td>
               </tr>

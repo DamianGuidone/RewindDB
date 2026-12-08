@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-30: Rollback autogenerado desde la BD y diff contra el original
+
+- **UC-30** (`docs/use-cases/UC-30-rollback-desde-bd.md`) + Issue [#66](https://github.com/DamianGuidone/RewindDB/issues/66) + rama `feat/rollback-desde-bd`. Especificación commiteada antes del código (`c5d756c`, ampliada con la revisión de la simplificada `ApplyDB.py` en `f98dc24`).
+- `feat(api)`: `POST /api/object-definition` sólo lectura —parsea el objeto del script, trae su definición vigente del catálogo (SQL Server `sys.sql_modules`, PostgreSQL/Cockroach `pg_get_*def`, MySQL/MariaDB `SHOW CREATE`, SQLite `sqlite_master`) y deriva el rollback determinista (recrear si existe, `DROP IF EXISTS` si es nuevo); fuera de la matriz responde `Supported=false`. OpenAPI y `schema.d.ts` regenerados.
+- `feat(web)`: Plan accionable (badge por fila, **Generar** individual, **Generar faltantes (n)** y **Guardar generados (n)** en lote); editor con vista **Script | Rollback** editable, comparación en 3 modos (*Editor / Diff vs rollback / Diff vs BD* con «Usar original como rollback») y **Ejecutar selección** + **Rollback con selección** vía la Consola de pruebas —patrones recuperados de `ApplyDB.py`, cuyo diff era script↔rollback y no tenía editor de rollback en la SPA—.
+- `test`: 14 tests .NET del parser/catálogo/rollback y 3 de la SPA (flujo completo de generación, diff vs BD, selección); `npm test` **70/70**, `dotnet test` **87+3**, builds OK, smoke SQLite del endpoint (existente/nuevo/sin objeto), 398 claves `.resx`.
+
 ## 2026-12-07 — UC-29: PWA instalable (decisión escritorio/PWA)
 
 - **UC-29** (`docs/use-cases/UC-29-pwa-instalable.md`) + Issue [#51](https://github.com/DamianGuidone/RewindDB/issues/51) + rama `feat/pwa-instalable`. Gate cumplido: el usuario eligió **PWA instalable** (Tauri diferido por costo de toolchain/firma/empaquetado .NET; Electron descartado). Spec commiteada antes del código (`664c4b6`).

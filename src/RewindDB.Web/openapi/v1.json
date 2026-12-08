@@ -266,6 +266,37 @@
         }
       }
     },
+    "/api/object-definition": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Trae la definición vigente del objeto del script y sugiere su rollback (sólo lectura)",
+        "operationId": "GetObjectDefinition",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectDefinitionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectDefinitionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/status": {
       "get": {
         "tags": [
@@ -1452,6 +1483,68 @@
                 "$ref": "#/components/schemas/SourceOptionsDto"
               }
             ]
+          }
+        }
+      },
+      "ObjectDefinitionDto": {
+        "required": [
+          "supported",
+          "exists",
+          "objectType",
+          "objectName",
+          "definitionSql",
+          "suggestedRollbackSql",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "objectType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "objectName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definitionSql": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "suggestedRollbackSql": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "ObjectDefinitionRequest": {
+        "required": [
+          "connection",
+          "script"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionDto"
+          },
+          "script": {
+            "type": "string"
           }
         }
       },
