@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-31: Grilla SSMS, depuración por pasos y planes de ejecución
+
+- **UC-31** (`docs/use-cases/UC-31-grilla-debug.md`) + Issue [#68](https://github.com/DamianGuidone/RewindDB/issues/68) + rama `feat/grilla-debug`. Pedido del usuario: grilla de resultados como Management Studio, debug donde sea posible y visualización de planes.
+- `feat(api)`: `DbQueryResult` + `IDbSession.QueryWithColumnsAsync` (nombres reales de columna) propagados a `TrialStatementDto.Columns`; `POST /api/explain` con `ExplainPlanner` —JSON (PostgreSQL/Cockroach/MySQL/MariaDB/DuckDB), SHOWPLAN_XML (SQL Server), texto (SQLite)— sin ejecutar nunca la sentencia (sólo SELECT/WITH). OpenAPI/`schema.d.ts` regenerados, 0 advertencias.
+- `feat(web)`: `ResultsGrid` estilo SSMS (encabezados, numeración, NULL, copiar TSV/CSV), `ExecutionPlanView` (árbol JSON / texto) tras **Ver plan**, y depuración por pasos en la consola: lista de sentencias (`splitStatements` respeta literales/comentarios/`GO`), breakpoints accesibles, **Paso/Continuar/Detener y descartar** sobre el trial y línea actual resaltada en Monaco. Alcance honesto: el paso es por sentencia (dentro de un SP es atómico); el debugger nativo de SSMS no es viable desde la web y `plpgsql_debugger` queda futuro.
+- `test`: 4 tests .NET nuevos (SQLite real con columnas + planificador) y 9 de SPA (grilla/copia, divisor, plan y flujo de depuración completo); `npm test` **79/79**, `dotnet test` **91+3**, smoke E2E SQLite (columnas y plan), 412 claves `.resx`.
+
 ## 2026-12-07 — UC-30: Rollback autogenerado desde la BD y diff contra el original
 
 - **UC-30** (`docs/use-cases/UC-30-rollback-desde-bd.md`) + Issue [#66](https://github.com/DamianGuidone/RewindDB/issues/66) + rama `feat/rollback-desde-bd`. Especificación commiteada antes del código (`c5d756c`, ampliada con la revisión de la simplificada `ApplyDB.py` en `f98dc24`).

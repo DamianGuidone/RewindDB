@@ -92,3 +92,48 @@ it('muestra la cuenta regresiva, historial con repetir y exporta CSV', async () 
   expect((captured as unknown as Blob).type).toContain('text/csv');
   expect((captured as unknown as Blob).size).toBeGreaterThan(0);
 }, 10_000);
+
+it('muestra la grilla con columnas y el plan sin ejecutar de más', async () => {
+  stubApi();
+  render(<TrialPanel connection={connection} script="select 1;" providerId="postgresql" />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Probar (abrir transacción)' }));
+  expect(await screen.findByText(/Prueba abierta:/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ejecutar sentencias' }));
+
+  expect(await screen.findByRole('columnheader', { name: 'nombre' })).toBeInTheDocument();
+  expect(screen.getByText('NULL')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ver plan' }));
+  expect(await screen.findByText(/Seq Scan · ventas/)).toBeInTheDocument();
+  expect(screen.getByText('Result')).toBeInTheDocument();
+});
+
+it('depura por pasos: continúa hasta el breakpoint y detiene descartando', async () => {
+  stubApi();
+  render(
+    <TrialPanel
+      connection={connection}
+      script={'select 1;\nselect 2;'}
+      providerId="postgresql"
+    />,
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Breakpoint en la sentencia 2' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar depuración' }));
+  expect(await screen.findByText(/Prueba abierta:/)).toBeInTheDocument();
+
+  const executions = () => vi.mocked(globalThis.fetch).mock.calls
+    .filter(([input]) => String(input).includes('/execute')).length;
+
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  expect(await screen.findByText(/Sentencia actual: 2 de 2/)).toBeInTheDocument();
+  expect(executions()).toBe(1);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Paso' }));
+  await vi.waitFor(() => expect(executions()).toBe(2));
+  expect(await screen.findByText(/Depuración finalizada/)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Detener y descartar' }));
+  expect(await screen.findByText('No hay una prueba abierta.')).toBeInTheDocument();
+}, 10_000);

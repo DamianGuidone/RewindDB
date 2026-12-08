@@ -42,12 +42,20 @@ public abstract class RelationalSessionBase : IDbSession
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<object?[]>> QueryAsync(string sql, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<object?[]>> QueryAsync(string sql, CancellationToken cancellationToken) =>
+        (await QueryWithColumnsAsync(sql, cancellationToken)).Rows;
+
+    public async Task<DbQueryResult> QueryWithColumnsAsync(string sql, CancellationToken cancellationToken)
     {
         using var command = Command(sql, _transaction);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var rows = new List<object?[]>();
+        var columns = new string[reader.FieldCount];
+        for (var i = 0; i < reader.FieldCount; i++)
+        {
+            columns[i] = reader.GetName(i);
+        }
 
+        var rows = new List<object?[]>();
         while (await reader.ReadAsync(cancellationToken))
         {
             var values = new object[reader.FieldCount];
@@ -55,7 +63,7 @@ public abstract class RelationalSessionBase : IDbSession
             rows.Add(values);
         }
 
-        return rows;
+        return new DbQueryResult(columns, rows);
     }
 
     public async Task CommitAsync(CancellationToken cancellationToken)

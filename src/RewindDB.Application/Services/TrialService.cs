@@ -59,21 +59,27 @@ public sealed class TrialService(
             var started = clock.UtcNow;
             string? error = null;
             IReadOnlyList<object?[]>? rows = null;
+            IReadOnlyList<string>? columns = null;
 
             try
             {
-                rows = SqlScriptClassifier.IsReadOnly(statement)
-                    ? await session.QueryAsync(statement, cancellationToken)
-                    : null;
-                if (rows is null)
+                if (SqlScriptClassifier.IsReadOnly(statement))
+                {
+                    var query = await session.QueryWithColumnsAsync(statement, cancellationToken);
+                    rows = query.Rows;
+                    columns = query.Columns;
+                }
+                else
+                {
                     await session.ExecuteAsync(statement, cancellationToken);
+                }
             }
             catch (Exception ex)
             {
                 error = ex.Message;
             }
 
-            var result = new TrialStatementResult(statement, clock.UtcNow - started, error, rows);
+            var result = new TrialStatementResult(statement, clock.UtcNow - started, error, rows, columns);
             results.Add(result);
             trial.Statements.Add(result);
             trial.Touch(clock.UtcNow);

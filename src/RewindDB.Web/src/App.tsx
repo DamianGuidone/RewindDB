@@ -143,6 +143,7 @@ export default function App() {
   const [dbError, setDbError] = useState<string | null>(null);
   const [selectionSql, setSelectionSql] = useState('');
   const [selectionRun, setSelectionRun] = useState<{ sql: string; signal: number } | null>(null);
+  const [debugLine, setDebugLine] = useState<number | null>(null);
   const [rollbackBusy, setRollbackBusy] = useState(false);
   const [rollbackStatus, setRollbackStatus] = useState<string | null>(null);
   const [editorPrefs, setEditorPrefs] = useState<EditorPrefs>(savedEditorPrefs);
@@ -1330,6 +1331,7 @@ export default function App() {
                         minimap={editorPrefs.minimap}
                         onChange={editorView === 'rollback' ? handleRollbackChange : handleScriptChange}
                         onSelectionChange={setSelectionSql}
+                        currentLine={editorView === 'script' ? debugLine : null}
                       />
                     </>
                   ) : (
@@ -1344,6 +1346,7 @@ export default function App() {
                         minimap={editorPrefs.minimap}
                         onChange={setScratch}
                         onSelectionChange={setSelectionSql}
+                        currentLine={debugLine}
                       />
                     </>
                   )}
@@ -1439,6 +1442,7 @@ export default function App() {
                           runSelection={selectionRun}
                           onOpenHelp={openManual}
                           onExecuted={markFirstTrialDone}
+                          onDebugLine={setDebugLine}
                         />
                       </section>
                     </div>

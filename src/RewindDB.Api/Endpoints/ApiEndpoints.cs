@@ -264,6 +264,73 @@ public static class ApiEndpoints
             .WithSummary("Trae la definición vigente del objeto del script y sugiere su rollback (sólo lectura)")
             .Produces<ObjectDefinitionDto>();
 
+        // UC-31: plan de ejecución sin ejecutar la sentencia (sólo SELECT/WITH).
+        app.MapPost("/api/explain", async (
+                ExplainRequest request,
+                IDbProviderResolver engines,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var statement = request.Statement ?? string.Empty;
+                    if (!ExplainPlanner.IsReadOnlyStatement(statement))
+                    {
+                        return Results.Ok(new ExplainDto(
+                            false, null, null,
+                            "El plan sólo se calcula para sentencias SELECT/WITH: así nunca se ejecuta SQL del usuario."));
+                    }
+
+                    var providerId = request.Connection.ProviderId;
+                    var plan = ExplainPlanner.Build(providerId, statement);
+                    if (plan is null)
+                    {
+                        return Results.Ok(new ExplainDto(
+                            false, null, null,
+                            $"El motor {providerId} no soporta planes de ejecución en esta versión."));
+                    }
+
+                    var provider = engines.Get(providerId);
+                    await using var session = await provider.OpenAsync(
+                        ToProfile(request.Connection), request.Connection.Database, cancellationToken);
+                    try
+                    {
+                        foreach (var prefix in plan.PrefixQueries)
+                        {
+                            await session.QueryAsync(prefix, cancellationToken);
+                        }
+
+                        var result = await session.QueryWithColumnsAsync(plan.MainQuery, cancellationToken);
+                        var planText = plan.Format switch
+                        {
+                            "text" => string.Join("\n", result.Rows.Select(
+                                row => string.Join(" | ", row.Select(cell => cell?.ToString() ?? string.Empty)))),
+                            _ => result.Rows.FirstOrDefault()?.FirstOrDefault()?.ToString(),
+                        };
+                        return Results.Ok(new ExplainDto(
+                            true,
+                            plan.Format,
+                            planText,
+                            "Plan calculado sin ejecutar la sentencia."));
+                    }
+                    finally
+                    {
+                        foreach (var suffix in plan.SuffixQueries)
+                        {
+                            try { await session.QueryAsync(suffix, cancellationToken); }
+                            catch (Exception) { /* apagar SHOWPLAN es best-effort: la sesión se cierra igual */ }
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("GetExplainPlan")
+            .WithTags("Catalog")
+            .WithSummary("Calcula el plan de ejecución de un SELECT/WITH sin ejecutarlo")
+            .Produces<ExplainDto>();
+
         // UC-23: estado de proveedores IA sin ejecutar ninguna sugerencia.
         app.MapGet("/api/ai/status", async (CancellationToken cancellationToken) =>
             {
@@ -405,7 +472,7 @@ public static class ApiEndpoints
                     var trial = trials.Get(id);
                     return Results.Ok(new TrialResultDto(
                         results.Select(r => new TrialStatementDto(
-                            r.Statement, r.Elapsed.TotalSeconds, r.Error, r.Rows)).ToArray(),
+                            r.Statement, r.Elapsed.TotalSeconds, r.Error, r.Rows, r.Columns)).ToArray(),
                         trial.Warnings));
                 }
                 catch (KeyNotFoundException)
