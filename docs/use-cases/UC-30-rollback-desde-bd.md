@@ -1,0 +1,54 @@
+# UC-30 — Rollback autogenerado desde la BD y diff contra el original
+
+- **ID:** UC-30
+- **Issue:** [#66](https://github.com/DamianGuidone/RewindDB/issues/66)
+- **Rama:** `feat/rollback-desde-bd` (desde `main`)
+- **Estado:** Especificado antes del código · En progreso
+
+## 0. Evaluación arquitectónica y criterio técnico
+
+El flujo «tengo N scripts para aplicar» tenía dos fricciones concretas:
+
+1. El Plan **contaba** los scripts sin rollback pero no ofrecía ninguna acción: había que abrir cada archivo y buscar la sugerencia IA en el panel de ejecución (que además requiere IA configurada).
+2. El único diff del editor comparaba el script **contra su rollback**, no contra el objeto vigente en la BD: sin rollback no había comparación posible, justo cuando un `CREATE OR ALTER PROCEDURE` cambia sobre un original.
+
+La mejora trae la **definición vigente del objeto desde la propia BD** (sólo lectura, sin ejecutar SQL del usuario ni crear el journal) y de ahí deriva dos cosas: el lado izquierdo del diff y el rollback determinista. Sin IA, sin tocar disco hasta que el usuario guarda.
+
+## Objetivo (recorrido del usuario)
+
+1. En el **Plan**, cada fila muestra su estado: *con rollback* / *sin rollback — Generar* / *borrador listo — Revisar*. Un botón **Generar faltantes (n)** genera los borradores de todos los seleccionados sin rollback, y **Guardar generados (n)** los persiste como `*_VOLVER.sql` (sólo tras confirmación explícita del usuario).
+2. En el **editor**, el modo de comparación pasa de un checkbox ambiguo a tres modos: *Editor*, *Diff vs rollback* y *Diff vs BD*. «Comparar vs BD» trae la definición actual y muestra qué existe / qué es nuevo / no soportado.
+3. **«Usar original como rollback»** deja la definición de la BD (o el `DROP IF EXISTS` si el objeto es nuevo) como borrador de rollback revisable.
+
+## Diseño detallado
+
+### Backend (determinista, sólo lectura)
+
+- `POST /api/object-definition` `{ connection, script }` → `ObjectDefinitionDto { Supported, Exists, ObjectType, ObjectName, DefinitionSql, SuggestedRollbackSql, Detail }`.
+  - Parsea del script la primera sentencia `CREATE [OR ALTER|OR REPLACE] PROCEDURE|FUNCTION|TRIGGER|VIEW [schema.]name` (también `ALTER ...` y alias `PROC`).
+  - Consulta el catálogo según el motor y compone la definición completa; abre sesión **sin** `VerifyAsync` (no crea journal: es una lectura).
+  - Si el objeto no se detecta o el motor/tipo no está soportado, responde `Supported=false` con detalle, para que la GUI explique y derive a la sugerencia IA.
+- Matriz de catálogo/rollback:
+  | Motor | Definición vigente | Rollback si existe | Rollback si es nuevo |
+  | --- | --- | --- | --- |
+  | SQL Server | `sys.sql_modules.definition` | `CREATE OR ALTER ...` (o `DROP TRIGGER` + definición en triggers) | `DROP <tipo> IF EXISTS` |
+  | PostgreSQL / CockroachDB | `pg_get_functiondef` / `pg_get_viewdef` / `pg_get_triggerdef` | definición tal cual (`OR REPLACE`) o `CREATE OR REPLACE VIEW` | `DROP <tipo> IF EXISTS` |
+  | MySQL / MariaDB | `SHOW CREATE PROCEDURE/FUNCTION/VIEW` | `DROP ... IF EXISTS` + definición | `DROP ... IF EXISTS` |
+  | SQLite | `sqlite_master.sql` (vistas/triggers) | `DROP ... IF EXISTS` + definición | `DROP ... IF EXISTS` |
+  | Oracle / Firebird / DuckDB | no soportado en esta UC | — (deriva a IA/manual) | — |
+- El rollback generado lleva encabezado de aviso («revisá antes de aplicar») y **nunca se guarda solo**: el endpoint sólo lo devuelve; la persistencia sigue siendo `PUT /api/scripts/rollback` con confirmación del usuario.
+- Limitación declarada: un archivo con varios objetos reporta el primero; los nombres se validan como identificadores simples y se escapan como literales.
+
+### Frontend
+
+- `PlanPanel`: columna Rollback accionable (badge + Generar/Revisar), toolbar con *Generar faltantes (n)* y *Guardar generados (n)*; callbacks opcionales desde `App` (presentes sólo con motor elegido).
+- `App`: radios de modo de comparación; estado `dbInfo`/`dbOriginal`; handlers `generateRollbackForScript` (individual y en lote, secuencial, con errores por archivo sin detener el resto), guardado en lote reutilizando `saveRollback`; «Usar original como rollback» reutiliza el canal de borradores existente (`rollbackDrafts`).
+- Textos nuevos desde `.resx` (es/en); OpenAPI y `schema.d.ts` regenerados.
+
+## Criterios de aceptación
+
+- [ ] El Plan muestra el estado por fila y permite generar el rollback faltante (individual y en lote) y guardarlo sólo con clic explícito.
+- [ ] El editor compara el archivo contra la definición vigente en la BD (existe / es nuevo / no soportado) en modo diff.
+- [ ] «Usar original como rollback» deja un borrador revisable; nada se escribe a disco sin confirmación.
+- [ ] El endpoint es de sólo lectura (no ejecuta el script ni crea journal) y responde `Supported=false` claro fuera de la matriz.
+- [ ] Tests .NET del parser/catálogo/rollback y de la SPA del flujo nuevo; `npm test`, `dotnet test`, builds y CI en verde.
