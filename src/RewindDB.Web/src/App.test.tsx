@@ -1164,9 +1164,10 @@ it('el menú de escritorio ejecuta los mismos comandos que la paleta', async () 
   await buildAndSelect();
 
   const menubar = screen.getByRole('menubar');
-  fireEvent.click(within(menubar).getByRole('menuitem', { name: 'Ejecutar' }));
+  fireEvent.click(menubar.querySelectorAll('.menu-bar-button')[3]);
   const menu = screen.getByRole('menu', { name: 'Ejecutar' });
-  fireEvent.click(within(menu).getByRole('menuitem', { name: 'Aplicar plan…' }));
+  fireEvent.click(within(menu).getAllByRole('menuitemcheckbox')
+    .find((el) => el.textContent?.includes('Aplicar plan'))!);
 
   const execution = screen.getByRole('tabpanel', { name: 'Ejecución' });
   expect(await within(execution).findByRole('button', { name: 'Confirmar apply' })).toBeInTheDocument();

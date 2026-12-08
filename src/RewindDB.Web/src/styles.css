@@ -2181,6 +2181,35 @@ textarea:focus {
   background: var(--border-soft, var(--border));
 }
 
+/* UC-42b: checks y atajos visibles en los ítems de menú */
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.menu-item-check {
+  width: 1em;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.menu-item-label {
+  flex: 1;
+}
+
+.menu-item-shortcut {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.menu-bar-button .mnemonic,
+.menu-item .mnemonic {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* UC-39b: personalización de la barra */
 .task-bar {
   align-items: center;

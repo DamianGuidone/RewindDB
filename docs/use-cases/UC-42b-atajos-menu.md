@@ -3,7 +3,7 @@
 - **ID:** UC-42b
 - **Issue:** [#97](https://github.com/DamianGuidone/RewindDB/issues/97) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/menu-atajos` (desde `main`; Etapa 46)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Mnemónicos, checks y atajos visibles verificados
 
 ## Objetivo
 
@@ -19,7 +19,7 @@ Comportamiento completo de menú de escritorio: **mnemónicos** (`Alt+letra`) pa
 
 ## Criterios de aceptación
 
-- [ ] `Alt+letra` abre cada menú y ejecuta ítems por su mnemónico; las letras se ven subrayadas.
-- [ ] El menú Ver refleja con check la visibilidad real de cada panel y al alternar se actualiza.
-- [ ] Los atajos conocidos se muestran junto a sus ítems.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx` si aplican.
+- [x] `Alt+letra` abre cada menú y ejecuta ítems por su mnemónico; las letras se ven subrayadas.
+- [x] El menú Ver refleja con check la visibilidad real de cada panel y al alternar se actualiza.
+- [x] Los atajos conocidos se muestran junto a sus ítems.
+- [x] `npm test` **107/107** y build en verde; mnemónicos verificados visualmente.

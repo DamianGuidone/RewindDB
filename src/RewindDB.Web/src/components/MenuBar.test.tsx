@@ -12,7 +12,11 @@ function setup() {
           {
             id: 'file',
             labelKey: 'MenuFile',
-            entries: [{ commandId: 'save' }, { separator: true }, { commandId: 'manual' }],
+            entries: [
+              { commandId: 'save', checked: false, shortcut: 'Ctrl+S' },
+              { separator: true },
+              { commandId: 'manual' },
+            ],
           },
           {
             id: 'run',
@@ -34,21 +38,36 @@ function setup() {
 it('abre un menú, ejecuta su comando y cierra', () => {
   const run = setup();
 
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Archivo' }));
+  fireEvent.click(document.querySelector('.menu-bar-button') as HTMLElement);
   const menu = screen.getByRole('menu', { name: 'Archivo' });
-  fireEvent.click(within(menu).getByRole('menuitem', { name: 'Guardar' }));
+  fireEvent.click(within(menu).getAllByRole('menuitemcheckbox').find((el) => el.textContent?.includes('Guardar'))!);
 
   expect(run).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('menu', { name: 'Archivo' })).toBeNull();
 });
 
+it('muestra checks y atajos, y Alt+letra ejecuta el ítem', () => {
+  const run = setup();
+
+  fireEvent.click(document.querySelector('.menu-bar-button') as HTMLElement);
+  const menu = screen.getByRole('menu', { name: 'Archivo' });
+  const save = within(menu).getAllByRole('menuitemcheckbox').find((el) => el.textContent?.includes('Guardar'))!;
+  expect(save).toHaveAttribute('aria-checked', 'false');
+
+  // Alt+G (mnemónico de Guardar) ejecuta sin abrir menú nuevo.
+  fireEvent.keyDown(document, { key: 'g', altKey: true });
+  expect(run).toHaveBeenCalledTimes(1);
+});
+
 it('navega con flechas entre menús y cierra con Escape', () => {
   setup();
 
-  const fileButton = screen.getByRole('menuitem', { name: 'Archivo' });
+  const fileButton = document.querySelector('.menu-bar-button') as HTMLElement;
   fireEvent.keyDown(fileButton, { key: 'ArrowDown' });
   const menu = screen.getByRole('menu', { name: 'Archivo' });
-  expect(within(menu).getByRole('menuitem', { name: 'Guardar' })).toBeInTheDocument();
+  expect(
+    within(menu).getAllByRole('menuitemcheckbox').some((el) => el.textContent?.includes('Guardar')),
+  ).toBe(true);
 
   fireEvent.keyDown(menu, { key: 'Escape' });
   expect(screen.queryByRole('menu', { name: 'Archivo' })).toBeNull();

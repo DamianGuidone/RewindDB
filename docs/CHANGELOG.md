@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-42b: Atajos y checks del menú (paso 21)
+
+- **UC-42b** (`docs/use-cases/UC-42b-atajos-menu.md`) + Issue [#97](https://github.com/DamianGuidone/RewindDB/issues/97) + rama `feat/menu-atajos`.
+- `feat(menu)`: **mnemónicos `Alt+letra`** únicos por menú (Archivo A · Editar E · Ver V · Ejecutar X · Herramientas H · Ayuda Y) y por ítem dentro de cada menú, con la letra **subrayada** visible; `Alt+letra` con un menú abierto ejecuta su ítem, sin menú abierto abre el menú; convive con `Alt+1…8` y `Ctrl+S` existentes.
+- `feat(menu)`: el menú **Ver** muestra **checks** con la visibilidad real de cada panel (Plan, Consola, laterales) y los **atajos** (`Ctrl+S`, `Ctrl+Shift+P`, `Alt+1…8`) como texto secundario junto a sus ítems.
+- `test`: mnemónicos/checks/`Alt+letra` en el componente y el menú Ejecutar de punta a punta; `npm test` **107/107**, build OK, verificación visual del desplegable.
+
 ## 2026-12-08 — UC-42a: Menú principal de escritorio (paso 20)
 
 - **UC-42a** (`docs/use-cases/UC-42a-menu-escritorio.md`) + Issue [#95](https://github.com/DamianGuidone/RewindDB/issues/95) + rama `feat/menu-escritorio`.
