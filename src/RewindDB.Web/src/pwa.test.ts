@@ -24,10 +24,11 @@ it('el manifest es instalable y sus iconos existen', () => {
   }
 });
 
-it('el service worker nunca cachea la API', () => {
+it('el service worker nunca cachea la API y las navegaciones van por red (UC-33)', () => {
   const sw = readFileSync(join(publicDir, 'sw.js'), 'utf-8');
   expect(sw).toContain("url.pathname.startsWith('/api/')");
-  expect(sw).toContain('rewinddb-v1');
+  expect(sw).toContain('rewinddb-v2');
+  expect(sw).toContain("event.request.mode === 'navigate'");
 });
 
 it('el HTML enlaza el manifest', () => {

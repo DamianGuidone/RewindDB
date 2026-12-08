@@ -209,12 +209,12 @@ La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra
 ### 6.2 Flujo en la GUI
 
 1. **Archivos locales:** las raíces permitidas se muestran siempre. Pulsá *Explorar* para navegar el árbol de carpetas permitidas y elegir una carpeta (se lista sola), o escribila y pulsá *Listar archivos*. La API devuelve la ruta canónica y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*. Si tu carpeta queda fuera de las raíces (error 400), incluila con `RewindDB__AllowedRoots__0`.
-2. **Plan:** *Calcular plan* muestra orden, rollback y origen. Podés desmarcar scripts.
+2. **Plan:** *Calcular plan* muestra orden, rollback (con estado por archivo: con rollback / sin rollback / borrador listo) y origen. Podés desmarcar scripts. Si falta un rollback, **Generar** lo crea desde la definición vigente en la BD —individual o en lote con **Generar rollbacks faltantes (n)**— y **Guardar generados (n)** persiste los `*_VOLVER.sql` sólo tras tu clic; el borrador se revisa en la vista **Rollback** del editor.
 3. **Conexión:** completá motor/servidor/base en dos columnas o elegí un perfil guardado. Para reutilizarla, escribí un nombre en *Guardar perfil como* → **Guardar perfil** (queda en *Perfiles guardados* con Usar/Eliminar) y, si aplica, creá un proyecto con su perfil y carpetas de scripts/rollback/logs → **Guardar proyecto**. Todo se guarda en `%AppData%\RewindDB` **sin contraseñas**. También podés usar los presets **SQLite/DuckDB en memoria** para una primera prueba sin servidor.
 4. **Snippets (opcional):** abrí la vista *Snippets*, elegí un fragmento del motor activo (versión, tablas, columnas o crear+rollback) y pulsá **Insertar en el editor**.
-5. **Editor:** seleccioná un script (se abre en su tab) o escribí en el **Borrador SQL**; editá y guardá. El diff contra `_VOLVER.sql` se activa con la casilla *Mostrar diff*.
+5. **Editor:** seleccioná un script (se abre en su tab) o escribí en el **Borrador SQL**; editá y guardá. La vista alterna **Script | Rollback** (el mismo editor edita el `*_VOLVER.sql`). La comparación tiene tres modos: *Editor*, *Diff vs rollback* y *Diff vs BD* —este último trae la definición vigente del objeto (SP/función/vista/trigger) desde la base para ver qué cambia, con **Usar original como rollback**—. Con texto seleccionado podés **Ejecutar selección** (sólo ese fragmento, en la consola de pruebas) o **Rollback con selección** (crea el borrador con el fragmento o lo agrega al existente).
 6. **Ejecución:** *Analizar impacto* es sólo lectura; *Aplicar plan…* pide confirmación y muestra el resumen; rollback y undo también.
-7. **Prueba:** la consola ejecuta SQL en una transacción, muestra filas/errores y permite *Confirmar* o *Descartar*.
+7. **Prueba:** la consola ejecuta SQL en una transacción reversible y muestra una **grilla estilo SSMS** por consulta (nombres de columna reales, `NULL`, conteo/tiempo, copiar TSV/CSV). En las consultas de lectura, **Ver plan** calcula el plan de ejecución **sin ejecutar** la sentencia (JSON en PostgreSQL/MySQL/DuckDB, XML en SQL Server, texto en SQLite). La **depuración por pasos** pausa por sentencia: breakpoints, *Paso*, *Continuar* hasta el breakpoint y *Detener y descartar* (el paso es por sentencia; dentro de un SP el cuerpo es atómico). Cerrá con *Confirmar* o *Descartar*.
 8. **Historial:** cada ejecución se registra; *Repetir* restaura la configuración.
 
 ### 6.3 Atajos
@@ -229,7 +229,7 @@ La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra
 
 ### 6.4 Manual integrado
 
-Está disponible desde el icono de libro en la cabecera, el último icono de la barra de actividad y la paleta de comandos. Este documento es la referencia extendida.
+Está disponible desde el icono de libro en la cabecera, el último icono de la barra de actividad, la paleta de comandos y el botón **?** de cada panel (abre el manual ya en la sección de ese panel). Está pensado como **recorrido guiado** para quien abre el programa por primera vez: orden de aprendizaje (primera prueba → archivos → flujo → reversibilidad → seguridad → interfaz → referencia), **pasos numerados**, un **consejo** destacado por sección, **capturas reales** de la interfaz y navegación *Anterior/Siguiente* con progreso. Este documento es la referencia extendida; la guía visual paso a paso está en [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 
 ---
 
@@ -348,8 +348,13 @@ No hay token: RewindDB lee los objetos del repositorio ya clonado en tu disco. L
 | POST | `/api/preview` | Impacto sin escrituras (acepta `selectedPaths`) |
 | POST | `/api/undo` | Deshace por clave de journal |
 | POST | `/api/rollback-suggest` | Sugerencia IA |
+| POST | `/api/object-definition` | Definición vigente del objeto del script en la BD + rollback autogenerado (sólo lectura) |
+| POST | `/api/explain` | Plan de ejecución de un SELECT/WITH sin ejecutarlo (json/xml/text según motor) |
+| POST | `/api/connections/test` | Prueba la conexión sin ejecutar SQL del usuario |
+| POST | `/api/journal/list` | Entradas del journal del servidor para la conexión |
+| GET | `/api/ai/status` | Estado de los proveedores IA sin ejecutar ninguna sugerencia |
 | POST | `/api/trials` | Abre una prueba |
-| POST | `/api/trials/{id}/execute` | Ejecuta SQL y devuelve filas/errores |
+| POST | `/api/trials/{id}/execute` | Ejecuta SQL y devuelve filas **con columnas**, errores y tiempos |
 | POST | `/api/trials/{id}/commit` | Confirma la prueba |
 | POST | `/api/trials/{id}/rollback` | Descarta la prueba |
 | POST | `/api/trials/{id}/heartbeat` | Renueva el TTL |
@@ -427,6 +432,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 | Olvidaste una prueba abierta | El worker la expira tras `TrialIdleMinutes` y revierte; la GUI muestra el aviso |
 | Querés deshacer un apply | `rewind undo ... --journal <clave>` o el botón *Deshacer…* de la GUI |
 | Querés revertir todo un plan | `rewind rollback ...` o *Ejecutar rollback…* (ordén inverso) |
+| Un script no tiene rollback | Generálo desde la definición vigente en la BD (*Plan* → **Generar**, borrador revisable en la vista *Rollback*) o con *Rollback con selección*; la IA es el fallback |
 | Querés reaplicar | Primero `undo` para borrar la entrada del journal |
 | Querés repetir una ejecución | *Repetir* en el historial de la GUI |
 
@@ -436,7 +442,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 313 claves generadas desde los `.resx`.
+- GUI: selector es/en en caliente; 447 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
 - Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 
@@ -448,10 +454,11 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 1. GUI → *Archivos locales* → listar carpeta → marcar scripts → *Usar selección*.
 2. *Calcular plan* → revisar orden y desmarcar lo que no quieras.
-3. Seleccionar script → editar → `Ctrl+S`.
-4. *Analizar impacto* → leer avisos.
-5. *Aplicar plan…* → confirmar el resumen.
-6. Si algo falla: *Deshacer…* o *Ejecutar rollback…*.
+3. Si falta un rollback: *Generar* desde la BD (o *Generar faltantes* en lote), revisar el borrador en la vista *Rollback* y *Guardar generados*. En SPs, comparar con *Diff vs BD* antes de aplicar.
+4. Seleccionar script → editar → `Ctrl+S`.
+5. *Analizar impacto* → leer avisos.
+6. *Aplicar plan…* → confirmar el resumen.
+7. Si algo falla: *Deshacer…* o *Ejecutar rollback…*.
 
 ### B) Un PR → probar sin tocar producción
 
