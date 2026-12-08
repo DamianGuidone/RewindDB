@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Docs: auditoría completa del manual de usuario
+
+- **Issue [#114](https://github.com/DamianGuidone/RewindDB/issues/114)** + rama `docs/manual-usuario-completo`. Sólo documentación.
+- `docs(manual)`: auditoría de `MANUAL_USUARIO.md` contra el código real (CLI `help`/`providers` ejecutados y rutas de `ApiEndpoints.cs` relevadas): instalación desde el `.nupkg` del Release (nuget.org en preparación, antes figuraba como disponible), default de `AllowedRoots` corregido a las unidades locales (UC-36), `localStorage` con el layout v1 completo, orden de plan reordenable en la GUI, opciones `--login-timeout`/`--query-timeout`, terminadores `DELIMITER` y DDL de Firebird según `rewind providers`, **7 endpoints agregados** (browse, connections de orígenes, CRUD de perfiles/proyectos), 512 claves `.resx`, conteos verificados (**92 tests .NET + 131 SPA**), troubleshooting del layout (panel «desaparecido», persistencia) y referencias al plan de layout y al gate UC-44a.
+
 ## 2026-12-08 — Docs: README y GitHub Pages actualizados tras la cola de layout
 
 - **Issue [#112](https://github.com/DamianGuidone/RewindDB/issues/112)** + rama `docs/readme-pages-actualizacion`. Sólo documentación/sitio, sin cambios de código.

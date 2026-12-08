@@ -30,9 +30,9 @@ Idea central: **toda ejecución es reversible salvo que el motor diga lo contrar
 
 | Superficie | Para qué sirve | Cómo arrancar |
 | --- | --- | --- |
-| **CLI `rewind`** | Automatización, scripts, terminal | `dotnet tool install --global DamianGuidone.RewindDB` |
+| **CLI `rewind`** | Automatización, scripts, terminal | Desde el `.nupkg` del [Release](https://github.com/DamianGuidone/RewindDB/releases) (ver §2.2) |
 | **API HTTP** | Integraciones y backend de la GUI | `dotnet run --project src/RewindDB.Api` |
-| **GUI web (SPA)** | Trabajo diario, editor, pruebas | Abrir `http://localhost:5036/` con la API corriendo |
+| **GUI web (SPA)** | Trabajo diario, editor, pruebas | Abrir `http://localhost:5036/` con la API corriendo (instalable como PWA desde el navegador) |
 
 Las tres comparten los mismos casos de uso de `Application`; no hay lógica de negocio duplicada.
 
@@ -49,17 +49,15 @@ Las tres comparten los mismos casos de uso de `Application`; no hay lógica de n
 
 ### 2.2 CLI como dotnet tool
 
-```bash
-dotnet tool install --global DamianGuidone.RewindDB
-rewind --help
-rewind help --culture en
-```
-
-Desde un paquete descargado:
+Desde el paquete de la última release (adjunto `.nupkg` en [GitHub Releases](https://github.com/DamianGuidone/RewindDB/releases)):
 
 ```bash
 dotnet tool install --global --add-source ./carpeta-del-nupkg DamianGuidone.RewindDB
+rewind help
+rewind help --culture en
 ```
+
+> La publicación en **nuget.org** está en preparación (paso manual del autor, requiere su API key); hasta entonces, instalá desde el `.nupkg` del Release o desde el código (abajo).
 
 Actualizar / desinstalar:
 
@@ -104,7 +102,7 @@ Todas las credenciales se leen del **entorno**; nunca se guardan en archivos ni 
 | `REWINDDB_GIT_PATH` / `REWINDDB_GIT_BASE` | Repositorio git local y rama base | `main` |
 | `REWINDDB_OLLAMA_ENDPOINT` / `REWINDDB_OLLAMA_MODEL` | IA local | `http://localhost:11434`, `llama3.2` |
 | `REWINDDB_AI_KEY` / `REWINDDB_AI_MODEL` | Gemini (opt-in) | `gemini-2.5-flash` |
-| `RewindDB__AllowedRoots__0`, `__1`, … | Raíces permitidas para archivos en la API | CWD + temporal del sistema (con aviso) |
+| `RewindDB__AllowedRoots__0`, `__1`, … | Raíces permitidas para archivos en la API | Sin configurar: las **unidades locales fijas** de la máquina (+ CWD y temporal), pensado para `localhost`. Restringí antes de exponer la API fuera de la máquina |
 | `RewindDB__TrialSweepSeconds` | Frecuencia del worker de expiración | `30` |
 | `RewindDB__TrialIdleMinutes` | Inactividad máxima de un trial | `5` |
 | `REWINDDB_API` | Destino del proxy Vite en desarrollo | `http://localhost:5036` |
@@ -118,7 +116,7 @@ export REWINDDB_DB_PASSWORD='...'
 export RewindDB__AllowedRoots__0=/home/dev/scripts
 ```
 
-La GUI guarda en `localStorage`: idioma, alto contraste, carpeta/motor/base y selección de scripts. **Nunca guarda contraseñas**.
+La GUI guarda en `localStorage`: idioma, alto contraste, carpeta/motor/base, selección y orden de scripts, preferencias del editor, historial, onboarding y el **layout completo** (`rewinddb.layout.v1`: zonas, tamaños, pestañas, barra de tareas, flotantes y su z-order). **Nunca guarda contraseñas**; los tokens de orígenes pegados en la GUI viven sólo en la memoria del proceso de la API (ver §8).
 
 ---
 
@@ -138,7 +136,7 @@ scripts/
 ```
 
 - Los archivos `_VOLVER.sql` **no** cuentan como scripts principales: se emparejan automáticamente.
-- El orden es alfabético por carpeta y archivo; usá prefijos numéricos para controlarlo.
+- El orden base es alfabético por carpeta y archivo; usá prefijos numéricos para controlarlo. En la GUI, el orden del *Plan* es tuyo: se reordena arrastrando filas (o con ↑/↓), persiste entre sesiones y lo respetan plan, preview, apply y rollback.
 - La carga es recursiva y respeta subgrupos.
 - Un script sin rollback aparece en el plan, pero `undo` no podrá deshacerlo.
 - En la GUI podés desmarcar scripts: `selectedPaths` viaja al plan, preview y apply, así que **sólo se ejecuta lo seleccionado**.
@@ -170,6 +168,8 @@ Opciones comunes de `apply`:
 | `--stop-on-error` | Se detiene en el primer error y revierte lo aplicado |
 | `--single-transaction` | Una transacción para todo el plan (en vez de commit por script) |
 | `--user <usuario>` | Autenticación por usuario; password desde `REWINDDB_DB_PASSWORD` |
+| `--login-timeout <segundos>` | Timeout de conexión/login al motor |
+| `--query-timeout <segundos>` | Timeout de cada consulta |
 
 ### 5.1 Ejemplos
 
@@ -261,12 +261,12 @@ Está disponible desde el icono de libro en la cabecera, el último icono de la 
 | PostgreSQL | `postgresql` | `;` | sí |
 | SQL Server | `sql-server` | `GO` | sí |
 | SQLite | `sqlite` | `;` | sí |
-| MySQL | `mysql` | `;` | **no** |
-| MariaDB | `mariadb` | `;` | **no** |
-| Oracle | `oracle` | `/` | **no** |
+| MySQL | `mysql` | `;` / `DELIMITER` | **no** |
+| MariaDB | `mariadb` | `;` / `DELIMITER` | **no** |
+| Oracle | `oracle` | `/` ; | **no** |
 | DuckDB | `duckdb` | `;` | sí |
 | CockroachDB | `cockroachdb` | `;` | sí |
-| Firebird | `firebird` | `;` | parcial |
+| Firebird | `firebird` | `;` | sí (versiones modernas) |
 
 Si el DDL no es reversible, `preview` y la GUI lo avisan. `--single-transaction` **no** protege CREATE/ALTER/DROP en esos motores: usá un rollback explícito.
 
@@ -381,10 +381,16 @@ No hay token: RewindDB lee los objetos del repositorio ya clonado en tu disco. L
 | PUT | `/api/scripts/content` | Guarda un `.sql` permitido |
 | PUT | `/api/scripts/rollback` | Crea/actualiza el `_VOLVER.sql` |
 | GET | `/api/scripts/list?folder=` | Lista `.sql` y rollbacks de una carpeta permitida |
+| GET | `/api/scripts/browse?folder=` | Carpetas para el explorador de árbol (FolderTree) |
+| GET | `/api/sources/connections` | Estado de las tarjetas de conexión de orígenes (sin tokens) |
+| POST | `/api/sources/connections/{service}` | Prueba y deja activo un token en la memoria del servidor |
 | POST | `/api/sources/changes` | Lista conjuntos de cambios de un origen |
 | POST | `/api/sources/materialize` | Materializa cambios en carpeta permitida |
+| DELETE | `/api/sources/connections/{service}` | Quita el token de la sesión del servidor |
 | GET | `/api/profiles` | Perfiles guardados, sin contraseñas |
+| POST | `/api/profiles` / DELETE `/api/profiles/{name}` | Guarda / elimina un perfil |
 | GET | `/api/projects` | Proyectos guardados |
+| POST | `/api/projects` / DELETE `/api/projects/{name}` | Guarda / elimina un proyecto |
 
 ### 9.2 Cultura y ejemplos
 
@@ -461,7 +467,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 447 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
+- GUI: selector es/en en caliente; 512 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
 - Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 
@@ -499,8 +505,9 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 ```bash
 dotnet build RewindDB.slnx          # 0 errores / 0 advertencias
-dotnet test RewindDB.slnx           # 62 tests
-cd src/RewindDB.Web && npm test && npm run build
+dotnet test RewindDB.slnx           # 92 tests (+3 de integración omitidos sin credenciales)
+cd src/RewindDB.Web && npm test     # 131 tests de la SPA
+npm run build
 python .opencode/tools/check_resx_parity.py \
   src/RewindDB.Infrastructure/Localization/Messages.resx \
   src/RewindDB.Infrastructure/Localization/Messages.en.resx \
@@ -524,7 +531,8 @@ CI: auditoría de secretos, paquete y SPA (Node 24), build con `-warnaserror`, t
 | `Ruta fuera de las raíces permitidas` | Archivo fuera de `AllowedRoots` | Configurar `RewindDB__AllowedRoots__0` |
 | El tool no se encuentra | PATH sin actualizar | Reabrir terminal o `dotnet tool list --global` |
 | IA no responde | Ollama apagado/modelo faltante | `ollama serve` y `ollama pull llama3.2` |
-| El panel inferior se redimensiona al revés | Versión anterior | Actualizar: arriba = más alto |
+| Un panel «desapareció» | Está colapsado a tira, en otra zona o su pestaña se movió de grupo | Barra de tareas o menú **Ver** (los checks muestran la visibilidad real); en última instancia, *Restablecer layout* |
+| El layout no persiste | `localStorage` bloqueado (modo privado) o layout guardado de otra versión | Revisar la clave `rewinddb.layout.v1` en las devtools del navegador; un JSON inválido vuelve a defaults sin romper |
 | Error de compilación en la GUI | `node_modules` desactualizado | `npm ci` y `npm run build` |
 
 ---
@@ -533,6 +541,8 @@ CI: auditoría de secretos, paquete y SPA (Node 24), build con `-warnaserror`, t
 
 - [README](../README.md) — resumen del proyecto.
 - [Manual de la GUI](GUI_MANUAL.md) — pantalla por pantalla.
+- [Plan de layout de escritorio](PLAN_LAYOUT_ESCRITORIO.md) — zonas, docking, flotantes y estado de la cola; [gate UC-44a](use-cases/UC-44a-gate-nativo.md) — decisión de empaquetado nativo (Tauri 2 + PWA).
+- [CHANGELOG](CHANGELOG.md) — historia completa por UC.
 - [Arquitectura y mapeo](MAPEO.md) — de dónde viene cada pieza.
 - [Matriz de paridad](PARIDAD_GUI.md) — GUI retirada vs SPA.
 - [Revisión UI/UX](UX_REVIEW.md) — por qué la GUI es un IDE.
