@@ -641,7 +641,8 @@ public static class ApiEndpoints
                         var roots = policy.Roots.ToArray();
                         return Results.Ok(new ScriptBrowseDto(
                             null, roots, null,
-                            roots.Select(root => new ScriptDirectoryDto(root, DirectoryName(root))).ToArray()));
+                            roots.Select(root => new ScriptDirectoryDto(root, DirectoryName(root))).ToArray(),
+                            []));
                     }
 
                     var canonical = policy.Require(folder);
@@ -655,8 +656,12 @@ public static class ApiEndpoints
                         .Select(path => new ScriptDirectoryDto(TrimPath(path), DirectoryName(path)))
                         .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
                         .ToArray();
+                    var files = Directory.EnumerateFiles(canonical, "*.sql")
+                        .Select(path => new ScriptDirectoryDto(TrimPath(path), DirectoryName(path)))
+                        .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
                     return Results.Ok(new ScriptBrowseDto(
-                        canonical, policy.Roots.ToArray(), parent is null ? null : TrimPath(parent), directories));
+                        canonical, policy.Roots.ToArray(), parent is null ? null : TrimPath(parent), directories, files));
                 }
                 catch (Exception ex) when (ex is ArgumentException or UnauthorizedAccessException)
                 {
@@ -677,8 +682,9 @@ public static class ApiEndpoints
                 try
                 {
                     var path = policy.Require(request.Path, ".sql");
-                    if (!File.Exists(path))
-                        return Results.NotFound($"Script no encontrado: {path}");
+                    // UC-19: crear si no existe, siempre que el directorio padre exista y esté permitido.
+                    if (!Directory.Exists(Path.GetDirectoryName(path)))
+                        return Results.NotFound($"Carpeta no encontrada: {Path.GetDirectoryName(path)}");
 
                     await repository.SaveAsync(new ScriptFile(path), request.Content, cancellationToken);
                     return Results.Ok(new ScriptContentDto(path, request.Content));

@@ -576,6 +576,22 @@ export default function App() {
                   <section className="side-tabpanel" role="tabpanel" id="panel-files" aria-label={t('WbFilesTitle')} hidden={sideView !== 'files'}>
                     <LocalFolderPanel
                       initialFolder={workspace.scriptsFolder}
+                      onOpenScript={(item, folder) => {
+                        dispatch({
+                          type: 'folders',
+                          scripts: folder,
+                          rollback: '',
+                          source: folder,
+                          selectedPaths: [item.path],
+                        });
+                        openScript({
+                          order: item.order,
+                          path: item.path,
+                          selected: true,
+                          rollbackPath: item.rollbackPath,
+                          origin: 'local',
+                        });
+                      }}
                       onUse={(folder, paths) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: folder,

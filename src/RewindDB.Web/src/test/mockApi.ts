@@ -163,6 +163,7 @@ const defaults: Record<string, unknown> = {
   'GET /api/scripts/browse': {
     folder: null, roots: ['C:\\'], parent: null,
     directories: [{ path: 'C:\\scripts', name: 'scripts' }],
+    files: [],
   },
   'GET /api/scripts/list': {
     folder: 'C:\\scripts',
@@ -198,6 +199,7 @@ export function stubApi(overrides: Record<string, unknown> = {}) {
         return jsonResponse({
           folder, roots, parent: 'C:\\',
           directories: [{ path: `${folder}\\sub`, name: 'sub' }],
+          files: [{ path: `${folder}\\01_demo.sql`, name: '01_demo.sql' }],
         });
       }
       return jsonResponse(base);

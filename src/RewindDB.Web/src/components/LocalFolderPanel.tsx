@@ -1,7 +1,13 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { api, type ScriptBrowse, type ScriptDirectory, type ScriptListItem } from '../api/client';
+import {
+  api,
+  type ScriptBrowse,
+  type ScriptDirectory,
+  type ScriptList,
+  type ScriptListItem,
+} from '../api/client';
 import { useI18n } from '../i18n/I18nProvider';
-import { useAsync } from '../hooks/useAsync';
+import { errorMessage, useAsync } from '../hooks/useAsync';
 import { Icon } from './Icons';
 
 export interface LocalFolderPanelProps {
@@ -9,28 +15,70 @@ export interface LocalFolderPanelProps {
   initialFolder?: string;
   /** Fija la carpeta y las rutas canónicas que el usuario quiere ejecutar. */
   onUse: (folder: string, paths: string[]) => void;
+  /** Abre un archivo del árbol o de la lista en el editor. */
+  onOpenScript?: (item: ScriptListItem, folder: string) => void;
+}
+
+function loadRecents(): string[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('rewinddb.recentFolders') ?? '[]') as unknown;
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string').slice(0, 5)
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Listado de .sql de una carpeta local, leído siempre por la API, con explorador de árbol. */
-export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanelProps) {
+export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: LocalFolderPanelProps) {
   const { t } = useI18n();
   const [folder, setFolder] = useState(initialFolder);
   const [checked, setChecked] = useState<string[]>([]);
   const [explorerOpen, setExplorerOpen] = useState(false);
   const [rootsBrowse, setRootsBrowse] = useState<ScriptBrowse | null>(null);
-  const [childrenByPath, setChildrenByPath] = useState<Record<string, ScriptDirectory[]>>({});
+  const [browseByPath, setBrowseByPath] = useState<Record<string, ScriptBrowse>>({});
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [filter, setFilter] = useState('');
+  const [newName, setNewName] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [recents, setRecents] = useState<string[]>(loadRecents);
   const listing = useAsync(async (value: string) => api.scriptList(value));
   const data = listing.data;
   const scripts: ScriptListItem[] = data?.scripts ?? [];
   const roots = rootsBrowse?.roots ?? data?.roots ?? [];
+  const visibleScripts = scripts.filter((script) =>
+    !filter.trim() ||
+    `${script.name} ${script.path}`.toLowerCase().includes(filter.trim().toLowerCase()));
 
-  async function list(value: string) {
+  function rememberFolder(value: string) {
+    setRecents((previous) => {
+      const next = [value, ...previous.filter((item) => item !== value)].slice(0, 5);
+      localStorage.setItem('rewinddb.recentFolders', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  async function list(value: string, preserve = false): Promise<ScriptList | null> {
+    const previousChecked = checked;
+    const previousPaths = data?.scripts.map((script) => script.path) ?? [];
     try {
       const result = await listing.run(value);
       listing.setData(result);
+      rememberFolder(result.folder);
+      if (preserve) {
+        setChecked(result.scripts
+          .filter((script) =>
+            previousChecked.includes(script.path) ||
+            (!previousPaths.includes(script.path) && script.selected))
+          .map((script) => script.path));
+      } else {
+        setChecked(result.scripts.filter((script) => script.selected).map((script) => script.path));
+      }
+      return result;
     } catch {
-      // useAsync ya expone el error
+      return null; // useAsync ya expone el error
     }
   }
 
@@ -56,10 +104,6 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialFolder, lastInitial]);
 
-  useEffect(() => {
-    if (data) setChecked(data.scripts.filter((script) => script.selected).map((script) => script.path));
-  }, [data]);
-
   async function onList(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!folder.trim()) return;
@@ -75,13 +119,49 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
     const path = directory.path;
     const isOpen = Boolean(expanded[path]);
     setExpanded((current) => ({ ...current, [path]: !isOpen }));
-    if (!isOpen && !(path in childrenByPath)) {
+    if (!isOpen && !(path in browseByPath)) {
       try {
         const result = await api.browseScripts(path);
-        setChildrenByPath((current) => ({ ...current, [path]: result.directories }));
+        setBrowseByPath((current) => ({ ...current, [path]: result }));
       } catch {
-        setChildrenByPath((current) => ({ ...current, [path]: [] }));
+        setBrowseByPath((current) => ({
+          ...current,
+          [path]: { folder: path, roots: [], parent: null, directories: [], files: [] },
+        }));
       }
+    }
+  }
+
+  async function openFile(file: ScriptDirectory, folderPath: string) {
+    setFolder(folderPath);
+    const result = await list(folderPath, true);
+    const item = result?.scripts.find((script) => script.path === file.path) ?? {
+      path: file.path,
+      name: file.name,
+      rollbackPath: null,
+      selected: true,
+      order: 0,
+    };
+    onOpenScript?.(item, folderPath);
+  }
+
+  async function createScript() {
+    setNotice(null);
+    setCreateError(null);
+    if (!data || !newName.trim()) return;
+    const base = newName.trim().split(/[\\/]/).pop() ?? newName.trim();
+    const name = base.toLowerCase().endsWith('.sql') ? base : `${base}.sql`;
+    if (data.scripts.some((script) => script.name.toLowerCase() === name.toLowerCase())) {
+      setCreateError(t('WbFileExists'));
+      return;
+    }
+    try {
+      await api.saveScriptContent({ path: `${data.folder}\\${name}`, content: '' });
+      setNewName('');
+      setNotice(t('WbScriptCreated'));
+      await list(data.folder, true);
+    } catch (cause) {
+      setCreateError(errorMessage(cause));
     }
   }
 
@@ -92,7 +172,7 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
 
   function renderTree(directories: ScriptDirectory[], depth: number): ReactNode {
     return directories.map((directory) => {
-      const children = childrenByPath[directory.path];
+      const browse = browseByPath[directory.path];
       return (
         <div key={directory.path}>
           <div className="folder-row" style={{ paddingLeft: depth * 14 }}>
@@ -116,12 +196,31 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
             </button>
           </div>
           {expanded[directory.path] && (
-            children === undefined ? (
+            browse === undefined ? (
               <p className="note" style={{ paddingLeft: (depth + 1) * 14 }}>…</p>
-            ) : children.length === 0 ? (
-              <p className="note folder-empty" style={{ paddingLeft: (depth + 1) * 14 }}>{t('WbNoFolders')}</p>
             ) : (
-              renderTree(children, depth + 1)
+              <>
+                {renderTree(browse.directories, depth + 1)}
+                {browse.files.map((file) => (
+                  <div
+                    key={file.path}
+                    className="folder-row folder-file"
+                    style={{ paddingLeft: (depth + 1) * 14 + 22 }}
+                  >
+                    <button
+                      type="button"
+                      className="folder-name"
+                      title={file.path}
+                      onClick={() => void openFile(file, directory.path)}
+                    >
+                      {file.name}
+                    </button>
+                  </div>
+                ))}
+                {browse.directories.length === 0 && browse.files.length === 0 && (
+                  <p className="note folder-empty" style={{ paddingLeft: (depth + 1) * 14 }}>{t('WbNoFolders')}</p>
+                )}
+              </>
             )
           )}
         </div>
@@ -153,7 +252,32 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
           <Icon name="files" />
           {t('WbExploreFolder')}
         </button>
+        <button
+          type="button"
+          className="action-button"
+          disabled={!folder.trim() || listing.loading}
+          onClick={() => void list(folder, true)}
+        >
+          <Icon name="refresh" />
+          {t('WbRefresh')}
+        </button>
       </form>
+
+      {recents.length > 0 && (
+        <div className="toolbar recents">
+          <span className="note">{t('WbRecentFolders')}:</span>
+          {recents.map((recent) => (
+            <button
+              key={recent}
+              type="button"
+              className="link"
+              onClick={() => { setFolder(recent); void list(recent); }}
+            >
+              {recent}
+            </button>
+          ))}
+        </div>
+      )}
 
       {roots.length > 0 && (
         <p className="note">
@@ -175,6 +299,38 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
       {data && (
         <>
           <p role="status"><code>{data.folder}</code></p>
+          <div className="toolbar">
+            <label>
+              {t('WbFilterScripts')}
+              <input
+                aria-label={t('WbFilterScripts')}
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="toolbar">
+            <label>
+              {t('WbNewScript')}
+              <input
+                aria-label={t('WbNewScript')}
+                value={newName}
+                placeholder="mi_script"
+                onChange={(event) => setNewName(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="action-button"
+              disabled={!newName.trim()}
+              onClick={() => void createScript()}
+            >
+              <Icon name="save" />
+              {t('WbCreateScript')}
+            </button>
+          </div>
+          {notice && <p role="status" className="note">{notice}</p>}
+          {createError && <p role="alert" className="error-text">{createError}</p>}
           {scripts.length === 0 ? (
             <p role="status">{t('WbNoScripts')}</p>
           ) : (
@@ -189,7 +345,7 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
                   </tr>
                 </thead>
                 <tbody>
-                  {scripts.map((script) => (
+                  {visibleScripts.map((script) => (
                     <tr key={script.path}>
                       <td>
                         <input
@@ -199,7 +355,16 @@ export function LocalFolderPanel({ initialFolder = '', onUse }: LocalFolderPanel
                           onChange={() => toggle(script.path)}
                         />
                       </td>
-                      <td><code>{script.path}</code></td>
+                      <td>
+                        <button
+                          type="button"
+                          className="link"
+                          title={script.path}
+                          onClick={() => onOpenScript?.(script, data.folder)}
+                        >
+                          {script.path}
+                        </button>
+                      </td>
                       <td>{script.rollbackPath ? <code>{script.rollbackPath}</code> : t('WbNoRollback')}</td>
                       <td>{String(script.order)}</td>
                     </tr>

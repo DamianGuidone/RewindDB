@@ -3,7 +3,7 @@
 - **ID:** UC-19
 - **Issue:** [#41](https://github.com/DamianGuidone/RewindDB/issues/41)
 - **Rama:** `feat/archivos-completo` (desde `main`; Etapa 20 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Árbol con archivos, recientes, filtro, crear y refresco verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -61,8 +61,8 @@ Que *Archivos locales* se use como un explorador de verdad:
 
 ## Criterios de aceptación
 
-- [ ] El árbol muestra archivos `.sql` por carpeta y clic en uno lo abre en el editor.
-- [ ] Las últimas 5 carpetas quedan en *Recientes* y se pueden reabrir con un clic.
-- [ ] El filtro reduce filas sin alterar marcas; crear genera el archivo (sin sobrescribir existentes) y aparece marcado.
-- [ ] Actualizar conserva las casillas tildadas/destildadas.
-- [ ] `npm test`, `dotnet test`, builds y CI en verde; smoke browse `Files` + PUT creando archivo.
+- [x] El árbol muestra archivos `.sql` por carpeta y clic en uno lo abre en el editor.
+- [x] Las últimas 5 carpetas quedan en *Recientes* y se pueden reabrir con un clic.
+- [x] El filtro reduce filas sin alterar marcas; crear genera el archivo (sin sobrescribir existentes) y aparece marcado.
+- [x] Actualizar conserva las casillas tildadas/destildadas.
+- [x] `npm test` **46/46**, `dotnet test` 71+3 omitidos, builds y CI en verde; smoke browse `Files` + PUT creando archivo (404 sin carpeta padre); 328 claves `.resx`.

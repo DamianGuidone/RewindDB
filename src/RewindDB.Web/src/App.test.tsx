@@ -503,6 +503,49 @@ it('prueba la conexion real y muestra la reversibilidad DDL', async () => {
   expect(body).not.toHaveProperty('password');
 });
 
+it('abre un archivo desde el arbol y lo carga en el editor', async () => {
+  stubApi();
+  await loadApp();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  fireEvent.click(within(files).getByRole('button', { name: 'Explorar' }));
+  fireEvent.click(await within(files).findByRole('button', { name: 'Explorar: scripts' }));
+  fireEvent.click(await within(files).findByRole('button', { name: '01_demo.sql' }));
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  await vi.waitFor(() =>
+    expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 1;'));
+  expect(callsTo('/api/scripts/content').length).toBeGreaterThanOrEqual(1);
+});
+
+it('filtra, crea un .sql, refresca conservando marcas y recuerda recientes', async () => {
+  stubApi();
+  await loadApp();
+  await useLocalFolder();
+
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  expect(JSON.parse(localStorage.getItem('rewinddb.recentFolders') ?? '[]')).toContain('C:\\scripts');
+
+  const include = within(files).getByLabelText('Incluir a.sql');
+  fireEvent.click(include);
+  expect(include).not.toBeChecked();
+  fireEvent.click(within(files).getByRole('button', { name: 'Actualizar' }));
+  await vi.waitFor(() => expect(callsTo('/api/scripts/list').length).toBeGreaterThanOrEqual(2));
+  expect(within(files).getByLabelText('Incluir a.sql')).not.toBeChecked();
+
+  fireEvent.change(within(files).getByLabelText('Filtrar por nombre'), { target: { value: 'zzz' } });
+  expect(within(files).queryByText('C:\\scripts\\a.sql')).toBeNull();
+  fireEvent.change(within(files).getByLabelText('Filtrar por nombre'), { target: { value: '' } });
+  expect(within(files).getByText('C:\\scripts\\a.sql')).toBeInTheDocument();
+
+  fireEvent.change(within(files).getByLabelText('Nuevo archivo'), { target: { value: 'nuevo_test' } });
+  fireEvent.click(within(files).getByRole('button', { name: 'Crear' }));
+  expect(await within(files).findByText('Archivo creado.')).toBeInTheDocument();
+  expect(callsTo('/api/scripts/content', 'PUT').length).toBe(1);
+  const body = JSON.parse(String(callsTo('/api/scripts/content', 'PUT')[0][1]?.body)) as { path: string };
+  expect(body.path).toContain('nuevo_test.sql');
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

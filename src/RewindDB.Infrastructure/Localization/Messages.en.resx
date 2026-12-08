@@ -327,6 +327,13 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ConnDdlNotReversible"><value>DDL is NOT reversible: implicit commit</value></data>
   <data name="ConnLoginTimeout"><value>Login timeout (s)</value></data>
   <data name="ConnQueryTimeout"><value>Query timeout (s)</value></data>
+  <data name="WbRecentFolders"><value>Recent</value></data>
+  <data name="WbFilterScripts"><value>Filter by name</value></data>
+  <data name="WbNewScript"><value>New file</value></data>
+  <data name="WbCreateScript"><value>Create</value></data>
+  <data name="WbFileExists"><value>A file with that name already exists.</value></data>
+  <data name="WbScriptCreated"><value>File created.</value></data>
+  <data name="WbRefresh"><value>Refresh</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>

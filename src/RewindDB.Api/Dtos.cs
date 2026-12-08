@@ -215,6 +215,7 @@ public sealed record ScriptBrowseDto(
     string? Folder,
     IReadOnlyList<string> Roots,
     string? Parent,
-    IReadOnlyList<ScriptDirectoryDto> Directories);
+    IReadOnlyList<ScriptDirectoryDto> Directories,
+    IReadOnlyList<ScriptDirectoryDto> Files);
 
 public sealed record ScriptContentWriteDto(string Path, string Content);
