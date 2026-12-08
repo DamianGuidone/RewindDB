@@ -2057,6 +2057,15 @@ textarea:focus {
   cursor: default;
 }
 
+/* UC-43b: ventana flotante activa (al frente) */
+.dock-floating-active {
+  border-color: var(--accent);
+}
+
+.dock-floating-active .dock-header {
+  background: var(--accent-soft, var(--accent-bg));
+}
+
 .dock-floating-strip {
   z-index: 35;
   border: 1px solid var(--border);

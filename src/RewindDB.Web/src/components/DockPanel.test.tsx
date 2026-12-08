@@ -106,6 +106,33 @@ it('la esquina redimensiona la ventana flotante y persiste al soltar', () => {
   expect(onFloatingChange).toHaveBeenCalledWith({ x: 100, y: 80, width: 460, height: 340 });
 });
 
+it('flotante aplica z-index y marca activa', () => {
+  renderPanel({ floating: { x: 10, y: 10, width: 400, height: 300 }, zIndex: 37, floatingActive: true });
+
+  const panel = screen.getByRole('tabpanel', { name: 'Plan' });
+  expect(panel).toHaveClass('dock-floating-active');
+  expect(panel.style.zIndex).toBe('37');
+});
+
+it('tocar o enfocar la ventana flotante la trae al frente', () => {
+  const onBringToFront = vi.fn();
+  renderPanel({ floating: { x: 10, y: 10, width: 400, height: 300 }, onBringToFront });
+
+  fireEvent.pointerDown(screen.getByText('Contenido del panel'));
+  expect(onBringToFront).toHaveBeenCalledTimes(1);
+
+  fireEvent.focusIn(screen.getByText('Contenido del panel'));
+  expect(onBringToFront).toHaveBeenCalledTimes(2);
+});
+
+it('doble clic en el título ancla la ventana flotante', () => {
+  const onFloatingChange = vi.fn();
+  renderPanel({ floating: { x: 10, y: 10, width: 400, height: 300 }, onFloatingChange });
+
+  fireEvent.doubleClick(screen.getByRole('heading', { name: 'Plan' }));
+  expect(onFloatingChange).toHaveBeenCalledWith(null);
+});
+
 it('contraído muestra la tira y expandir reabre', () => {
   const props = renderPanel({ open: false });
 

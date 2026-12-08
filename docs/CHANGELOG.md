@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-43b: Foco/z-order de flotantes y doble clic para anclar (paso 25)
+
+- **UC-43b** (`docs/use-cases/UC-43b-foco-zorder.md`) + Issue [#105](https://github.com/DamianGuidone/RewindDB/issues/105) + rama `feat/flotantes-foco-zorder`.
+- `feat(layout)`: **foco y z-order de flotantes** —`floatingOrder` persistido en el layout v1: tocar o enfocar una ventana interna la trae al frente (z-index 35 + orden, marca `.dock-floating-active` con borde/encabezado de acento) y el orden sobrevive recargas—; desanclar trae al frente y anclar quita del orden.
+- `feat(web)`: **re-anclar con doble clic** en el título de la ventana flotante, además del botón del header (pista `DockRedockHint`); como el elemento no cambia de montaje, el foco interno y el contenido se conservan.
+- `test`: estado puro (sanitizado, traer-al-frente no-op, preset vacía), componente (z-index/marca, foco y puntero al frente, doble clic ancla) y App con dos flotantes (orden persistido y anclado por doble clic); `npm test` **131/131**, build OK, 512 claves `.resx`, z-order verificado visualmente vía CDP.
+
 ## 2026-12-08 — UC-43a: Paneles flotantes internos (paso 24)
 
 - **UC-43a** (`docs/use-cases/UC-43a-paneles-flotantes.md`) + Issue [#103](https://github.com/DamianGuidone/RewindDB/issues/103) + rama `feat/paneles-flotantes`.

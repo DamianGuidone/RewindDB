@@ -335,6 +335,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="TabGroupEmpty"><value>This group has no tabs. Move one from the other group.</value></data>
   <data name="DockFloat"><value>Undock (floating)</value></data>
   <data name="DockDock"><value>Dock panel</value></data>
+  <data name="DockRedockHint"><value>Double-click the title to dock</value></data>
   <data name="DockDragHint"><value>Drag to dock in another zone: {0}</value></data>
   <data name="DockZoneLeft"><value>Left</value></data>
   <data name="DockZoneLeftMiddle"><value>Left-middle</value></data>

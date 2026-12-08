@@ -1214,6 +1214,7 @@ function layoutGuardado() {
     panels?: Record<string, { zone?: string; open?: boolean; height?: number; floating?: { x: number; y: number; width: number; height: number } }>;
     tabOrder?: string[];
     tabGroup?: Record<string, string>;
+    floatingOrder?: string[];
   };
 }
 
@@ -1355,6 +1356,33 @@ it('desancla el Plan como flotante, persiste el rectángulo y ancla de nuevo', a
   });
   expect(document.querySelector('#panel-plan.dock-floating')).toBeNull();
   expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
+});
+
+it('el z-order de flotantes persiste al tocar el de atrás y el doble clic ancla', async () => {
+  stubApi();
+  await loadApp();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  fireEvent.click(within(plan).getByRole('button', { name: 'Desanclar (flotante)' }));
+  const bottomSection = document.getElementById('panel-bottom')! as HTMLElement;
+  fireEvent.click(within(bottomSection).getByRole('button', { name: 'Desanclar (flotante)' }));
+
+  await vi.waitFor(() => expect(layoutGuardado().floatingOrder).toEqual(['plan', 'bottom']));
+
+  // Tocar el Plan (el de atrás) lo trae al frente y persiste.
+  fireEvent.pointerDown(within(plan).getByRole('heading', { name: /Plan/ }));
+  await vi.waitFor(() => expect(layoutGuardado().floatingOrder).toEqual(['bottom', 'plan']));
+
+  const planEl = document.getElementById('panel-plan')! as HTMLElement;
+  const bottomEl = document.getElementById('panel-bottom')! as HTMLElement;
+  expect(planEl).toHaveClass('dock-floating-active');
+  expect(Number(planEl.style.zIndex)).toBeGreaterThan(Number(bottomEl.style.zIndex));
+
+  // Doble clic en el título ancla el Plan.
+  fireEvent.doubleClick(within(plan).getByRole('heading', { name: /Plan/ }));
+  await vi.waitFor(() => expect(layoutGuardado().panels?.plan?.floating).toBeUndefined());
+  expect(layoutGuardado().floatingOrder).toEqual(['bottom']);
+  expect(document.querySelector('#panel-plan.dock-floating')).toBeNull();
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

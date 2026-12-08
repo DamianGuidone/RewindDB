@@ -45,13 +45,16 @@ import {
   withTaskBar,
   DEFAULT_TASK_BAR,
   DEFAULT_TAB_GROUP,
+  bringFloatingToFront,
   defaultLayoutState,
   layoutWithPreset,
   moveTabToGroup,
+  removeFromFloatingOrder,
   reorderTabInGroup,
   resetLayoutState,
   tabsOfGroup,
   type DockZone,
+  type FloatingRect,
   type LayoutPresetId,
   type LayoutState,
   type TabGroupId,
@@ -399,6 +402,27 @@ export default function App() {
     });
     setDockDrag(null);
   }
+
+  /** UC-43b: flotar trae al frente; anclar quita del orden persistido. */
+  function setPanelFloating(panelId: string, rect: FloatingRect | null) {
+    setLayout((current) => {
+      const withRect = withPanelState(current, panelId, { floating: rect ?? undefined });
+      return rect ? bringFloatingToFront(withRect, panelId) : removeFromFloatingOrder(withRect, panelId);
+    });
+  }
+
+  function bringPanelToFront(panelId: string) {
+    setLayout((current) => bringFloatingToFront(current, panelId));
+  }
+
+  function floatingZIndex(panelId: string): number | undefined {
+    if (!layout.panels[panelId]?.floating) return undefined;
+    const index = layout.floatingOrder.indexOf(panelId);
+    return index >= 0 ? 35 + index : 35;
+  }
+
+  const topFloatingId = [...layout.floatingOrder].reverse()
+    .find((panelId) => layout.panels[panelId]?.floating);
 
   /** UC-40b: zonas medio (detalle, preview/IA y consola) desde el mismo layout. */
   const leftMiddleDock = layout.panels['left-middle'];
@@ -1500,7 +1524,10 @@ export default function App() {
             <DockPanel
               panelId="left"
               floating={leftDock?.floating ?? null}
-              onFloatingChange={(rect) => updateLeftDock({ floating: rect ?? undefined })}
+              zIndex={floatingZIndex('left')}
+              floatingActive={topFloatingId === 'left'}
+              onBringToFront={() => bringPanelToFront('left')}
+              onFloatingChange={(rect) => setPanelFloating('left', rect)}
               title={t((panels.find((panel) => panel.id === explorerActive)?.labelKey ?? 'WbFilesTitle'))}
               icon={panels.find((panel) => panel.id === explorerActive)?.icon ?? 'files'}
               zone={leftDock?.zone ?? 'left'}
@@ -1541,7 +1568,10 @@ export default function App() {
             <DockPanel
               panelId="left-middle"
               floating={leftMiddleDock?.floating ?? null}
-              onFloatingChange={(rect) => updateZoneDock('left-middle', { floating: rect ?? undefined })}
+              zIndex={floatingZIndex('left-middle')}
+              floatingActive={topFloatingId === 'left-middle'}
+              onBringToFront={() => bringPanelToFront('left-middle')}
+              onFloatingChange={(rect) => setPanelFloating('left-middle', rect)}
               title={t('ZoneDetailTitle')}
               icon="editor"
               zone="left-middle"
@@ -1903,7 +1933,10 @@ export default function App() {
               <DockPanel
                 panelId="bottom"
                 floating={bottomDock?.floating ?? null}
-                onFloatingChange={(rect) => updateBottomDock({ floating: rect ?? undefined })}
+                zIndex={floatingZIndex('bottom')}
+                floatingActive={topFloatingId === 'bottom'}
+                onBringToFront={() => bringPanelToFront('bottom')}
+                onFloatingChange={(rect) => setPanelFloating('bottom', rect)}
                 title={t('WbConsole')}
                 icon={panels.find((panel) => panel.id === bottomActive)?.icon ?? 'execution'}
                 zone={bottomDock?.zone ?? 'bottom'}
@@ -1961,7 +1994,10 @@ export default function App() {
               <DockPanel
                 panelId="bottom-middle"
                 floating={bottomMiddleDock?.floating ?? null}
-                onFloatingChange={(rect) => updateZoneDock('bottom-middle', { floating: rect ?? undefined })}
+                zIndex={floatingZIndex('bottom-middle')}
+                floatingActive={topFloatingId === 'bottom-middle'}
+                onBringToFront={() => bringPanelToFront('bottom-middle')}
+                onFloatingChange={(rect) => setPanelFloating('bottom-middle', rect)}
                 title={t('WbConsole')}
                 icon="trial"
                 zone="bottom-middle"
@@ -1996,7 +2032,10 @@ export default function App() {
                 <DockPanel
                   panelId="right-middle"
                   floating={rightMiddleDock?.floating ?? null}
-                  onFloatingChange={(rect) => updateZoneDock('right-middle', { floating: rect ?? undefined })}
+                  zIndex={floatingZIndex('right-middle')}
+                  floatingActive={topFloatingId === 'right-middle'}
+                  onBringToFront={() => bringPanelToFront('right-middle')}
+                  onFloatingChange={(rect) => setPanelFloating('right-middle', rect)}
                   title={t('ZonePreviewTitle')}
                   icon="search"
                   zone="right-middle"
@@ -2028,7 +2067,10 @@ export default function App() {
                 <DockPanel
                   panelId="plan"
                   floating={planDock?.floating ?? null}
-                  onFloatingChange={(rect) => updatePlanDock({ floating: rect ?? undefined })}
+                  zIndex={floatingZIndex('plan')}
+                  floatingActive={topFloatingId === 'plan'}
+                  onBringToFront={() => bringPanelToFront('plan')}
+                  onFloatingChange={(rect) => setPanelFloating('plan', rect)}
                   asTabPanel
                   title={t('WbPlanTitle')}
                   icon="plan"

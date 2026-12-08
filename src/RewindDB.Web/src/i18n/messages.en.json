@@ -53,6 +53,7 @@
   "DockExpand": "Expand panel",
   "DockFloat": "Undock (floating)",
   "DockPin": "Pin panel open",
+  "DockRedockHint": "Double-click the title to dock",
   "DockResize": "Resize panel {0}",
   "DockUnpin": "Auto-hide panel",
   "DockZoneBottom": "Bottom",
