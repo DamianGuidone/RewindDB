@@ -3,7 +3,7 @@
 - **ID:** UC-35
 - **Issue:** [#76](https://github.com/DamianGuidone/RewindDB/issues/76)
 - **Rama:** `feat/secuencia-drag-compare` (desde `main`; Etapa 36)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Secuencia con drag & drop y comparación dividida verificados
 
 ## Objetivo (pedido del usuario)
 
@@ -31,7 +31,7 @@ El poder de la herramienta es el circuito completo —**comparar → ordenar →
 
 ## Criterios de aceptación
 
-- [ ] El Plan agrupa por carpeta y permite reordenar con drag & drop o botones; el orden persiste entre sesiones y la ejecución (apply/preview/rollback) lo respeta —probado en backend y en la SPA—.
-- [ ] El editor ofrece el modo Original vs rollback con la BD a la izquierda y el rollback editable a la derecha, sin salir de la pantalla principal.
-- [ ] Los modos de comparación existentes (rollback, BD) y el resto de flujos siguen funcionando; tests existentes en verde.
-- [ ] `npm test`, `dotnet test`, builds y CI en verde; textos nuevos desde `.resx`.
+- [x] El Plan agrupa por carpeta y permite reordenar con drag & drop o botones; el orden persiste entre sesiones y la ejecución (apply/preview/rollback) lo respeta —probado en backend y en la SPA—.
+- [x] El editor ofrece el modo Original vs rollback con la BD a la izquierda y el rollback editable a la derecha, sin salir de la pantalla principal.
+- [x] Los modos de comparación existentes (rollback, BD) y el resto de flujos siguen funcionando; tests existentes en verde.
+- [x] `npm test` **82/82**, `dotnet test` **92+3**, builds OK, CI en verde; textos nuevos desde `.resx` (453 claves); captura del panel recapturada con la interfaz nueva.

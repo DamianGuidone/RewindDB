@@ -952,6 +952,57 @@ it('ejecuta solo la selección en la consola y crea el rollback desde la selecci
   expect(rollback.value).toContain('select 1;');
 });
 
+it('reordena la secuencia con botones, la persiste y apply la respeta', async () => {
+  stubApi({
+    'POST /api/plans': {
+      count: 2,
+      scripts: [
+        { order: 1, path: 'C:\\scripts\\a.sql', selected: true, rollbackPath: null, origin: 'local' },
+        { order: 2, path: 'C:\\scripts\\b.sql', selected: false, rollbackPath: null, origin: 'local' },
+      ],
+    },
+  });
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  expect(within(plan).getByText(/Raíz \(2\)/)).toBeInTheDocument();
+  fireEvent.click(within(plan).getByLabelText('Incluir C:\\scripts\\b.sql'));
+  fireEvent.click(within(plan).getByRole('button', { name: 'Bajar: C:\\scripts\\a.sql' }));
+
+  const persisted = JSON.parse(localStorage.getItem('rewinddb.planOrder') ?? '[]') as string[];
+  expect(persisted).toEqual(['C:\\scripts\\b.sql', 'C:\\scripts\\a.sql']);
+
+  const execution = executionPanel();
+  fireEvent.click(within(execution).getByRole('button', { name: 'Aplicar plan…' }));
+  fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
+  await vi.waitFor(() => expect(callsTo('/api/apply').length).toBeGreaterThan(0));
+  const body = JSON.parse(String(callsTo('/api/apply').at(-1)?.[1]?.body)) as { selectedPaths?: string[] };
+  expect(body.selectedPaths).toEqual(['C:\\scripts\\b.sql', 'C:\\scripts\\a.sql']);
+});
+
+it('compara el original en BD contra el rollback en el editor dividido', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), {
+    target: { value: 'CREATE OR ALTER PROCEDURE dbo.usp_Vender AS SELECT 9;' },
+  });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Comparar vs BD' }));
+  expect(await within(editor).findByText(/El objeto existe en la BD/)).toBeInTheDocument();
+
+  fireEvent.click(within(editor).getByRole('radio', { name: 'Original vs rollback' }));
+  expect(within(editor).getByLabelText('Contenido del rollback')).toHaveValue('delete from t;');
+  expect(within(editor).getByText(/derecha rollback guardado/)).toBeInTheDocument();
+  expect(callsTo('/api/apply').length).toBe(0);
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

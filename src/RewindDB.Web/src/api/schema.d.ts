@@ -717,6 +717,7 @@ export interface components {
             connection: components["schemas"]["ConnectionDto"];
             scriptsFolder: string;
             rollbackFolder: null | string;
+            selectedPaths?: null | string[];
         };
         ScriptBrowseDto: {
             folder: null | string;

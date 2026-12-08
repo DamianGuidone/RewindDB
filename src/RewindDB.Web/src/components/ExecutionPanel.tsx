@@ -47,7 +47,10 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
           selectedPaths: retryPaths ?? context.selectedPaths ?? undefined,
         }, signal);
       case 'rollback':
-        return api.rollback(common, signal);
+        return api.rollback(
+          { ...common, selectedPaths: context.selectedPaths ?? undefined },
+          signal,
+        );
       case 'undo':
         return api.undo({ ...common, journalKey }, signal);
     }

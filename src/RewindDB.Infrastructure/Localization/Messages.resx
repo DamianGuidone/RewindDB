@@ -145,6 +145,12 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="DiffEdit"><value>Editor</value></data>
   <data name="DiffRollback"><value>Diff vs rollback</value></data>
   <data name="DiffDb"><value>Diff vs BD</value></data>
+  <data name="DiffCompare"><value>Original vs rollback</value></data>
+  <data name="DiffCompareNote"><value>{0}: izquierda definición vigente en BD · derecha rollback guardado.</value></data>
+  <data name="PlanMoveUp"><value>Subir</value></data>
+  <data name="PlanMoveDown"><value>Bajar</value></data>
+  <data name="PlanOrder"><value>Orden</value></data>
+  <data name="PlanRootFolder"><value>Raíz</value></data>
   <data name="DiffNoRollback"><value>Este script no tiene rollback todavía: generá uno desde la BD o con la selección.</value></data>
   <data name="CompareDb"><value>Comparar vs BD</value></data>
   <data name="DbObjectExists"><value>El objeto existe en la BD ({0}). Izquierda: BD · Derecha: archivo.</value></data>
