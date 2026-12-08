@@ -132,7 +132,7 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 Plan de una unidad por interacción (spec UC previa + rama desde `main` + verificación + PR/merge + cierre del issue). Detalle por panel en el documento de plan.
 
 - [x] **Etapa 18 · UC-17 (Issue #39):** shell y barra de estado profesionales —indicadores accionables (conexión/plan/guardar/reintentar) y preferencias de editor persistidas (fuente, ajuste, minimapa). `npm test` 43/43, build OK, 316 claves `.resx`. Rama `feat/shell-estado-profesional`.
-- [ ] **Etapa 19 · UC-18 (Issue #40, en progreso):** probar conexión real (endpoint nuevo) + advertencia DDL por motor + campos del paquete localizados. Spec en `docs/use-cases/UC-18-probar-conexion.md`, rama `feat/probar-conexion`.
+- [x] **Etapa 19 · UC-18 (Issue #40):** probar conexión real (`POST /api/connections/test`: `OpenAsync`+`VerifyAsync`, sin password en el body) + advertencia DDL por motor + campos del panel localizados desde la SPA. `npm test` 44/44, `dotnet test` 71+3 omitidos, smoke SQLite OK / inválido 400, 321 claves `.resx`. Rama `feat/probar-conexion`.
 - [ ] **Etapa 20 · UC-19 (Issue #41):** Archivos locales completo (árbol carpeta+archivo, recientes, filtro, crear `.sql`, refresco).
 - [ ] **Etapa 21 · UC-20 (Issue #42):** Panel Plan profesional (exploradores de carpeta, selección masiva, estadísticas, refresco post-guardado).
 - [ ] **Etapa 22 · UC-21 (Issue #43):** Editor profesional (formato SQL, toggles wrap/minimap/fuente, guardar-como, cambios externos).

@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/connections/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abre y verifica la conexión contra el motor, sin ejecutar SQL del usuario */
+        post: operations["TestConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources": {
         parameters: {
             query?: never;
@@ -477,6 +494,12 @@ export interface components {
              */
             queryTimeoutSeconds: number | string;
         };
+        ConnectionTestResultDto: {
+            providerId: string;
+            displayName: string;
+            ddlReversible: boolean;
+            detail: string;
+        };
         EngineDto: {
             id: string;
             displayName: string;
@@ -767,6 +790,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EngineDto"][];
+                };
+            };
+        };
+    };
+    TestConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionTestResultDto"];
                 };
             };
         };

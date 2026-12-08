@@ -40,6 +40,12 @@ public sealed record ConnectionDto(
     int LoginTimeoutSeconds = 5,
     int QueryTimeoutSeconds = 600);
 
+public sealed record ConnectionTestResultDto(
+    string ProviderId,
+    string DisplayName,
+    bool DdlReversible,
+    string Detail);
+
 public sealed record ExecutionOptionsDto(
     bool CommitPerScript = true,
     bool StopOnFirstError = false,

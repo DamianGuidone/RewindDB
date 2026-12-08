@@ -3,7 +3,7 @@
 - **ID:** UC-18
 - **Issue:** [#40](https://github.com/DamianGuidone/RewindDB/issues/40)
 - **Rama:** `feat/probar-conexion` (desde `main`; Etapa 19 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Prueba real verificada (SQLite OK / inválido 400)
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -44,7 +44,7 @@ Endpoint aditivo mínimo sobre patrones existentes: `IDbProvider.OpenAsync` + `I
 
 ## Criterios de aceptación
 
-- [ ] Con SQLite `:memory:` la prueba responde OK desde la GUI y muestra la reversibilidad DDL.
-- [ ] Con motor/servidor inválido, la GUI muestra el error del proveedor sin guardar nada.
-- [ ] En inglés, los labels de campos del panel se ven en inglés.
-- [ ] `dotnet test`, `npm test`, builds y CI en verde; OpenAPI regenerado.
+- [x] Con SQLite `:memory:` la prueba responde OK desde la GUI y muestra la reversibilidad DDL.
+- [x] Con motor/servidor inválido, la GUI muestra el error del proveedor sin guardar nada (smoke HTTP: 400).
+- [x] En inglés, los labels de campos del panel se ven en inglés (fields localizados desde la SPA).
+- [x] `dotnet test` (71 + 3 omitidos), `npm test` **44/44**, builds y CI en verde; OpenAPI regenerado; 321 claves `.resx`.

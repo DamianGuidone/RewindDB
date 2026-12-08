@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ConnectionPanel,
   emptyConnectionValue,
+  type ConnectionField,
   type ConnectionValue,
 } from '@rewinddb/db-connection-panel';
 import {
@@ -57,6 +58,40 @@ export function ConnectionFields({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [testBusy, setTestBusy] = useState(false);
+  const [testResult, setTestResult] = useState<string | null>(null);
+  const [testError, setTestError] = useState<string | null>(null);
+
+  // UC-18: campos localizados (el paquete ya no impone sus textos en español).
+  const fields: ConnectionField[] = [
+    { key: 'server', label: t('UiServer'), placeholder: 'localhost', required: true, autoComplete: 'off' },
+    { key: 'database', label: t('UiDatabase'), placeholder: 'db', required: true },
+    { key: 'userName', label: t('UiUser'), placeholder: 'user' },
+    { key: 'loginTimeoutSeconds', label: t('ConnLoginTimeout'), kind: 'number', min: 1, placeholder: '5' },
+    { key: 'queryTimeoutSeconds', label: t('ConnQueryTimeout'), kind: 'number', min: 1, placeholder: '600' },
+  ];
+
+  function handleChange(next: ConnectionValue) {
+    setTestResult(null);
+    setTestError(null);
+    onChange(next);
+  }
+
+  async function testConnection(next: ConnectionValue) {
+    setTestBusy(true);
+    setTestResult(null);
+    setTestError(null);
+    try {
+      const result = await api.testConnection(connectionFromValue(next));
+      setTestResult(
+        `${result.detail} · ${result.ddlReversible ? t('ConnDdlReversible') : t('ConnDdlNotReversible')}`,
+      );
+    } catch (cause) {
+      setTestError(errorMessage(cause));
+    } finally {
+      setTestBusy(false);
+    }
+  }
 
   const engineOptions = engines.map((engine) => ({
     id: engine.id,
@@ -203,19 +238,32 @@ export function ConnectionFields({
 
       <ConnectionPanel
         engines={engineOptions}
+        fields={fields}
         value={value.providerId ? value : emptyConnectionValue}
-        onChange={onChange}
+        onChange={handleChange}
+        onSubmit={(next) => void testConnection(next)}
+        loading={testBusy}
         labels={{
           title: t('WebDatabaseConnection'),
           engine: t('WebEngine'),
-          submit: t('UiApply'),
-          loading: t('WebApplying'),
+          submit: t('ConnTestConnection'),
+          loading: t('ConnTestConnection'),
           noEngines: t('WebNoEngines'),
           required: t('WebRequired'),
           invalidNumber: t('WebInvalidNumber'),
           unknownEngine: t('WebUnknownEngine'),
         }}
       />
+      {testResult && (
+        <p role="status" className="note">
+          {testResult}
+        </p>
+      )}
+      {testError && (
+        <p role="alert" className="error-text">
+          {testError}
+        </p>
+      )}
 
       <div className="connection-manage">
         <label>

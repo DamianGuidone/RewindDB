@@ -12,6 +12,7 @@ type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 type WithConnection<T extends { connection: components['schemas']['ConnectionDto'] }> =
   Omit<T, 'connection'> & { connection: ConnectionInput };
 
+export type ConnectionTestResult = components['schemas']['ConnectionTestResultDto'];
 export type ConnectionInput = Optional<
   components['schemas']['ConnectionDto'],
   'loginTimeoutSeconds' | 'queryTimeoutSeconds'
@@ -118,6 +119,8 @@ function post<T>(path: string, body: unknown): Promise<T> {
 
 export const api = {
   health: () => request<Health>('/api/health'),
+  testConnection: (body: ConnectionInput) =>
+    post<ConnectionTestResult>('/api/connections/test', body),
   engines: () => request<Engine[]>('/api/engines'),
   sources: () => request<Source[]>('/api/sources'),
   plans: (body: PlanInput) => post<Plan>('/api/plans', body),

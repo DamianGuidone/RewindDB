@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-18: probar conexión real
+
+- **UC-18** (`docs/use-cases/UC-18-probar-conexion.md`) + Issue [#40](https://github.com/DamianGuidone/RewindDB/issues/40) + rama `feat/probar-conexion`. Especificación commiteada antes del código (`36e8c22`).
+- `feat(api)`: `POST /api/connections/test` — abre con el proveedor y `VerifyAsync` (mismo patrón que trials), sin password en el body; responde `ConnectionTestResultDto` con nombre del motor y `DdlReversible`; errores del proveedor → 400 legible. OpenAPI regenerado.
+- `feat(web)`: el botón del panel de conexión ahora **prueba de verdad** (antes sólo validaba en cliente y decía «Aplicar»): muestra `\<Motor\> OK · DDL reversible/NO reversible` o el error; y los campos del paquete se pasan localizados desde la SPA (es/en).
+- `test`: GUI contra mock (SQLite OK + reversibilidad, body sin password); smoke HTTP real (SQLite OK, PostgreSQL inválido 400). `npm test` **44/44**, `dotnet test` 71+3 omitidos, 321 claves `.resx`.
+
 ## 2026-12-07 — UC-17: shell y barra de estado profesionales
 
 - **UC-17** (`docs/use-cases/UC-17-shell-estado-profesional.md`) + Issue [#39](https://github.com/DamianGuidone/RewindDB/issues/39) + rama `feat/shell-estado-profesional`. Especificación commiteada antes del código (`2d21265`); el plan de completitud entró por PR #52.
