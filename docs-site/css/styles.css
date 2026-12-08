@@ -154,6 +154,12 @@ td code { white-space: nowrap; }
 
 footer { border-top: 1px solid var(--line); padding-top: 1.2rem; margin-top: 3rem; color: var(--muted); font-size: .85rem; }
 
+.shot { margin: 1.2rem 0; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.shot figcaption { margin-top: .4rem; color: var(--muted); font-size: .85rem; font-style: italic; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.gallery .shot { margin: 0; }
+
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }

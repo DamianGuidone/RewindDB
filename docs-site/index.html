@@ -14,12 +14,13 @@
       <div class="brand-mark">RW</div>
       <div>
         <div class="brand-name">RewindDB</div>
-        <div class="brand-sub">MAPA TÉCNICO v0.1.0</div>
+        <div class="brand-sub">MAPA TÉCNICO v0.2.0</div>
       </div>
     </div>
     <h2>General</h2>
     <nav>
       <a href="#resumen">Resumen</a>
+      <a href="#interfaz">Interfaz</a>
       <a href="#instalacion">Instalación</a>
       <a href="#arquitectura">Arquitectura</a>
       <a href="#estructura">Estructura</a>
@@ -60,9 +61,13 @@
       <p>
         <span class="badge info">9 motores</span>
         <span class="badge info">6 orígenes</span>
-        <span class="badge ok">40 tests</span>
-        <span class="badge ok">v0.1.0 publicado</span>
+        <span class="badge ok">91 tests</span>
+        <span class="badge ok">v0.2.0 publicado</span>
       </p>
+      <figure class="shot">
+        <img src="./img/manual-gui.png" alt="RewindDB: ventana principal con barra de actividad, editor y primeros pasos">
+        <figcaption>La ventana principal: barra de actividad, panel lateral, editor Monaco y barra de estado.</figcaption>
+      </figure>
     </header>
 
     <section id="resumen">
@@ -84,6 +89,35 @@
         <div class="card"><span class="tag">INTEGRACIÓN</span><h3>Complemento</h3><p>Trae cambios desde Azure, GitHub, GitLab o git local al mismo plan.</p></div>
       </div>
       <div class="note ok">Toda la ejecución se registra con trazabilidad: origen → script → ejecución → rollback → journal.</div>
+    </section>
+
+    <section id="interfaz">
+      <h2>La interfaz, en capturas</h2>
+      <p>GUI web tipo IDE (SPA React + Monaco, servida por la propia API). El flujo completo —listar scripts, generar el rollback que falta, comparar contra la BD, probar con grilla y depurar por pasos— se lee en el **manual guiado integrado** (botón de libro o la tecla `?` de cada panel).</p>
+      <div class="gallery">
+        <figure class="shot">
+          <img src="./img/manual-first.png" alt="Consola de pruebas con grilla de resultados sobre SQLite en memoria" loading="lazy">
+          <figcaption>Primera prueba: transacción reversible con grilla estilo SSMS (columnas reales, NULL, copiar TSV/CSV).</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./img/manual-files.png" alt="Panel Archivos locales con carpeta demo listada" loading="lazy">
+          <figcaption>Archivos locales: sólo raíces permitidas; los `*_VOLVER.sql` se detectan solos.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./img/manual-flow.png" alt="Panel Plan con rollbacks faltantes listos para generar" loading="lazy">
+          <figcaption>Plan: estado de rollback por archivo y generación en lote desde la definición vigente en la BD.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./img/manual-undo.png" alt="Panel Ejecución con aplicar, rollback y undo" loading="lazy">
+          <figcaption>Ejecución: preview de impacto, aplicar, rollback y undo — siempre con confirmación.</figcaption>
+        </figure>
+      </div>
+      <ul>
+        <li><strong>Rollback autogenerado desde la BD:</strong> si un script no tiene rollback, se construye desde la definición vigente del objeto (o `DROP IF EXISTS` si es nuevo), como borrador revisable en la vista Rollback.</li>
+        <li><strong>Diff contra la BD:</strong> compará un SP del archivo contra el que está aplicado, línea a línea, antes de desplegar.</li>
+        <li><strong>Depuración por pasos:</strong> breakpoints, Paso y Continuar sobre la transacción de prueba, con la línea actual resaltada en el editor.</li>
+        <li><strong>Planes de ejecución:</strong> «Ver plan» sin ejecutar la sentencia (JSON/XML/texto según motor).</li>
+      </ul>
     </section>
 
     <section id="instalacion">
@@ -123,8 +157,8 @@ bash scripts/dev-env.sh status</code></pre>
         <div class="layer"><div class="name">RewindDB.Infrastructure</div><div class="desc">Adaptadores: 9 motores, 6 orígenes, IA, localización, persistencia y reloj.</div></div>
         <div class="layer"><div class="name">RewindDB.Cli</div><div class="desc"><code>dotnet tool</code> con comando <code>rewind</code>. Compone dependencias y formatea salida.</div></div>
         <div class="layer"><div class="name">RewindDB.Api</div><div class="desc">Minimal APIs + OpenAPI 3.1 + Swagger UI.</div></div>
-        <div class="layer"><div class="name">RewindDB.Ui</div><div class="desc">Avalonia con FluentTheme, cambio de idioma y tema en caliente.</div></div>
-        <div class="layer"><div class="name">RewindDB.Tests</div><div class="desc">36 tests funcionales + 4 de rendimiento con fakes, sin red real.</div></div>
+        <div class="layer"><div class="name">RewindDB.Web</div><div class="desc">SPA React + Monaco servida por la API (GUI tipo IDE; la antigua Avalonia se retiró).</div></div>
+        <div class="layer"><div class="name">RewindDB.Tests</div><div class="desc">91 tests (+3 de integración omitidos sin credenciales) con fakes y SQLite real, sin red.</div></div>
       </div>
       <h3>Reglas de dependencia</h3>
       <ul>
@@ -174,7 +208,7 @@ src/
     Time/         SystemClock
   RewindDB.Cli/   Program.cs, ConsoleReporter.cs
   RewindDB.Api/   Program.cs, Dtos.cs, Endpoints/
-  RewindDB.Ui/    App.axaml, MainWindow.axaml, ThemeService.cs
+  RewindDB.Web/   SPA Vite + React + Monaco (App.tsx, componentes, i18n desde .resx)
 tests/RewindDB.Tests/
 docs/             Manual, mapa, cola, calidad, licencias, Docker, prompts
 docs-site/        Este sitio</code></pre>
@@ -398,7 +432,7 @@ apply --provider ... --scripts ./scripts</code></pre>
         <tbody>
           <tr><td>1 · Secretos</td><td><code>bash scripts/audit-secrets.sh</code></td><td>Sin tokens ni <code>.db</code> trackeadas</td></tr>
           <tr><td>2 · Build</td><td><code>dotnet build -c Release -warnaserror</code></td><td>0 errores, 0 advertencias</td></tr>
-          <tr><td>3 · Funcionales</td><td><code>dotnet test --filter "Category!=Performance"</code></td><td>36 tests</td></tr>
+          <tr><td>3 · Funcionales</td><td><code>dotnet test --filter "Category!=Performance"</code></td><td>91 tests</td></tr>
           <tr><td>4 · Presupuestos</td><td><code>dotnet test --filter "Category=Performance"</code></td><td>4 umbrales</td></tr>
         </tbody>
       </table>
@@ -447,19 +481,18 @@ apply --provider ... --scripts ./scripts</code></pre>
 
     <section id="estado">
       <h2>20. Estado y roadmap</h2>
-      <p>Release <strong>v0.1.0</strong> publicado con 9 motores, 6 orígenes, preview, undo, IA, API y localización. 40 tests verdes y CI con cuatro puertas.</p>
-      <p>Pendiente en la <a href="https://github.com/DamianGuidone/RewindDB/issues">cola pública de issues</a>:</p>
+      <p>Release <strong>v0.2.0</strong> publicado con 9 motores, 6 orígenes, preview, undo, IA, API, localización y la GUI web completa de UC-30 a UC-34: rollback autogenerado desde la BD, diff contra el original, grilla SSMS, depuración por pasos, planes de ejecución y manual guiado con capturas. 91 tests verdes (+3 de integración omitidos sin credenciales) y CI con cinco puertas.</p>
+      <p>Pendiente:</p>
       <ul>
-        <li>Conectar la GUI real con diff, editor y resultados.</li>
-        <li>Tests de integración opcionales contra los contenedores Docker.</li>
-        <li>Extraer el cliente Azure compartido.</li>
+        <li>Publicar el paquete en nuget.org (paso manual del autor: requiere su API key).</li>
+        <li>Planes de ejecución para Oracle/Firebird y debugger línea a línea dentro de PL/pgSQL (`plpgsql_debugger`).</li>
         <li>Revisar el proveedor Oracle por sus términos de licencia.</li>
       </ul>
       <p>Repositorio: <a href="https://github.com/DamianGuidone/RewindDB">DamianGuidone/RewindDB</a> · Manual de usuario en <code>docs/MANUAL_USUARIO.md</code>.</p>
     </section>
 
     <footer>
-      RewindDB — documentación técnica generada con ayuda de IA · MIT · v0.1.0
+      RewindDB — documentación técnica generada con ayuda de IA · MIT · v0.2.0
     </footer>
   </main>
 </div>

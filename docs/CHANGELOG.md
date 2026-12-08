@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-34: Publicación v0.2.0, GitHub Pages con capturas y repo protegido
+
+- **UC-34** (`docs/use-cases/UC-34-publicacion-pages.md`) + Issue [#74](https://github.com/DamianGuidone/RewindDB/issues/74) + rama `feat/pages-publicacion`.
+- `feat(pages)`: Pages habilitado (`build_type=workflow`, homepage del repo) y sitio rediseñado —hero y sección *Interfaz* con las 5 capturas reales de la GUI (`docs-site/img/`), badges y textos a v0.2.0/91 tests, capa `RewindDB.Web` SPA en lugar de la Avalonia retirada, estado/roadmap actualizados—; el merge a `main` dispara el deploy del workflow existente.
+- `feat(readme)`: sección **Capturas** con la ventana principal y la consola de pruebas, bullets de rollback desde BD/grilla/debug/planes/manual guiado y conteo de tests actualizado.
+- `chore(repo)`: **protección de rama `main`** por API —PR obligatorio, check `quality-gates` estricto, `enforce_admins=true`, sin force-push ni deletes—: el repo es público (se puede ver/forkear, MIT) pero nadie lo modifica sin un PR mergeado por el owner.
+- `release`: bump a **0.2.0** del paquete (`DamianGuidone.RewindDB`) y GitHub Release con el `.nupkg` adjunto. El push a nuget.org permanece manual (requiere la API key del autor).
+
 ## 2026-12-08 — UC-33: Caché PWA obsoleta y MANUAL_USUARIO atrasado
 
 - **UC-33** (`docs/use-cases/UC-33-cache-pwa-manual.md`) + Issue [#72](https://github.com/DamianGuidone/RewindDB/issues/72) + rama `fix/sw-cache-manual`. Detectado por el usuario («creo que no estás modificando el manual dentro de la aplicación»): el manual integrado sí había cambiado (UC-32), pero el service worker servía el shell viejo desde caché tras cada deploy.

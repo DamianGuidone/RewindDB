@@ -24,6 +24,19 @@ Prob una consulta, un `UPDATE` o un procedure directamente contra la base y desp
 - **API con Swagger**: OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger`.
 - **Internacionalización**: español (es-AR, por defecto) e inglés, con `REWINDDB_CULTURE`.
 - **GUI web**: SPA React servida por la API, con idioma es/en en caliente y tema de alto contraste.
+- **Rollback autogenerado desde la BD**: si un script no tiene rollback, se crea desde la definición vigente del objeto (o `DROP IF EXISTS` si es nuevo), como borrador revisable — individual o en lote desde el Plan. Y **diff contra la BD** para comparar un SP del archivo contra el aplicado, línea a línea.
+- **Consola de pruebas estilo SSMS**: grilla de resultados con columnas reales (copiar TSV/CSV), **depuración por pasos** con breakpoints sobre la transacción de prueba y **planes de ejecución** sin ejecutar la sentencia.
+- **Manual guiado integrado**: recorrido de aprendizaje con pasos numerados, consejos y capturas reales, desde el icono de libro o el botón `?` de cada panel.
+
+## Capturas
+
+<p align="center"><img src="docs/manual/manual-gui.png" alt="RewindDB: ventana principal con barra de actividad, editor y primeros pasos" width="920"></p>
+<p align="center"><em>Ventana principal: barra de actividad, panel lateral, editor Monaco y barra de estado.</em></p>
+
+<p align="center"><img src="docs/manual/manual-first.png" alt="Consola de pruebas con grilla de resultados sobre SQLite en memoria" width="920"></p>
+<p align="center"><em>Primera prueba reversible con grilla de resultados estilo SSMS (SQLite en memoria, sin servidor).</em></p>
+
+> Más capturas (archivos, plan con rollbacks faltantes y ejecución) en el [sitio del proyecto](https://damianguidone.github.io/RewindDB/#interfaz) y en [`docs/GUI_MANUAL.md`](docs/GUI_MANUAL.md).
 
 ## Instalación
 
@@ -110,7 +123,7 @@ src/
   RewindDB.Api             Minimal APIs + OpenAPI + Swagger UI.
   RewindDB.Web             SPA Vite + React + TypeScript (servida por la API).
 tests/
-  RewindDB.Tests           71 tests (+3 de integración omitidos sin credenciales): dominio, motores, orígenes, rendimiento, localización e IA sin red.
+  RewindDB.Tests           91 tests (+3 de integración omitidos sin credenciales): dominio, motores, orígenes, rendimiento, localización e IA sin red.
 ```
 
 El dominio no conoce React, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.

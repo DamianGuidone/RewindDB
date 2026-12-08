@@ -14,7 +14,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>rewind</ToolCommandName>
     <PackageId>DamianGuidone.RewindDB</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Damián Guidone</Authors>
     <Description>Aplicador seguro de scripts multi-motor con rollback y modo prueba.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

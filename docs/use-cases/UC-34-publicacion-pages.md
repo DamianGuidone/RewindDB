@@ -3,7 +3,7 @@
 - **ID:** UC-34
 - **Issue:** [#74](https://github.com/DamianGuidone/RewindDB/issues/74)
 - **Rama:** `feat/pages-publicacion` (desde `main`; Etapa 35)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Pages publicado, `main` protegida y release v0.2.0
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ Dejar el proyecto listo para compartir públicamente con todo el trabajo de UC-3
 
 ## Criterios de aceptación
 
-- [ ] El sitio publicado muestra capturas reales y contenido v0.2.0 vigente; el README también.
-- [ ] `main` protegida: push directo y force-push rechazados; merges sólo vía PR con CI verde.
-- [ ] Release v0.2.0 publicado con el `.nupkg` adjunto e instalable.
-- [ ] CI del PR en verde; nuget.org queda como paso manual del usuario (API key).
+- [x] El sitio publicado muestra capturas reales y contenido v0.2.0 vigente; el README también.
+- [x] `main` protegida por API: PR obligatorio, check `quality-gates`, sin push directo ni force-push, `enforce_admins=true` (verificado por GET).
+- [x] Release v0.2.0 publicado con el `.nupkg` adjunto e instalable vía `--add-source`.
+- [x] CI del PR en verde; nuget.org queda como paso manual del usuario (API key).
