@@ -28,6 +28,10 @@ export interface DockPanelProps {
   onOpenChange: (open: boolean) => void;
   onPinnedChange: (pinned: boolean) => void;
   onWidthChange?: (width: number) => void;
+  /** UC-41a: al soltar en una zona del overlay, el panel se reancata ahí. */
+  onZoneChange?: (zone: DockZone) => void;
+  /** UC-41a: el shell muestra/oculta el overlay de zonas durante el arrastre. */
+  onDragStateChange?: (dragging: boolean, hoverZone: DockZone | null) => void;
   children: ReactNode;
 }
 
@@ -62,6 +66,8 @@ export function DockPanel({
   onOpenChange,
   onPinnedChange,
   onWidthChange,
+  onZoneChange,
+  onDragStateChange,
   children,
 }: DockPanelProps) {
   const { t } = useI18n();
@@ -89,6 +95,60 @@ export function DockPanel({
     const next = event.relatedTarget as Node | null;
     if (next && rootRef.current?.contains(next)) return;
     setPeek(false);
+  }
+
+  // UC-41a: arrastre del header por puntero (umbral de 4px para no pisar clics).
+  const dragRef = useRef<{ startX: number; startY: number; active: boolean; zone: DockZone | null } | null>(null);
+
+  function zoneAtPoint(clientX: number, clientY: number): DockZone | null {
+    const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const zoneEl = el?.closest?.('[data-zone]') as HTMLElement | null;
+    return (zoneEl?.dataset.zone as DockZone | undefined) ?? null;
+  }
+
+  function startHeaderDrag(event: React.PointerEvent) {
+    if (!onZoneChange) return;
+    event.preventDefault();
+    dragRef.current = { startX: event.clientX, startY: event.clientY, active: false, zone: null };
+
+    function onMove(next: PointerEvent) {
+      const drag = dragRef.current;
+      if (!drag) return;
+      if (!drag.active) {
+        if (Math.hypot(next.clientX - drag.startX, next.clientY - drag.startY) < 4) return;
+        drag.active = true;
+        onDragStateChange?.(true, null);
+      }
+      const zone = zoneAtPoint(next.clientX, next.clientY);
+      if (zone !== drag.zone) {
+        drag.zone = zone;
+        onDragStateChange?.(true, zone);
+      }
+    }
+
+    function finish(commit: boolean) {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finishUp);
+      window.removeEventListener('pointercancel', finishCancel);
+      window.removeEventListener('keydown', onKey);
+      if (!drag?.active) return;
+      onDragStateChange?.(false, null);
+      if (commit && drag.zone && drag.zone !== 'center') {
+        onZoneChange?.(drag.zone);
+      }
+    }
+
+    const finishUp = () => finish(true);
+    const finishCancel = () => finish(false);
+    const onKey = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key === 'Escape') finish(false);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', finishUp);
+    window.addEventListener('pointercancel', finishCancel);
+    window.addEventListener('keydown', onKey);
   }
 
   function handleFocusOut(event: React.FocusEvent) {
@@ -137,7 +197,11 @@ export function DockPanel({
       onBlur={handleFocusOut}
     >
       <div className="dock-header">
-        <h2 className="dock-title">
+        <h2
+          className={onZoneChange ? 'dock-title dock-draggable' : 'dock-title'}
+          title={onZoneChange ? t('DockDragHint', [title]) : undefined}
+          onPointerDown={onZoneChange ? startHeaderDrag : undefined}
+        >
           <Icon name={icon} /> {title}
         </h2>
         {badge && <span className="dock-badge">{badge}</span>}

@@ -3,7 +3,7 @@
 - **ID:** UC-41a
 - **Issue:** [#99](https://github.com/DamianGuidone/RewindDB/issues/99) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/dock-drag-zonas` (desde `main`; Etapa 47)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Docking por arrastre verificado
 
 ## Objetivo
 
@@ -19,7 +19,7 @@ Mover paneles **arrastrando su header** a cualquier zona, como en Visual Studio:
 
 ## Criterios de aceptación
 
-- [ ] Arrastrar el header de un panel abierto muestra el overlay de zonas con previa; soltar en una zona lo reubica ahí y persiste.
-- [ ] `Esc`/soltar fuera cancela sin cambios; la zona centro no recibe paneles.
-- [ ] El contenido conserva su estado al moverse (datos, selección, scroll lógico del store).
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx` si aplican.
+- [x] Arrastrar el header de un panel abierto muestra el overlay de zonas con previa; soltar en una zona lo reubica ahí y persiste.
+- [x] `Esc`/soltar fuera cancela sin cambios; la zona centro no recibe paneles.
+- [x] El contenido conserva su estado al moverse (datos, selección, scroll lógico del store).
+- [x] `npm test` y build en verde; textos nuevos desde `.resx` (501 claves); overlay verificado visualmente.

@@ -325,6 +325,15 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="MenuSaveAs"><value>Save as…</value></data>
   <data name="MenuFormat"><value>Format SQL</value></data>
   <data name="MenuBarLabel"><value>Menu bar</value></data>
+  <data name="DockDragHint"><value>Drag to dock in another zone: {0}</value></data>
+  <data name="DockZoneLeft"><value>Left</value></data>
+  <data name="DockZoneLeftMiddle"><value>Left-middle</value></data>
+  <data name="DockZoneCenter"><value>Center (editor)</value></data>
+  <data name="DockZoneRightMiddle"><value>Right-middle</value></data>
+  <data name="DockZoneRight"><value>Right</value></data>
+  <data name="DockZoneBottomMiddle"><value>Bottom-middle</value></data>
+  <data name="DockZoneBottom"><value>Bottom</value></data>
+  <data name="DockDropHere"><value>Drop here to dock</value></data>
   <data name="WbNoCommands"><value>No commands match that text.</value></data>
   <data name="WbCopy"><value>Copy</value></data>
   <data name="WbConsoleHint"><value>Run SQL in a trial transaction: rows, errors and safe rollback.</value></data>
