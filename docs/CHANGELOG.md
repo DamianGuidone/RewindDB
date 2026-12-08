@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-23: Preview e IA completos
+
+- **UC-23** (`docs/use-cases/UC-23-preview-ia-completos.md`) + Issue [#45](https://github.com/DamianGuidone/RewindDB/issues/45) + rama `feat/preview-ia-completo`. Especificación commiteada antes del código (`655c988`).
+- `feat(api)`: `GET /api/ai/status` —Ollama por sonda `GET /api/version` (timeout 2 s) y Gemini por presencia de `REWINDDB_AI_KEY`, con modelo/endpoint de detalle y sin secretos—. OpenAPI regenerado.
+- `feat(web)`: el preview se **exporta a CSV** (blob, escape RFC 4180) y muestra nota accionable con warnings; `AiPanel` consulta el estado al montar: con proveedor listo lo muestra, sin ninguno avisa qué configurar y deshabilita *Sugerir rollback*.
+- `test`: exportación CSV (contenido por blob), IA sin configurar deshabilitada, smoke real de `/api/ai/status`. `npm test` **58/58**, `dotnet test` 71+3 omitidos, 350 claves `.resx`.
+
 ## 2026-12-07 — UC-22: Ejecución profesional
 
 - **UC-22** (`docs/use-cases/UC-22-ejecucion-profesional.md`) + Issue [#44](https://github.com/DamianGuidone/RewindDB/issues/44) + rama `feat/ejecucion-profesional`. Especificación commiteada antes del código (`375dd9b`).

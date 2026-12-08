@@ -184,6 +184,40 @@ public static class ApiEndpoints
             .WithSummary("Sugiere un rollback sin aplicarlo; requiere revisión humana")
             .Produces<SuggestDto>();
 
+        // UC-23: estado de proveedores IA sin ejecutar ninguna sugerencia.
+        app.MapGet("/api/ai/status", async (CancellationToken cancellationToken) =>
+            {
+                var ollamaEndpoint = (Environment.GetEnvironmentVariable("REWINDDB_OLLAMA_ENDPOINT")
+                    ?? "http://localhost:11434").TrimEnd('/');
+                var ollamaModel = Environment.GetEnvironmentVariable("REWINDDB_OLLAMA_MODEL") ?? "llama3.2";
+                var ollamaOk = false;
+                try
+                {
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                    using var probe = await new HttpClient { Timeout = TimeSpan.FromSeconds(2) }
+                        .GetAsync($"{ollamaEndpoint}/api/version", timeout.Token);
+                    ollamaOk = probe.IsSuccessStatusCode;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                {
+                    ollamaOk = false;
+                }
+
+                var geminiKey = Environment.GetEnvironmentVariable("REWINDDB_AI_KEY");
+                var geminiModel = Environment.GetEnvironmentVariable("REWINDDB_AI_MODEL") ?? "gemini-2.5-flash";
+                var providers = new[]
+                {
+                    new AiProviderStatusDto("ollama", ollamaOk, ollamaOk ? ollamaModel : ollamaEndpoint),
+                    new AiProviderStatusDto("gemini", !string.IsNullOrWhiteSpace(geminiKey),
+                        string.IsNullOrWhiteSpace(geminiKey) ? "REWINDDB_AI_KEY" : geminiModel),
+                };
+                return Results.Ok(new AiStatusDto(providers));
+            })
+            .WithName("GetAiStatus")
+            .WithTags("AI")
+            .WithSummary("Estado de los proveedores de IA (Ollama alcanzable, Gemini con key), sin secretos")
+            .Produces<AiStatusDto>();
+
         app.MapPost("/api/preview", async (
                 PreviewRequest request,
                 IDbProviderResolver resolver,

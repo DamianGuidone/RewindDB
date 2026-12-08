@@ -1,4 +1,5 @@
 {
+  "AiNotConfigured": "Configurá un proveedor IA por entorno: Ollama local en marcha o REWINDDB_AI_KEY para Gemini.",
   "Confirmed": "Transacción confirmada.",
   "ConnCompleteConnection": "Completá motor, servidor y base antes de guardar el perfil.",
   "ConnDatabase": "Base de datos",
@@ -74,6 +75,8 @@
   "MissingOption": "Falta --{0}",
   "NextStep": "Siguiente paso: rewind plan --scripts {0}",
   "PlanHeader": "Plan: {0} scripts",
+  "PreviewExport": "Exportar reporte",
+  "PreviewWarnHint": "Revisá los avisos: el DDL no reversible y las escrituras sin WHERE se confirman aparte al aplicar.",
   "Preview_Header": "Impacto: {0} sentencias, {1} avisos",
   "ProfilesHeader": "Perfiles:",
   "ProjectsHeader": "Proyectos:",

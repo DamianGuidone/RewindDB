@@ -704,6 +704,58 @@ it('cancela una ejecucion en curso y muestra el aviso', async () => {
   expect(await within(execution).findByText(/Ejecución cancelada/)).toBeInTheDocument();
 });
 
+it('exporta el reporte de impacto a CSV', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  let captured: Blob | null = null;
+  const urlTarget = URL as unknown as { createObjectURL: unknown; revokeObjectURL: unknown };
+  urlTarget.createObjectURL = vi.fn((blob: Blob) => {
+    captured = blob;
+    return 'blob:preview';
+  });
+  urlTarget.revokeObjectURL = vi.fn();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Analizar impacto' }));
+  const execution = executionPanel();
+  expect(await within(execution).findByText(/Revisar/)).toBeInTheDocument();
+  expect(within(execution).getByText(/Revisá los avisos/)).toBeInTheDocument();
+
+  fireEvent.click(within(execution).getByRole('button', { name: 'Exportar reporte' }));
+  const text = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(captured as unknown as Blob);
+  });
+  expect(text).toContain('a.sql');
+  expect(text).toContain('Revisar');
+  expect(text.split('\n')[0]).toContain('Script');
+});
+
+it('sin proveedor IA configurado avisa y deshabilita Sugerir', async () => {
+  stubApi({
+    'GET /api/ai/status': {
+      providers: [
+        { id: 'ollama', configured: false, detail: 'http://localhost:11434' },
+        { id: 'gemini', configured: false, detail: 'REWINDDB_AI_KEY' },
+      ],
+    },
+  });
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const execution = executionPanel();
+  expect(await within(execution).findByText(/Configurá un proveedor IA/)).toBeInTheDocument();
+  expect(within(execution).getByRole('button', { name: 'Sugerir rollback' })).toBeDisabled();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

@@ -49,6 +49,26 @@ export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps
 
   const report: ImpactReport | null = preview.data;
 
+  function exportCsv() {
+    if (!report) return;
+    const escape = (value: string | number | boolean) => `"${String(value).replaceAll('"', '""')}"`;
+    const header = ['Script', 'Statement', t('WebCategory'), t('WebReversible'), t('WebWarnings')].map(escape).join(',');
+    const rows = report.items.map((item) => [
+      item.scriptName,
+      item.statement,
+      item.category,
+      item.reversible ? t('WebYes') : t('WebNo'),
+      item.warnings.join('; '),
+    ].map(escape).join(','));
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `preview-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section className="card" aria-labelledby="preview-title">
       <h2 id="preview-title">{t('WebPreviewTitle')}</h2>
@@ -56,6 +76,12 @@ export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps
         <Icon name="search" />
         {preview.loading ? t('WebAnalyzing') : t('WebAnalyzeImpact')}
       </button>
+      {report && (
+        <button type="button" className="action-button" onClick={exportCsv}>
+          <Icon name="save" />
+          {t('PreviewExport')}
+        </button>
+      )}
       {preview.error && <p role="alert" className="error-text">{preview.error}</p>}
       {report && (
         <ResultsPanel
@@ -87,6 +113,7 @@ export function PreviewPanel({ context, disabled, runSignal }: PreviewPanelProps
           </tbody>
         </table>
       )}
+      {report && Number(report.warnings) > 0 && <p className="note">{t('PreviewWarnHint')}</p>}
     </section>
   );
 }

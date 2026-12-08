@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import { api } from '../api/client';
+import { api, type AiProviderStatus } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 
 export interface AiPanelProps {
@@ -11,8 +12,22 @@ export interface AiPanelProps {
 /** Sugerencia de rollback revisable. Nunca se aplica automáticamente. */
 export function AiPanel({ scriptPath, providerId, onInsert }: AiPanelProps) {
   const { t } = useI18n();
+  const [readyProvider, setReadyProvider] = useState<AiProviderStatus | null>(null);
+  const [statusKnown, setStatusKnown] = useState(false);
   const suggest = useAsync(async () =>
     api.suggest({ scriptPath: scriptPath ?? '', providerId }));
+
+  useEffect(() => {
+    let alive = true;
+    api.aiStatus()
+      .then((status) => {
+        if (!alive) return;
+        setStatusKnown(true);
+        setReadyProvider(status.providers.find((provider) => provider.configured) ?? null);
+      })
+      .catch(() => undefined); // sin estado conocido se comporta como antes
+    return () => { alive = false; };
+  }, []);
 
   async function onSuggest() {
     if (!scriptPath) return;
@@ -29,7 +44,14 @@ export function AiPanel({ scriptPath, providerId, onInsert }: AiPanelProps) {
     <section className="card" aria-labelledby="ai-title">
       <h2 id="ai-title">{t('WebAiTitle')}</h2>
       <p className="note">{t('WebAiNote')}</p>
-      <button type="button" onClick={onSuggest} disabled={!scriptPath || suggest.loading}>
+      {statusKnown && (readyProvider ? (
+        <p role="status" className="note">
+          {t('WebModel')}: <code>{readyProvider.id}</code> · {readyProvider.detail}
+        </p>
+      ) : (
+        <p role="alert" className="note">{t('AiNotConfigured')}</p>
+      ))}
+      <button type="button" onClick={onSuggest} disabled={!scriptPath || suggest.loading || (statusKnown && !readyProvider)}>
         {suggest.loading ? t('WebSuggesting') : t('UiSuggest')}
       </button>
       {suggest.error && <p role="alert" className="error-text">{suggest.error}</p>}

@@ -353,6 +353,9 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ExecCancelExecution"><value>Cancel execution</value></data>
   <data name="ExecCancelled"><value>Execution cancelled. Script-committed work stays applied (journal).</value></data>
   <data name="ExecDryRun"><value>Dry run: writes nothing</value></data>
+  <data name="PreviewExport"><value>Export report</value></data>
+  <data name="PreviewWarnHint"><value>Review the warnings: non-reversible DDL and WHERE-less writes are confirmed separately when applying.</value></data>
+  <data name="AiNotConfigured"><value>Configure an AI provider via environment: local Ollama running or REWINDDB_AI_KEY for Gemini.</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>

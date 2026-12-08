@@ -150,6 +150,12 @@ const defaults: Record<string, unknown> = {
   'POST /api/apply': execution,
   'POST /api/rollback': execution,
   'POST /api/undo': execution,
+  'GET /api/ai/status': {
+    providers: [
+      { id: 'ollama', configured: true, detail: 'llama3.2' },
+      { id: 'gemini', configured: false, detail: 'REWINDDB_AI_KEY' },
+    ],
+  },
   'POST /api/rollback-suggest': {
     sql: 'delete from t;', providerId: 'postgresql', model: 'prueba',
     isVerified: true, cannotReverse: false, notes: ['Revisar antes de usar'],
