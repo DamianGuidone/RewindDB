@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type ExecutionResult } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 import type { ExecutionContext } from './PreviewPanel';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 import { ResultsPanel } from './ResultsPanel';
 
@@ -16,10 +17,11 @@ export interface ExecutionPanelProps {
   onResult?: (result: ExecutionResult) => void;
   /** Señal del editor: cada incremento deja la confirmación de apply lista. */
   applySignal?: number;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 /** Apply, rollback y undo. Requiere una segunda confirmación explícita. */
-export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, applySignal }: ExecutionPanelProps) {
+export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, applySignal, onOpenHelp }: ExecutionPanelProps) {
   const { t } = useI18n();
   const [pending, setPending] = useState<PendingAction>(null);
   const [journalKey, setJournalKey] = useState('');
@@ -95,7 +97,10 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
 
   return (
     <section className="card" aria-labelledby="execution-title">
-      <h2 id="execution-title">{t('WebExecutionTitle')}</h2>
+      <div className="panel-title-row">
+        <h2 id="execution-title">{t('WebExecutionTitle')}</h2>
+        <HelpButton sectionId="undo" onOpenHelp={onOpenHelp} />
+      </div>
       <div className="run-summary" aria-label={t('WbRunSummary')}>
         <strong>{t('WbRunSummary')}</strong>
         <p>{t('WbSummaryScripts', [context.selectedPaths ? String(context.selectedPaths.length) : t('WbAllScripts')])}</p>

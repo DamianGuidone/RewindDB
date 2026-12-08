@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-28: Ayuda contextual, onboarding y accesibilidad
+
+- **UC-28** (`docs/use-cases/UC-28-ayuda-contextual.md`) + Issue [#50](https://github.com/DamianGuidone/RewindDB/issues/50) + rama `feat/ayuda-contextual`. Especificación commiteada antes del código (`5623be0`).
+- `feat(web)`: botón **`?`** junto al título de cada panel (Archivos, Orígenes, Plan, Conexión, Snippets, Ejecución, Preview, Consola, Historial) que abre el manual integrado en su sección —incluye sección nueva *Snippets*—; tarjeta **Primeros pasos** sobre el editor (elegir motor → insertar snippet/escribir SQL → primera prueba, con navegación directa y ocultado persistido, se completa sola); foco inicial en el manual y `aria-live` en la barra de estado.
+- `test`: apertura contextual desde Archivos y ciclo del onboarding; `npm test` **64/64**, `npm run build` OK, 376 claves `.resx`.
+
 ## 2026-12-07 — UC-27: Snippets con búsqueda y propios
 
 - **UC-27** (`docs/use-cases/UC-27-snippets-profesional.md`) + Issue [#49](https://github.com/DamianGuidone/RewindDB/issues/49) + rama `feat/snippets-profesional`. Especificación commiteada antes del código (`8aab1d5`).

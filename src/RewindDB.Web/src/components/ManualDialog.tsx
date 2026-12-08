@@ -28,6 +28,7 @@ export function ManualDialog({ open, onClose, initialSectionId }: ManualDialogPr
     { id: 'files', icon: 'plan', title: t('ManualFilesTitle'), body: t('ManualFilesText') },
     { id: 'engines', icon: 'connection', title: t('ManualEnginesTitle'), body: t('ManualEnginesText') },
     { id: 'tokens', icon: 'sources', title: t('ManualTokensTitle'), body: t('ManualTokensText') },
+    { id: 'snippets', icon: 'snippets', title: t('ManualSnippetsTitle'), body: t('ManualSnippetsText') },
     { id: 'cli', icon: 'commands', title: t('ManualCliTitle'), body: t('ManualCliText') },
     { id: 'api', icon: 'connection', title: t('ManualApiTitle'), body: t('ManualApiText') },
     { id: 'config', icon: 'sources', title: t('ManualConfigTitle'), body: t('ManualConfigText') },
@@ -66,7 +67,7 @@ export function ManualDialog({ open, onClose, initialSectionId }: ManualDialogPr
             <h2>{t('ManualTitle')}</h2>
             <p className="note">{t('ManualIntro')}</p>
           </div>
-          <button type="button" aria-label={t('WebCancel')} onClick={onClose}>×</button>
+          <button type="button" autoFocus aria-label={t('WebCancel')} onClick={onClose}>×</button>
         </header>
 
         <div className="manual-tabs" role="tablist" aria-label={t('ManualOpen')}>

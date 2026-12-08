@@ -160,6 +160,24 @@ export default function App() {
     setManualSection(section);
     setManualOpen(true);
   }
+
+  const [onboardingDismissed, setOnboardingDismissed] = useState(
+    () => localStorage.getItem('rewinddb.onboardingDone') === '1',
+  );
+  const [firstTrialDone, setFirstTrialDone] = useState(
+    () => localStorage.getItem('rewinddb.firstTrialDone') === '1',
+  );
+
+  function markFirstTrialDone() {
+    if (firstTrialDone) return;
+    setFirstTrialDone(true);
+    localStorage.setItem('rewinddb.firstTrialDone', '1');
+  }
+
+  function dismissOnboarding() {
+    setOnboardingDismissed(true);
+    localStorage.setItem('rewinddb.onboardingDone', '1');
+  }
   const [previewSignal, setPreviewSignal] = useState(0);
   const [trialSignal, setTrialSignal] = useState(0);
   const [applySignal, setApplySignal] = useState(0);
@@ -229,6 +247,24 @@ export default function App() {
   }, [workspace.selectedScript?.path]);
 
   const engine = catalog?.engines.find((item) => item.id === connection.providerId);
+
+  const onboardingSteps = [
+    { done: !!connection.providerId, label: t('OnboardStepEngine'), action: () => focusPanel('connection') },
+    {
+      done: !!workspace.selectedScript || scratch !== SCRATCH_SQL,
+      label: t('OnboardStepSnippet'),
+      action: () => focusPanel('snippets'),
+    },
+    { done: firstTrialDone, label: t('OnboardStepTrial'), action: () => openBottom('trial') },
+  ];
+  const allOnboardingDone = onboardingSteps.every((step) => step.done);
+
+  useEffect(() => {
+    if (allOnboardingDone && !onboardingDismissed) {
+      setOnboardingDismissed(true);
+      localStorage.setItem('rewinddb.onboardingDone', '1');
+    }
+  }, [allOnboardingDone, onboardingDismissed]);
   const context = {
     connection: connectionFromValue(connection),
     scriptsFolder: workspace.scriptsFolder,
@@ -692,6 +728,7 @@ export default function App() {
                   <section className="side-tabpanel" role="tabpanel" id="panel-files" aria-label={t('WbFilesTitle')} hidden={sideView !== 'files'}>
                     <LocalFolderPanel
                       initialFolder={workspace.scriptsFolder}
+                      onOpenHelp={openManual}
                       onOpenScript={(item, folder) => {
                         dispatch({
                           type: 'folders',
@@ -721,6 +758,7 @@ export default function App() {
                     <SourcePanel
                       sources={catalog.sources}
                       onOpenTokensHelp={() => openManual('tokens')}
+                      onOpenHelp={openManual}
                       onFolder={(folder) => { clearDocuments(); dispatch({
                         type: 'folders',
                         scripts: folder,
@@ -743,6 +781,7 @@ export default function App() {
                       }}
                       onSelect={openScript}
                       onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
+                      onOpenHelp={openManual}
                       onToggle={(path) => {
                         const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
                         dispatch({
@@ -758,12 +797,14 @@ export default function App() {
                     <SnippetsPanel
                       providerId={connection.providerId}
                       onInsert={insertSnippet}
+                      onOpenHelp={openManual}
                       onSelectEngine={() => focusPanel('connection')}
                     />
                   </section>
                   <section className="side-tabpanel" role="tabpanel" id="panel-connection" aria-label={t('WbConnectionTitle')} hidden={sideView !== 'connection'}>
                     <ConnectionFields
                       engines={catalog.engines}
+                      onOpenHelp={openManual}
                       profiles={catalog.profiles}
                       projects={catalog.projects}
                       value={connection}
@@ -800,6 +841,7 @@ export default function App() {
                     <HistoryPanel
                       entries={history}
                       connection={connectionFromValue(connection)}
+                      onOpenHelp={openManual}
                       onRepeat={onRepeat}
                       onClear={() => setHistory(clearHistory())}
                     />
@@ -818,6 +860,26 @@ export default function App() {
 
             <div className="main-view">
               <div className="editor-view">
+                {!onboardingDismissed && (
+                  <section className="card onboarding" aria-label={t('OnboardTitle')}>
+                    <div className="panel-title-row">
+                      <h3>{t('OnboardTitle')}</h3>
+                      <button type="button" className="link" onClick={dismissOnboarding}>
+                        {t('OnboardHide')}
+                      </button>
+                    </div>
+                    <ol>
+                      {onboardingSteps.map((step) => (
+                        <li key={step.label}>
+                          <button type="button" className="link" onClick={step.action}>
+                            {step.label}
+                          </button>{' '}
+                          <span className="note">{step.done ? t('OnboardDone') : t('OnboardPending')}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
                 <section className="editor-shell" id="panel-editor" aria-label={t('WbEditorTitle')}>
                   <div className="editor-tabs" role="tablist" aria-label={t('WbEditorTabs')}>
                     <button
@@ -1072,7 +1134,7 @@ export default function App() {
                         aria-label={t('WebExecutionTitle')}
                         hidden={bottomTab !== 'execution'}
                       >
-                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} />
+                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} onOpenHelp={openManual} />
                         <ExecutionPanel
                           context={context}
                           disabled={!workspace.scriptsFolder || !connection.providerId}
@@ -1080,6 +1142,7 @@ export default function App() {
                           onSave={() => void saveScript()}
                           onResult={onResult}
                           applySignal={applySignal}
+                          onOpenHelp={openManual}
                         />
                         <AiPanel
                           scriptPath={workspace.scriptPath}
@@ -1111,6 +1174,8 @@ export default function App() {
                           script={editorValue}
                           providerId={connection.providerId}
                           runSignal={trialSignal}
+                          onOpenHelp={openManual}
+                          onExecuted={markFirstTrialDone}
                         />
                       </section>
                     </div>
@@ -1126,7 +1191,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="status-bar">
+      <footer className="status-bar" aria-live="polite">
         <span className="icon-button" title={t('ManualSecurityTitle')}>
           <Icon name="shield" />
           <span className="tooltip" role="tooltip">{t('ManualSecurityTitle')}</span>

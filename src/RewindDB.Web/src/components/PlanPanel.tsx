@@ -3,6 +3,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { api, type Plan, type Script } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 import { FolderTree } from './FolderTree';
+import { HelpButton } from './HelpButton';
 import { Icon } from './Icons';
 
 export interface PlanPanelProps {
@@ -16,6 +17,7 @@ export interface PlanPanelProps {
   onSelect: (script: Script) => void;
   onToggle: (path: string) => void;
   onSelectPaths: (paths: string[]) => void;
+  onOpenHelp?: (sectionId: string) => void;
 }
 
 /** Calcula el orden de ejecución y permite elegir el script a editar. */
@@ -30,6 +32,7 @@ export function PlanPanel({
   onSelect,
   onToggle,
   onSelectPaths,
+  onOpenHelp,
 }: PlanPanelProps) {
   const { t } = useI18n();
   const [exploringFor, setExploringFor] = useState<'scripts' | 'rollback' | null>(null);
@@ -58,7 +61,10 @@ export function PlanPanel({
 
   return (
     <section className="card" aria-labelledby="plan-title">
-      <h2 id="plan-title">{t('WebStepPlan')}</h2>
+      <div className="panel-title-row">
+        <h2 id="plan-title">{t('WebStepPlan')}</h2>
+        <HelpButton sectionId="flow" onOpenHelp={onOpenHelp} />
+      </div>
       <div className="grid">
         <label>
           {t('WebScriptsFolder')}

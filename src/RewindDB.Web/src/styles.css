@@ -1503,3 +1503,30 @@ textarea:focus {
 [data-contrast='high'] .status-bar button.status-link:hover:not(:disabled) {
   text-decoration: underline;
 }
+
+/* UC-28: ayuda contextual y onboarding */
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.panel-title-row h2,
+.panel-title-row h3 {
+  flex: 1;
+  margin: 0;
+}
+
+.help-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.onboarding ol {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.onboarding li {
+  margin: 0.15rem 0;
+}
