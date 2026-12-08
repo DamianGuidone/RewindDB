@@ -43,6 +43,7 @@ export type UndoInput = Optional<
 >;
 export type SuggestInput = components['schemas']['SuggestRequest'];
 export type ExecutionResult = components['schemas']['ExecutionResultDto'];
+export type ScriptResult = components['schemas']['ScriptResultDto'];
 export type ImpactReport = components['schemas']['ImpactReportDto'];
 export type Suggestion = components['schemas']['SuggestDto'];
 export type Trial = components['schemas']['TrialDto'];
@@ -113,8 +114,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-function post<T>(path: string, body: unknown): Promise<T> {
-  return request<T>(path, { method: 'POST', body: JSON.stringify(body) });
+function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    ...(signal ? { signal } : {}),
+  });
 }
 
 export const api = {
@@ -124,10 +129,11 @@ export const api = {
   engines: () => request<Engine[]>('/api/engines'),
   sources: () => request<Source[]>('/api/sources'),
   plans: (body: PlanInput) => post<Plan>('/api/plans', body),
-  apply: (body: ApplyInput) => post<ExecutionResult>('/api/apply', body),
-  rollback: (body: RollbackInput) => post<ExecutionResult>('/api/rollback', body),
+  apply: (body: ApplyInput, signal?: AbortSignal) => post<ExecutionResult>('/api/apply', body, signal),
+  rollback: (body: RollbackInput, signal?: AbortSignal) =>
+    post<ExecutionResult>('/api/rollback', body, signal),
   preview: (body: PreviewInput) => post<ImpactReport>('/api/preview', body),
-  undo: (body: UndoInput) => post<ExecutionResult>('/api/undo', body),
+  undo: (body: UndoInput, signal?: AbortSignal) => post<ExecutionResult>('/api/undo', body, signal),
   suggest: (body: SuggestInput) => post<Suggestion>('/api/rollback-suggest', body),
   beginTrial: (connection: ConnectionInput) => post<Trial>('/api/trials', { connection }),
   executeInTrial: (id: string, script: string) =>

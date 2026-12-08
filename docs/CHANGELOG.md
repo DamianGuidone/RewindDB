@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-22: Ejecución profesional
+
+- **UC-22** (`docs/use-cases/UC-22-ejecucion-profesional.md`) + Issue [#44](https://github.com/DamianGuidone/RewindDB/issues/44) + rama `feat/ejecucion-profesional`. Especificación commiteada antes del código (`375dd9b`).
+- `feat(api)`: `ExecutionResultDto.Scripts` (`ScriptResultDto` por script) mapeado desde `ExecutionReport.Results` —el dominio ya lo modelaba, la API lo descartaba—. OpenAPI regenerado.
+- `feat(web)`: tabla de resultados por script (estado legible + mensaje), **Cancelar ejecución** con `AbortSignal` y aviso sin alerta, **Reintentar fallidos** acotado a los errores vía la confirmación habitual, y checkbox de **simulación dry-run** (antes fijo en `false`).
+- `test`: reintento acotado, cancelación con fetch colgado y dry-run en el payload; smoke HTTP SQLite (Success/Error por script). `npm test` **56/56**, `dotnet test` 71+3 omitidos, 347 claves `.resx`.
+
 ## 2026-12-07 — UC-21: Editor profesional
 
 - **UC-21** (`docs/use-cases/UC-21-editor-profesional.md`) + Issue [#43](https://github.com/DamianGuidone/RewindDB/issues/43) + rama `feat/editor-profesional`. Especificación commiteada antes del código (`3477903`).

@@ -344,6 +344,15 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbExternalChanged"><value>The file changed on disk.</value></data>
   <data name="WbReloadFile"><value>Reload from disk</value></data>
   <data name="WbKeepMine"><value>Keep my version</value></data>
+  <data name="ExecStatusCol"><value>Status</value></data>
+  <data name="ExecMessageCol"><value>Message</value></data>
+  <data name="ExecStatusError"><value>Error</value></data>
+  <data name="ExecStatusSkipped"><value>Skipped</value></data>
+  <data name="ExecStatusCancelled"><value>Cancelled</value></data>
+  <data name="ExecRetryFailed"><value>Retry failed</value></data>
+  <data name="ExecCancelExecution"><value>Cancel execution</value></data>
+  <data name="ExecCancelled"><value>Execution cancelled. Script-committed work stays applied (journal).</value></data>
+  <data name="ExecDryRun"><value>Dry run: writes nothing</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>

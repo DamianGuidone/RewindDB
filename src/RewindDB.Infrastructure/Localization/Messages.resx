@@ -344,6 +344,15 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbExternalChanged"><value>El archivo cambió en disco.</value></data>
   <data name="WbReloadFile"><value>Recargar desde disco</value></data>
   <data name="WbKeepMine"><value>Mantener mi versión</value></data>
+  <data name="ExecStatusCol"><value>Estado</value></data>
+  <data name="ExecMessageCol"><value>Mensaje</value></data>
+  <data name="ExecStatusError"><value>Error</value></data>
+  <data name="ExecStatusSkipped"><value>Omitido</value></data>
+  <data name="ExecStatusCancelled"><value>Cancelado</value></data>
+  <data name="ExecRetryFailed"><value>Reintentar fallidos</value></data>
+  <data name="ExecCancelExecution"><value>Cancelar ejecución</value></data>
+  <data name="ExecCancelled"><value>Ejecución cancelada. Lo confirmado por script queda aplicado (journal).</value></data>
+  <data name="ExecDryRun"><value>Simulación (dry-run): no escribe nada</value></data>
   <data name="SrcConnections"><value>Conexiones</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Probar conexión</value></data>

@@ -1127,7 +1127,8 @@
           "errors",
           "elapsedSeconds",
           "success",
-          "messages"
+          "messages",
+          "scripts"
         ],
         "type": "object",
         "properties": {
@@ -1162,6 +1163,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "scripts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptResultDto"
             }
           }
         }
@@ -1710,6 +1717,37 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ScriptResultDto": {
+        "required": [
+          "name",
+          "status",
+          "elapsedSeconds",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "elapsedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

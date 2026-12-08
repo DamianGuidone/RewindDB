@@ -40,10 +40,14 @@ const extraEngines = [
 
 const execution = {
   executed: 1,
-  errors: 0,
+  errors: 1,
   elapsedSeconds: 0.1,
-  success: true,
+  success: false,
   messages: ['Aplicado correctamente'],
+  scripts: [
+    { name: 'a.sql', status: 'Success', elapsedSeconds: 0.01, message: 'OK' },
+    { name: 'b.sql', status: 'Error', elapsedSeconds: 0.02, message: 'boom' },
+  ],
 };
 
 const defaults: Record<string, unknown> = {

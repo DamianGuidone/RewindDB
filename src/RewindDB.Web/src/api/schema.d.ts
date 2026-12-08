@@ -528,6 +528,7 @@ export interface components {
             elapsedSeconds: number | string;
             success: boolean;
             messages: string[];
+            scripts: components["schemas"]["ScriptResultDto"][];
         };
         HealthDto: {
             status: string;
@@ -650,6 +651,13 @@ export interface components {
             selected: boolean;
             /** Format: int32 */
             order: number | string;
+        };
+        ScriptResultDto: {
+            name: string;
+            status: string;
+            /** Format: double */
+            elapsedSeconds: number | string;
+            message: null | string;
         };
         SourceChangeDto: {
             path: string;

@@ -636,6 +636,74 @@ it('detecta cambios externos: recarga limpio y avisa con borrador', async () => 
   expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 5;');
 });
 
+it('muestra resultados por script y reintenta solo los fallidos', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const execution = executionPanel();
+  fireEvent.click(within(execution).getByRole('button', { name: 'Aplicar plan…' }));
+  fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
+  expect((await within(execution).findAllByText('boom')).length).toBeGreaterThan(0);
+  expect(within(execution).getByText('Error')).toBeInTheDocument();
+
+  fireEvent.click(within(execution).getByRole('button', { name: 'Reintentar fallidos' }));
+  fireEvent.click(await within(execution).findByRole('button', { name: 'Confirmar apply' }));
+  await vi.waitFor(() => expect(callsTo('/api/apply', 'POST').length).toBe(2));
+  const body = JSON.parse(String(callsTo('/api/apply', 'POST')[1][1]?.body)) as
+    { selectedPaths?: string[] };
+  expect(body.selectedPaths).toHaveLength(1);
+  expect(body.selectedPaths![0]).toContain('b.sql');
+});
+
+it('envia dryRun cuando la simulacion esta tildada', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const execution = executionPanel();
+  fireEvent.click(within(execution).getByLabelText(/Simulación \(dry-run\)/));
+  fireEvent.click(within(execution).getByRole('button', { name: 'Aplicar plan…' }));
+  fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
+  await vi.waitFor(() => expect(callsTo('/api/apply', 'POST').length).toBe(1));
+  const body = JSON.parse(String(callsTo('/api/apply', 'POST')[0][1]?.body)) as
+    { options?: { dryRun?: boolean } };
+  expect(body.options?.dryRun).toBe(true);
+});
+
+it('cancela una ejecucion en curso y muestra el aviso', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const original = vi.mocked(globalThis.fetch);
+  vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    if (String(input).startsWith('/api/apply')) {
+      return await new Promise<Response>((_resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('timeout de prueba')), 10000);
+        init?.signal?.addEventListener('abort', () => {
+          clearTimeout(timer);
+          reject(new DOMException('Aborted', 'AbortError'));
+        });
+      });
+    }
+    return original(input, init);
+  }));
+
+  const execution = executionPanel();
+  fireEvent.click(within(execution).getByRole('button', { name: 'Aplicar plan…' }));
+  fireEvent.click(within(execution).getByRole('button', { name: 'Confirmar apply' }));
+  const cancel = await within(execution).findByRole('button', { name: 'Cancelar ejecución' });
+  fireEvent.click(cancel);
+  expect(await within(execution).findByText(/Ejecución cancelada/)).toBeInTheDocument();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();
