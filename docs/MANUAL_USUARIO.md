@@ -208,7 +208,7 @@ La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra
 
 ### 6.2 Flujo en la GUI
 
-1. **Archivos locales:** las raíces permitidas se muestran siempre. Pulsá *Explorar* para navegar el árbol de carpetas permitidas y elegir una carpeta (se lista sola), o escribila y pulsá *Listar archivos*. La API devuelve la ruta canónica y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*. Si tu carpeta queda fuera de las raíces (error 400), incluila con `RewindDB__AllowedRoots__0`.
+1. **Archivos locales:** las raíces permitidas se muestran siempre. Pulsá *Explorar* para navegar el árbol de carpetas permitidas y elegir una carpeta (se lista sola), o escribila y pulsá *Listar archivos*. La API devuelve la ruta canónica y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*. Sin configuración, el explorador recorre las **unidades locales** de la máquina donde corre la API (el proceso es local, en `localhost`); si definiste `RewindDB__AllowedRoots__0`, sólo esas raíces (fuera de ellas verás el error 400).
 2. **Plan:** *Calcular plan* muestra orden, rollback (con estado por archivo: con rollback / sin rollback / borrador listo) y origen. Podés desmarcar scripts. Si falta un rollback, **Generar** lo crea desde la definición vigente en la BD —individual o en lote con **Generar rollbacks faltantes (n)**— y **Guardar generados (n)** persiste los `*_VOLVER.sql` sólo tras tu clic; el borrador se revisa en la vista **Rollback** del editor.
 3. **Conexión:** completá motor/servidor/base en dos columnas o elegí un perfil guardado. Para reutilizarla, escribí un nombre en *Guardar perfil como* → **Guardar perfil** (queda en *Perfiles guardados* con Usar/Eliminar) y, si aplica, creá un proyecto con su perfil y carpetas de scripts/rollback/logs → **Guardar proyecto**. Todo se guarda en `%AppData%\RewindDB` **sin contraseñas**. También podés usar los presets **SQLite/DuckDB en memoria** para una primera prueba sin servidor.
 4. **Snippets (opcional):** abrí la vista *Snippets*, elegí un fragmento del motor activo (versión, tablas, columnas o crear+rollback) y pulsá **Insertar en el editor**.
@@ -413,7 +413,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 ## 11. Seguridad por diseño
 
-- **Rutas permitidas:** la API valida cada archivo contra `AllowedRoots`; fuera de raíz responde `400`.
+- **Rutas permitidas:** la API valida cada archivo contra `AllowedRoots`. Sin configuración explícita, las raíces por defecto son las **unidades locales de la máquina** donde corre la API (pensado para `localhost`): quien alcance la API puede explorar y leer/escribir `.sql` con los permisos del proceso. Antes de exponerla a una red, restringí `AllowedRoots` a tus carpetas de scripts; fuera de raíz responde `400`.
 - **Sin secretos:** passwords y tokens se leen del entorno; `ConnectionDto` no tiene password.
 - **Sin archivos arbitrarios:** el navegador nunca lee el disco; todo pasa por la API.
 - **Confirmación explícita:** apply, rollback, undo y commit de trial requieren una segunda acción.

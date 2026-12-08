@@ -300,7 +300,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ManualApiTitle"><value>HTTP API</value></data>
   <data name="ManualApiText"><value>health, engines, sources, plans, apply, rollback, preview, undo, trials, scripts and sources. Culture travels in ?culture= or Accept-Language. Docs at /swagger and /openapi/v1.json.</value></data>
   <data name="ManualConfigTitle"><value>Configuration</value></data>
-  <data name="ManualConfigText"><value>Secrets only from the environment: REWINDDB_DB_PASSWORD, Azure/GitHub/GitLab tokens and AI keys. File paths are limited by RewindDB__AllowedRoots__0. Language via REWINDDB_CULTURE.</value></data>
+  <data name="ManualConfigText"><value>Secrets only from the environment: REWINDDB_DB_PASSWORD, Azure/GitHub/GitLab tokens and AI keys. Without AllowedRoots the app browses this machine's local drives; to restrict them set RewindDB__AllowedRoots__0 (recommended before exposing the API beyond localhost). Language via REWINDDB_CULTURE.</value></data>
   <data name="ManualTroubleTitle"><value>If something fails</value></data>
   <data name="ManualTroubleText"><value>Path outside roots: configure AllowedRoots. Skipped script: already in the journal, use undo. Trial disappeared: it expired and rolled back. If you edited but apply runs the old SQL, save with Ctrl+S.</value></data>
   <data name="WbScratchTitle"><value>SQL scratch</value></data>
@@ -325,7 +325,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ManualFilesSteps1"><value>Type your .sql folder and click List files (only server-allowed roots are accepted).</value></data>
   <data name="ManualFilesSteps2"><value>Check the scripts you will use and click Use selection.</value></data>
   <data name="ManualFilesSteps3"><value>*_VOLVER.sql rollbacks are detected automatically next to each script.</value></data>
-  <data name="ManualFilesTip"><value>The folder must be inside the allowed roots (RewindDB:AllowedRoots). If the server rejects it, the exact message shows in the panel.</value></data>
+  <data name="ManualFilesTip"><value>Without configuration, the app browses this machine's local drives (the API runs here). To restrict access, set RewindDB:AllowedRoots on the server.</value></data>
   <data name="ManualFilesCaption"><value>Local files: list an allowed folder and choose the scripts.</value></data>
   <data name="ManualFlowSteps1"><value>In Plan click Calculate plan and review order and selection.</value></data>
   <data name="ManualFlowSteps2"><value>If a rollback is missing, click Generate: it is built from the current DB definition and you review it in the Rollback view.</value></data>

@@ -19,8 +19,11 @@ public sealed class AllowedPathPolicy
     private readonly string[] _roots;
 
     /// <summary>
-    /// Si no se configuran raíces se usan el directorio de trabajo y el temporal
-    /// del sistema; <see cref="UsingDefaults"/> permite avisar en logs.
+    /// Si no se configuran raíces explícitas se recorre la máquina local:
+    /// unidades fijas (o la raíz del filesystem fuera de Windows), directorio
+    /// de trabajo y temporal (UC-36). La API corre como proceso local del
+    /// usuario; para restringir, configurar raíces explícitas.
+    /// <see cref="UsingDefaults"/> permite avisar en logs.
     /// </summary>
     public AllowedPathPolicy(IEnumerable<string>? roots = null)
     {
@@ -29,10 +32,35 @@ public sealed class AllowedPathPolicy
             .ToArray() ?? [];
 
         UsingDefaults = configured.Length == 0;
-        _roots = (UsingDefaults ? [Directory.GetCurrentDirectory(), Path.GetTempPath()] : configured)
+        _roots = (UsingDefaults ? DefaultRoots() : configured)
             .Select(Canonicalize)
             .Distinct(RootComparer)
             .ToArray();
+    }
+
+    private static string[] DefaultRoots()
+    {
+        var roots = new List<string> { Directory.GetCurrentDirectory(), Path.GetTempPath() };
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var drive in DriveInfo.GetDrives())
+            {
+                if (drive.IsReady && drive.DriveType == DriveType.Fixed)
+                {
+                    roots.Add(drive.RootDirectory.FullName);
+                }
+            }
+        }
+        else
+        {
+            var root = Path.GetPathRoot(Path.GetTempPath());
+            if (!string.IsNullOrEmpty(root))
+            {
+                roots.Add(root);
+            }
+        }
+
+        return roots.ToArray();
     }
 
     public bool UsingDefaults { get; }

@@ -43,8 +43,8 @@ builder.Services.AddSingleton<BuildExecutionPlan>();
 builder.Services.AddSingleton<TrialService>();
 builder.Services.AddHostedService<TrialExpiryWorker>();
 
-// UC-03, Fase 3: las operaciones nuevas de archivos sólo leen/escriben dentro
-// de RewindDB:AllowedRoots. Sin configuración se usa CWD + temporal, con aviso.
+// UC-03/UC-36: sin AllowedRoots explícito se recorren las unidades locales
+// (la API corre como proceso local); configurándolo se restringe a esas raíces.
 builder.Services.AddSingleton(sp =>
     new AllowedPathPolicy(sp.GetRequiredService<IConfiguration>()
         .GetSection("RewindDB:AllowedRoots").Get<string[]>()));
@@ -66,7 +66,7 @@ var app = builder.Build();
 
 if (app.Services.GetRequiredService<AllowedPathPolicy>().UsingDefaults)
     app.Logger.LogWarning(
-        "RewindDB:AllowedRoots no configurado; se usan el directorio de trabajo y el temporal del sistema.");
+        "RewindDB:AllowedRoots no configurado; se recorren las unidades locales de esta máquina. Restringí con RewindDB:AllowedRoots__0 antes de exponer la API fuera de localhost.");
 
 app.UseMiddleware<RequestCultureMiddleware>();
 

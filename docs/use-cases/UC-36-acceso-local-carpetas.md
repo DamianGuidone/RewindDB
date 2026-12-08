@@ -3,7 +3,7 @@
 - **ID:** UC-36
 - **Issue:** [#77](https://github.com/DamianGuidone/RewindDB/issues/77)
 - **Rama:** `feat/secuencia-drag-compare` (misma rama de trabajo que UC-35, commits separados)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Raíces locales por defecto, restricción explícita intacta
 
 ## Problema (pedido del usuario)
 
@@ -18,6 +18,6 @@ Recorrer carpetas desde la GUI estaba limitado al directorio de trabajo + tempor
 
 ## Criterios de aceptación
 
-- [ ] Sin configuración, el explorador permite recorrer cualquier carpeta de las unidades locales (probado: la raíz del filesystem de trabajo está permitida).
-- [ ] Con `AllowedRoots` explícito, el comportamiento restringido actual no cambia (tests existentes).
-- [ ] Textos/docs describen el default nuevo y la advertencia de exposición; tests en verde.
+- [x] Sin configuración, el explorador permite recorrer cualquier carpeta de las unidades locales (probado: la raíz del filesystem de trabajo está permitida).
+- [x] Con `AllowedRoots` explícito, el comportamiento restringido actual no cambia (tests existentes).
+- [x] Textos/docs describen el default nuevo y la advertencia de exposición; tests en verde.
