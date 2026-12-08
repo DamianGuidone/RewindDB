@@ -33,6 +33,9 @@ Prob una consulta, un `UPDATE` o un procedure directamente contra la base y desp
 <p align="center"><img src="docs/manual/manual-gui.png" alt="RewindDB: ventana principal con barra de actividad, editor y primeros pasos" width="920"></p>
 <p align="center"><em>Ventana principal: barra de tareas, menú, barra de actividad, zonas anclables con el editor Monaco y barra de estado.</em></p>
 
+<p align="center"><img src="docs/manual/manual-float.png" alt="Panel Plan desanclado como ventana flotante sobre la interfaz" width="920"></p>
+<p align="center"><em>Ventana flotante interna: el Plan desanclado, movible y redimensionable sobre la app (doble clic en el título para anclar).</em></p>
+
 <p align="center"><img src="docs/manual/manual-first.png" alt="Consola de pruebas con grilla de resultados sobre SQLite en memoria" width="920"></p>
 <p align="center"><em>Primera prueba reversible con grilla de resultados estilo SSMS (SQLite en memoria, sin servidor).</em></p>
 
@@ -123,7 +126,7 @@ src/
   RewindDB.Api             Minimal APIs + OpenAPI + Swagger UI.
   RewindDB.Web             SPA Vite + React + TypeScript (servida por la API).
 tests/
-  RewindDB.Tests           91 tests (+3 de integración omitidos sin credenciales): dominio, motores, orígenes, rendimiento, localización e IA sin red.
+  RewindDB.Tests           92 tests .NET (+3 de integración omitidos sin credenciales) y 131 de la SPA: dominio, motores, orígenes, rendimiento, localización, IA sin red y GUI.
 ```
 
 El dominio no conoce React, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.
@@ -147,4 +150,4 @@ La CI ejecuta `scripts/audit-secrets.sh`, que falla si hay tokens o bases de dat
 
 ## Release
 
-Notas de la versión 0.1.0 en [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md).
+La última versión publicada es **v0.2.0** en [GitHub Releases](https://github.com/DamianGuidone/RewindDB/releases) (el paquete `.nupkg` va adjunto en cada release). El resumen inicial de la v0.1.0 quedó en [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md).

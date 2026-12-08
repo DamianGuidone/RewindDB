@@ -61,12 +61,12 @@
       <p>
         <span class="badge info">9 motores</span>
         <span class="badge info">6 orígenes</span>
-        <span class="badge ok">91 tests</span>
+        <span class="badge ok">92 tests .NET · 131 SPA</span>
         <span class="badge ok">v0.2.0 publicado</span>
       </p>
       <figure class="shot">
         <img src="./img/manual-gui.png" alt="RewindDB: ventana principal con barra de actividad, editor y primeros pasos">
-        <figcaption>La ventana principal: barra de actividad, panel lateral, editor Monaco y barra de estado.</figcaption>
+        <figcaption>La ventana principal: barra de tareas, menú principal, siete zonas anclables, editor Monaco y barra de estado.</figcaption>
       </figure>
     </header>
 
@@ -93,7 +93,8 @@
 
     <section id="interfaz">
       <h2>La interfaz, en capturas</h2>
-      <p>GUI web tipo IDE (SPA React + Monaco, servida por la propia API). El flujo completo —listar scripts, generar el rollback que falta, comparar contra la BD, probar con grilla y depurar por pasos— se lee en el **manual guiado integrado** (botón de libro o la tecla `?` de cada panel).</p>
+      <p>GUI web tipo escritorio (SPA React + Monaco, servida por la propia API e instalable como PWA). El flujo completo —listar scripts, generar el rollback que falta, comparar contra la BD, probar con grilla y depurar por pasos— se lee en el <strong>manual guiado integrado</strong> (botón de libro o la tecla `?` de cada panel).</p>
+      <p>El layout es totalmente acomodable y <strong>persiste entre sesiones</strong>: barra de tareas personalizable (agregar/quitar/reordenar accesos, presets de barra), menú principal con mnemónicos compartido con la paleta de comandos, siete zonas de anclaje para mover cada panel arrastrando su título, pestañas reordenables y movibles entre el grupo explorador y el inferior, presets de layout (<strong>Secuencia</strong>, <strong>Escritura</strong>, <strong>Ejecución</strong>) y ventanas flotantes internas con foco/z-order (doble clic en el título para anclar).</p>
       <div class="gallery">
         <figure class="shot">
           <img src="./img/manual-first.png" alt="Consola de pruebas con grilla de resultados sobre SQLite en memoria" loading="lazy">
@@ -111,12 +112,17 @@
           <img src="./img/manual-undo.png" alt="Panel Ejecución con aplicar, rollback y undo" loading="lazy">
           <figcaption>Ejecución: preview de impacto, aplicar, rollback y undo — siempre con confirmación.</figcaption>
         </figure>
+        <figure class="shot">
+          <img src="./img/manual-float.png" alt="Panel Plan desanclado como ventana flotante interna" loading="lazy">
+          <figcaption>Flotante: el Plan desanclado como ventana interna — se mueve por el título, se redimensiona por la esquina y el z-order persiste.</figcaption>
+        </figure>
       </div>
       <ul>
         <li><strong>Rollback autogenerado desde la BD:</strong> si un script no tiene rollback, se construye desde la definición vigente del objeto (o `DROP IF EXISTS` si es nuevo), como borrador revisable en la vista Rollback.</li>
         <li><strong>Diff contra la BD:</strong> compará un SP del archivo contra el que está aplicado, línea a línea, antes de desplegar.</li>
         <li><strong>Depuración por pasos:</strong> breakpoints, Paso y Continuar sobre la transacción de prueba, con la línea actual resaltada en el editor.</li>
         <li><strong>Planes de ejecución:</strong> «Ver plan» sin ejecutar la sentencia (JSON/XML/texto según motor).</li>
+        <li><strong>Escritorio acomodable:</strong> siete zonas con vista previa al arrastrar, pestañas movibles con el botón ↗, presets de layout en el menú Ver y restauración exacta de cada panel oculto.</li>
       </ul>
     </section>
 
@@ -158,7 +164,7 @@ bash scripts/dev-env.sh status</code></pre>
         <div class="layer"><div class="name">RewindDB.Cli</div><div class="desc"><code>dotnet tool</code> con comando <code>rewind</code>. Compone dependencias y formatea salida.</div></div>
         <div class="layer"><div class="name">RewindDB.Api</div><div class="desc">Minimal APIs + OpenAPI 3.1 + Swagger UI.</div></div>
         <div class="layer"><div class="name">RewindDB.Web</div><div class="desc">SPA React + Monaco servida por la API (GUI tipo IDE; la antigua Avalonia se retiró).</div></div>
-        <div class="layer"><div class="name">RewindDB.Tests</div><div class="desc">91 tests (+3 de integración omitidos sin credenciales) con fakes y SQLite real, sin red.</div></div>
+        <div class="layer"><div class="name">RewindDB.Tests</div><div class="desc">92 tests .NET (+3 de integración omitidos sin credenciales) y 131 de la SPA, con fakes y SQLite real, sin red.</div></div>
       </div>
       <h3>Reglas de dependencia</h3>
       <ul>
@@ -422,7 +428,7 @@ apply --provider ... --scripts ./scripts</code></pre>
     <section id="i18n">
       <h2>16. Idioma y temas</h2>
       <p><code>ITextLocalizer</code> resuelve textos desde <code>Messages.resx</code> (es-AR) y <code>Messages.en.resx</code> (en). La cultura se elige con <code>REWINDDB_CULTURE</code> o <code>--culture</code> y el formato usa <code>CultureInfo.InvariantCulture</code> para que los números no cambien con el idioma.</p>
-      <p>La GUI usa <code>ThemeService</code> con <code>Light</code>, <code>Dark</code> y <code>HighContrast</code>; <code>App.axaml.cs</code> aplica el <code>ThemeVariant</code> correspondiente sin reiniciar. El servicio es puro y testeable sin UI.</p>
+      <p>La GUI web aplica el tema <strong>alto contraste</strong> persistido en el navegador (SPA y Monaco con tema `hc-black`) sin reiniciar, y la cultura de la SPA se envía a la API en cada request para que los textos del servidor sigan el idioma elegido en caliente.</p>
     </section>
 
     <section id="calidad">
@@ -432,7 +438,7 @@ apply --provider ... --scripts ./scripts</code></pre>
         <tbody>
           <tr><td>1 · Secretos</td><td><code>bash scripts/audit-secrets.sh</code></td><td>Sin tokens ni <code>.db</code> trackeadas</td></tr>
           <tr><td>2 · Build</td><td><code>dotnet build -c Release -warnaserror</code></td><td>0 errores, 0 advertencias</td></tr>
-          <tr><td>3 · Funcionales</td><td><code>dotnet test --filter "Category!=Performance"</code></td><td>91 tests</td></tr>
+          <tr><td>3 · Funcionales</td><td><code>dotnet test --filter "Category!=Performance"</code></td><td>92 tests .NET (+3 omitidos) y 131 de la SPA (<code>npm test</code>)</td></tr>
           <tr><td>4 · Presupuestos</td><td><code>dotnet test --filter "Category=Performance"</code></td><td>4 umbrales</td></tr>
         </tbody>
       </table>
@@ -481,9 +487,10 @@ apply --provider ... --scripts ./scripts</code></pre>
 
     <section id="estado">
       <h2>20. Estado y roadmap</h2>
-      <p>Release <strong>v0.2.0</strong> publicado con 9 motores, 6 orígenes, preview, undo, IA, API, localización y la GUI web completa de UC-30 a UC-34: rollback autogenerado desde la BD, diff contra el original, grilla SSMS, depuración por pasos, planes de ejecución y manual guiado con capturas. 91 tests verdes (+3 de integración omitidos sin credenciales) y CI con cinco puertas.</p>
+      <p>Release <strong>v0.2.0</strong> publicado con 9 motores, 6 orígenes, preview, undo, IA, API, localización y la GUI web completa de UC-30 a UC-34: rollback autogenerado desde la BD, diff contra el original, grilla SSMS, depuración por pasos, planes de ejecución y manual guiado con capturas. Después, la **cola de layout de escritorio (UC-38 a UC-43)** dejó la GUI totalmente acomodable: `DockPanel` único, barra de tareas personalizable, menú principal, docking por arrastre entre las 7 zonas, pestañas movibles entre grupos, presets de layout y ventanas flotantes con foco/z-order — todo persistido en `rewinddb.layout.v1`. El gate **UC-44a** ya decidió el empaquetado nativo: **Tauri 2 + PWA** (gate cerrado el 2026-12-08). 92 tests .NET verdes (+3 de integración omitidos sin credenciales), 131 de la SPA y CI con cinco puertas.</p>
       <p>Pendiente:</p>
       <ul>
+        <li><strong>UC-44b</strong>: empaquetado nativo con **Tauri 2** (sidecar de la API, ventana propia, instalador, abrir `.sql` desde el Explorador y auto-actualización básica), en su propio paso con spec previa.</li>
         <li>Publicar el paquete en nuget.org (paso manual del autor: requiere su API key).</li>
         <li>Planes de ejecución para Oracle/Firebird y debugger línea a línea dentro de PL/pgSQL (`plpgsql_debugger`).</li>
         <li>Revisar el proveedor Oracle por sus términos de licencia.</li>
