@@ -290,6 +290,11 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbActivityBar"><value>Barra de actividad</value></data>
   <data name="WbToggleSidebar"><value>Mostrar u ocultar barra lateral</value></data>
   <data name="WbToggleBottom"><value>Mostrar u ocultar panel inferior</value></data>
+  <data name="DockCollapse"><value>Contraer panel</value></data>
+  <data name="DockExpand"><value>Expandir panel</value></data>
+  <data name="DockPin"><value>Fijar panel abierto</value></data>
+  <data name="DockUnpin"><value>Auto-ocultar panel</value></data>
+  <data name="DockResize"><value>Redimensionar panel {0}</value></data>
   <data name="WbNoCommands"><value>Sin comandos para ese texto.</value></data>
   <data name="WbCopy"><value>Copiar</value></data>
   <data name="WbConsoleHint"><value>Ejecuta SQL en una transacción de prueba: filas, errores y rollback seguro.</value></data>
