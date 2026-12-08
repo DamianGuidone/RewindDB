@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { api, type Plan, type Script } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
+import { FolderTree } from './FolderTree';
+import { Icon } from './Icons';
 
 export interface PlanPanelProps {
   scriptsFolder: string;
@@ -12,6 +15,7 @@ export interface PlanPanelProps {
   onPlan: (plan: Plan) => void;
   onSelect: (script: Script) => void;
   onToggle: (path: string) => void;
+  onSelectPaths: (paths: string[]) => void;
 }
 
 /** Calcula el orden de ejecución y permite elegir el script a editar. */
@@ -25,8 +29,10 @@ export function PlanPanel({
   onPlan,
   onSelect,
   onToggle,
+  onSelectPaths,
 }: PlanPanelProps) {
   const { t } = useI18n();
+  const [exploringFor, setExploringFor] = useState<'scripts' | 'rollback' | null>(null);
   const build = useAsync(async () =>
     api.plans({
       scriptsFolder,
@@ -34,6 +40,10 @@ export function PlanPanel({
       dryRun: true,
       selectedPaths: selectedPaths ?? undefined,
     }));
+
+  // Selección vigente: el override del workspace manda; si no hay, la del último plan calculado.
+  const effectiveSelected: string[] = selectedPaths ??
+    (plan?.scripts.filter((script) => script.selected).map((script) => script.path) ?? []);
 
   async function onSubmit() {
     if (!scriptsFolder.trim()) return;
@@ -57,6 +67,16 @@ export function PlanPanel({
             value={scriptsFolder}
             onChange={(event) => onFolders(event.target.value, rollbackFolder)}
           />
+          <button
+            type="button"
+            className="action-button"
+            aria-expanded={exploringFor === 'scripts'}
+            aria-label={`${t('WbExploreFolder')}: ${t('WebScriptsFolder')}`}
+            onClick={() => setExploringFor((current) => (current === 'scripts' ? null : 'scripts'))}
+          >
+            <Icon name="files" />
+            {t('WbExploreFolder')}
+          </button>
         </label>
         <label>
           {t('WebRollbackFolder')}
@@ -65,14 +85,83 @@ export function PlanPanel({
             value={rollbackFolder}
             onChange={(event) => onFolders(scriptsFolder, event.target.value)}
           />
+          <button
+            type="button"
+            className="action-button"
+            aria-expanded={exploringFor === 'rollback'}
+            aria-label={`${t('WbExploreFolder')}: ${t('WebRollbackFolder')}`}
+            onClick={() => setExploringFor((current) => (current === 'rollback' ? null : 'rollback'))}
+          >
+            <Icon name="files" />
+            {t('WbExploreFolder')}
+          </button>
         </label>
       </div>
+      {exploringFor && (
+        <FolderTree
+          selectedFolder={exploringFor === 'scripts' ? scriptsFolder : rollbackFolder}
+          onSelectFolder={(path) => {
+            if (exploringFor === 'scripts') onFolders(path, rollbackFolder);
+            else onFolders(scriptsFolder, path);
+            setExploringFor(null);
+          }}
+        />
+      )}
       <div className="toolbar">
         <button type="button" onClick={onSubmit} disabled={!scriptsFolder.trim()}>
           {build.loading ? t('WebCalculating') : t('WebCalculatePlan')}
         </button>
         {plan && <span role="status">{t('WebPlansCount', [String(plan.count)])}</span>}
       </div>
+      {plan && (
+        <>
+          <div className="toolbar">
+            <button
+              type="button"
+              className="action-button"
+              onClick={() => onSelectPaths(plan.scripts.map((script) => script.path))}
+            >
+              <Icon name="check" />
+              {t('WbSelectAll')}
+            </button>
+            <button
+              type="button"
+              className="action-button"
+              onClick={() => onSelectPaths([])}
+            >
+              <Icon name="close" />
+              {t('WbSelectNone')}
+            </button>
+            <button
+              type="button"
+              className="action-button"
+              onClick={() => onSelectPaths(
+                plan.scripts.filter((script) => !effectiveSelected.includes(script.path)).map((script) => script.path),
+              )}
+            >
+              <Icon name="refresh" />
+              {t('WbInvertSelection')}
+            </button>
+            <button
+              type="button"
+              className="action-button"
+              disabled={build.loading}
+              onClick={() => void onSubmit()}
+            >
+              <Icon name="refresh" />
+              {t('WbRefresh')}
+            </button>
+          </div>
+          <p role="status" className="note">
+            {t('WbPlanStats', [
+              String(plan.scripts.length),
+              String(effectiveSelected.length),
+              String(plan.scripts.filter((script) => script.rollbackPath).length),
+              String(plan.scripts.filter((script) => !script.rollbackPath).length),
+            ])}
+          </p>
+        </>
+      )}
       {build.error && <p role="alert" className="error-text">{build.error}</p>}
 
       {plan && (
@@ -94,7 +183,7 @@ export function PlanPanel({
                   <input
                     type="checkbox"
                     aria-label={`${t('WbInclude')} ${script.path}`}
-                    checked={script.selected}
+                    checked={effectiveSelected.includes(script.path)}
                     onChange={() => onToggle(script.path)}
                   />
                 </td>
@@ -111,7 +200,7 @@ export function PlanPanel({
                 </td>
                 <td>{script.rollbackPath ?? t('WebNone')}</td>
                 <td>{script.origin ?? t('WebNone')}</td>
-                <td>{script.selected ? t('WebYes') : t('WebNo')}</td>
+                <td>{effectiveSelected.includes(script.path) ? t('WebYes') : t('WebNo')}</td>
               </tr>
             ))}
           </tbody>

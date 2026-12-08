@@ -3,7 +3,7 @@
 - **ID:** UC-20
 - **Issue:** [#42](https://github.com/DamianGuidone/RewindDB/issues/42)
 - **Rama:** `feat/plan-profesional` (desde `main`; Etapa 21 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Exploradores, selección masiva, stats y refresco verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -41,8 +41,8 @@ Sólo presentación y estado en la SPA: el árbol de carpetas se extrae a un com
 
 ## Criterios de aceptación
 
-- [ ] Ambas carpetas se pueden elegir desde el árbol permitido.
-- [ ] Todo/Ninguno/Invertir ajustan la selección y se refleja en la tabla y en la barra de estado.
-- [ ] Las estadísticas coinciden con la tabla (total/seleccionados/con/sin rollback).
-- [ ] Tras guardar, el plan se refresca y el editor conserva el documento y su contenido guardado (sin dirty).
-- [ ] `npm test`, builds y CI en verde.
+- [x] Ambas carpetas se pueden elegir desde el árbol permitido.
+- [x] Todo/Ninguno/Invertir ajustan la selección y se refleja en la tabla y en la barra de estado.
+- [x] Las estadísticas coinciden con la tabla (total/seleccionados/con/sin rollback).
+- [x] Tras guardar, el plan se refresca y el editor conserva el documento y su contenido guardado (sin dirty).
+- [x] `npm test` **47/47**, builds y CI en verde; hallazgo corregido: la selección efectiva (`selectedPaths`) manda sobre el plan viejo en checkboxes, Sí/No, estadísticas e invertir.

@@ -298,6 +298,21 @@ export default function App() {
     setEditorDirty(next !== workspace.scriptContent);
   }
 
+  async function refreshPlanIfLoaded() {
+    if (!workspace.plan || !workspace.scriptsFolder) return;
+    try {
+      const plan = await api.plans({
+        scriptsFolder: workspace.scriptsFolder,
+        rollbackFolder: workspace.rollbackFolder,
+        dryRun: true,
+        selectedPaths: workspace.selectedPaths ?? undefined,
+      });
+      dispatch({ type: 'planRefreshed', plan });
+    } catch {
+      // El guardado ya fue exitoso; el plan queda como estaba.
+    }
+  }
+
   async function saveScript() {
     if (!workspace.scriptPath) return;
     try {
@@ -309,6 +324,7 @@ export default function App() {
       });
       setEditorDirty(false);
       setSaveStatus(t('WbSaved'));
+      await refreshPlanIfLoaded();
     } catch (cause: unknown) {
       setError(errorMessage(cause));
     }
@@ -325,6 +341,7 @@ export default function App() {
       });
       setRollbackDraft(null);
       setSaveStatus(t('WbSaved'));
+      await refreshPlanIfLoaded();
     } catch (cause: unknown) {
       setError(errorMessage(cause));
     }
@@ -626,6 +643,7 @@ export default function App() {
                         setEditorOverride(null);
                       }}
                       onSelect={openScript}
+                      onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
                       onToggle={(path) => {
                         const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
                         dispatch({

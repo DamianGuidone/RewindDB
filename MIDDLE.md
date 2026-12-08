@@ -314,6 +314,10 @@ Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/r
 
 `ScriptBrowseDto.Files` (`.sql` inmediatos ordenados) y `PUT /api/scripts/content` que crea si el padre existe/permitido. En la SPA: árbol carpeta+archivo (`browseByPath` cachea dirs+files), `openFile` resuelve el item desde un listado fresco y `App.openLocalScript` fija carpetas/selección sin cerrar tabs; recientes en `localStorage` (5), filtro visual, crear con guarda de duplicado contra la lista vigente y refresco con merge de marcas. Verificación: `npm test` **46/46**, `dotnet test` 71+3, smoke browse/PUT, 328 claves `.resx`.
 
+### UC-20 — implementado (Issue #42, rama `feat/plan-profesional`)
+
+`FolderTree` compartido (raíces + hijos lazy, archivos opcionales) usado por *Archivos locales* y *Plan*; `PlanPanel` suma exploradores por carpeta, selección masiva vía `onSelectPaths` y estadísticas (`WbPlanStats`) calculadas sobre la **selección efectiva** (`selectedPaths` ?? flags del plan —los checkboxes leen lo mismo—); acción `planRefreshed` en el reducer para recalcular tras guardar sin tocar el documento abierto. Verificación: `npm test` **47/47**, build OK, 332 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

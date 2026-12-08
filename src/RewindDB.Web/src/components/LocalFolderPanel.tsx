@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   api,
   type ScriptBrowse,
@@ -8,6 +8,7 @@ import {
 } from '../api/client';
 import { useI18n } from '../i18n/I18nProvider';
 import { errorMessage, useAsync } from '../hooks/useAsync';
+import { FolderTree } from './FolderTree';
 import { Icon } from './Icons';
 
 export interface LocalFolderPanelProps {
@@ -37,8 +38,6 @@ export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: Lo
   const [checked, setChecked] = useState<string[]>([]);
   const [explorerOpen, setExplorerOpen] = useState(false);
   const [rootsBrowse, setRootsBrowse] = useState<ScriptBrowse | null>(null);
-  const [browseByPath, setBrowseByPath] = useState<Record<string, ScriptBrowse>>({});
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState('');
   const [newName, setNewName] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
@@ -115,23 +114,6 @@ export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: Lo
       current.includes(path) ? current.filter((item) => item !== path) : [...current, path]);
   }
 
-  async function toggleExpand(directory: ScriptDirectory) {
-    const path = directory.path;
-    const isOpen = Boolean(expanded[path]);
-    setExpanded((current) => ({ ...current, [path]: !isOpen }));
-    if (!isOpen && !(path in browseByPath)) {
-      try {
-        const result = await api.browseScripts(path);
-        setBrowseByPath((current) => ({ ...current, [path]: result }));
-      } catch {
-        setBrowseByPath((current) => ({
-          ...current,
-          [path]: { folder: path, roots: [], parent: null, directories: [], files: [] },
-        }));
-      }
-    }
-  }
-
   async function openFile(file: ScriptDirectory, folderPath: string) {
     setFolder(folderPath);
     const result = await list(folderPath, true);
@@ -168,64 +150,6 @@ export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: Lo
   function chooseFolder(path: string) {
     setFolder(path);
     void list(path);
-  }
-
-  function renderTree(directories: ScriptDirectory[], depth: number): ReactNode {
-    return directories.map((directory) => {
-      const browse = browseByPath[directory.path];
-      return (
-        <div key={directory.path}>
-          <div className="folder-row" style={{ paddingLeft: depth * 14 }}>
-            <button
-              type="button"
-              className="folder-chevron"
-              aria-expanded={Boolean(expanded[directory.path])}
-              aria-label={`${t('WbExploreFolder')}: ${directory.name}`}
-              onClick={() => void toggleExpand(directory)}
-            >
-              {expanded[directory.path] ? '▾' : '▸'}
-            </button>
-            <button
-              type="button"
-              className="folder-name"
-              aria-current={folder === directory.path ? 'true' : undefined}
-              title={directory.path}
-              onClick={() => chooseFolder(directory.path)}
-            >
-              {directory.name}
-            </button>
-          </div>
-          {expanded[directory.path] && (
-            browse === undefined ? (
-              <p className="note" style={{ paddingLeft: (depth + 1) * 14 }}>…</p>
-            ) : (
-              <>
-                {renderTree(browse.directories, depth + 1)}
-                {browse.files.map((file) => (
-                  <div
-                    key={file.path}
-                    className="folder-row folder-file"
-                    style={{ paddingLeft: (depth + 1) * 14 + 22 }}
-                  >
-                    <button
-                      type="button"
-                      className="folder-name"
-                      title={file.path}
-                      onClick={() => void openFile(file, directory.path)}
-                    >
-                      {file.name}
-                    </button>
-                  </div>
-                ))}
-                {browse.directories.length === 0 && browse.files.length === 0 && (
-                  <p className="note folder-empty" style={{ paddingLeft: (depth + 1) * 14 }}>{t('WbNoFolders')}</p>
-                )}
-              </>
-            )
-          )}
-        </div>
-      );
-    });
   }
 
   return (
@@ -287,11 +211,11 @@ export function LocalFolderPanel({ initialFolder = '', onUse, onOpenScript }: Lo
       {!data && <p className="note">{t('WbExploreHint')}</p>}
 
       {explorerOpen && (
-        <div className="folder-tree" role="region" aria-label={t('WbExploreFolder')}>
-          {rootsBrowse && rootsBrowse.directories.length > 0
-            ? renderTree(rootsBrowse.directories, 0)
-            : <p className="note">{t('WbNoFolders')}</p>}
-        </div>
+        <FolderTree
+          selectedFolder={folder}
+          onSelectFolder={chooseFolder}
+          onOpenFile={(file, folderPath) => void openFile(file, folderPath)}
+        />
       )}
 
       {listing.error && <p role="alert" className="error-text">{listing.error}</p>}

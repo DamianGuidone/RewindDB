@@ -60,6 +60,7 @@ export type AppAction =
     }
   | { type: 'selection'; selectedPaths: string[] | null }
   | { type: 'plan'; plan: Plan }
+  | { type: 'planRefreshed'; plan: Plan }
   | { type: 'script'; script: Script | null }
   | { type: 'content'; script: ScriptContent | null; rollback: ScriptContent | null }
   | { type: 'reset' };
@@ -83,6 +84,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, selectedPaths: action.selectedPaths };
     case 'plan':
       return { ...state, plan: action.plan, selectedScript: null, scriptPath: null };
+    case 'planRefreshed':
+      // UC-20: refresco tras guardar sin perder el documento abierto ni su contenido.
+      return { ...state, plan: action.plan };
     case 'script':
       return {
         ...state,
