@@ -72,6 +72,27 @@ Barra de menú clásica sobre la barra de tareas (o integrada en ella): **Archiv
 | **UC-43** | Paneles flotantes (modal interno) | Desanclar cualquier panel como ventana interna: mover por el título, redimensionar, foco/z-order, volver a anclar con doble clic o botón. (No es ventana del SO todavía.) | Grande |
 | **UC-44** | Aplicación de escritorio nativa | Empaquetar la app como escritorio (ventana propia, ícono, instalador, abrir `.sql` desde el explorador del SO, auto-actualización básica), reutilizando el núcleo web/API. Decisión de tecnología (Tauri/Electron/PWA instalable reforzada) con OK explícito del usuario en su propio gate. | Grande |
 
+## Cola de ejecución calculada (14 pasos)
+
+Aprobada por el usuario el 2026-12-08: «un paso, una interacción». Cada paso es una UC con spec previa, rama desde `main`, implementación, verificación, docs vivos, PR y merge. El gate de UC-44a detiene la cola hasta la decisión explícita.
+
+| Paso | UC | Interacción |
+| ---: | --- | --- |
+| 14 | UC-38a | `DockPanel` base: header, colapsar a tira, pin/auto-ocultar básico, resize mouse+teclado, persistencia versionada (`rewinddb.layout.v1`) |
+| 15 | UC-38b | Plan migrado a la zona **derecha**: ancho cómodo por defecto, redimensionable, colapsable/auto-ocultable |
+| 16 | UC-39a | Barra de tareas superior con accesos-toggle a paneles y comandos frecuentes; restauración exacta al reaparecer |
+| 17 | UC-39b | Personalizar la barra: agregar/quitar/reordenar accesos (persistido), presets mínima/trabajo/completa y «Restablecer barra» |
+| 18 | UC-40a | Migración a zonas **izquierda** (Archivos, Orígenes, Snippets, Conexión, Historial) y **abajo** (Ejecución) con el registro de paneles |
+| 19 | UC-40b | Zonas **medio** operativas: izquierda-medio y derecha-medio; Consola a abajo-medio; editor queda en medio |
+| 20 | UC-42a | Menú principal de escritorio (Archivo, Editar, Ver, Ejecutar, Herramientas, Ayuda) invocando la misma fuente de comandos que la paleta |
+| 21 | UC-42b | Atajos tipo app en el menú (Alt+letra, flechas, Enter/Esc) y sección Ver con toggles de paneles/presets |
+| 22 | UC-41a | Docking por arrastre: mover el header de un panel a cualquier zona con vista previa de inserción (sin remontar contenido) |
+| 23 | UC-41b | Reordenar pestañas entre zonas, presets de layout (Secuencia, Escritura, Ejecución) y «Restablecer layout» |
+| 24 | UC-43a | Paneles flotantes internos: desanclar, mover por el título y redimensionar como ventana interna |
+| 25 | UC-43b | Foco y z-order de flotantes, volver a anclar (botón y doble clic); el contenido conserva su estado |
+| 26 | UC-44a | **Gate de decisión escritorio nativo** (Tauri / Electron / PWA reforzada): se detiene y se pide OK explícito |
+| 27 | UC-44b | Empaquetado nativo según la decisión: ventana propia, ícono, instalador, abrir `.sql` desde el SO y actualización básica |
+
 ## Riesgos y decisiones
 
 - **Riesgo principal (UC-41/43):** foco, z-order y perder estado al cambiar de zona. Mitigación: el contenido nunca se remonta (el estado vive en `App`/stores, el panel sólo cambia de slot) y cada fase entra con tests de teclado/foco.
