@@ -183,6 +183,24 @@ it('muestra el error cuando la carpeta esta fuera de las raices', async () => {
   expect(await within(files).findByRole('alert')).toHaveTextContent('Ruta fuera de raiz');
 });
 
+it('el manual guia paso a paso con capturas y navegacion', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getAllByRole('button', { name: 'Manual de usuario' })[0]);
+  const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
+
+  expect(within(manual).getByText(/Elegí el preset SQLite en memoria/)).toBeInTheDocument();
+  expect(within(manual).getByText(/Nada queda aplicado hasta que confirmás/)).toBeInTheDocument();
+  expect(within(manual).getByAltText(/Consola de pruebas con la grilla de resultados/))
+    .toHaveAttribute('src', '/manual/manual-first.png');
+  expect(within(manual).getByText('1 de 13')).toBeInTheDocument();
+
+  fireEvent.click(within(manual).getByRole('button', { name: 'Siguiente' }));
+  expect(await within(manual).findByText(/Marcá los scripts que vas a usar/)).toBeInTheDocument();
+  expect(within(manual).getByText('2 de 13')).toBeInTheDocument();
+});
+
 it('abre el manual integrado y documenta seguridad y reversibilidad', async () => {
   stubApi();
   await loadApp();
@@ -190,9 +208,9 @@ it('abre el manual integrado y documenta seguridad y reversibilidad', async () =
   fireEvent.click(screen.getAllByRole('button', { name: 'Manual de usuario' })[0]);
   const manual = await screen.findByRole('dialog', { name: 'Guía rápida de RewindDB' });
   expect(within(manual).getByRole('tab', { name: 'Tu primera prueba en 2 minutos' })).toHaveAttribute('aria-selected', 'true');
-  expect(within(manual).getByText(/SELECT 1;/)).toBeInTheDocument();
+  expect(within(manual).getAllByText(/SELECT 1;/).length).toBeGreaterThan(0);
   fireEvent.click(within(manual).getByRole('tab', { name: 'Seguridad por diseño' }));
-  expect(within(manual).getByText(/Las rutas se validan en el servidor/)).toBeInTheDocument();
+  expect(within(manual).getAllByText(/Las rutas se validan en el servidor/).length).toBeGreaterThan(0);
   fireEvent.click(within(manual).getByRole('tab', { name: 'Siempre puedes volver' }));
   expect(within(manual).getByText(/La prueba se descarta o expira/)).toBeInTheDocument();
   expect(within(manual).getByText(/GUI tipo IDE/)).toBeInTheDocument();
