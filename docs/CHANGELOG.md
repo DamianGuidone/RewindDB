@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-37: Panel de secuencia de trabajo, drag por puntero y resaltados
+
+- **UC-37** (`docs/use-cases/UC-37-panel-secuencia-trabajo.md`) + Issue [#79](https://github.com/DamianGuidone/RewindDB/issues/79) + rama `feat/panel-secuencia-trabajo`. Pedido del usuario tras probar el listado: panel aparte como panel de trabajo, mejores resaltados y corrección del drag & drop que no funcionaba.
+- `feat(web)`: el Plan dejó la barra lateral angosta y vive como **panel de trabajo** sobre el editor (encabezado con conteo y ayuda, colapsable con persistencia, tabla con scroll propio y encabezado fijo). El botón de actividad «Plan» lo despliega/desplaza.
+- `fix(web)`: el arrastre ahora es **por puntero** desde el handle (⠿): el `draggable` HTML5 sobre la fila no iniciaba en el navegador; hay línea de inserción visible, commit al soltar y botones ↑/↓ como alternativa. Verificado con mouse real vía CDP (una fila bajó de posición y el orden persistió) además del test de puntero.
+- `feat(web)`: resaltados serios y legibles en la secuencia —número como badge (relleno si está seleccionado para ejecutar), fila abierta en el editor con barra de acento, chips «con rollback»/«sin rollback»/«borrador listo» con borde propio, grupos de carpeta como banda— en vez de texto coloreado suelto.
+- `test`: arrastre por puntero persistido y colapso del panel; `npm test` **84/84**, `npm run build` OK, 457 claves `.resx`; capturas del manual recapturadas con la interfaz nueva.
+
 ## 2026-12-08 — UC-35 + UC-36: Secuencia con drag & drop, comparación dividida y acceso libre a carpetas
 
 - **UC-35** (`docs/use-cases/UC-35-secuencia-drag-compare.md`) + Issue [#76](https://github.com/DamianGuidone/RewindDB/issues/76) y **UC-36** (`docs/use-cases/UC-36-acceso-local-carpetas.md`) + Issue [#77](https://github.com/DamianGuidone/RewindDB/issues/77), misma rama `feat/secuencia-drag-compare` (commits separados). Pedido del usuario: recuperar la comodidad del prototipo —gestionar el listado, comparación en pantalla principal— y poder recorrer el árbol local libremente.

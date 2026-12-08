@@ -121,6 +121,8 @@ Las opciones del formulario son públicas (sin secretos). El token se carga sól
 
 ![Plan con rollbacks faltantes listos para generar desde la BD](manual/manual-flow.png)
 
+**Panel de trabajo:** el Plan vive en el área principal, sobre el editor (ya no en la barra lateral angosta): se despliega con el botón *Plan* de la barra de actividad y se colapsa con el botón del encabezado del panel. La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
+
 El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
 
 ---

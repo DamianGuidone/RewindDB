@@ -19,6 +19,7 @@ import { AiPanel } from './components/AiPanel';
 import { CommandPalette, type Command } from './components/CommandPalette';
 import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
+import { HelpButton } from './components/HelpButton';
 import { HistoryPanel } from './components/HistoryPanel';
 import { Icon } from './components/Icons';
 import { LocalFolderPanel } from './components/LocalFolderPanel';
@@ -107,11 +108,12 @@ function restoredState(): AppState {
   };
 }
 
-type SideViewId = 'files' | 'sources' | 'plan' | 'snippets' | 'connection' | 'history';
+// UC-37: el Plan dejó la barra lateral; vive en el panel de trabajo principal.
+type SideViewId = 'files' | 'sources' | 'snippets' | 'connection' | 'history';
 type BottomTabId = 'execution' | 'trial';
 
 const SCRATCH_SQL = 'SELECT 1;\n';
-const sideViewIds: SideViewId[] = ['files', 'sources', 'plan', 'snippets', 'connection', 'history'];
+const sideViewIds: SideViewId[] = ['files', 'sources', 'snippets', 'connection', 'history'];
 
 function fileName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -169,6 +171,10 @@ export default function App() {
   const [scratch, setScratch] = useState(SCRATCH_SQL);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  // UC-37: panel de trabajo de la secuencia, colapsable y persistido.
+  const [planPanelOpen, setPlanPanelOpen] = useState(
+    () => localStorage.getItem('rewinddb.planOpen') !== '0',
+  );
   const [bottomOpen, setBottomOpen] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(280);
   const [bottomHeight, setBottomHeight] = useState(220);
@@ -217,6 +223,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('rewinddb.planOrder', JSON.stringify(planOrder));
   }, [planOrder]);
+
+  useEffect(() => {
+    localStorage.setItem('rewinddb.planOpen', planPanelOpen ? '1' : '0');
+  }, [planPanelOpen]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -303,7 +313,16 @@ export default function App() {
   const editorValue = isScratch ? scratch : editorOverride ?? workspace.scriptContent;
   const effectiveRollback = rollbackDraft ?? workspace.rollbackContent;
 
+  const planSelectedCount = workspace.selectedPaths?.length
+    ?? workspace.plan?.scripts.filter((script) => script.selected).length
+    ?? 0;
+
   function focusPanel(id: PanelId) {
+    if (id === 'plan') {
+      setPlanPanelOpen(true);
+      document.getElementById('panel-plan')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if ((sideViewIds as PanelId[]).includes(id)) {
       setSideView(id as SideViewId);
       setSidebarOpen(true);
@@ -872,11 +891,13 @@ export default function App() {
               </button>
               {panels.map((panel) => {
                 const isActive =
-                  (sideViewIds as PanelId[]).includes(panel.id)
-                    ? sidebarOpen && sideView === panel.id
-                    : panel.id === 'execution' || panel.id === 'trial'
-                      ? bottomOpen && bottomTab === panel.id
-                      : false;
+                  panel.id === 'plan'
+                    ? planPanelOpen
+                    : (sideViewIds as PanelId[]).includes(panel.id)
+                      ? sidebarOpen && sideView === panel.id
+                      : panel.id === 'execution' || panel.id === 'trial'
+                        ? bottomOpen && bottomTab === panel.id
+                        : false;
                 return (
                   <button
                     key={panel.id}
@@ -963,45 +984,6 @@ export default function App() {
                       }); }}
                     />
                   </section>
-                  <section className="side-tabpanel" role="tabpanel" id="panel-plan" aria-label={t('WbPlanTitle')} hidden={sideView !== 'plan'}>
-                    <PlanPanel
-                      scriptsFolder={workspace.scriptsFolder}
-                      rollbackFolder={workspace.rollbackFolder}
-                      plan={workspace.plan}
-                      selectedPath={workspace.scriptPath}
-                      selectedPaths={workspace.selectedPaths}
-                      onFolders={(scripts, rollback) => { clearDocuments(); dispatch({ type: 'folders', scripts, rollback }); }}
-                      onPlan={(plan) => {
-                        dispatch({ type: 'plan', plan });
-                        setEditorOverride(null);
-                      }}
-                      onSelect={openScript}
-                      onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
-                      onOpenHelp={openManual}
-                      orderPaths={planOrder}
-                      onReorder={handleReorder}
-                      onGenerateRollback={connection.providerId ? (script) => {
-                        setRollbackBusy(true);
-                        void generateRollbackForScript(script)
-                          .then((generated) => { if (generated) openScript(script); })
-                          .catch((cause: unknown) => setRollbackStatus(errorMessage(cause)))
-                          .finally(() => setRollbackBusy(false));
-                      } : undefined}
-                      onGenerateMissing={connection.providerId ? () => void generateMissingRollbacks() : undefined}
-                      onSaveGenerated={() => void saveGeneratedRollbacks()}
-                      generatedPaths={Object.keys(rollbackDrafts)}
-                      rollbackBusy={rollbackBusy}
-                      onToggle={(path) => {
-                        const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
-                        dispatch({
-                          type: 'selection',
-                          selectedPaths: current.includes(path)
-                            ? current.filter((item) => item !== path)
-                            : [...current, path],
-                        });
-                      }}
-                    />
-                  </section>
                   <section className="side-tabpanel" role="tabpanel" id="panel-snippets" aria-label={t('WbSnippetsTitle')} hidden={sideView !== 'snippets'}>
                     <SnippetsPanel
                       providerId={connection.providerId}
@@ -1068,6 +1050,70 @@ export default function App() {
             )}
 
             <div className="main-view">
+              <section className="work-panel" role="tabpanel" id="panel-plan" aria-label={t('WbPlanTitle')}>
+                <div className="work-panel-header">
+                  <h2 id="plan-work-title">
+                    <Icon name="plan" /> {t('WbPlanTitle')}
+                  </h2>
+                  {workspace.plan && (
+                    <span className="work-panel-count">
+                      {t('WbSelectedCount', [String(planSelectedCount), String(workspace.plan.scripts.length)])}
+                    </span>
+                  )}
+                  <span className="work-panel-spacer" />
+                  <HelpButton sectionId="flow" onOpenHelp={openManual} />
+                  <button
+                    type="button"
+                    className="action-button"
+                    aria-expanded={planPanelOpen}
+                    aria-label={t(planPanelOpen ? 'PlanHide' : 'PlanShow')}
+                    title={t(planPanelOpen ? 'PlanHide' : 'PlanShow')}
+                    onClick={() => setPlanPanelOpen((open) => !open)}
+                  >
+                    {planPanelOpen ? '▾' : '▸'}
+                  </button>
+                </div>
+                {planPanelOpen && (
+                  <PlanPanel
+                    showHeading={false}
+                    scriptsFolder={workspace.scriptsFolder}
+                    rollbackFolder={workspace.rollbackFolder}
+                    plan={workspace.plan}
+                    selectedPath={workspace.scriptPath}
+                    selectedPaths={workspace.selectedPaths}
+                    onFolders={(scripts, rollback) => { clearDocuments(); dispatch({ type: 'folders', scripts, rollback }); }}
+                    onPlan={(plan) => {
+                      dispatch({ type: 'plan', plan });
+                      setEditorOverride(null);
+                    }}
+                    onSelect={openScript}
+                    onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
+                    onOpenHelp={openManual}
+                    orderPaths={planOrder}
+                    onReorder={handleReorder}
+                    onGenerateRollback={connection.providerId ? (script) => {
+                      setRollbackBusy(true);
+                      void generateRollbackForScript(script)
+                        .then((generated) => { if (generated) openScript(script); })
+                        .catch((cause: unknown) => setRollbackStatus(errorMessage(cause)))
+                        .finally(() => setRollbackBusy(false));
+                    } : undefined}
+                    onGenerateMissing={connection.providerId ? () => void generateMissingRollbacks() : undefined}
+                    onSaveGenerated={() => void saveGeneratedRollbacks()}
+                    generatedPaths={Object.keys(rollbackDrafts)}
+                    rollbackBusy={rollbackBusy}
+                    onToggle={(path) => {
+                      const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
+                      dispatch({
+                        type: 'selection',
+                        selectedPaths: current.includes(path)
+                          ? current.filter((item) => item !== path)
+                          : [...current, path],
+                      });
+                    }}
+                  />
+                )}
+              </section>
               <div className="editor-view">
                 {!onboardingDismissed && (
                   <section className="card onboarding" aria-label={t('OnboardTitle')}>
