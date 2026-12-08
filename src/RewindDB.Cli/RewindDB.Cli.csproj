@@ -18,6 +18,12 @@
     <Authors>Damián Guidone</Authors>
     <Description>Aplicador seguro de scripts multi-motor con rollback y modo prueba.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/DamianGuidone/RewindDB</RepositoryUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="" Link="README.md" />
+  </ItemGroup>
 
 </Project>

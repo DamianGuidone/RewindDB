@@ -4,21 +4,20 @@ Licencia del proyecto: **MIT** (`LICENSE`). Esta tabla declara las licencias de 
 
 | Paquete | Versión | Licencia | Compatible con MIT |
 | --- | --- | --- | --- |
-| Avalonia / Avalonia.Desktop / Avalonia.Themes.Fluent | 12.2.1 | MIT | Sí |
-| coverlet.collector | 6.0.4 | MIT | Sí |
+| coverlet.collector | 10.1.1 | MIT | Sí |
 | DuckDB.NET.Data.Full | 1.5.6.1 | MIT | Sí |
 | FirebirdSql.Data.FirebirdClient | 10.3.4 | IDPL 1.0 | Sí, con aviso |
 | LibGit2Sharp | 0.32.0 | MIT | Sí |
-| Microsoft.AspNetCore.OpenApi | 10.0.13 | MIT | Sí |
+| Microsoft.AspNetCore.OpenApi | 10.0.15 | MIT | Sí |
 | Microsoft.Data.SqlClient | 8.0.0 | MIT | Sí |
 | Microsoft.Data.Sqlite | 11.0.0 | MIT | Sí |
 | Microsoft.NET.Test.Sdk | 17.14.1 | MIT | Sí |
 | MySqlConnector | 3.0.0 | MIT | Sí |
 | Npgsql | 11.0.0 | PostgreSQL License | Sí |
 | Octokit | 14.0.0 | MIT | Sí |
-| Oracle.ManagedDataAccess.Core | 23.26.401 | Oracle Free Distribution, Hosting and Use Terms | **No OSI** — revisar |
+| Oracle.ManagedDataAccess.Core | 23.26.401 | Oracle Free Distribution, Hosting and Use Terms | Distribución gratuita — ver aviso |
 | Swashbuckle.AspNetCore.SwaggerUI | 11.0.1 | MIT | Sí |
-| xunit / xunit.runner.visualstudio | 2.9.3 / 3.1.4 | Apache-2.0 | Sí |
+| xunit / xunit.runner.visualstudio | 2.9.3 / 4.0.1 | Apache-2.0 | Sí |
 
 ## Observaciones
 

@@ -27,6 +27,15 @@ Prob una consulta, un `UPDATE` o un procedure directamente contra la base y desp
 
 ## Instalación
 
+Desde el [Release](https://github.com/DamianGuidone/RewindDB/releases) (descargá el `.nupkg` adjunto):
+
+```bash
+dotnet tool install --global --add-source <carpeta-del-nupkg> DamianGuidone.RewindDB
+rewind --help
+```
+
+Desde el código:
+
 ```bash
 dotnet pack src/RewindDB.Cli/RewindDB.Cli.csproj -c Release
 dotnet tool install --global --add-source ./src/RewindDB.Cli/bin/Release DamianGuidone.RewindDB
@@ -101,7 +110,7 @@ src/
   RewindDB.Api             Minimal APIs + OpenAPI + Swagger UI.
   RewindDB.Web             SPA Vite + React + TypeScript (servida por la API).
 tests/
-  RewindDB.Tests           62 tests: dominio, motores, orígenes, rendimiento, localización e IA sin red.
+  RewindDB.Tests           71 tests (+3 de integración omitidos sin credenciales): dominio, motores, orígenes, rendimiento, localización e IA sin red.
 ```
 
 El dominio no conoce React, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.

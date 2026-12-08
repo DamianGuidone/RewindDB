@@ -91,6 +91,8 @@ Convención: SPA servida por la API; Avalonia convive hasta paridad; `db-connect
 
 ## Etapa 17 — Auditoría y publicación `v0.1.0` (UC-16, Issue #1)
 
+- Gate confirmado por el usuario ("T3", 2026-12-07). Auditoría de secretos OK; licencias actualizadas (fuera Avalonia, versiones reales, aviso Oracle); metadatos del paquete (`PackageReadmeFile`/`RepositoryUrl`); `dotnet pack` + instalación limpia verificadas (`rewind providers` OK). Release `v0.1.0` en GitHub con el `.nupkg` adjunto; push a nuget.org queda manual del usuario (API key). Cola: **T3 ✔** — cola completa T0–T3.
+
 - [ ] Auditoría de secretos en CI/repo, README público con quickstart, verificación de licencias de dependencias, `dotnet pack` del tool y aceptación: `dotnet tool install -g DamianGuidone.RewindDB` + `rewind providers` desde una máquina limpia. **Requiere dos decisiones explícitas:** el repo vuelve a público (hoy privado) y confirmación del usuario antes de publicar. Spec UC-16 antes de cualquier paso de publicación.
 
 ## Cola de tareas listas para ejecutar (orden cerrado, 2026-12-07)
@@ -115,7 +117,7 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 3. CI: Puerta 4 pasa a `--filter "Category!=Performance&Category!=Integration"` para que nunca corran por defecto.
 4. Verificación: `dotnet test` sin credenciales en verde con skips visibles; con `REWINDDB_GIT_PATH` al repo temporal el de Git local ejecuta y pasa. Documentar el comando en la spec y `MANUAL_USUARIO` §8.
 
-### T3 — UC-16 Auditoría y publicación `v0.1.0` (Issue #1) · rama `feat/publicacion-v010`
+### T3 — UC-16 Auditoría y publicación `v0.1.0` (Issue #1) · rama `feat/publicacion-v010` ✔
 
 **Gate previo (sin esto no se toca nada):** confirmación explícita del usuario + decisión de volver el repo a público.
 
