@@ -6,6 +6,7 @@ import { DockPanel } from './DockPanel';
 function renderPanel(overrides: Partial<Parameters<typeof DockPanel>[0]> = {}) {
   const props = {
     panelId: 'plan',
+    asTabPanel: true,
     title: 'Plan',
     icon: 'plan' as const,
     zone: 'right' as const,

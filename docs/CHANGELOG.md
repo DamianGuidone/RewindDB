@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-40a: Laterales e inferior en el layout persistido (paso 18)
+
+- **UC-40a** (`docs/use-cases/UC-40a-migracion-dock.md`) + Issue [#91](https://github.com/DamianGuidone/RewindDB/issues/91) + rama `feat/dock-migracion-izq-abajo`.
+- `feat(layout)`: **`DockPanel` suma altura** para zonas inferiores (resize horizontal en el borde superior, doble clic para restablecer) y el registro único de paneles (`appState.panels`, con zona y tamaños por defecto) alimenta actividad, barra de tareas y docking.
+- `feat(web)`: la barra lateral izquierda y el panel inferior dejaron de ser estado suelto y son **`DockPanel`s del layout v1** (`left` 280px, `bottom` 220px): apertura, pin, ancho/alto y vista/tab activos **persisten entre sesiones** y se restauran tal cual. El Plan sigue a la derecha y la barra de tareas conserva sus toggles.
+- `test`: persistencia de izquierda e inferior en `App` (contraer/reabrir conserva la vista), más los ajustes de nombres accesibles que la migración exigió; `npm test` **102/102**, build OK.
+
 ## 2026-12-08 — UC-39b: Personalizar la barra de tareas (paso 17)
 
 - **UC-39b** (`docs/use-cases/UC-39b-personalizar-barra.md`) + Issue [#89](https://github.com/DamianGuidone/RewindDB/issues/89) + rama `feat/taskbar-personalizar`.

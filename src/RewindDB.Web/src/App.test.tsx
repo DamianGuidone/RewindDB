@@ -1080,11 +1080,42 @@ it('la barra de tareas muestra y oculta el Plan restaurandolo como estaba', asyn
   expect(shown.panels?.plan?.open).toBe(true);
 });
 
+it('la columna izquierda y el panel inferior persisten en el layout', async () => {
+  stubApi();
+  await loadApp();
+
+  // Contraer la izquierda desde la barra de actividad.
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar barra lateral' }));
+  await vi.waitFor(() => {
+    const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+      panels?: { left?: { open?: boolean } };
+    };
+    expect(layout.panels?.left?.open).toBe(false);
+  });
+
+  // Reabrir: el explorador vuelve con la vista activa.
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar barra lateral' }));
+  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
+  expect(within(files).getByLabelText('Carpeta local')).toBeInTheDocument();
+
+  // El inferior se contrae desde su header y persiste cerrado.
+  const bottomDock = document.querySelector('.dock-panel-bottom') as HTMLElement;
+  fireEvent.click(within(bottomDock).getByRole('button', { name: 'Contraer panel' }));
+  await vi.waitFor(() => {
+    const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+      panels?: { bottom?: { open?: boolean } };
+    };
+    expect(layout.panels?.bottom?.open).toBe(false);
+  });
+  expect(screen.queryByRole('tabpanel', { name: 'Prueba' })).toBeNull();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();
 
-  const separator = screen.getByRole('separator', { name: 'Mostrar u ocultar barra lateral' });
+  const separator = screen.getAllByRole('separator', { name: /Redimensionar panel/ })
+    .find((el) => el.getAttribute('aria-valuenow') === '280')!;
   const before = Number(separator.getAttribute('aria-valuenow'));
   fireEvent.keyDown(separator, { key: 'ArrowRight' });
   expect(Number(separator.getAttribute('aria-valuenow'))).toBeGreaterThan(before);
