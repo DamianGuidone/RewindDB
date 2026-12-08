@@ -1174,6 +1174,41 @@ it('el menú de escritorio ejecuta los mismos comandos que la paleta', async () 
   expect(callsTo('/api/apply', 'POST').length).toBe(0);
 });
 
+it('arrastra el header del Plan a otra zona y persiste la nueva zona', async () => {
+  stubApi();
+  await loadApp();
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  const header = within(plan).getByRole('heading', { name: /Plan/ });
+  fireEvent.pointerDown(header, { clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(window, { clientX: 60, clientY: 60 });
+
+  // Overlay visible con las siete zonas (centro deshabilitada).
+  const overlay = screen.getByRole('dialog', { name: 'Soltar acá para anclar' });
+  expect(within(overlay).getAllByRole('button')).toHaveLength(7);
+  expect(within(overlay).getByRole('button', { name: 'Centro (editor)' })).toBeDisabled();
+
+  const target = within(overlay).getByRole('button', { name: 'Izquierda' });
+  Object.defineProperty(target, 'getBoundingClientRect', {
+    value: () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }),
+  });
+  Object.defineProperty(document, 'elementFromPoint', {
+    value: () => target,
+    configurable: true,
+  });
+  fireEvent.pointerMove(window, { clientX: 50, clientY: 50 });
+  fireEvent.pointerUp(window);
+
+  await vi.waitFor(() => {
+    const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+      panels?: { plan?: { zone?: string; open?: boolean } };
+    };
+    expect(layout.panels?.plan?.zone).toBe('left');
+    expect(layout.panels?.plan?.open).toBe(true);
+  });
+  expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

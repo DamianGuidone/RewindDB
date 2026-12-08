@@ -20,6 +20,7 @@ import { CommandPalette, type Command } from './components/CommandPalette';
 import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
 import { HelpButton } from './components/HelpButton';
+import { DockDropOverlay } from './components/DockDropOverlay';
 import { DockPanel } from './components/DockPanel';
 import { MenuBar, type MenuDefinition } from './components/MenuBar';
 import { TaskBar, type TaskBarCatalogEntry, type TaskBarItem } from './components/TaskBar';
@@ -43,6 +44,8 @@ import {
   withPanelState,
   withTaskBar,
   DEFAULT_TASK_BAR,
+  defaultLayoutState,
+  type DockZone,
   type LayoutState,
 } from './layout/layoutState';
 import { useI18n, type Culture } from './i18n/I18nProvider';
@@ -184,6 +187,7 @@ export default function App() {
   // UC-38/40a: layout de escritorio persistido (plan, izquierda e inferior).
   const [layout, setLayout] = useState<LayoutState>(() => loadLayoutState());
   const planDock = layout.panels.plan;
+  const [dockDrag, setDockDrag] = useState<{ panelId: string; zone: DockZone | null } | null>(null);
   const leftDock = layout.panels.left;
   const bottomDock = layout.panels.bottom;
   const planPanelOpen = planDock?.open ?? true;
@@ -341,6 +345,23 @@ export default function App() {
 
   function updateBottomDock(patch: Parameters<typeof withPanelState>[2]) {
     setLayout((current) => withPanelState(current, 'bottom', patch));
+  }
+
+  /** UC-41a: reancata un panel en otra zona (tamaño por defecto de esa zona). */
+  function movePanelToZone(panelId: string, zone: DockZone) {
+    const definition = panels.find((panel) => panel.id === panelId);
+    const vertical = zone.startsWith('left') || zone.startsWith('right');
+    setLayout((current) => {
+      const currentState = current.panels[panelId] ?? defaultLayoutState().panels[panelId];
+      if (!currentState) return current;
+      return withPanelState(current, panelId, {
+        zone,
+        open: true,
+        width: vertical ? definition?.defaultWidth : currentState.width,
+        height: vertical ? currentState.height : definition?.defaultHeight,
+      });
+    });
+    setDockDrag(null);
   }
 
   /** UC-40b: zonas medio (detalle, preview/IA y consola) desde el mismo layout. */
@@ -1049,6 +1070,14 @@ export default function App() {
         />
       )}
 
+      {dockDrag && (
+        <DockDropOverlay
+          hoverZone={dockDrag.zone}
+          currentZone={layout.panels[dockDrag.panelId]?.zone ?? 'right'}
+          onHover={(zone) => setDockDrag((current) => (current ? { ...current, zone } : current))}
+          onDrop={(zone) => movePanelToZone(dockDrag.panelId, zone)}
+        />
+      )}
       <main className="ide-content" id="contenido">
         {error && (
           <div className="error" role="alert">
@@ -1115,7 +1144,7 @@ export default function App() {
               panelId="left"
               title={t((panels.find((panel) => panel.id === sideView)?.labelKey ?? 'WbFilesTitle'))}
               icon={panels.find((panel) => panel.id === sideView)?.icon ?? 'files'}
-              zone="left"
+              zone={leftDock?.zone ?? 'left'}
               open={sidebarOpen}
               pinned={leftDock?.pinned ?? true}
               width={sidebarWidth}
@@ -1126,6 +1155,9 @@ export default function App() {
               onOpenChange={(open) => updateLeftDock({ open })}
               onPinnedChange={(pinned) => updateLeftDock({ pinned })}
               onWidthChange={(width) => updateLeftDock({ width })}
+              onZoneChange={(zone) => movePanelToZone("left", zone)}
+              onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
+                setDockDrag(dragging ? { panelId: "left", zone: hover } : null)}
             >
                 <aside className="side-view" style={{ width: '100%', height: '100%' }}>
                   <div className="side-tabs" role="tablist" aria-label={t('WbExplorer')}>
@@ -1254,6 +1286,9 @@ export default function App() {
               onOpenChange={(open) => updateZoneDock('left-middle', { open })}
               onPinnedChange={(pinned) => updateZoneDock('left-middle', { pinned })}
               onWidthChange={(width) => updateZoneDock('left-middle', { width })}
+              onZoneChange={(zone) => movePanelToZone("left-middle", zone)}
+              onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
+                setDockDrag(dragging ? { panelId: "left-middle", zone: hover } : null)}
             >
               <div className="zone-detail">
                 {workspace.selectedScript ? (
@@ -1601,7 +1636,7 @@ export default function App() {
                 panelId="bottom"
                 title={t('WbConsole')}
                 icon={bottomTab === 'execution' ? 'execution' : 'trial'}
-                zone="bottom"
+                zone={bottomDock?.zone ?? 'bottom'}
                 open={bottomOpen}
                 pinned={bottomDock?.pinned ?? true}
                 height={bottomHeight}
@@ -1612,6 +1647,9 @@ export default function App() {
                 onOpenChange={(open) => updateBottomDock({ open })}
                 onPinnedChange={(pinned) => updateBottomDock({ pinned })}
                 onHeightChange={(height) => updateBottomDock({ height })}
+                onZoneChange={(zone) => movePanelToZone("bottom", zone)}
+                onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
+                  setDockDrag(dragging ? { panelId: "bottom", zone: hover } : null)}
               >
                   <section className="bottom-view" style={{ height: '100%' }} aria-label={t('WbConsole')}>
                     <div className="bottom-tabs" role="tablist" aria-label={t('WbConsole')}>
@@ -1683,6 +1721,9 @@ export default function App() {
                 onOpenChange={(open) => updateZoneDock('bottom-middle', { open })}
                 onPinnedChange={(pinned) => updateZoneDock('bottom-middle', { pinned })}
                 onHeightChange={(height) => updateZoneDock('bottom-middle', { height })}
+                onZoneChange={(zone) => movePanelToZone("bottom-middle", zone)}
+                onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
+                  setDockDrag(dragging ? { panelId: "bottom-middle", zone: hover } : null)}
               >
                 <p className="note">{t('WbConsoleHint')}</p>
                 <TrialPanel
@@ -1712,6 +1753,9 @@ export default function App() {
                   onOpenChange={(open) => updateZoneDock('right-middle', { open })}
                   onPinnedChange={(pinned) => updateZoneDock('right-middle', { pinned })}
                   onWidthChange={(width) => updateZoneDock('right-middle', { width })}
+                  onZoneChange={(zone) => movePanelToZone("right-middle", zone)}
+                  onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
+                    setDockDrag(dragging ? { panelId: "right-middle", zone: hover } : null)}
                 >
                   <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} onOpenHelp={openManual} />
                   <AiPanel
@@ -1730,7 +1774,7 @@ export default function App() {
                   asTabPanel
                   title={t('WbPlanTitle')}
                   icon="plan"
-                  zone="right"
+                  zone={planDock?.zone ?? 'right'}
                   open={planDock?.open ?? true}
                   pinned={planDock?.pinned ?? true}
                   width={planDock?.width}
@@ -1742,6 +1786,9 @@ export default function App() {
                   onOpenChange={(open) => updatePlanDock({ open })}
                   onPinnedChange={(pinned) => updatePlanDock({ pinned })}
                   onWidthChange={(width) => updatePlanDock({ width })}
+                  onZoneChange={(zone) => movePanelToZone("plan", zone)}
+                  onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
+                    setDockDrag(dragging ? { panelId: "plan", zone: hover } : null)}
                 >
                     <PlanPanel
                       showHeading={false}

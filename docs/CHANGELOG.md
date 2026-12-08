@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-41a: Docking por arrastre entre zonas (paso 22)
+
+- **UC-41a** (`docs/use-cases/UC-41a-dock-drag-zonas.md`) + Issue [#99](https://github.com/DamianGuidone/RewindDB/issues/99) + rama `feat/dock-drag-zonas`.
+- `feat(layout)`: **arrastre del header** de cualquier `DockPanel` abierto por puntero (umbral de 4px, título con `cursor: grab` y tooltip `DockDragHint`). Durante el arrastre, `DockDropOverlay` muestra las **7 zonas** sobre el área de trabajo: la zona bajo el puntero se resalta, la de origen se marca y `center` (editor) queda deshabilitada.
+- `feat(web)`: al soltar, `movePanelToZone` escribe la nueva zona en `rewinddb.layout.v1` con el tamaño por defecto de destino (ancho para zonas verticales, alto para inferiores) conservando panel abierto; el contenido **no se remonta** (su estado vive en `App`). `Esc` o soltar fuera cancela sin cambios.
+- `test`: arrastre real del Plan hasta `left` con persistencia del layout y overlay con 7 botones (centro deshabilitada); `npm test` **108/108**, build OK, 501 claves `.resx`, overlay verificado visualmente vía CDP.
+
 ## 2026-12-08 — UC-42b: Atajos y checks del menú (paso 21)
 
 - **UC-42b** (`docs/use-cases/UC-42b-atajos-menu.md`) + Issue [#97](https://github.com/DamianGuidone/RewindDB/issues/97) + rama `feat/menu-atajos`.
