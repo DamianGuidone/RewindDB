@@ -338,6 +338,10 @@ Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/r
 
 Sólo presentación en `SourcePanel`: `FolderTree` para la carpeta de salida, preview de `selectedSet.changes` (`details` + `<pre>` con recorte a 4000) antes de materializar, y presets por origen en `rewinddb.sourceOptions.<id>` (carga al cambiar de origen y al montar; guardado de las opciones visibles vía `toOptions`). Sin cambios de API. Verificación: `npm test` **60/60**, build OK, 357 claves `.resx`.
 
+### UC-24 — implementado (Issue #46, rama `feat/consola-completa`)
+
+`TrialDto` suma `ExpiresAtUtc` calculado en el endpoint desde `LastActivityAt + RewindDB:TrialIdleMinutes` (misma config que `TrialExpiryWorker`). `TrialPanel`: `armCountdown` al abrir, tick de 1 s, `renewCountdown` tras heartbeat OK y cada ejecución OK (espejo del `Touch` del servidor), `sessionHistory` (10) con `executeSql` compartido por botón/señal/repetir y exportación CSV de `result.statements`. Verificación: `npm test` **61/61**, `dotnet test` 73+3, smoke de `expiresAtUtc`, 361 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

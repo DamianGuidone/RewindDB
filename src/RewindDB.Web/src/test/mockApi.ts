@@ -168,6 +168,7 @@ const defaults: Record<string, unknown> = {
   },
   'POST /api/trials': {
     id: 'trial-1', providerId: 'postgresql', ddlRollbackSafe: true, warnings: [],
+    expiresAtUtc: new Date(Date.now() + 5 * 60_000).toISOString(),
   },
   'POST /api/trials/execute': {
     statements: [{ statement: 'select 1', elapsedSeconds: 0.01, error: null, rows: [['1']] }],

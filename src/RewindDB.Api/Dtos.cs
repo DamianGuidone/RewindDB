@@ -88,7 +88,8 @@ public sealed record TrialDto(
     string Id,
     string ProviderId,
     bool DdlRollbackSafe,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings,
+    DateTimeOffset ExpiresAtUtc);
 
 public sealed record TrialExecuteRequest(string Script);
 

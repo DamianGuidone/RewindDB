@@ -316,15 +316,19 @@ public static class ApiEndpoints
 
         app.MapPost("/api/trials", async (
                 TrialStartRequest request,
-                TrialService trials) =>
+                TrialService trials,
+                IConfiguration configuration) =>
             {
                 try
                 {
                     var profile = ToProfile(request.Connection);
                     var trial = await trials.BeginAsync(
                         profile.ProviderId, profile, profile.Database, CancellationToken.None);
+                    var idleTimeout = TimeSpan.FromMinutes(
+                        configuration.GetValue("RewindDB:TrialIdleMinutes", 5));
                     return Results.Ok(new TrialDto(
-                        trial.Id, trial.ProviderId, trial.DdlRollbackSafe, trial.Warnings));
+                        trial.Id, trial.ProviderId, trial.DdlRollbackSafe, trial.Warnings,
+                        trial.LastActivityAt.Add(idleTimeout)));
                 }
                 catch (Exception ex)
                 {

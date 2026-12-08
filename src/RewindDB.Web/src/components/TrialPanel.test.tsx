@@ -61,3 +61,34 @@ it('muestra sentencias y cierra la prueba al confirmar', async () => {
   expect(await screen.findByText('Prueba confirmada.')).toBeInTheDocument();
   expect(screen.getByText('No hay una prueba abierta.')).toBeInTheDocument();
 });
+
+it('muestra la cuenta regresiva, historial con repetir y exporta CSV', async () => {
+  stubApi();
+  render(<TrialPanel connection={connection} script="select 1;" providerId="postgresql" />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Probar (abrir transacción)' }));
+  expect(await screen.findByText(/Expira en/)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ejecutar sentencias' }));
+  expect(await screen.findByText('select 1;')).toBeInTheDocument();
+  expect(screen.getByText('Historial de esta sesión')).toBeInTheDocument();
+
+  const executions = () => vi.mocked(globalThis.fetch).mock.calls
+    .filter(([input]) => String(input).includes('/execute')).length;
+  const before = executions();
+  fireEvent.click(screen.getByRole('button', { name: 'Repetir' }));
+  await vi.waitFor(() => expect(executions()).toBe(before + 1));
+
+  let captured: Blob | null = null;
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {
+    captured = blob as Blob;
+    return 'blob:trial';
+  });
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+  const exportButton = screen.getByRole('button', { name: 'Exportar resultados' });
+  await vi.waitFor(() => expect(exportButton).toBeEnabled());
+  fireEvent.click(exportButton);
+  expect(captured).not.toBeNull();
+  expect((captured as unknown as Blob).type).toContain('text/csv');
+  expect((captured as unknown as Blob).size).toBeGreaterThan(0);
+}, 10_000);

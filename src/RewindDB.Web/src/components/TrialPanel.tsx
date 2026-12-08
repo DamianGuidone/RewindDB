@@ -29,6 +29,47 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [sessionHistory, setSessionHistory] = useState<
+    { at: string; sql: string; statements: number; errors: number }[]
+  >([]);
+  const expiresAtRef = useRef<number | null>(null);
+  const durationRef = useRef<number | null>(null);
+
+  function armCountdown(expiresAtUtc: string) {
+    const expires = Date.parse(expiresAtUtc);
+    if (Number.isNaN(expires)) return;
+    durationRef.current = expires - Date.now();
+    expiresAtRef.current = expires;
+    setSecondsLeft(Math.max(0, Math.ceil(durationRef.current / 1000)));
+  }
+
+  function renewCountdown() {
+    if (durationRef.current === null) return;
+    expiresAtRef.current = Date.now() + durationRef.current;
+    setSecondsLeft(Math.max(0, Math.ceil(durationRef.current / 1000)));
+  }
+
+  function recordHistory(sql: string, executed: TrialResult) {
+    setSessionHistory((previous) => [
+      {
+        at: new Date().toLocaleTimeString(),
+        sql,
+        statements: executed.statements.length,
+        errors: executed.statements.filter((statement) => statement.error).length,
+      },
+      ...previous,
+    ].slice(0, 10));
+  }
+
+  async function executeSql(sql: string, trialId: string) {
+    const executed = await call(() => api.executeInTrial(trialId, sql));
+    if (executed) {
+      setResult(executed);
+      recordHistory(sql, executed);
+      renewCountdown();
+    }
+  }
 
   function handleFailure(cause: unknown) {
     if (isApiErrorStatus(cause, 404)) {
@@ -59,13 +100,32 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
       setTrial(opened);
       setResult(null);
       setNotice(null);
+      armCountdown(opened.expiresAtUtc);
     }
   }
 
   async function onExecute() {
     if (!trial || !script.trim()) return;
-    const executed = await call(() => api.executeInTrial(trial.id, script));
-    if (executed) setResult(executed);
+    await executeSql(script, trial.id);
+  }
+
+  function exportCsv() {
+    if (!result) return;
+    const escape = (value: string | number) => `"${String(value).replaceAll('"', '""')}"`;
+    const header = [t('WebStatement'), t('WebElapsed'), t('WebError'), t('WebRows')].map(escape).join(',');
+    const rows = result.statements.map((statement) => [
+      statement.statement,
+      statement.elapsedSeconds,
+      statement.error ?? '',
+      statement.rows ? statement.rows.length : 0,
+    ].map(escape).join(','));
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `trial-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
   async function onClose(action: 'commit' | 'rollback') {
@@ -92,20 +152,24 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
         setTrial(active);
         setResult(null);
         setNotice(null);
+        armCountdown(active.expiresAtUtc);
       }
-      const executed = await call(() => api.executeInTrial(active.id, script));
-      if (executed) setResult(executed);
+      await executeSql(script, active.id);
     })();
     // Sólo la señal dispara la ejecución; trial/script se leen al ejecutarla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runSignal]);
 
   useEffect(() => {
-    if (!trial) return;
+    if (!trial) {
+      setSecondsLeft(null);
+      return;
+    }
     const timer = window.setInterval(async () => {
       if (document.visibilityState !== 'visible') return;
       try {
         await api.trialHeartbeat(trial.id);
+        renewCountdown();
       } catch (cause: unknown) {
         handleFailure(cause);
       }
@@ -113,12 +177,29 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
     return () => window.clearInterval(timer);
   }, [trial?.id, heartbeatMs]);
 
+  // Cuenta regresiva visible del TTL (UC-24).
+  useEffect(() => {
+    if (!trial) return;
+    const timer = window.setInterval(() => {
+      if (expiresAtRef.current === null) return;
+      setSecondsLeft(Math.max(0, Math.ceil((expiresAtRef.current - Date.now()) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [trial?.id]);
+
+  const expiryText = secondsLeft === null
+    ? null
+    : `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`;
+
   return (
     <section className="card" aria-labelledby="trial-title">
       <h2 id="trial-title">{t('UiTrial')}</h2>
       <p role="status">
         {trial ? (
-          <>{t('WebTrialOpen')} <code>{trial.id}</code> · {t('WebTrialDdlSafe')} {trial.ddlRollbackSafe ? t('WebYes') : t('WebNo')}</>
+          <>
+            {t('WebTrialOpen')} <code>{trial.id}</code> · {t('WebTrialDdlSafe')} {trial.ddlRollbackSafe ? t('WebYes') : t('WebNo')}
+            {expiryText && <> · {t('TrialExpiresIn', [expiryText])}</>}
+          </>
         ) : (
           t('UiTrialNone')
         )}
@@ -139,6 +220,12 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
       )}
       {result && (
         <>
+          <div className="toolbar">
+            <button type="button" className="action-button" onClick={exportCsv} disabled={busy}>
+              <Icon name="save" />
+              {t('TrialExport')}
+            </button>
+          </div>
           <table className="data">
             <thead>
               <tr>
@@ -160,6 +247,43 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
             </tbody>
           </table>
           <ResultsPanel title={t('WebTrialWarnings')} messages={result.warnings} />
+        </>
+      )}
+      {sessionHistory.length > 0 && (
+        <>
+          <h3>{t('TrialSessionHistory')}</h3>
+          <table className="data">
+            <thead>
+              <tr>
+                <th scope="col">{t('TrialHistoryWhen')}</th>
+                <th scope="col">{t('WebStatement')}</th>
+                <th scope="col">{t('WebError')}</th>
+                <th scope="col" aria-label={t('WbRepeat')} />
+              </tr>
+            </thead>
+            <tbody>
+              {sessionHistory.map((entry, index) => (
+                <tr key={index}>
+                  <td>{entry.at}</td>
+                  <td>
+                    <code title={entry.sql}>{entry.sql.trim().split('\n')[0].slice(0, 60)}</code>{' '}
+                    <small>({entry.statements})</small>
+                  </td>
+                  <td>{entry.errors}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="link"
+                      disabled={!trial || busy}
+                      onClick={() => void executeSql(entry.sql, trial!.id)}
+                    >
+                      {t('WbRepeat')}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </>
       )}
     </section>
