@@ -3,7 +3,7 @@
 - **ID:** UC-44a
 - **Issue:** [#107](https://github.com/DamianGuidone/RewindDB/issues/107) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/gate-44a-decision` (desde `main`; Etapa 51)
-- **Estado:** Gate abierto · **esperando la decisión explícita del usuario** antes de UC-44b
+- **Estado:** Cerrado el 2026-12-08 · **Decisión del usuario: Tauri 2 + PWA** (registrada en la issue #107)
 
 > Este documento **no** implementa nada: es la comparación y la recomendación para que el usuario elija. UC-44b (paso 27) no arranca sin su OK explícito a una tecnología.
 
@@ -57,7 +57,7 @@
 
 ## Decisión requerida (usuario)
 
-- [ ] **Tauri 2** — empaquetado nativo liviano recomendado (UC-44b con sidecar .NET).
+- [x] **Tauri 2** — empaquetado nativo liviano recomendado (UC-44b con sidecar .NET). **← DECISIÓN DEL USUARIO (2026-12-08)**
 - [ ] **Electron** — wrapper Chromium rápido y predecible, aceptando ~150–200 MB.
 - [ ] **PWA reforzada** — sin wrapper nativo; reforzar instalación y manejo de archivos en la PWA actual.
 
@@ -65,4 +65,4 @@
 
 - [x] Comparativa y recomendación documentadas en esta spec, con el contexto real del repo.
 - [x] La issue #107 queda abierta y enlazada hasta la elección; ningún código de empaquetado entra antes del OK.
-- [ ] **Decisión explícita del usuario registrada** (pendiente — bloquea UC-44b).
+- [x] **Decisión explícita del usuario registrada** (Tauri 2 + PWA, 2026-12-08, en la issue #107) — UC-44b desbloqueada para su propio paso con spec previa.
