@@ -338,6 +338,12 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbSelectNone"><value>None</value></data>
   <data name="WbInvertSelection"><value>Invert selection</value></data>
   <data name="WbPlanStats"><value>{0} scripts · {1} selected · {2} with rollback · {3} without rollback</value></data>
+  <data name="WbFormatSql"><value>Format SQL</value></data>
+  <data name="WbSaveAs"><value>Save as…</value></data>
+  <data name="WbSaveAsName"><value>File name</value></data>
+  <data name="WbExternalChanged"><value>The file changed on disk.</value></data>
+  <data name="WbReloadFile"><value>Reload from disk</value></data>
+  <data name="WbKeepMine"><value>Keep my version</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>

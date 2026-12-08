@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { emptyConnectionValue, type ConnectionValue } from '@rewinddb/db-connection-panel';
 import '@rewinddb/db-connection-panel/styles.css';
 import {
@@ -31,6 +31,7 @@ import { SnippetsPanel } from './components/SnippetsPanel';
 import { SqlEditor } from './components/SqlEditor';
 import { TrialPanel } from './components/TrialPanel';
 import { errorMessage, useAsync } from './hooks/useAsync';
+import { formatSql } from './utils/formatSql';
 import { useI18n, type Culture } from './i18n/I18nProvider';
 import { appReducer, initialState, panels, type AppState, type PanelId } from './state/appState';
 import { appendHistory, clearHistory, loadHistory, type HistoryEntry } from './state/history';
@@ -135,6 +136,11 @@ export default function App() {
   const [editorDirty, setEditorDirty] = useState(false);
   const [showDiff, setShowDiff] = useState(true);
   const [editorPrefs, setEditorPrefs] = useState<EditorPrefs>(savedEditorPrefs);
+  const loadedContentRef = useRef<string | null>(null);
+  const [externalContent, setExternalContent] = useState<string | null>(null);
+  const [showSaveAs, setShowSaveAs] = useState(false);
+  const [saveAsName, setSaveAsName] = useState('');
+  const [saveAsError, setSaveAsError] = useState<string | null>(null);
   const [sideView, setSideView] = useState<SideViewId>('files');
   const [bottomTab, setBottomTab] = useState<BottomTabId>('execution');
   const [openScripts, setOpenScripts] = useState<Script[]>([]);
@@ -208,6 +214,7 @@ export default function App() {
           : null;
         if (!controller.signal.aborted) {
           dispatch({ type: 'content', script, rollback });
+          loadedContentRef.current = script.content;
           const buffered = buffers[selected.path];
           const draft = rollbackDrafts[selected.path];
           setEditorOverride(buffered ?? script.content);
@@ -298,6 +305,97 @@ export default function App() {
     setEditorDirty(next !== workspace.scriptContent);
   }
 
+  function handleScriptChange(next: string) {
+    if (!workspace.selectedScript) return;
+    setEditorOverride(next);
+    setBuffers((current) => ({ ...current, [workspace.selectedScript!.path]: next }));
+    setEditorDirty(next !== workspace.scriptContent);
+  }
+
+  function formatCurrent() {
+    if (workspace.selectedScript) handleScriptChange(formatSql(editorValue));
+    else setScratch(formatSql(scratch));
+  }
+
+  async function saveAs() {
+    setSaveAsError(null);
+    if (!workspace.scriptsFolder) {
+      focusPanel('files');
+      return;
+    }
+    const base = saveAsName.trim().split(/[\\/]/).pop() ?? '';
+    if (!base) return;
+    const name = base.toLowerCase().endsWith('.sql') ? base : `${base}.sql`;
+    const folder = workspace.scriptsFolder;
+    try {
+      const browse = await api.browseScripts(folder);
+      if (browse.files.some((file) => file.name.toLowerCase() === name.toLowerCase())) {
+        setSaveAsError(t('WbFileExists'));
+        return;
+      }
+      const path = `${folder}\\${name}`;
+      await api.saveScriptContent({ path, content: editorValue });
+      setShowSaveAs(false);
+      setSaveAsName('');
+      setSaveStatus(t('WbSaved'));
+      dispatch({
+        type: 'selection',
+        selectedPaths: [...(workspace.selectedPaths ?? []), path],
+      });
+      openScript({ order: 0, path, selected: true, rollbackPath: null, origin: 'local' });
+    } catch (cause) {
+      setSaveAsError(errorMessage(cause));
+    }
+  }
+
+  function applyExternalContent(content: string) {
+    const path = workspace.scriptPath;
+    if (!path) return;
+    loadedContentRef.current = content;
+    dispatch({
+      type: 'content',
+      script: { path, content },
+      rollback: workspace.selectedScript?.rollbackPath
+        ? { path: workspace.selectedScript.rollbackPath, content: workspace.rollbackContent }
+        : null,
+    });
+    setEditorOverride(content);
+    setBuffers((current) => {
+      const next = { ...current };
+      delete next[path];
+      return next;
+    });
+    setEditorDirty(false);
+    setExternalContent(null);
+  }
+
+  // UC-21: detección de cambios externos (foco de la ventana + cada 30 s).
+  useEffect(() => {
+    if (!workspace.scriptPath) return;
+    let alive = true;
+    const check = async () => {
+      const path = workspace.scriptPath;
+      if (!path) return;
+      try {
+        const fresh = await api.scriptContent(path);
+        if (!alive || loadedContentRef.current === null || fresh.content === loadedContentRef.current) return;
+        if (editorDirty) setExternalContent(fresh.content);
+        else applyExternalContent(fresh.content);
+      } catch {
+        // Se reintenta en el próximo chequeo.
+      }
+    };
+    const onFocus = () => { void check(); };
+    const timer = setInterval(() => { void check(); }, 30000);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace.scriptPath, editorDirty, workspace.selectedScript, workspace.rollbackContent]);
+
   async function refreshPlanIfLoaded() {
     if (!workspace.plan || !workspace.scriptsFolder) return;
     try {
@@ -323,6 +421,7 @@ export default function App() {
         return next;
       });
       setEditorDirty(false);
+      loadedContentRef.current = editorValue;
       setSaveStatus(t('WbSaved'));
       await refreshPlanIfLoaded();
     } catch (cause: unknown) {
@@ -794,8 +893,67 @@ export default function App() {
                       <Icon name="execution" />
                       {t('WebApplyPlan')}
                     </button>
+                    <button
+                      type="button"
+                      className="action-button"
+                      onClick={formatCurrent}
+                      disabled={!editorValue.trim()}
+                    >
+                      <Icon name="editor" />
+                      {t('WbFormatSql')}
+                    </button>
+                    <button
+                      type="button"
+                      className="action-button"
+                      aria-expanded={showSaveAs}
+                      onClick={() => { setShowSaveAs((current) => !current); setSaveAsError(null); }}
+                    >
+                      <Icon name="save" />
+                      {t('WbSaveAs')}
+                    </button>
                     {editorDirty && <span role="status">{t('WbUnsaved')}</span>}
                   </div>
+                  {showSaveAs && (
+                    <div className="toolbar">
+                      <label>
+                        {t('WbSaveAsName')}
+                        <input
+                          aria-label={t('WbSaveAsName')}
+                          value={saveAsName}
+                          placeholder="mi_script"
+                          onChange={(event) => setSaveAsName(event.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="action-button primary"
+                        disabled={!saveAsName.trim()}
+                        onClick={() => void saveAs()}
+                      >
+                        <Icon name="save" />
+                        {t('WbSave')}
+                      </button>
+                      {saveAsError && <span role="alert" className="error-text">{saveAsError}</span>}
+                    </div>
+                  )}
+                  {externalContent !== null && (
+                    <p role="alert" className="confirm">
+                      {t('WbExternalChanged')}{' '}
+                      <button type="button" className="link" onClick={() => applyExternalContent(externalContent)}>
+                        {t('WbReloadFile')}
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => {
+                          loadedContentRef.current = externalContent;
+                          setExternalContent(null);
+                        }}
+                      >
+                        {t('WbKeepMine')}
+                      </button>
+                    </p>
+                  )}
                   <div className="toolbar editor-prefs">
                     <label>
                       {t('WbEditorFontSize')}
@@ -847,11 +1005,7 @@ export default function App() {
                         fontSize={editorPrefs.fontSize}
                         wordWrap={editorPrefs.wordWrap}
                         minimap={editorPrefs.minimap}
-                        onChange={(next) => {
-                          setEditorOverride(next);
-                          setBuffers((current) => ({ ...current, [workspace.selectedScript!.path]: next }));
-                          setEditorDirty(next !== workspace.scriptContent);
-                        }}
+                        onChange={handleScriptChange}
                       />
                     </>
                   ) : (

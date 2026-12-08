@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { I18nProvider } from './i18n/I18nProvider';
-import { problemResponse, stubApi } from './test/mockApi';
+import { jsonResponse, problemResponse, stubApi } from './test/mockApi';
 
 function renderApp() {
   return render(<I18nProvider><App /></I18nProvider>);
@@ -575,6 +575,65 @@ it('explora carpetas en el Plan, selecciona en masa y refresca al guardar', asyn
   // El documento sigue abierto y ya no está sucio tras el refresco.
   expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 9;');
   expect(screen.getByRole('contentinfo')).toHaveTextContent('Script guardado.');
+});
+
+it('formatea el SQL del borrador sin tocar el resto', async () => {
+  stubApi();
+  await loadApp();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), { target: { value: 'select 1 from t' } });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Formatear SQL' }));
+  expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('SELECT 1\nFROM t\n');
+});
+
+it('guarda una copia con Guardar como sin salir del editor', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Guardar como…' }));
+  fireEvent.change(within(editor).getByLabelText('Nombre del archivo'), { target: { value: 'copia' } });
+  fireEvent.click(within(editor).getAllByRole('button', { name: 'Guardar' })[1]);
+
+  await vi.waitFor(() => expect(callsTo('/api/scripts/content', 'PUT').length).toBe(1));
+  const body = JSON.parse(String(callsTo('/api/scripts/content', 'PUT')[0][1]?.body)) as { path: string };
+  expect(body.path).toContain('copia.sql');
+  await vi.waitFor(() =>
+    expect(within(editor).queryByLabelText('Nombre del archivo')).toBeNull());
+});
+
+it('detecta cambios externos: recarga limpio y avisa con borrador', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  let external = 'select 99;';
+  const original = vi.mocked(globalThis.fetch);
+  vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    if (url.startsWith('/api/scripts/content?path=') && url.includes('a.sql') && !url.includes('rollback')) {
+      return jsonResponse({ path: 'C:\\scripts\\a.sql', content: external });
+    }
+    return original(input, init);
+  }));
+
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  fireEvent.focus(window);
+  await vi.waitFor(() =>
+    expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 99;'));
+
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), { target: { value: 'select 5;' } });
+  external = 'select 100;';
+  fireEvent.focus(window);
+  expect(await within(editor).findByText(/El archivo cambió en disco/)).toBeInTheDocument();
+  fireEvent.click(within(editor).getByRole('button', { name: 'Mantener mi versión' }));
+  expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 5;');
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

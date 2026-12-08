@@ -3,7 +3,7 @@
 - **ID:** UC-21
 - **Issue:** [#43](https://github.com/DamianGuidone/RewindDB/issues/43)
 - **Rama:** `feat/editor-profesional` (desde `main`; Etapa 22 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Formato, guardar-como, cambios externos y completado verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -40,8 +40,8 @@ Sólo SPA: formateo propio y acotado en TypeScript (sin dependencias nuevas ni C
 
 ## Criterios de aceptación
 
-- [ ] Formatear ordena el SQL sin alterar strings/comentarios y marca dirty en archivos.
-- [ ] Guardar como crea el `.sql` (sin pisar existentes) y lo abre en su tab.
-- [ ] Un cambio externo con buffer limpio recarga solo; con borrador ofrece recargar o mantener.
-- [ ] El completado ofrece keywords del motor y los 5 snippets (verificable en el editor real; provider registrado sin romper tests jsdom).
-- [ ] `npm test`, builds y CI en verde; textos nuevos desde `.resx`.
+- [x] Formatear ordena el SQL sin alterar strings/comentarios y marca dirty en archivos.
+- [x] Guardar como crea el `.sql` (sin pisar existentes) y lo abre en su tab.
+- [x] Un cambio externo con buffer limpio recarga solo; con borrador ofrece recargar o mantener.
+- [x] El completado ofrece keywords del motor y los 5 snippets (provider registrado; tests jsdom verdes con fallback).
+- [x] `npm test` **53/53**, builds y CI en verde; textos nuevos desde `.resx` (338 claves).
