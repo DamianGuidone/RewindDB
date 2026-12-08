@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-26: Orígenes remotos completo
+
+- **UC-26** (`docs/use-cases/UC-26-origenes-completo.md`) + Issue [#48](https://github.com/DamianGuidone/RewindDB/issues/48) + rama `feat/origenes-completo` (Paso 9 directo; UC-24 sigue pendiente antes de UC-28). Especificación commiteada antes del código (`eac46f9`).
+- `feat(web)`: la carpeta de salida se elige desde el árbol permitido (`FolderTree`), al elegir un conjunto se ve la **preview** (archivos, tipo y contenido desplegable, recorte a 4000 caracteres) antes de materializar, y las opciones se guardan como **preset por origen** en `localStorage` (se restauran solas al volver a ese origen).
+- `test`: explorador de salida, preview sin materializar todavía y ciclo completo de preset; `npm test` **60/60**, `npm run build` OK, 357 claves `.resx`. Sin cambios de API.
+
 ## 2026-12-07 — UC-25: Historial y journal del servidor (Paso 9)
 
 - **UC-25** (`docs/use-cases/UC-25-historial-journal.md`) + Issue [#47](https://github.com/DamianGuidone/RewindDB/issues/47) + rama `feat/historial-journal`. Especificación commiteada antes del código (`4dea6c3`). UC-24 (consola) queda pendiente antes de UC-26.

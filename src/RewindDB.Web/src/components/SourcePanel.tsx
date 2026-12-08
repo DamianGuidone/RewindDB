@@ -8,7 +8,20 @@ import {
 } from '../api/client';
 import { errorMessage, useAsync } from '../hooks/useAsync';
 import { useI18n } from '../i18n/I18nProvider';
+import { FolderTree } from './FolderTree';
 import { Icon } from './Icons';
+
+function loadPreset(sourceId: string): Record<string, string> {
+  if (!sourceId) return {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem(`rewinddb.sourceOptions.${sourceId}`) ?? '{}') as unknown;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, string>)
+      : {};
+  } catch {
+    return {};
+  }
+}
 
 const optionFields: ReadonlyArray<{ key: keyof SourceOptions; labelKey: string }> = [
   { key: 'owner', labelKey: 'WebOwner' },
@@ -46,7 +59,9 @@ export interface SourcePanelProps {
 export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanelProps) {
   const { t } = useI18n();
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? '');
-  const [options, setOptions] = useState<Record<string, string>>({});
+  const [options, setOptions] = useState<Record<string, string>>(() => loadPreset(sources[0]?.id ?? ''));
+  const [outputExplorerOpen, setOutputExplorerOpen] = useState(false);
+  const [presetNotice, setPresetNotice] = useState(false);
   const [changeId, setChangeId] = useState('');
   const [outputFolder, setOutputFolder] = useState('');
   const [connections, setConnections] = useState<SourceConnection[]>([]);
@@ -59,6 +74,7 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
   const materialize = useAsync(async (id: string, folder: string) =>
     api.materializeSource({ sourceId: sourceId, changeId: id, outputFolder: folder, options: toOptions(options) }));
   const sets: SourceChangeSet[] = changes.data ?? [];
+  const selectedSet = sets.find((set) => set.id === changeId) ?? null;
 
   useEffect(() => {
     let alive = true;
@@ -84,7 +100,16 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
   }
 
   function onOptionChange(key: string, event: ChangeEvent<HTMLInputElement>) {
+    setPresetNotice(false);
     setOptions((previous) => ({ ...previous, [key]: event.target.value }));
+  }
+
+  function savePreset() {
+    localStorage.setItem(
+      `rewinddb.sourceOptions.${sourceId}`,
+      JSON.stringify(toOptions(options) ?? {}),
+    );
+    setPresetNotice(true);
   }
 
   function statusText(connection: SourceConnection): string {
@@ -262,6 +287,8 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
             value={sourceId}
             onChange={(event) => {
               setSourceId(event.target.value);
+              setOptions(loadPreset(event.target.value));
+              setPresetNotice(false);
               changes.setData(null);
               setChangeId('');
             }}
@@ -288,6 +315,13 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
         <button type="submit" disabled={!sourceId || changes.loading}>
           {changes.loading ? t('WebSearching') : t('WebSearchChanges')}
         </button>
+        <div className="toolbar">
+          <button type="button" className="action-button" onClick={savePreset} disabled={!sourceId}>
+            <Icon name="save" />
+            {t('SrcSavePreset')}
+          </button>
+          {presetNotice && <span role="status" className="note">{t('SrcPresetSaved')}</span>}
+        </div>
       </form>
 
       {changes.error && <p role="alert" className="error-text">{changes.error}</p>}
@@ -310,6 +344,18 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
         </fieldset>
       )}
 
+      {selectedSet && (
+        <div className="stack">
+          <h3>{t('SrcMaterializePreview')}</h3>
+          {selectedSet.changes.map((change, index) => (
+            <details key={`${change.path}-${index}`} className="snippet-card">
+              <summary><code>{change.path}</code> ({change.kind})</summary>
+              <pre>{change.content.length > 4000 ? `${change.content.slice(0, 4000)}…` : change.content}</pre>
+            </details>
+          ))}
+        </div>
+      )}
+
       <div className="stack">
         <label>
           {t('WebOutputFolder')}
@@ -320,6 +366,25 @@ export function SourcePanel({ sources, onFolder, onOpenTokensHelp }: SourcePanel
             placeholder={t('WebOutputFolderPlaceholder')}
           />
         </label>
+        <button
+          type="button"
+          className="action-button"
+          aria-expanded={outputExplorerOpen}
+          aria-label={`${t('WbExploreFolder')}: ${t('WebOutputFolder')}`}
+          onClick={() => setOutputExplorerOpen((current) => !current)}
+        >
+          <Icon name="files" />
+          {t('WbExploreFolder')}
+        </button>
+        {outputExplorerOpen && (
+          <FolderTree
+            selectedFolder={outputFolder}
+            onSelectFolder={(path) => {
+              setOutputFolder(path);
+              setOutputExplorerOpen(false);
+            }}
+          />
+        )}
         <button type="button" onClick={onMaterialize} disabled={!changeId || !outputFolder.trim() || materialize.loading}>
           {materialize.loading ? t('WebMaterializing') : t('WebMaterialize')}
         </button>
