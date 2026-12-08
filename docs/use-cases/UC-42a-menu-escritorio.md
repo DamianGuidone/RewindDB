@@ -3,7 +3,7 @@
 - **ID:** UC-42a
 - **Issue:** [#95](https://github.com/DamianGuidone/RewindDB/issues/95) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/menu-escritorio` (desde `main`; Etapa 45)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Menú de escritorio verificado visualmente
 
 ## Objetivo
 
@@ -26,7 +26,7 @@ La clásica **barra de menú de escritorio** —Archivo, Editar, Ver, Ejecutar, 
 
 ## Criterios de aceptación
 
-- [ ] La barra de menú muestra los seis menús; abrir uno despliega sus ítems y ejecutarlos invoca el comando correspondiente (mismos que la paleta).
-- [ ] Navegación por teclado completa (flechas, Enter, Esc, clic afuera) con foco restaurado.
-- [ ] La paleta `Ctrl+Shift+P` sigue funcionando con la misma lista (más Formatear/Guardar como).
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] La barra de menú muestra los seis menús; abrir uno despliega sus ítems y ejecutarlos invoca el comando correspondiente (mismos que la paleta).
+- [x] Navegación por teclado completa (flechas, Enter, Esc, clic afuera) con foco restaurado.
+- [x] La paleta `Ctrl+Shift+P` sigue funcionando con la misma lista (más Formatear/Guardar como).
+- [x] `npm test` **106/106** y build en verde; textos nuevos desde `.resx` (492 claves); menú verificado visualmente.

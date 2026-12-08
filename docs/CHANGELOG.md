@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-42a: Menú principal de escritorio (paso 20)
+
+- **UC-42a** (`docs/use-cases/UC-42a-menu-escritorio.md`) + Issue [#95](https://github.com/DamianGuidone/RewindDB/issues/95) + rama `feat/menu-escritorio`.
+- `feat(web)`: barra de menú clásica de escritorio —**Archivo, Editar, Ver, Ejecutar, Herramientas, Ayuda**— sobre la barra de tareas. Cada ítem invoca los **mismos `Command[]`** que la paleta `Ctrl+Shift+P` (una sola fuente de acciones); la paleta y el menú comparten también los comandos nuevos **Formatear SQL** y **Guardar como…**.
+- `feat(web)`: navegación completa por teclado —abrir con clic/Enter/↓, ↑/↓ dentro del menú, ←/→ entre menús (también con hover), Enter ejecuta, Esc cierra y devuelve el foco al botón del menú, clic afuera cierra—.
+- `test`: componente `MenuBar` (apertura, ejecución, teclado) y el menú Ejecutar de punta a punta en `App` (llega a la confirmación de apply sin aplicar); `npm test` **106/106**, build OK, 492 claves `.resx`, menú verificado visualmente.
+
 ## 2026-12-08 — UC-40b: Zonas medio operativas (paso 19)
 
 - **UC-40b** (`docs/use-cases/UC-40b-zonas-medio.md`) + Issue [#93](https://github.com/DamianGuidone/RewindDB/issues/93) + rama `feat/dock-zonas-medio`.

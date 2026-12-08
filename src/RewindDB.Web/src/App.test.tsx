@@ -1156,6 +1156,23 @@ it('las zonas medio nacen cerradas y se abren desde la barra persistiendo', asyn
   expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull();
 });
 
+it('el menú de escritorio ejecuta los mismos comandos que la paleta', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await useLocalFolder();
+  await buildAndSelect();
+
+  const menubar = screen.getByRole('menubar');
+  fireEvent.click(within(menubar).getByRole('menuitem', { name: 'Ejecutar' }));
+  const menu = screen.getByRole('menu', { name: 'Ejecutar' });
+  fireEvent.click(within(menu).getByRole('menuitem', { name: 'Aplicar plan…' }));
+
+  const execution = screen.getByRole('tabpanel', { name: 'Ejecución' });
+  expect(await within(execution).findByRole('button', { name: 'Confirmar apply' })).toBeInTheDocument();
+  expect(callsTo('/api/apply', 'POST').length).toBe(0);
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

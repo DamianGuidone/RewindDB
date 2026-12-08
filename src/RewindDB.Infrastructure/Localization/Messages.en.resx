@@ -315,6 +315,16 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="ZoneDetailSaved"><value>Saved</value></data>
   <data name="ZoneDetailUnsaved"><value>Unsaved</value></data>
   <data name="ZonePreviewTitle"><value>Preview &amp; AI</value></data>
+  <data name="MenuFile"><value>File</value></data>
+  <data name="MenuEdit"><value>Edit</value></data>
+  <data name="MenuView"><value>View</value></data>
+  <data name="MenuRun"><value>Run</value></data>
+  <data name="MenuTools"><value>Tools</value></data>
+  <data name="MenuHelp"><value>Help</value></data>
+  <data name="MenuOpenFolder"><value>Open scripts folder</value></data>
+  <data name="MenuSaveAs"><value>Save as…</value></data>
+  <data name="MenuFormat"><value>Format SQL</value></data>
+  <data name="MenuBarLabel"><value>Menu bar</value></data>
   <data name="WbNoCommands"><value>No commands match that text.</value></data>
   <data name="WbCopy"><value>Copy</value></data>
   <data name="WbConsoleHint"><value>Run SQL in a trial transaction: rows, errors and safe rollback.</value></data>
