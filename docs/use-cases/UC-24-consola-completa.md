@@ -3,7 +3,7 @@
 - **ID:** UC-24
 - **Issue:** [#46](https://github.com/DamianGuidone/RewindDB/issues/46)
 - **Rama:** `feat/consola-completa` (desde `main`; Paso 8 del plan, tomado ahora antes de UC-27/28)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · TTL visible, historial y CSV verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -45,7 +45,7 @@ El TTL ya existe en el servidor (`TrialService` + expiración por inactividad co
 
 ## Criterios de aceptación
 
-- [ ] Al abrir la prueba se ve `Expira en m:ss` decreciendo; heartbeat/execución lo renuevan.
-- [ ] Cada ejecución deja su fila en el historial y *Repetir* la re-ejecuta en la prueba abierta.
-- [ ] Exportar descarga el CSV de la última ejecución (sentencia/elapsed/error/filas).
-- [ ] `npm test`, `dotnet test`, builds y CI en verde; OpenAPI regenerado.
+- [x] Al abrir la prueba se ve `Expira en m:ss` decreciendo; heartbeat/execución lo renuevan.
+- [x] Cada ejecución deja su fila en el historial y *Repetir* la re-ejecuta en la prueba abierta.
+- [x] Exportar descarga el CSV de la última ejecución (sentencia/elapsed/error/filas).
+- [x] `npm test` **61/61**, `dotnet test` 73+3 omitidos, builds y CI en verde; OpenAPI regenerado; smoke de `expiresAtUtc`; 361 claves `.resx`.

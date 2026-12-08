@@ -775,6 +775,8 @@ export interface components {
             providerId: string;
             ddlRollbackSafe: boolean;
             warnings: string[];
+            /** Format: date-time */
+            expiresAtUtc: string;
         };
         TrialExecuteRequest: {
             script: string;

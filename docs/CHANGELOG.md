@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-24: Consola de pruebas completa
+
+- **UC-24** (`docs/use-cases/UC-24-consola-completa.md`) + Issue [#46](https://github.com/DamianGuidone/RewindDB/issues/46) + rama `feat/consola-completa` (Paso 8 retomado tras el 9). Especificación commiteada antes del código (`8a7c38b`).
+- `feat(api)`: `TrialDto.ExpiresAtUtc` = `LastActivityAt + RewindDB:TrialIdleMinutes` (la misma config del worker de expiración). OpenAPI regenerado.
+- `feat(web)`: cuenta regresiva `Expira en m:ss` en la consola (se renueva con heartbeat y cada ejecución, igual que `Touch` en el servidor), **historial de la sesión** (máx. 10: hora, primera línea, sentencias, errores) con *Repetir* por fila, y **Exportar resultados** a CSV.
+- `test`: cuenta regresiva, historial+repetir y exportación en `TrialPanel.test`; smoke de `expiresAtUtc`. `npm test` **61/61**, `dotnet test` 73+3 omitidos, 361 claves `.resx`.
+
 ## 2026-12-07 — UC-26: Orígenes remotos completo
 
 - **UC-26** (`docs/use-cases/UC-26-origenes-completo.md`) + Issue [#48](https://github.com/DamianGuidone/RewindDB/issues/48) + rama `feat/origenes-completo` (Paso 9 directo; UC-24 sigue pendiente antes de UC-28). Especificación commiteada antes del código (`eac46f9`).
