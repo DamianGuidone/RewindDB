@@ -295,6 +295,8 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="DockPin"><value>Pin panel open</value></data>
   <data name="DockUnpin"><value>Auto-hide panel</value></data>
   <data name="DockResize"><value>Resize panel {0}</value></data>
+  <data name="TaskBarLabel"><value>Task bar</value></data>
+  <data name="TaskBarToggle"><value>Show or hide: {0}</value></data>
   <data name="WbNoCommands"><value>No commands match that text.</value></data>
   <data name="WbCopy"><value>Copy</value></data>
   <data name="WbConsoleHint"><value>Run SQL in a trial transaction: rows, errors and safe rollback.</value></data>

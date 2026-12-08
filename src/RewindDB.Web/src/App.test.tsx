@@ -1053,6 +1053,33 @@ it('el panel de trabajo de la secuencia colapsa y persiste', async () => {
     .getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
 });
 
+it('la barra de tareas muestra y oculta el Plan restaurandolo como estaba', async () => {
+  stubApi();
+  await loadApp();
+
+  const bar = screen.getByRole('navigation', { name: 'Barra de tareas' });
+  const planToggle = within(bar).getByRole('button', { name: /Plan/ });
+  expect(planToggle).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
+
+  fireEvent.click(planToggle);
+  expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
+  const hidden = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+    panels?: { plan?: { open?: boolean; width?: number } };
+    taskBar?: string[];
+  };
+  expect(hidden.panels?.plan?.open).toBe(false);
+  expect(hidden.taskBar).toContain('plan');
+
+  const strip = screen.getByRole('button', { name: 'Expandir panel' });
+  fireEvent.click(strip);
+  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
+  const shown = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+    panels?: { plan?: { open?: boolean } };
+  };
+  expect(shown.panels?.plan?.open).toBe(true);
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

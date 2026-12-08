@@ -2043,3 +2043,42 @@ textarea:focus {
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
   z-index: 5;
 }
+
+/* UC-39a: barra de tareas superior */
+.task-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--border-soft, var(--border));
+  background: var(--surface-2, var(--surface));
+}
+
+.task-bar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.task-bar-item svg {
+  width: 15px;
+  height: 15px;
+}
+
+.task-bar-item:hover:not(:disabled) {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.task-bar-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft, var(--accent-bg));
+  color: var(--accent);
+}
