@@ -829,5 +829,7 @@ public static class ApiEndpoints
     };
 
     private static ExecutionResultDto ToDto(ExecutionReport report, IReadOnlyList<string> messages) => new(
-        report.Executed, report.Errors, report.Elapsed.TotalSeconds, report.Success, messages);
+        report.Executed, report.Errors, report.Elapsed.TotalSeconds, report.Success, messages,
+        report.Results.Select(r => new ScriptResultDto(
+            r.Name, r.Status.ToString(), r.Elapsed.TotalSeconds, r.Message)).ToArray());
 }

@@ -26,23 +26,28 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
   const [commitPerScript, setCommitPerScript] = useState(true);
   const [stopOnFirstError, setStopOnFirstError] = useState(false);
   const [rollbackOnFailure, setRollbackOnFailure] = useState(true);
+  const [dryRun, setDryRun] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
+  const [retryPaths, setRetryPaths] = useState<string[] | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const run = useAsync(async (action: Exclude<PendingAction, null>) => {
     const common = {
       connection: context.connection,
       scriptsFolder: context.scriptsFolder,
       rollbackFolder: context.rollbackFolder || null,
     };
+    const signal = abortRef.current?.signal;
     switch (action) {
       case 'apply':
         return api.apply({
           ...common,
-          options: { commitPerScript, stopOnFirstError, rollbackSuccessfulOnFailure: rollbackOnFailure, dryRun: false },
-          selectedPaths: context.selectedPaths ?? undefined,
-        });
+          options: { commitPerScript, stopOnFirstError, rollbackSuccessfulOnFailure: rollbackOnFailure, dryRun },
+          selectedPaths: retryPaths ?? context.selectedPaths ?? undefined,
+        }, signal);
       case 'rollback':
-        return api.rollback(common);
+        return api.rollback(common, signal);
       case 'undo':
-        return api.undo({ ...common, journalKey });
+        return api.undo({ ...common, journalKey }, signal);
     }
   });
 
@@ -56,16 +61,37 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
   async function confirm() {
     if (!pending) return;
     const action = pending;
+    abortRef.current = new AbortController();
+    setCancelled(false);
     try {
       const result = await run.run(action);
       onResult?.(result);
       setPending(null);
+      setRetryPaths(null);
     } catch {
-      // useAsync ya expone el mensaje en run.error
+      if (abortRef.current?.signal.aborted) setCancelled(true);
+      // useAsync ya expone el mensaje en run.error (salvo cancelación, mostrada aparte)
     }
   }
 
   const result: ExecutionResult | null = run.data;
+  const failedPaths = (result?.scripts ?? [])
+    .filter((script) => script.status === 'Error' && !script.name.startsWith('rollback:'))
+    .map((script) => `${context.scriptsFolder}\\${script.name}`);
+
+  function statusText(status: string): string {
+    return status === 'Success' ? t('WebSuccess')
+      : status === 'Error' ? t('ExecStatusError')
+      : status === 'Skipped' ? t('ExecStatusSkipped')
+      : status === 'Cancelled' ? t('ExecStatusCancelled')
+      : status;
+  }
+
+  function retryFailed() {
+    if (failedPaths.length === 0) return;
+    setRetryPaths(failedPaths);
+    setPending('apply');
+  }
 
   return (
     <section className="card" aria-labelledby="execution-title">
@@ -87,6 +113,7 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
         <label><input type="checkbox" checked={commitPerScript} onChange={(e) => setCommitPerScript(e.target.checked)} /> {t('WebCommitPerScript')}</label>
         <label><input type="checkbox" checked={stopOnFirstError} onChange={(e) => setStopOnFirstError(e.target.checked)} /> {t('WebStopOnError')}</label>
         <label><input type="checkbox" checked={rollbackOnFailure} onChange={(e) => setRollbackOnFailure(e.target.checked)} /> {t('WebRollbackOnFailure')}</label>
+        <label><input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} /> {t('ExecDryRun')}</label>
       </fieldset>
       <label>
         {t('WebJournalKey')}
@@ -96,6 +123,12 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
         <button type="button" className="action-button" onClick={() => setPending('apply')} disabled={disabled || run.loading}><Icon name="execution" />{t('WebApplyPlan')}</button>
         <button type="button" className="action-button" onClick={() => setPending('rollback')} disabled={disabled || run.loading}><Icon name="undo" />{t('WebRunRollback')}</button>
         <button type="button" className="action-button" onClick={() => setPending('undo')} disabled={disabled || run.loading || !journalKey.trim()}><Icon name="history" />{t('WebUndo')}</button>
+        {run.loading && (
+          <button type="button" className="action-button" onClick={() => abortRef.current?.abort()}>
+            <Icon name="close" />
+            {t('ExecCancelExecution')}
+          </button>
+        )}
       </div>
 
       {pending && (
@@ -106,13 +139,44 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
         </div>
       )}
 
-      {run.error && <p role="alert" className="error-text">{run.error}</p>}
+      {cancelled && <p role="status" className="note">{t('ExecCancelled')}</p>}
+      {run.error && !cancelled && <p role="alert" className="error-text">{run.error}</p>}
       {result && (
-        <ResultsPanel
-          title={t('UiResult')}
-          status={t('WebResultStatus', [result.success ? t('WebSuccess') : t('WebWithErrors'), String(result.executed), String(result.errors), String(result.elapsedSeconds)])}
-          messages={result.messages}
-        />
+        <>
+          <ResultsPanel
+            title={t('UiResult')}
+            status={t('WebResultStatus', [result.success ? t('WebSuccess') : t('WebWithErrors'), String(result.executed), String(result.errors), String(result.elapsedSeconds)])}
+            messages={result.messages}
+          />
+          {result.scripts && result.scripts.length > 0 && (
+            <table className="data">
+              <thead>
+                <tr>
+                  <th scope="col">{t('WebScript')}</th>
+                  <th scope="col">{t('ExecStatusCol')}</th>
+                  <th scope="col">{t('ExecMessageCol')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.scripts.map((script, index) => (
+                  <tr key={`${script.name}-${index}`}>
+                    <td><code>{script.name}</code></td>
+                    <td>{statusText(script.status)}</td>
+                    <td>{script.message ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {failedPaths.length > 0 && (
+            <div className="toolbar">
+              <button type="button" className="action-button" onClick={retryFailed} disabled={run.loading}>
+                <Icon name="refresh" />
+                {t('ExecRetryFailed')}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

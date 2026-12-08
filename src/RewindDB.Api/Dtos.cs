@@ -64,12 +64,19 @@ public sealed record RollbackRequest(
     string ScriptsFolder,
     string? RollbackFolder);
 
+public sealed record ScriptResultDto(
+    string Name,
+    string Status,
+    double ElapsedSeconds,
+    string? Message);
+
 public sealed record ExecutionResultDto(
     int Executed,
     int Errors,
     double ElapsedSeconds,
     bool Success,
-    IReadOnlyList<string> Messages);
+    IReadOnlyList<string> Messages,
+    IReadOnlyList<ScriptResultDto> Scripts);
 
 public sealed record TrialStartRequest(ConnectionDto Connection);
 

@@ -3,7 +3,7 @@
 - **ID:** UC-22
 - **Issue:** [#44](https://github.com/DamianGuidone/RewindDB/issues/44)
 - **Rama:** `feat/ejecucion-profesional` (desde `main`; Etapa 23 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Resultados por script, cancelación y reintento verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -44,8 +44,8 @@ El dominio ya modela el resultado por script (`ExecutionReport.Results` con `Scr
 
 ## Criterios de aceptación
 
-- [ ] Tras aplicar, la tabla muestra cada script con estado (Correcto/Error/Omitido) y su mensaje.
-- [ ] Cancelar durante una corrida aborta el fetch, muestra el aviso y no una alerta de error.
-- [ ] *Reintentar fallidos* reaplica sólo los scripts con error, tras su confirmación.
-- [ ] Con Simulación tildada, el apply envía `dryRun: true`.
-- [ ] `npm test`, `dotnet test`, builds y CI en verde; OpenAPI regenerado.
+- [x] Tras aplicar, la tabla muestra cada script con estado (Correcto/Error/Omitido) y su mensaje.
+- [x] Cancelar durante una corrida aborta el fetch, muestra el aviso y no una alerta de error.
+- [x] *Reintentar fallidos* reaplica sólo los scripts con error, tras su confirmación.
+- [x] Con Simulación tildada, el apply envía `dryRun: true`.
+- [x] `npm test` **56/56**, `dotnet test` 71+3 omitidos, builds y CI en verde; OpenAPI regenerado; smoke SQLite Success/Error por script; 347 claves `.resx`.
