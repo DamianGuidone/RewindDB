@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-32: Manual GUI guiado con pasos y capturas del sistema
+
+- **UC-32** (`docs/use-cases/UC-32-manual-guiado.md`) + Issue [#70](https://github.com/DamianGuidone/RewindDB/issues/70) + rama `feat/manual-gui-visual`. Pedido del usuario: el programa es difícil de entender desde cero; reforzar el manual de la GUI con lectura cómoda y capturas.
+- `feat(web)`: `ManualDialog` como recorrido de aprendizaje —orden guiado, pasos numerados accionables, consejo destacado por sección, navegación **Anterior/Siguiente** con progreso («n de 13») y diálogo más ancho— con **5 capturas reales** del sistema (primera prueba/grilla, archivos, plan, ejecución e interfaz general), tomadas navegando la SPA con datos sintéticos (carpeta demo + SQLite en memoria; Edge headless+CDP porque el browser integrado necesita ventana visible). Las capturas abren a tamaño completo al hacer clic.
+- `docs`: las mismas imágenes en `docs/manual/` y embebidas en `GUI_MANUAL.md` (§3, §5, §7, §8 y §9).
+- `test`: recorrido guiado (pasos, captura y avance con Siguiente); `npm test` **80/80**, `npm run build` OK (imágenes en `dist/manual/`), 447 claves `.resx`, verificación visual del diálogo.
+
 ## 2026-12-08 — UC-31: Grilla SSMS, depuración por pasos y planes de ejecución
 
 - **UC-31** (`docs/use-cases/UC-31-grilla-debug.md`) + Issue [#68](https://github.com/DamianGuidone/RewindDB/issues/68) + rama `feat/grilla-debug`. Pedido del usuario: grilla de resultados como Management Studio, debug donde sea posible y visualización de planes.

@@ -1616,3 +1616,74 @@ textarea:focus {
 .plan-tree ul {
   margin: 0.15rem 0 0.15rem 1rem;
 }
+
+/* UC-32: manual guiado (pasos, consejos, capturas y navegación) */
+.manual-dialog {
+  width: min(920px, 94vw);
+  max-height: 88vh;
+}
+
+.manual-steps {
+  margin: 0.55rem 0 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.manual-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.manual-tip {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-bg);
+}
+
+.manual-tip svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+
+.manual-tip p {
+  margin: 0;
+  color: var(--text);
+}
+
+.manual-figure {
+  margin: 0.7rem 0 0;
+}
+
+.manual-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.manual-figure figcaption {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.manual-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}

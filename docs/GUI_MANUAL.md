@@ -77,6 +77,8 @@ No hay tagline ni badge: es una herramienta, no una landing.
 
 Origen preferido cuando los `.sql` están en tu máquina.
 
+![Archivos locales: listar una carpeta permitida y elegir los scripts](manual/manual-files.png)
+
 1. Al abrir el panel se ven las **raíces permitidas** y la carpeta persistida del workspace (con su listado automático, si hay). Para elegir sin escribir, pulsá **Explorar**: se despliega un árbol (tipo VS Code) desde las raíces permitidas; expandí con `▸` y hacé clic en una carpeta para cargarla y listar sus `.sql`. También podés escribirla en **Carpeta local** y pulsar **Listar archivos**.
 2. La API devuelve:
    - la **ruta canónica** (resuelta),
@@ -117,6 +119,8 @@ Las opciones del formulario son públicas (sin secretos). El token se carga sól
 5. Pulsá el botón de una ruta para cargarla en el editor.
 6. **Rollbacks faltantes:** la columna *Rollback* muestra el estado por archivo. En los que no tienen, **Generar** crea el borrador desde la definición vigente en la BD (sin IA); **Generar rollbacks faltantes (n)** lo hace para todos los seleccionados y **Guardar generados (n)** persiste los `*_VOLVER.sql` —nada se escribe hasta ese clic—. Los borradores se revisan en la **vista Rollback** del editor.
 
+![Plan con rollbacks faltantes listos para generar desde la BD](manual/manual-flow.png)
+
 El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
 
 ---
@@ -141,6 +145,8 @@ La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conex
 
 ## 7. Editor por documentos (tabs)
 
+![La ventana principal: barra de actividad, panel lateral, editor y barra de estado](manual/manual-gui.png)
+
 - Cada script abierto desde el plan tiene su **tab** con buffer propio: si editás y cambiás de tab, el borrador se conserva, con un punto ámbar de cambios sin guardar.
 - Cerrá una tab con `×`. Si hay cambios sin guardar, se pide confirmación; si cancelás, el borrador permanece.
 - **Vista Script | Rollback:** el mismo editor edita el script o su `*_VOLVER.sql` (borrador o archivo). Ahí revisás lo generado desde la BD o desde la selección antes de guardar.
@@ -156,6 +162,8 @@ La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conex
 ---
 
 ## 8. Panel *Ejecución*
+
+![Ejecución: aplicar, revertir (rollback) o deshacer (undo), siempre con confirmación](manual/manual-undo.png)
 
 ### 8.1 Resumen
 
@@ -187,6 +195,8 @@ Los mensajes del reporter aparecen en el panel de resultados. Cada ejecución se
    - **Confirmar** para hacer permanente,
    - **Descartar** para revertir.
 8. Mientras la pestaña está visible, la SPA envía heartbeat cada 60 s. Si hay inactividad, el servidor revierte y la GUI avisa con un mensaje y cierra el modo prueba.
+
+![Consola de pruebas con la grilla de resultados sobre SQLite en memoria](manual/manual-first.png)
 
 Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quieras confirmar.
 

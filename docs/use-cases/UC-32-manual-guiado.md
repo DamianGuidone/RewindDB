@@ -3,7 +3,7 @@
 - **ID:** UC-32
 - **Issue:** [#70](https://github.com/DamianGuidone/RewindDB/issues/70)
 - **Rama:** `feat/manual-gui-visual` (desde `main`; Etapa 33)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Manual guiado con capturas verificado visualmente
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -24,7 +24,7 @@ El manual integrado era correcto pero ilegible para quien abre el programa por p
 
 ## Criterios de aceptación
 
-- [ ] El manual se lee como recorrido: orden de aprendizaje, pasos numerados, consejos y Anterior/Siguiente con progreso funcionales.
-- [ ] Las 5 capturas del sistema real se ven en el manual (y en `GUI_MANUAL.md`), con datos sintéticos únicamente.
-- [ ] Los `HelpButton` por panel siguen abriendo su sección; los textos de seguridad/reversibilidad exigidos por los tests se conservan.
-- [ ] `npm test` y builds en verde; textos nuevos desde `.resx`.
+- [x] El manual se lee como recorrido: orden de aprendizaje, pasos numerados, consejos y Anterior/Siguiente con progreso funcionales.
+- [x] Las 5 capturas del sistema real se ven en el manual (y en `GUI_MANUAL.md`), con datos sintéticos únicamente (carpeta demo en temp + SQLite en memoria; captura vía Edge headless + CDP porque el browser integrado necesita ventana visible).
+- [x] Los `HelpButton` por panel siguen abriendo su sección; los textos de seguridad/reversibilidad exigidos por los tests se conservan.
+- [x] `npm test` **80/80** y builds en verde; textos nuevos desde `.resx` (447 claves); diálogo verificado visualmente con captura propia.
