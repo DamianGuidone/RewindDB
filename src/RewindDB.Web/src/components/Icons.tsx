@@ -10,6 +10,8 @@ export type IconName =
   | 'trial'
   | 'history'
   | 'manual'
+  | 'pin'
+  | 'unpin'
   | 'commands'
   | 'save'
   | 'search'
@@ -91,6 +93,19 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <circle cx="11" cy="11" r="6.5" />
       <path d="m16 16 5 5" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z" />
+      <path d="M12 15v6" />
+    </>
+  ),
+  unpin: (
+    <>
+      <path d="m5 5 14 14" />
+      <path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z" />
+      <path d="M12 15v6" />
     </>
   ),
   check: <path d="m4.5 12.5 5 5L19.5 7" />,

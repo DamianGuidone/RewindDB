@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-39a: Barra de tareas superior con toggles (paso 16)
+
+- **UC-39a** (`docs/use-cases/UC-39a-barra-tareas.md`) + Issue [#87](https://github.com/DamianGuidone/RewindDB/issues/87) + rama `feat/taskbar-toggles`.
+- `feat(web)`: franja superior **`.task-bar`** con accesos icono+etiqueta a cada panel (Archivos, Orígenes, Plan, Snippets, Conexión, Ejecución, Consola, Historial) y comandos frecuentes (paleta, manual). Cada acceso **muestra u oculta** su panel con un clic, marca el activo (`aria-pressed`) y lleva nombre accesible propio («Mostrar u ocultar: Plan») para no colisionar con la barra de actividad.
+- `feat(layout)`: la lista de accesos vive en el layout v1 (`taskBar`), con defaults seguros; como el estado de cada panel (zona, tamaño, pin, apertura) persiste ahí, al volver a mostrar un panel **recupera exactamente el estado en que estaba** —también tras recargar—.
+- `test`: estado de layout con barra (defaults/inválida/persistencia), componente `TaskBar` y el toggle completo desde la barra en `App`; `npm test` **100/100**, build OK, 464 claves `.resx`.
+
 ## 2026-12-08 — UC-38: `DockPanel` base y Plan en zona derecha (pasos 14+15)
 
 - **UC-38** (`docs/use-cases/UC-38-dockpanel-plan-derecha.md`) + Issue [#85](https://github.com/DamianGuidone/RewindDB/issues/85) + rama `feat/dockpanel-plan-derecha`. Primeros dos pasos de la cola de layout de escritorio (#83).

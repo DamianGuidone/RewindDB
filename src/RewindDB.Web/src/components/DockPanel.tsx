@@ -132,7 +132,7 @@ export function DockPanel({
           title={t(pinned ? 'DockUnpin' : 'DockPin')}
           onClick={() => onPinnedChange(!pinned)}
         >
-          <Icon name={pinned ? 'check' : 'close'} />
+          <Icon name={pinned ? 'pin' : 'unpin'} />
         </button>
         <button
           type="button"

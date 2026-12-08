@@ -213,6 +213,8 @@
   "Suggest_Header": "Suggestion from {0} ({1})",
   "Suggest_Unverified": "UNVERIFIED suggestion: human review required before applying.",
   "Summary": "Summary: applied {0}, errors {1}, time {2:F2}s",
+  "TaskBarLabel": "Task bar",
+  "TaskBarToggle": "Show or hide: {0}",
   "TrialExpiresIn": "Expires in {0}",
   "TrialExport": "Export results",
   "TrialHistoryWhen": "Time",

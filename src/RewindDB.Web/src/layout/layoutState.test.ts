@@ -42,6 +42,25 @@ it('migra la preferencia previa del Plan sin perder el oculto', () => {
   expect(migrateLegacyPlanOpen(null, defaultLayoutState()).panels.plan.open).toBe(true);
 });
 
+it('la barra por defecto trae paneles y comandos frecuentes', () => {
+  const layout = parseLayoutState(null);
+
+  expect(layout.taskBar).toContain('plan');
+  expect(layout.taskBar).toContain('palette');
+  expect(layout.taskBar).toContain('manual');
+});
+
+it('taskBar inválida vuelve a defaults y la válida se conserva', () => {
+  expect(parseLayoutState(JSON.stringify({ version: 1, panels: {}, taskBar: 'nope' })).taskBar)
+    .toContain('plan');
+  const custom = parseLayoutState(JSON.stringify({
+    version: 1,
+    panels: {},
+    taskBar: ['plan', 'history'],
+  }));
+  expect(custom.taskBar).toEqual(['plan', 'history']);
+});
+
 it('persiste y recarga el layout completo', () => {
   const layout = withPanelState(defaultLayoutState(), 'plan', { width: 620, pinned: false });
   saveLayoutState(layout);

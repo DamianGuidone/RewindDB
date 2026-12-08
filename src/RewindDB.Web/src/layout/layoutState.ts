@@ -23,10 +23,17 @@ export interface DockPanelState {
 export interface LayoutState {
   version: 1;
   panels: Record<string, DockPanelState>;
+  /** UC-39a: accesos visibles de la barra de tareas, en orden. */
+  taskBar: string[];
 }
 
 export const LAYOUT_STORAGE_KEY = 'rewinddb.layout.v1';
 export const LAYOUT_VERSION = 1;
+
+/** UC-39a: accesos por defecto de la barra (paneles + comandos frecuentes). */
+export const DEFAULT_TASK_BAR: string[] = [
+  'files', 'sources', 'plan', 'snippets', 'connection', 'execution', 'trial', 'history', 'palette', 'manual',
+];
 
 /** Defaults seguros centrados en el Plan (único panel dockeado en esta fase). */
 export function defaultLayoutState(): LayoutState {
@@ -35,7 +42,12 @@ export function defaultLayoutState(): LayoutState {
     panels: {
       plan: { zone: 'right', open: true, pinned: true, width: 460 },
     },
+    taskBar: [...DEFAULT_TASK_BAR],
   };
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
 function isPanelState(value: unknown): value is DockPanelState {
@@ -65,7 +77,10 @@ export function parseLayoutState(raw: string | null): LayoutState {
     for (const [id, panel] of Object.entries(fallback.panels)) {
       panels[id] ??= panel;
     }
-    return { version: LAYOUT_VERSION, panels };
+    const taskBar = isStringArray(parsed.taskBar) && parsed.taskBar.length > 0
+      ? parsed.taskBar
+      : [...DEFAULT_TASK_BAR];
+    return { version: LAYOUT_VERSION, panels, taskBar };
   } catch {
     return fallback;
   }
@@ -110,7 +125,12 @@ export function withPanelState(
   const current = layout.panels[panelId] ?? defaultLayoutState().panels[panelId];
   if (!current) return layout;
   return {
-    version: LAYOUT_VERSION,
+    ...layout,
     panels: { ...layout.panels, [panelId]: { ...current, ...patch } },
   };
+}
+
+/** UC-39a: reemplaza la lista de accesos de la barra (persiste con el layout). */
+export function withTaskBar(layout: LayoutState, taskBar: string[]): LayoutState {
+  return { ...layout, taskBar: [...taskBar] };
 }

@@ -21,6 +21,7 @@ import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
 import { HelpButton } from './components/HelpButton';
 import { DockPanel } from './components/DockPanel';
+import { TaskBar, type TaskBarItem } from './components/TaskBar';
 import { HistoryPanel } from './components/HistoryPanel';
 import { Icon } from './components/Icons';
 import { LocalFolderPanel } from './components/LocalFolderPanel';
@@ -326,6 +327,49 @@ export default function App() {
 
   function updatePlanDock(patch: Parameters<typeof withPanelState>[2]) {
     setLayout((current) => withPanelState(current, 'plan', patch));
+  }
+
+  /** UC-39a: alterna un panel desde la barra de tareas (vuelve como estaba). */
+  function togglePanel(id: PanelId) {
+    if (id === 'plan') {
+      updatePlanDock({ open: !planPanelOpen });
+      return;
+    }
+    if ((sideViewIds as PanelId[]).includes(id)) {
+      if (sidebarOpen && sideView === id) setSidebarOpen(false);
+      else focusPanel(id);
+      return;
+    }
+    if (id === 'execution' || id === 'trial') {
+      if (bottomOpen && bottomTab === id) setBottomOpen(false);
+      else focusPanel(id);
+    }
+  }
+
+  function taskBarItems(): TaskBarItem[] {
+    return (layout.taskBar ?? []).flatMap<TaskBarItem>((id) => {
+      if (id === 'palette') {
+        return [{ id, labelKey: 'WbCommands', icon: 'commands' as const, onActivate: () => setPaletteOpen(true) }];
+      }
+      if (id === 'manual') {
+        return [{ id, labelKey: 'ManualOpen', icon: 'manual' as const, onActivate: () => openManual() }];
+      }
+      const panel = panels.find((entry) => entry.id === id);
+      if (!panel) return [];
+      const active = panel.id === 'plan'
+        ? planPanelOpen
+        : (sideViewIds as PanelId[]).includes(panel.id)
+          ? sidebarOpen && sideView === panel.id
+          : bottomOpen && bottomTab === panel.id;
+      return [{
+        id,
+        labelKey: panel.labelKey,
+        icon: panel.icon,
+        panelId: panel.id,
+        active,
+        onActivate: () => togglePanel(panel.id),
+      }];
+    });
   }
 
   function focusPanel(id: PanelId) {
@@ -872,6 +916,7 @@ export default function App() {
           </label>
         </div>
       </header>
+      {catalog && <TaskBar items={taskBarItems()} />}
 
       <main className="ide-content" id="contenido">
         {error && (

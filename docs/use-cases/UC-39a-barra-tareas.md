@@ -3,7 +3,7 @@
 - **ID:** UC-39a
 - **Issue:** [#87](https://github.com/DamianGuidone/RewindDB/issues/87) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/taskbar-toggles` (desde `main`; Etapa 41)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Barra con toggles persistente verificada
 
 ## Objetivo
 
@@ -22,7 +22,7 @@ Una **barra de tareas superior** (debajo de la cabecera) con accesos rápidos a 
 
 ## Criterios de aceptación
 
-- [ ] La barra superior muestra accesos a paneles y comandos; cada uno muestra/oculta su panel y marca el activo.
-- [ ] Ocultar y volver a mostrar un panel lo restaura tal cual (zona, tamaño, pin, apertura), incluso tras recargar la página.
-- [ ] La lista de accesos persiste en `rewinddb.layout.v1` con defaults seguros ante datos inválidos.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] La barra superior muestra accesos a paneles y comandos; cada uno muestra/oculta su panel y marca el activo.
+- [x] Ocultar y volver a mostrar un panel lo restaura tal cual (zona, tamaño, pin, apertura), incluso tras recargar la página.
+- [x] La lista de accesos persiste en `rewinddb.layout.v1` con defaults seguros ante datos inválidos.
+- [x] `npm test` **100/100** y build en verde; textos nuevos desde `.resx` (464 claves).
