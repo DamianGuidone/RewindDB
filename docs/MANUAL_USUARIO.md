@@ -194,19 +194,36 @@ Cada script aplicado se registra en `rewinddb_journal`; volver a ejecutar el mis
 
 ## 6. GUI tipo IDE
 
-La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra lateral con una vista por vez, editor Monaco central con tabs de documentos, panel inferior con tabs de ejecución/consola, paleta de comandos y barra de estado. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
+La GUI es un shell de trabajo **tipo escritorio y totalmente acomodable**: barra de tareas superior personalizable con accesos a paneles y comandos, menú principal (Archivo, Editar, Ver, Ejecutar, Herramientas, Ayuda) sobre la misma fuente de comandos que la paleta, siete zonas de anclaje para los paneles, editor Monaco central con tabs de documentos, ventanas flotantes internas y barra de estado. Todo el layout (zona, tamaño, orden de pestañas, barra de tareas y rectángulo de flotantes) **persiste entre sesiones** en el navegador (`rewinddb.layout.v1`) y un panel oculto vuelve exactamente como estaba al mostrarlo. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 
 ### 6.1 Resumen visual
 
 | Zona | Función |
 | --- | --- |
+| Barra de tareas | Accesos icono+etiqueta que muestran/ocultan cada panel y lanzan comandos frecuentes; personalizable (agregar, quitar, reordenar; presets Mínima/Trabajo/Completa). |
+| Menú principal | Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda, con mnemónicos `Alt+letra`, checks de visibilidad en **Ver** y atajos visibles. Comparte comandos con la paleta `Ctrl+Shift+P`. |
 | Barra de actividad | Iconos con tooltip: archivos, orígenes, plan, snippets, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
-| Barra lateral | Una vista por vez (Archivos, Orígenes, Plan, Conexión, Historial); arrastrá el separador para cambiar el ancho. |
-| Editor central | Monaco con diff, minimapa y resaltado por motor; tabs de documentos con borrador propio. Guardá con `Ctrl+S`. |
-| Panel inferior | Tabs `Ejecución | Consola SQL` con resultados, impacto e IA. Arriba = más alto. |
+| Izquierda | Explorador por pestañas (Archivos locales, Orígenes, Snippets, Conexión, Historial); las pestañas se pueden mover al grupo inferior. |
+| Izquierda-medio | Detalle del script abierto (ruta, rollback, estado de guardado, motor). Nace cerrada. |
+| Centro (editor) | Monaco con diff, minimapa y resaltado por motor; tabs de documentos con borrador propio. Guardá con `Ctrl+S`. |
+| Derecha-medio | Análisis de impacto y sugerencia de IA junto al editor. Nace cerrada; se abre sola al ejecutar desde el editor. |
+| Derecha | **Plan (secuencia de trabajo)**, anclado y redimensionable. |
+| Abajo-medio | Consola de pruebas (trial) con grillas, planes y depuración por pasos. Nace cerrada. |
+| Abajo | Ejecución y resultados. |
 | Barra de estado | Motor, base, selección, estado de guardado, idioma y escudo de seguridad. |
 
-### 6.2 Flujo en la GUI
+### 6.2 Personalizar el layout
+
+Nada de esto requiere recargar ni reconfigurar: cada gesto persiste al instante en el layout versionado.
+
+- **Mover un panel de zona:** arrastrá el **título** de su encabezado; aparece un overlay con las siete zonas (la central —el editor— no recibe paneles). Soltá para anclar ahí; `Esc` cancela. El contenido no se remonta: conserva datos y selección.
+- **Reordenar pestañas:** arrastrá la pestaña dentro de su franja o enfocála y usá `Alt+←/→`. Las vistas inactivas quedan montadas (ocultas), así que no perdés estado al alternar.
+- **Mover una pestaña a otra zona:** el botón **↗** de cada pestaña abre el overlay con las zonas del grupo explorador y del inferior; al elegir, la pestaña se activa en destino (un grupo nunca queda vacío). Desde ahí también la reorganizan la barra de actividad, la barra de tareas y el menú **Ver**.
+- **Presets y restablecer:** en **Ver** (o la paleta): *Preset de layout: Secuencia* (flujo completo), *Escritura* (editor protagonista: Plan e inferiores cerrados, detalle abierto) y *Ejecución* (Plan + Preview/IA + Ejecución + Consola abiertos). *Restablecer layout* vuelve a los valores por defecto tras confirmar.
+- **Ventanas flotantes:** el botón de ventana del encabezado desancla cualquier panel como ventana interna sobre la app; se mueve arrastrando el título y se redimensiona desde la esquina inferior derecha. Al tocar o enfocar una ventana, pasa **al frente** (su orden se persiste); la activa lleva borde de acento. **Doble clic en el título** (o el mismo botón) la ancla de nuevo en su zona y tamaño anteriores.
+- **Cada panel** se fija/desfija (auto-ocultar con peek al pasar el mouse), se colapsa a una tira y se redimensiona por mouse o teclado (doble clic en el separador restaura el tamaño por defecto).
+
+### 6.3 Flujo en la GUI
 
 1. **Archivos locales:** las raíces permitidas se muestran siempre. Pulsá *Explorar* para navegar el árbol de carpetas permitidas y elegir una carpeta (se lista sola), o escribila y pulsá *Listar archivos*. La API devuelve la ruta canónica y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*. Sin configuración, el explorador recorre las **unidades locales** de la máquina donde corre la API (el proceso es local, en `localhost`); si definiste `RewindDB__AllowedRoots__0`, sólo esas raíces (fuera de ellas verás el error 400).
 2. **Plan:** *Calcular plan* muestra orden, rollback (con estado por archivo: con rollback / sin rollback / borrador listo) y origen. Podés desmarcar scripts. Si falta un rollback, **Generar** lo crea desde la definición vigente en la BD —individual o en lote con **Generar rollbacks faltantes (n)**— y **Guardar generados (n)** persiste los `*_VOLVER.sql` sólo tras tu clic; el borrador se revisa en la vista **Rollback** del editor.
@@ -217,17 +234,19 @@ La GUI es un shell de trabajo por **tabs**: barra de actividad con iconos, barra
 7. **Prueba:** la consola ejecuta SQL en una transacción reversible y muestra una **grilla estilo SSMS** por consulta (nombres de columna reales, `NULL`, conteo/tiempo, copiar TSV/CSV). En las consultas de lectura, **Ver plan** calcula el plan de ejecución **sin ejecutar** la sentencia (JSON en PostgreSQL/MySQL/DuckDB, XML en SQL Server, texto en SQLite). La **depuración por pasos** pausa por sentencia: breakpoints, *Paso*, *Continuar* hasta el breakpoint y *Detener y descartar* (el paso es por sentencia; dentro de un SP el cuerpo es atómico). Cerrá con *Confirmar* o *Descartar*.
 8. **Historial:** cada ejecución se registra; *Repetir* restaura la configuración.
 
-### 6.3 Atajos
+### 6.4 Atajos
 
 | Atajo | Acción |
 | --- | --- |
 | `Ctrl+S` | Guardar script (o rollback si hay borrador de IA) |
 | `Ctrl+Shift+P` | Paleta de comandos |
 | `Alt+1…8` | Saltar al panel indicado |
-| `Esc` | Cerrar diálogos |
-| Flechas sobre separador | Redimensionar barra lateral / panel inferior |
+| `Alt+letra` | Abrir un menú (A Archivo · E Editar · V Ver · X Ejecutar · H Herramientas · Y Ayuda) o ejecutar su ítem con el mismo mnemónico |
+| `Alt+←/→` | Reordenar la pestaña enfocada dentro de su grupo |
+| `Esc` | Cerrar diálogos, menús y overlays de anclaje |
+| Flechas sobre separador | Redimensionar el panel enfocado |
 
-### 6.4 Manual integrado
+### 6.5 Manual integrado
 
 Está disponible desde el icono de libro en la cabecera, el último icono de la barra de actividad, la paleta de comandos y el botón **?** de cada panel (abre el manual ya en la sección de ese panel). Está pensado como **recorrido guiado** para quien abre el programa por primera vez: orden de aprendizaje (primera prueba → archivos → flujo → reversibilidad → seguridad → interfaz → referencia), **pasos numerados**, un **consejo** destacado por sección, **capturas reales** de la interfaz y navegación *Anterior/Siguiente* con progreso. Este documento es la referencia extendida; la guía visual paso a paso está en [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 

@@ -2,7 +2,20 @@
 
 - **Issue épico:** [#81](https://github.com/DamianGuidone/RewindDB/issues/81)
 - **Origen:** pedido del usuario (2026-12-08) —primero el Plan a la derecha colapsable/redimensionable; luego paneles anclables estilo Visual Studio, flotantes/modales y auto-colapsables; barra de tareas superior personalizable con persistencia total; menú principal estilo app de escritorio; cierre como aplicación de escritorio nativa.
-- **Estado:** planificado · pendiente de aprobación por fase (cada UC se implementa en su turno, una por vez, con spec previa)
+- **Estado:** en ejecución — **pasos 14–26 completos** (UC-38 a UC-44a); el gate UC-44a se cerró el 2026-12-08 con la decisión explícita del usuario (**Tauri 2 + PWA**). El paso 27 (UC-44b, empaquetado nativo) queda para su propio paso, con spec previa
+
+## Estado de ejecución (al 2026-12-08)
+
+| Paso | UC | Estado |
+| ---: | --- | --- |
+| 14–19 | UC-38 a UC-40b | ✅ `DockPanel` + Plan a la derecha, barra de tareas (toggle y personalizable), migración de todos los paneles y las 7 zonas operativas |
+| 20–21 | UC-42a/b | ✅ Menú principal de escritorio sobre la misma fuente `Command[]` que la paleta, con mnemónicos `Alt+letra`, checks en Ver y atajos visibles |
+| 22–23 | UC-41a/b | ✅ Docking por arrastre entre zonas con overlay; pestañas reordenables/movibles entre grupos; presets de layout (Secuencia, Escritura, Ejecución) y restablecer |
+| 24–25 | UC-43a/b | ✅ Paneles flotantes internos (desanclar, mover, redimensionar), foco/z-order persistido y re-anclar con doble clic |
+| 26 | UC-44a | ✅ **Gate cerrado**: decisión del usuario **Tauri 2 + PWA** ([`UC-44a-gate-nativo.md`](use-cases/UC-44a-gate-nativo.md), Issue #107) |
+| 27 | UC-44b | ⏳ Pendiente en su propio paso (empaquetado nativo Tauri 2), con spec previa |
+
+Cada paso se implementó como UC separada con spec previa, rama desde `main`, verificación (`npm test` 131/131 al cierre de UC-43b), docs vivas, PR y merge. El detalle por UC está en `docs/use-cases/UC-38*` a `UC-44a*`, `docs/CHANGELOG.md` y `TASKS.md`.
 
 ## Visión
 

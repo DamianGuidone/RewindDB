@@ -1,6 +1,8 @@
 # Manual de la GUI tipo IDE (RewindDB Web)
 
-Esta GUI es una herramienta de trabajo para desarrolladores: ocupa la pantalla de forma eficiente, se organiza por **tabs** (vistas laterales, documentos y panel inferior) con separadores redimensionables, y **nunca ejecuta nada sin confirmación**. El manual completo del sistema está en [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md); aquí se explica pantalla por pantalla.
+Esta GUI es una herramienta de trabajo para desarrolladores con aspecto de **app de escritorio**: barra de tareas superior personalizable, menú principal, **siete zonas de anclaje** para los paneles (arrastrables con vista previa), pestañas movibles entre grupos, ventanas flotantes internas con foco/z-order y presets de layout — todo persistido entre sesiones —, y **nunca ejecuta nada sin confirmación**. El manual completo del sistema está en [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md); aquí se explica pantalla por pantalla.
+
+> Las capturas muestran el contenido de cada panel; la distribución por defecto de las zonas es la de la sección 1 (y puede diferir si personalizaste el layout).
 
 > Dentro de la app: icono de libro en la cabecera, último icono de la barra de actividad o `Ctrl+Shift+P` → *Manual de usuario*.
 
@@ -9,17 +11,22 @@ Esta GUI es una herramienta de trabajo para desarrolladores: ocupa la pantalla d
 ## 1. Estructura de la ventana
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│ RewindDB   [paleta] [manual] [idioma] [alto contraste]      │  cabecera (una línea)
-├────┬──────────────────┬─────────────────────────────────────┤
-│    │ [vista activa]    │ [Borrador SQL] [01…sql ×]           │
-│    │ Archivos/Orígenes │ Editor (Monaco, diff + minimapa)   │
-│ Act│ Plan/Conexión     ├─────────────────────────────────────┤
-│ ida│ Historial         │ [Ejecución | Consola SQL]          │
-│ d  │                   │ (panel inferior redimensionable)   │
-├────┴──────────────────┴─────────────────────────────────────┤
-│ [escudo] servicio · motor · base · selección · guardado      │  barra de estado
-└─────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│ RewindDB   [paleta Ctrl+Shift+P] [manual] [idioma] [contraste]   │  cabecera
+├──────────────────────────────────────────────────────────────────┤
+│ [Archivos][Plan][…] Personalizar                                 │  barra de tareas (personalizable)
+│ Archivo Editar Ver Ejecutar Herramientas Ayuda                    │  menú principal
+├─┬────────────┬────────────┬──────────────────┬────────────┬───────┤
+│A│ Izquierda  │ Izquierda- │ Centro:          │ Derecha-   │ Dere- │
+│c│ (explorador│ medio      │ editor (Monaco)  │ medio      │ cha   │
+│t│  por tabs) │ (detalle)  ├──────────────────┤ (Preview/  │ (Plan)│
+│ │            │            │ Abajo-medio      │  IA)       │       │
+│ │            │            │ (Consola SQL)    │            │       │
+│ │            │            ├──────────────────┤            │       │
+│ │            │            │ Abajo (Ejecución)│            │       │
+├─┴────────────┴────────────┴──────────────────┴────────────┴───────┤
+│ [escudo] servicio · motor · base · selección · guardado           │  barra de estado
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ### 1.1 Barra de actividad (izquierda)
@@ -39,33 +46,40 @@ Iconos con tooltip y `aria-label` (no números):
 | Reloj | *Historial* | Historial |
 | Libro (abajo) | Manual integrado | Manual de usuario |
 
-El primer icono (‹/›) muestra u oculta la barra lateral. Los iconos de **Archivos**, **Orígenes**, **Plan**, **Conexión** e **Historial** cambian la vista visible; **Editor**, **Ejecución** y **Prueba** enfocan el área central o el panel inferior.
+El primer icono (‹/›) muestra u oculta el panel del explorador. Cada icono activa su panel **en el grupo/zona donde esté anclado ahora** (podés haber movido una pestaña al grupo inferior: el icono la activa ahí y abre su contenedor). *Editor* enfoca el área central.
 
 `Alt+1…8` activa la vista/panel correspondiente y lo expande si estaba oculto.
 
-### 1.2 Barra lateral y panel inferior (tabs)
+### 1.2 Zonas anclables, pestañas y ventanas flotantes
 
-- La barra lateral muestra **una sola vista por vez**. La cabecera tiene una `tablist` con icono y etiqueta; la barra de actividad hace lo mismo con iconos y tooltips.
-- Las vistas inactivas permanecen montadas (ocultas), así que **no perdés listados ni estado al alternar**.
-- Arrastrá el separador entre la barra lateral y el editor para cambiar el ancho (220–560 px).
-- El panel inferior tiene tabs reales **Ejecución | Consola SQL** (`aria-selected`); ambas superficies conservan su estado.
-- Arrastrá el separador sobre el panel inferior para cambiar su altura (160–560 px). **Hacia arriba = más alto**; `ArrowUp`/`ArrowDown` también funcionan con el separador enfocado.
-- El panel inferior se puede cerrar con `×` y restaurar con el botón *Consola de pruebas* / *Ejecución*.
+Todo panel hereda un mismo componente (`DockPanel`) con encabezado (ícono, título, acciones), pin (fijar/auto-ocultar con *peek*), colapso a tira, separador redimensionable por mouse y teclado (doble clic restaura el tamaño por defecto) y **persistencia completa** del layout.
+
+- **Siete zonas**: izquierda (explorador), izquierda-medio (detalle del script), centro (editor), derecha-medio (Preview/IA), derecha (Plan), abajo-medio (Consola SQL) y abajo (Ejecución). Las zonas medio nacen cerradas y se abren desde la barra de tareas, su tira o al ejecutar la acción correspondiente desde el editor.
+- **Mover un panel entre zonas**: arrastrá el **título** del encabezado — aparece un overlay con las siete zonas y la previa; la central no recibe paneles. Soltá para anclar (con el tamaño por defecto de la zona destino); `Esc` cancela. El contenido **no se remonta**: conserva estado y selección.
+- **Grupo explorador**: una sola pestaña activa por vez (`tablist` con icono y etiqueta). Las inactivas permanecen montadas (ocultas): no perdés listados ni estado al alternar.
+- **Reordenar pestañas**: arrastrá la pestaña por el puntero o usá `Alt+←/→` con la pestaña enfocada; el orden persiste.
+- **Mover una pestaña al otro grupo**: el botón **↗** abre el mismo overlay acotado a las zonas del grupo explorador y del inferior; la pestaña llega activada y con su contenedor abierto (un grupo nunca queda vacío). Archivos, Orígenes, Snippets, Conexión, Historial y Ejecución son las pestañas movibles; el Plan, el detalle, Preview/IA y la Consola son paneles sueltos.
+- **Ventanas flotantes**: el botón de ventana del encabezado desancla el panel como ventana interna sobre la app; se mueve arrastrando el título y se redimensiona por la esquina inferior derecha. Al tocar o enfocar una flotante, pasa **al frente** (borde de acento; el orden persiste). **Doble clic en el título** —o el mismo botón— la ancla de nuevo en su zona y tamaño anteriores. Los presets de layout anclan todo.
 
 ### 1.3 Barra de estado
 
 Muestra, de izquierda a derecha: escudo (seguridad), estado del servicio, motor, base, `X de Y seleccionados` y si hay cambios sin guardar. El escudo abre el manual; su tooltip recuerda: rutas permitidas, sin passwords en el navegador, IA sólo sugiere y confirmación explícita.
 
+### 1.4 Barra de tareas superior y menú principal
+
+- **Barra de tareas** (debajo de la cabecera): accesos icono+etiqueta a cada panel (muestran/ocultan con un clic, con estado activo) y a comandos frecuentes (paleta, manual). Con **Personalizar** podés agregar accesos desde el catálogo, quitarlos (×), moverlos (‹/› o arrastrando) y aplicar los presets de barra **Mínima / Trabajo / Completa** o restablecerla. Quitar/agregar un acceso no toca su panel: al volver, está exactamente como estaba.
+- **Menú principal**: Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda, invocando **los mismos comandos** que la paleta `Ctrl+Shift+P` (una sola fuente de acciones). Navegación completa por teclado: `Alt+letra` abre cada menú o ejecuta su ítem homónimo (la letra va subrayada), flechas se mueven dentro/entre menús, `Enter` ejecuta, `Esc` cierra y devuelve el foco. **Ver** muestra checks con la visibilidad real de cada panel, los atajos (`Ctrl+S`, `Ctrl+Shift+P`, `Alt+1…8`), los presets de layout (**Secuencia / Escritura / Ejecución**) y **Restablecer layout** (con confirmación).
+
 ---
 
 ## 2. Cabecera
 
-Sólo lo imprescindible:
+Sólo lo imprescindible: el título `RewindDB` a la izquierda y, a la derecha, accesos directos y preferencias. Debajo corren la barra de tareas y el menú principal (sección 1.4).
 
 | Control | Función |
 | --- | --- |
 | Icono `>_` | Paleta de comandos (`Ctrl+Shift+P`) |
-| Icono libro | Manual de usuario |
+| Icono libro | Manual de usuario integrado |
 | Idioma | Cambia es-AR / en al instante; también envía la cultura a la API |
 | Alto contraste | Persistente; aplica a la SPA, al panel de conexión y a Monaco (`hc-black`) |
 
@@ -121,7 +135,7 @@ Las opciones del formulario son públicas (sin secretos). El token se carga sól
 
 ![Plan con rollbacks faltantes listos para generar desde la BD](manual/manual-flow.png)
 
-**Panel de trabajo:** el Plan vive en el área principal, sobre el editor (ya no en la barra lateral angosta): se despliega con el botón *Plan* de la barra de actividad y se colapsa con el botón del encabezado del panel. La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
+**Panel de trabajo:** el Plan vive anclado en la **zona derecha** (460 px por defecto, redimensionable y colapsable a tira): se despliega con el botón *Plan* de la barra de actividad o su acceso de la barra de tareas. Podés arrastrar su título a otra zona o desanclarlo como ventana flotante (sección 1.2). La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
 
 El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
 
@@ -165,6 +179,8 @@ La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conex
 
 ## 8. Panel *Ejecución*
 
+Vive en la zona **Abajo** (por defecto abierto, 220 px). Es una pestaña del grupo inferior: con el botón **↗** podés moverla al grupo explorador y viceversa (sección 1.2).
+
 ![Ejecución: aplicar, revertir (rollback) o deshacer (undo), siempre con confirmación](manual/manual-undo.png)
 
 ### 8.1 Resumen
@@ -187,6 +203,8 @@ Los mensajes del reporter aparecen en el panel de resultados. Cada ejecución se
 
 ## 9. Panel *Prueba* (consola SQL)
 
+Vive como panel suelto en la zona **Abajo-medio** (nace cerrada: se abre desde la barra de tareas, el botón *Consola* del panel inferior o sola al ejecutar una prueba/selección desde el editor).
+
 1. Asegurate de tener un motor y una base en *Conexión* (o un preset **SQLite/DuckDB en memoria**) y SQL en el editor: un script abierto o el **Borrador SQL**.
 2. Pulsá **Probar (abrir transacción)**: la API devuelve un id de trial.
 3. Pulsá **Ejecutar sentencias**: se ejecuta el SQL del editor dentro de la transacción; se muestran sentencia, tiempo, error y filas.
@@ -206,6 +224,8 @@ Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quiera
 
 ## 10. Panel *Historial*
 
+Vista por defecto del grupo explorador (izquierda); como toda pestaña lógica, puede moverse al grupo inferior con su botón **↗** (sección 1.2).
+
 - Cada ejecución queda registrada en `localStorage` (`rewinddb.history`, máximo 50 entradas): hora, motor/base, cantidad de scripts, éxito/errores y mensajes.
 - **Repetir** restaura motor, base, carpetas y selección de esa ejecución y enfoca el plan.
 - **Limpiar historial** borra los registros locales.
@@ -215,7 +235,7 @@ Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quiera
 
 ## 11. Paleta de comandos
 
-`Ctrl+Shift+P` abre un cuadro de búsqueda. Podés ejecutar: manual, archivos, calcular plan, guardar, analizar impacto, aplicar, consola de pruebas, historial, cambiar idioma y alto contraste. `Enter` ejecuta el primer resultado; `Esc` cierra.
+`Ctrl+Shift+P` abre un cuadro de búsqueda. Podés ejecutar: manual, archivos, calcular plan, guardar, analizar impacto, aplicar, consola de pruebas, historial, cambiar idioma y alto contraste, formatear SQL, guardar como, los **presets de layout** y **restablecer layout**. `Enter` ejecuta el primer resultado; `Esc` cierra. El menú principal (sección 1.4) invoca exactamente estos mismos comandos.
 
 ---
 
@@ -239,7 +259,9 @@ Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quiera
 | `Ctrl+S` | Guardar script (o rollback si hay borrador) |
 | `Ctrl+Shift+P` | Paleta de comandos |
 | `Alt+1…8` | Saltar al panel |
-| `Esc` | Cerrar diálogos |
+| `Alt+letra` | Menús: abrirlos o ejecutar el ítem del mismo mnemónico |
+| `Alt+←/→` | Reordenar la pestaña enfocada |
+| `Esc` | Cerrar diálogos, menús y overlays |
 | Flechas en separador | Redimensionar |
 
 ---

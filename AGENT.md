@@ -1,6 +1,6 @@
 # AGENT.md — Estado global del proyecto RewindDB v1
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-08
 
 - **Repositorio:** https://github.com/DamianGuidone/RewindDB
 - **Ruta local:** `E:\Damian\Proyectos\ApplyDB\ApplyDBv1.0.0_Nuevo\v1`
