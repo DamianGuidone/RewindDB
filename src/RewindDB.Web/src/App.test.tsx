@@ -807,6 +807,34 @@ it('explora la carpeta de salida, previsualiza antes de materializar y guarda pr
     expect(within(panel).getByRole('textbox', { name: /Carpeta de salida/ })).toHaveValue('C:\\scripts'));
 });
 
+it('busca snippets y crea los propios persistentes', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await showSideView('Snippets');
+
+  const panel = screen.getByRole('tabpanel', { name: 'Snippets' });
+  fireEvent.change(within(panel).getByLabelText('Buscar snippets'), { target: { value: 'current_database' } });
+  expect(within(panel).getAllByRole('button', { name: 'Insertar en el editor' })).toHaveLength(1);
+  fireEvent.change(within(panel).getByLabelText('Buscar snippets'), { target: { value: '' } });
+
+  fireEvent.click(within(panel).getByRole('button', { name: 'Nuevo snippet' }));
+  fireEvent.change(within(panel).getByLabelText('Título'), { target: { value: 'Mi consulta' } });
+  fireEvent.change(within(panel).getByLabelText('SQL'), { target: { value: 'SELECT 42;' } });
+  fireEvent.click(within(panel).getByRole('button', { name: 'Guardar' }));
+  expect(await within(panel).findByText('Mi consulta')).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('rewinddb.customSnippets') ?? '[]')).toHaveLength(1);
+
+  const insertButtons = within(panel).getAllByRole('button', { name: 'Insertar en el editor' });
+  fireEvent.click(insertButtons[insertButtons.length - 1]);
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  expect((within(editor).getByLabelText('Contenido del script') as HTMLTextAreaElement).value).toContain('SELECT 42;');
+
+  fireEvent.click(within(panel).getByRole('button', { name: 'Eliminar Mi consulta' }));
+  await vi.waitFor(() => expect(within(panel).queryByText('Mi consulta')).toBeNull());
+  expect(JSON.parse(localStorage.getItem('rewinddb.customSnippets') ?? '[]')).toHaveLength(0);
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

@@ -3,7 +3,7 @@
 - **ID:** UC-27
 - **Issue:** [#49](https://github.com/DamianGuidone/RewindDB/issues/49)
 - **Rama:** `feat/snippets-profesional` (desde `main`; Etapa 28 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Búsqueda y snippets propios verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -37,7 +37,7 @@ Sólo SPA: búsqueda en cliente sobre el catálogo ya cargado y snippets propios
 
 ## Criterios de aceptación
 
-- [ ] Buscar por texto muestra sólo coincidencias (título o SQL), de catálogo y propios.
-- [ ] Crear un snippet propio lo persiste, aparece en su motor y se puede insertar, copiar y eliminar.
-- [ ] El catálogo ya no contiene comentarios en español.
-- [ ] `npm test` y builds en verde; textos nuevos desde `.resx`.
+- [x] Buscar por texto muestra sólo coincidencias (título o SQL), de catálogo y propios.
+- [x] Crear un snippet propio lo persiste, aparece en su motor y se puede insertar, copiar y eliminar.
+- [x] El catálogo ya no contiene comentarios en español (`-- <table>`/`-- <TABLE>`).
+- [x] `npm test` **62/62** y builds en verde; textos nuevos desde `.resx` (367 claves).

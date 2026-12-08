@@ -367,6 +367,12 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="TrialSessionHistory"><value>Historial de esta sesión</value></data>
   <data name="TrialExport"><value>Exportar resultados</value></data>
   <data name="TrialHistoryWhen"><value>Hora</value></data>
+  <data name="SnipSearch"><value>Buscar snippets</value></data>
+  <data name="SnipNoResults"><value>Sin resultados para esa búsqueda.</value></data>
+  <data name="SnipNew"><value>Nuevo snippet</value></data>
+  <data name="SnipMySnippets"><value>Mis snippets</value></data>
+  <data name="SnipTitle"><value>Título</value></data>
+  <data name="SnipSql"><value>SQL</value></data>
   <data name="SrcConnections"><value>Conexiones</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Probar conexión</value></data>

@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-27: Snippets con búsqueda y propios
+
+- **UC-27** (`docs/use-cases/UC-27-snippets-profesional.md`) + Issue [#49](https://github.com/DamianGuidone/RewindDB/issues/49) + rama `feat/snippets-profesional`. Especificación commiteada antes del código (`8aab1d5`).
+- `feat(web)`: buscador por título/SQL en el panel, **snippets propios** por motor en `localStorage` (crear con título/motor/SQL/rollback opcional, insertar, copiar y eliminar), y comentarios del catálogo neutros (`-- <table>`) para que el SQL insertado no dependa del idioma de la GUI.
+- `test`: filtro, creación+persistencia, inserción desde el editor y borrado; `npm test` **62/62**, `npm run build` OK, 367 claves `.resx`.
+
 ## 2026-12-07 — UC-24: Consola de pruebas completa
 
 - **UC-24** (`docs/use-cases/UC-24-consola-completa.md`) + Issue [#46](https://github.com/DamianGuidone/RewindDB/issues/46) + rama `feat/consola-completa` (Paso 8 retomado tras el 9). Especificación commiteada antes del código (`8a7c38b`).
