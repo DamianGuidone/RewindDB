@@ -30,6 +30,52 @@ it('muestra accesos, marca el activo y avisa al activar', () => {
   expect(onFiles).toHaveBeenCalledTimes(1);
 });
 
+it('personaliza: quita, mueve, agrega y aplica presets persistiendo el orden', () => {
+  const onReorder = vi.fn();
+  const onAdd = vi.fn();
+  const onReset = vi.fn();
+  render(
+    <I18nProvider>
+      <TaskBar
+        items={[
+          { id: 'plan', labelKey: 'WbPlanTitle', icon: 'plan', panelId: 'plan', active: true, onActivate: vi.fn() },
+          { id: 'files', labelKey: 'WbFilesTitle', icon: 'files', panelId: 'files', active: false, onActivate: vi.fn() },
+        ]}
+        catalog={[
+          { id: 'plan', labelKey: 'WbPlanTitle', icon: 'plan' },
+          { id: 'files', labelKey: 'WbFilesTitle', icon: 'files' },
+          { id: 'history', labelKey: 'WbHistoryTitle', icon: 'history' },
+        ]}
+        presets={[{ id: 'minimal', labelKey: 'TaskBarPresetMinimal', ids: ['plan', 'manual'] }]}
+        onReorder={onReorder}
+        onAdd={onAdd}
+        onReset={onReset}
+      />
+    </I18nProvider>,
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Personalizar' }));
+
+  // Mover a la derecha: plan pasa despues de files.
+  fireEvent.click(screen.getByRole('button', { name: 'Mover a la derecha: Plan' }));
+  expect(onReorder).toHaveBeenLastCalledWith(['files', 'plan']);
+
+  // Quitar files.
+  fireEvent.click(screen.getByRole('button', { name: /Quitar de la barra: Archivos locales/ }));
+  expect(onReorder).toHaveBeenLastCalledWith(['plan']);
+
+  // Agregar history desde el catalogo.
+  fireEvent.click(screen.getByRole('button', { name: 'Agregar acceso' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /Historial/ }));
+  expect(onAdd).toHaveBeenCalledWith('history');
+
+  // Preset y restablecer.
+  fireEvent.click(screen.getByRole('button', { name: 'Mínima' }));
+  expect(onReorder).toHaveBeenLastCalledWith(['plan', 'manual']);
+  fireEvent.click(screen.getByRole('button', { name: 'Restablecer barra' }));
+  expect(onReset).toHaveBeenCalledTimes(1);
+});
+
 it('los comandos no llevan estado de panel', () => {
   render(
     <I18nProvider>

@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-39b: Personalizar la barra de tareas (paso 17)
+
+- **UC-39b** (`docs/use-cases/UC-39b-personalizar-barra.md`) + Issue [#89](https://github.com/DamianGuidone/RewindDB/issues/89) + rama `feat/taskbar-personalizar`.
+- `feat(web)`: modo **Personalizar** en la barra de tareas —por acceso: **‹/›** para mover, **×** para quitar y **arrastre por puntero** con línea de inserción (mismo patrón que la secuencia)—; menú **«Agregar acceso»** con el catálogo completo de paneles y comandos; presets **Mínima / Trabajo / Completa** y **Restablecer barra**.
+- `feat(layout)`: la lista ordenada de accesos persiste en `rewinddb.layout.v1` (`layout.taskBar`); quitar un acceso no altera su panel —al volver a agregarlo está exactamente como estaba—.
+- `test`: personalización completa en el componente (mover, quitar, agregar, presets, restablecer) y persistencia del layout; `npm test` **101/101**, build OK, 475 claves `.resx`, verificación visual del modo personalizar.
+
 ## 2026-12-08 — UC-39a: Barra de tareas superior con toggles (paso 16)
 
 - **UC-39a** (`docs/use-cases/UC-39a-barra-tareas.md`) + Issue [#87](https://github.com/DamianGuidone/RewindDB/issues/87) + rama `feat/taskbar-toggles`.

@@ -3,7 +3,7 @@
 - **ID:** UC-39b
 - **Issue:** [#89](https://github.com/DamianGuidone/RewindDB/issues/89) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/taskbar-personalizar` (desde `main`; Etapa 42)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Personalización de la barra verificada
 
 ## Objetivo
 
@@ -22,7 +22,7 @@ Que el usuario cree y modifique **su** barra de tareas: qué accesos se ven, en 
 
 ## Criterios de aceptación
 
-- [ ] Se puede quitar, reordenar (botones y arrastre) y agregar accesos; todo persiste entre sesiones.
-- [ ] Los presets Mínima/Trabajo/Completa y Restablecer funcionan.
-- [ ] Quitar un acceso no altera el panel: al volver a agregarlo, el panel está como estaba.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] Se puede quitar, reordenar (botones y arrastre) y agregar accesos; todo persiste entre sesiones.
+- [x] Los presets Mínima/Trabajo/Completa y Restablecer funcionan.
+- [x] Quitar un acceso no altera el panel: al volver a agregarlo, el panel está como estaba.
+- [x] `npm test` **101/101** y build en verde; textos nuevos desde `.resx` (475 claves); modo personalizar verificado visualmente.
