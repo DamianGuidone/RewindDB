@@ -1040,12 +1040,17 @@ it('el panel de trabajo de la secuencia colapsa y persiste', async () => {
 
   const plan = screen.getByRole('tabpanel', { name: 'Plan' });
   expect(within(plan).getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
-  fireEvent.click(within(plan).getByRole('button', { name: 'Ocultar secuencia' }));
-  expect(within(plan).queryByRole('button', { name: 'Calcular plan' })).toBeNull();
-  expect(localStorage.getItem('rewinddb.planOpen')).toBe('0');
+  fireEvent.click(within(plan).getByRole('button', { name: 'Contraer panel' }));
+  expect(screen.queryByRole('button', { name: 'Calcular plan' })).toBeNull();
 
-  fireEvent.click(within(plan).getByRole('button', { name: 'Mostrar secuencia' }));
-  expect(within(plan).getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
+  const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+    panels?: { plan?: { open?: boolean } };
+  };
+  expect(layout.panels?.plan?.open).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Expandir panel' }));
+  expect(within(screen.getByRole('tabpanel', { name: 'Plan' }))
+    .getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

@@ -34,6 +34,10 @@ export default function MonacoView({
   const decorationsRef = useRef<string[]>([]);
   const currentLineRef = useRef<number | null>(currentLine ?? null);
 
+  // UC-38b: el editor ocupa el alto disponible vía CSS (wrap flex:1 dentro
+  // del shell flex) con automaticLayout de Monaco: sin medición manual.
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
   function applyDebugLine() {
     const editor = editorRef.current;
     const monaco = monacoRef.current;
@@ -68,20 +72,23 @@ export default function MonacoView({
 
   if (original !== undefined) {
     return (
+      <div className="monaco-wrap" ref={wrapRef}>
       <DiffEditor
-        height="420px"
+        height={420}
         language="sql"
         original={original}
         modified={value}
         theme={highContrast ? 'hc-black' : 'vs-dark'}
         options={{ ...options, renderSideBySide: true }}
       />
+      </div>
     );
   }
 
   return (
+    <div className="monaco-wrap" ref={wrapRef}>
     <Editor
-      height="420px"
+      height={420}
       language="sql"
       value={value}
       onChange={(next) => onChange?.(next ?? '')}
@@ -100,5 +107,6 @@ export default function MonacoView({
       theme={highContrast ? 'hc-black' : 'vs-dark'}
       options={options}
     />
+    </div>
   );
 }
