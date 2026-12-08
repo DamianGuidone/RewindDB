@@ -21,7 +21,7 @@ import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
 import { HelpButton } from './components/HelpButton';
 import { DockPanel } from './components/DockPanel';
-import { TaskBar, type TaskBarItem } from './components/TaskBar';
+import { TaskBar, type TaskBarCatalogEntry, type TaskBarItem } from './components/TaskBar';
 import { HistoryPanel } from './components/HistoryPanel';
 import { Icon } from './components/Icons';
 import { LocalFolderPanel } from './components/LocalFolderPanel';
@@ -40,6 +40,8 @@ import {
   loadLayoutState,
   saveLayoutState,
   withPanelState,
+  withTaskBar,
+  DEFAULT_TASK_BAR,
   type LayoutState,
 } from './layout/layoutState';
 import { useI18n, type Culture } from './i18n/I18nProvider';
@@ -344,6 +346,29 @@ export default function App() {
       if (bottomOpen && bottomTab === id) setBottomOpen(false);
       else focusPanel(id);
     }
+  }
+
+  /** UC-39b: catálogo completo de accesos ofrecidos para agregar. */
+  const taskBarCatalog: TaskBarCatalogEntry[] = [
+    ...panels
+      .filter((panel) => panel.id !== 'editor')
+      .map((panel) => ({ id: panel.id, labelKey: panel.labelKey, icon: panel.icon })),
+    { id: 'palette', labelKey: 'WbCommands', icon: 'commands' },
+    { id: 'manual', labelKey: 'ManualOpen', icon: 'manual' },
+  ];
+
+  const taskBarPresets = [
+    { id: 'minimal', labelKey: 'TaskBarPresetMinimal', ids: ['plan', 'execution', 'manual'] },
+    { id: 'work', labelKey: 'TaskBarPresetWork', ids: [...DEFAULT_TASK_BAR] },
+    {
+      id: 'full',
+      labelKey: 'TaskBarPresetFull',
+      ids: taskBarCatalog.map((entry) => entry.id),
+    },
+  ];
+
+  function setTaskBar(ids: string[]) {
+    setLayout((current) => withTaskBar(current, ids));
   }
 
   function taskBarItems(): TaskBarItem[] {
@@ -916,7 +941,16 @@ export default function App() {
           </label>
         </div>
       </header>
-      {catalog && <TaskBar items={taskBarItems()} />}
+      {catalog && (
+        <TaskBar
+          items={taskBarItems()}
+          catalog={taskBarCatalog}
+          presets={taskBarPresets}
+          onReorder={setTaskBar}
+          onAdd={(id) => setTaskBar([...(layout.taskBar ?? []), id])}
+          onReset={() => setTaskBar([...DEFAULT_TASK_BAR])}
+        />
+      )}
 
       <main className="ide-content" id="contenido">
         {error && (

@@ -297,6 +297,17 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="DockResize"><value>Resize panel {0}</value></data>
   <data name="TaskBarLabel"><value>Task bar</value></data>
   <data name="TaskBarToggle"><value>Show or hide: {0}</value></data>
+  <data name="TaskBarCustomize"><value>Customize</value></data>
+  <data name="TaskBarDone"><value>Done</value></data>
+  <data name="TaskBarRemove"><value>Remove from bar: {0}</value></data>
+  <data name="TaskBarMoveUp"><value>Move left: {0}</value></data>
+  <data name="TaskBarMoveDown"><value>Move right: {0}</value></data>
+  <data name="TaskBarAdd"><value>Add shortcut</value></data>
+  <data name="TaskBarPresetMinimal"><value>Minimal</value></data>
+  <data name="TaskBarPresetWork"><value>Work</value></data>
+  <data name="TaskBarPresetFull"><value>Full</value></data>
+  <data name="TaskBarReset"><value>Reset bar</value></data>
+  <data name="TaskBarDrag"><value>Drag to reorder: {0}</value></data>
   <data name="WbNoCommands"><value>No commands match that text.</value></data>
   <data name="WbCopy"><value>Copy</value></data>
   <data name="WbConsoleHint"><value>Run SQL in a trial transaction: rows, errors and safe rollback.</value></data>

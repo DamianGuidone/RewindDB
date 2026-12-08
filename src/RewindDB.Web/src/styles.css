@@ -2082,3 +2082,48 @@ textarea:focus {
   background: var(--accent-soft, var(--accent-bg));
   color: var(--accent);
 }
+
+/* UC-39b: personalización de la barra */
+.task-bar {
+  align-items: center;
+}
+
+.task-bar-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.task-bar-mini {
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.8rem;
+}
+
+.task-bar-spacer {
+  flex: 1;
+}
+
+.task-bar-customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.task-bar-add-menu {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.task-bar-drop {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.task-bar-dragging {
+  opacity: 0.45;
+}
