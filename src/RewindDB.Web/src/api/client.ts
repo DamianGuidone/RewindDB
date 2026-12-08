@@ -46,6 +46,8 @@ export type ExecutionResult = components['schemas']['ExecutionResultDto'];
 export type ScriptResult = components['schemas']['ScriptResultDto'];
 export type AiProviderStatus = components['schemas']['AiProviderStatusDto'];
 export type AiStatus = components['schemas']['AiStatusDto'];
+export type JournalEntryItem = components['schemas']['JournalEntryDto'];
+export type JournalList = components['schemas']['JournalListDto'];
 export type ImpactReport = components['schemas']['ImpactReportDto'];
 export type Suggestion = components['schemas']['SuggestDto'];
 export type Trial = components['schemas']['TrialDto'];
@@ -138,6 +140,7 @@ export const api = {
   undo: (body: UndoInput, signal?: AbortSignal) => post<ExecutionResult>('/api/undo', body, signal),
   suggest: (body: SuggestInput) => post<Suggestion>('/api/rollback-suggest', body),
   aiStatus: () => request<AiStatus>('/api/ai/status'),
+  journalList: (body: ConnectionInput) => post<JournalList>('/api/journal/list', body),
   beginTrial: (connection: ConnectionInput) => post<Trial>('/api/trials', { connection }),
   executeInTrial: (id: string, script: string) =>
     post<TrialResult>(`/api/trials/${encodeURIComponent(id)}/execute`, { script }),

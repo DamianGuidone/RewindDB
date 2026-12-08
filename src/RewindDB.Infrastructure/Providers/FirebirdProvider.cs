@@ -68,6 +68,8 @@ public sealed class FirebirdSession : RelationalSessionBase
 
     protected override string JournalReadSql =>
         "SELECT APPLIED_AT FROM REWINDDB_JOURNAL WHERE SCRIPT_KEY = @key";
+    protected override string JournalListSql =>
+        "SELECT SCRIPT_KEY, APPLIED_AT FROM REWINDDB_JOURNAL ORDER BY APPLIED_AT, SCRIPT_KEY";
 
     protected override string JournalWriteSql =>
         "UPDATE OR INSERT INTO REWINDDB_JOURNAL (SCRIPT_KEY) VALUES (@key) MATCHING (SCRIPT_KEY)";

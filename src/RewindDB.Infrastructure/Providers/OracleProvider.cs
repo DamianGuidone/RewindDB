@@ -67,6 +67,8 @@ public sealed class OracleSession : RelationalSessionBase
 
     protected override string JournalReadSql =>
         "SELECT TO_CHAR(applied_at) FROM rewinddb_journal WHERE script_key = :key";
+    protected override string JournalListSql =>
+        "SELECT script_key, TO_CHAR(applied_at) FROM rewinddb_journal ORDER BY applied_at, script_key";
 
     protected override string JournalWriteSql =>
         "MERGE INTO rewinddb_journal t USING (SELECT :key AS k FROM dual) s " +

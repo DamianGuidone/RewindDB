@@ -46,6 +46,10 @@ public sealed record ConnectionTestResultDto(
     bool DdlReversible,
     string Detail);
 
+public sealed record JournalEntryDto(string ScriptKey, string AppliedAt);
+
+public sealed record JournalListDto(IReadOnlyList<JournalEntryDto> Entries);
+
 public sealed record ExecutionOptionsDto(
     bool CommitPerScript = true,
     bool StopOnFirstError = false,

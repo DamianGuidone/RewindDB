@@ -799,6 +799,7 @@ export default function App() {
                   <section className="side-tabpanel" role="tabpanel" id="panel-history" aria-label={t('WbHistoryTitle')} hidden={sideView !== 'history'}>
                     <HistoryPanel
                       entries={history}
+                      connection={connectionFromValue(connection)}
                       onRepeat={onRepeat}
                       onClear={() => setHistory(clearHistory())}
                     />

@@ -74,6 +74,8 @@ public sealed class SqlServerSession : RelationalSessionBase
 
     protected override string JournalReadSql =>
         "SELECT CONVERT(nvarchar(50), applied_at) FROM rewinddb_journal WHERE script_key = @key";
+    protected override string JournalListSql =>
+        "SELECT script_key, CONVERT(nvarchar(50), applied_at) FROM rewinddb_journal ORDER BY applied_at, script_key";
 
     protected override string JournalWriteSql =>
         "IF NOT EXISTS (SELECT 1 FROM rewinddb_journal WHERE script_key = @key) " +

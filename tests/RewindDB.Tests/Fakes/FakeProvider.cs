@@ -79,5 +79,9 @@ public sealed class FakeSession : IDbSession
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyList<JournalEntry>> ListJournalAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<JournalEntry>>(
+            Journal.Select(key => new JournalEntry(key, "2026-01-01")).ToArray());
+
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

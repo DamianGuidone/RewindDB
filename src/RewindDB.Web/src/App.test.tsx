@@ -756,6 +756,23 @@ it('sin proveedor IA configurado avisa y deshabilita Sugerir', async () => {
   expect(within(execution).getByRole('button', { name: 'Sugerir rollback' })).toBeDisabled();
 });
 
+it('carga el journal del servidor con filtro en Historial', async () => {
+  stubApi();
+  await loadApp();
+  await chooseProfile();
+  await showSideView('Historial');
+
+  const history = screen.getByRole('tabpanel', { name: 'Historial' });
+  fireEvent.click(within(history).getByRole('button', { name: 'Cargar journal' }));
+  expect(await within(history).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
+  expect(within(history).getByText('2026-12-07 10:00:00')).toBeInTheDocument();
+  expect(callsTo('/api/journal/list', 'POST').length).toBe(1);
+
+  fireEvent.change(within(history).getByLabelText('Filtrar por nombre'), { target: { value: 'b.sql' } });
+  expect(within(history).queryByText('C:\\scripts\\a.sql')).toBeNull();
+  expect(within(history).getByText('C:\\scripts\\b.sql')).toBeInTheDocument();
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();

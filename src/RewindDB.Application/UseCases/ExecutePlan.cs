@@ -73,10 +73,12 @@ public sealed class ExecutePlan(
                     await session.ExecuteAsync(statement, cancellationToken);
                 }
 
+                // UC-25: el journal va dentro de la misma transacción que el script;
+                // escribirlo después del commit lo dejaba en una tx que se perdía al cerrar.
+                await session.WriteJournalAsync(script.RelativePath, cancellationToken);
+
                 if (plan.Options.CommitPerScript)
                     await session.CommitAsync(cancellationToken);
-
-                await session.WriteJournalAsync(script.RelativePath, cancellationToken);
                 script.MarkSuccess(clock.UtcNow - stepStarted);
                 executed.Add(script);
                 report.Add(script);

@@ -53,6 +53,32 @@ public static class ApiEndpoints
             .WithSummary("Abre y verifica la conexión contra el motor, sin ejecutar SQL del usuario")
             .Produces<ConnectionTestResultDto>();
 
+        // UC-25: journal del servidor para la conexión pedida (sólo lectura).
+        app.MapPost("/api/journal/list", async (
+                ConnectionDto request,
+                IDbProviderResolver engines,
+                CancellationToken cancellationToken) =>
+            {
+                try
+                {
+                    var provider = engines.Get(request.ProviderId);
+                    await using var session = await provider.OpenAsync(
+                        ToProfile(request), request.Database, cancellationToken);
+                    await session.VerifyAsync(cancellationToken);
+                    var entries = await session.ListJournalAsync(cancellationToken);
+                    return Results.Ok(new JournalListDto(
+                        entries.Select(e => new JournalEntryDto(e.ScriptKey, e.AppliedAt)).ToArray()));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            })
+            .WithName("ListJournal")
+            .WithTags("Catalog")
+            .WithSummary("Lista las entradas del journal en la base destino para la conexión pedida")
+            .Produces<JournalListDto>();
+
         app.MapGet("/api/sources", (ISourceProviderResolver resolver) =>
                 Results.Ok(resolver.All.Select(p => new SourceDto(p.Id, p.DisplayName)).ToArray()))
             .WithName("ListSources")

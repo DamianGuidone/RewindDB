@@ -330,6 +330,10 @@ Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/r
 
 `GET /api/ai/status` → `AiStatusDto.Providers[]`: Ollama por sonda a `/api/version` (2 s; detalle = modelo o endpoint), Gemini por `REWINDDB_AI_KEY` (detalle = modelo). En la SPA: exportación CSV del `ImpactReport` en `PreviewPanel` (+ nota `PreviewWarnHint` con warnings) y estado previo en `AiPanel` (sin proveedor → aviso + botón deshabilitado; error de estado → comportamiento anterior). Verificación: `npm test` **58/58**, `dotnet test` 71+3, smoke de estado, 350 claves `.resx`.
 
+### UC-25 — implementado (Issue #47, rama `feat/historial-journal`)
+
+`JournalEntry` + `IDbSession.ListJournalAsync` sobre `RelationalSessionBase` (`JournalListSql` por dialecto con la misma conversión que `JournalReadSql`); `POST /api/journal/list` con el patrón de UC-18. **Fix incluido:** `ExecutePlan` escribía el journal tras `CommitAsync` en una transacción nueva que se perdía al disponer la sesión —la idempotencia entre sesiones no persistía—; ahora el insert precede al commit. En la GUI, `HistoryPanel` suma la sección de servidor (cargar + filtro `WbFilterScripts`) y la columna Resultado muestra éxito/error. Verificación: `npm test` **59/59**, `dotnet test` **73+3**, smoke apply+list, 354 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.
