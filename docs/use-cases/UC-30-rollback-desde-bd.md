@@ -19,6 +19,8 @@ La mejora trae la **definición vigente del objeto desde la propia BD** (sólo l
 1. En el **Plan**, cada fila muestra su estado: *con rollback* / *sin rollback — Generar* / *borrador listo — Revisar*. Un botón **Generar faltantes (n)** genera los borradores de todos los seleccionados sin rollback, y **Guardar generados (n)** los persiste como `*_VOLVER.sql` (sólo tras confirmación explícita del usuario).
 2. En el **editor**, el modo de comparación pasa de un checkbox ambiguo a tres modos: *Editor*, *Diff vs rollback* y *Diff vs BD*. «Comparar vs BD» trae la definición actual y muestra qué existe / qué es nuevo / no soportado.
 3. **«Usar original como rollback»** deja la definición de la BD (o el `DROP IF EXISTS` si el objeto es nuevo) como borrador de rollback revisable.
+4. **Vista Rollback editable** en el editor (patrón de la versión simplificada `ApplyDB.py`: combo *Script original | Rollback*): hoy el borrador de rollback no tiene superficie de edición; con la vista se puede revisar, ajustar y recién ahí guardar.
+5. **Ejecutar selección** desde el editor (también presente en `ApplyDB.py`): botón habilitado sólo con texto seleccionado; ejecuta **sólo el fragmento** vía la Consola de pruebas (transacción reversible, con destino visible), no el archivo entero. Y **«Rollback con selección»**: crea el borrador con el fragmento o lo agrega al existente.
 
 ## Diseño detallado
 
@@ -43,6 +45,8 @@ La mejora trae la **definición vigente del objeto desde la propia BD** (sólo l
 
 - `PlanPanel`: columna Rollback accionable (badge + Generar/Revisar), toolbar con *Generar faltantes (n)* y *Guardar generados (n)*; callbacks opcionales desde `App` (presentes sólo con motor elegido).
 - `App`: radios de modo de comparación; estado `dbInfo`/`dbOriginal`; handlers `generateRollbackForScript` (individual y en lote, secuencial, con errores por archivo sin detener el resto), guardado en lote reutilizando `saveRollback`; «Usar original como rollback» reutiliza el canal de borradores existente (`rollbackDrafts`).
+- Vista `Script | Rollback` (`select` en la barra del editor): en *Rollback* el mismo editor edita `effectiveRollback` y escribe en `rollbackDrafts`; los modos diff sólo aplican a la vista Script.
+- Selección: `SqlEditor` reporta el texto seleccionado (`onSelectionChange`; Monaco `onDidChangeCursorSelection`, fallback `textarea` en tests). Botones *Ejecutar selección* (abre la Consola y ejecuta sólo el fragmento vía señal dedicada de `TrialPanel`, reusando su transacción con TTL) y *Rollback con selección* (crea/agrega al borrador, sólo en vista Script).
 - Textos nuevos desde `.resx` (es/en); OpenAPI y `schema.d.ts` regenerados.
 
 ## Criterios de aceptación
@@ -51,4 +55,6 @@ La mejora trae la **definición vigente del objeto desde la propia BD** (sólo l
 - [ ] El editor compara el archivo contra la definición vigente en la BD (existe / es nuevo / no soportado) en modo diff.
 - [ ] «Usar original como rollback» deja un borrador revisable; nada se escribe a disco sin confirmación.
 - [ ] El endpoint es de sólo lectura (no ejecuta el script ni crea journal) y responde `Supported=false` claro fuera de la matriz.
+- [ ] La vista Rollback permite revisar/editar el borrador generado antes de guardarlo.
+- [ ] Ejecutar selección corre sólo el fragmento (por la Consola de pruebas) y Rollback con selección crea/agrega el borrador.
 - [ ] Tests .NET del parser/catálogo/rollback y de la SPA del flujo nuevo; `npm test`, `dotnet test`, builds y CI en verde.
