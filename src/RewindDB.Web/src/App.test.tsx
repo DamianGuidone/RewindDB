@@ -70,6 +70,20 @@ function executionPanel() {
   return screen.getByRole('tabpanel', { name: 'Ejecución' });
 }
 
+/** UC-40b: abre la derecha-medio (Preview/IA) desde su tira si está cerrada. */
+async function openRightMiddle() {
+  if (!document.querySelector('.dock-panel-right-middle')) {
+    const strip = document.querySelector('.dock-strip-right-middle .dock-strip-button') as HTMLElement | null;
+    if (strip) fireEvent.click(strip);
+  }
+  await vi.waitFor(() =>
+    expect(document.querySelector('.dock-panel-right-middle')).not.toBeNull());
+}
+
+function previewZone(): HTMLElement {
+  return document.querySelector('.dock-panel-right-middle') as HTMLElement;
+}
+
 it('muestra un shell por tabs sin pasos guiados', async () => {
   stubApi();
   await loadApp();
@@ -168,12 +182,13 @@ it('inserta la sugerencia de IA como rollback y la guarda sin aplicarla', async 
   await useLocalFolder();
   await buildAndSelect();
 
-  const execution = executionPanel();
-  fireEvent.click(within(execution).getByRole('button', { name: 'Sugerir rollback' }));
-  expect(await within(execution).findByLabelText('Rollback sugerido')).toHaveValue('delete from t;');
+  await openRightMiddle();
+  const zone = previewZone();
+  fireEvent.click(within(zone).getByRole('button', { name: 'Sugerir rollback' }));
+  expect(await within(zone).findByLabelText('Rollback sugerido')).toHaveValue('delete from t;');
   expect(callsTo('/api/apply').length).toBe(0);
 
-  fireEvent.click(within(execution).getByRole('button', { name: 'Insertar en el editor' }));
+  fireEvent.click(within(zone).getByRole('button', { name: 'Insertar en el editor' }));
   const editor = screen.getByRole('region', { name: 'Editor' });
   fireEvent.click(within(editor).getByRole('button', { name: 'Guardar rollback' }));
   await vi.waitFor(() => expect(callsTo('/api/scripts/rollback').length).toBe(1));
@@ -257,7 +272,10 @@ it('alterna tabs inferiores sin perder la consola de pruebas', async () => {
   await loadApp();
 
   fireEvent.click(screen.getByRole('tab', { name: /Consola SQL|Consola de pruebas/ }));
-  expect(await screen.findByRole('region', { name: 'Modo prueba' })).toBeInTheDocument();
+  await vi.waitFor(() =>
+    expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull());
+  const zone = document.querySelector('.dock-panel-bottom-middle') as HTMLElement;
+  expect(within(zone).getByRole('button', { name: 'Probar (abrir transacción)' })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Ejecución' }));
   expect(screen.getByRole('tab', { name: 'Ejecución' })).toHaveAttribute('aria-selected', 'true');
@@ -289,8 +307,12 @@ it('ejecuta una prueba desde el editor y muestra el resultado', async () => {
   const editor = screen.getByRole('region', { name: 'Editor' });
   fireEvent.click(within(editor).getByRole('button', { name: 'Ejecutar prueba' }));
 
-  expect(await screen.findByRole('region', { name: 'Modo prueba' })).toHaveTextContent('select 1');
-  expect(callsTo('/api/trials', 'POST').length).toBeGreaterThanOrEqual(2);
+  await vi.waitFor(() =>
+    expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull());
+  const zone = document.querySelector('.dock-panel-bottom-middle') as HTMLElement;
+  expect(zone).toHaveTextContent('select 1');
+  await vi.waitFor(() =>
+    expect(callsTo('/api/trials', 'POST').length).toBeGreaterThanOrEqual(2));
 });
 
 it('analiza el impacto desde el editor sin abrir el panel a mano', async () => {
@@ -303,7 +325,9 @@ it('analiza el impacto desde el editor sin abrir el panel a mano', async () => {
   const editor = screen.getByRole('region', { name: 'Editor' });
   fireEvent.click(within(editor).getByRole('button', { name: 'Analizar impacto' }));
 
-  expect(await within(executionPanel()).findByText(/Revisar/)).toBeInTheDocument();
+  await openRightMiddle();
+  const zone = previewZone();
+  expect(await within(zone).findByText(/Revisar/)).toBeInTheDocument();
   expect(callsTo('/api/preview', 'POST').length).toBe(1);
 });
 
@@ -745,11 +769,12 @@ it('exporta el reporte de impacto a CSV', async () => {
 
   const editor = screen.getByRole('region', { name: 'Editor' });
   fireEvent.click(within(editor).getByRole('button', { name: 'Analizar impacto' }));
-  const execution = executionPanel();
-  expect(await within(execution).findByText(/Revisar/)).toBeInTheDocument();
-  expect(within(execution).getByText(/Revisá los avisos/)).toBeInTheDocument();
+  await openRightMiddle();
+  const zone = previewZone();
+  expect(await within(zone).findByText(/Revisar/)).toBeInTheDocument();
+  expect(within(zone).getByText(/Revisá los avisos/)).toBeInTheDocument();
 
-  fireEvent.click(within(execution).getByRole('button', { name: 'Exportar reporte' }));
+  fireEvent.click(within(zone).getByRole('button', { name: 'Exportar reporte' }));
   const text = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ''));
@@ -775,9 +800,10 @@ it('sin proveedor IA configurado avisa y deshabilita Sugerir', async () => {
   await useLocalFolder();
   await buildAndSelect();
 
-  const execution = executionPanel();
-  expect(await within(execution).findByText(/Configurá un proveedor IA/)).toBeInTheDocument();
-  expect(within(execution).getByRole('button', { name: 'Sugerir rollback' })).toBeDisabled();
+  await openRightMiddle();
+  const zone = previewZone();
+  expect(await within(zone).findByText(/Configurá un proveedor IA/)).toBeInTheDocument();
+  expect(within(zone).getByRole('button', { name: 'Sugerir rollback' })).toBeDisabled();
 });
 
 it('carga el journal del servidor con filtro en Historial', async () => {
@@ -1048,7 +1074,9 @@ it('el panel de trabajo de la secuencia colapsa y persiste', async () => {
   };
   expect(layout.panels?.plan?.open).toBe(false);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Expandir panel' }));
+  const stripButton = [...document.querySelectorAll('.dock-strip-right .dock-strip-button')]
+    .find((el) => el.getAttribute('title') === 'Plan') as HTMLElement;
+  fireEvent.click(stripButton);
   expect(within(screen.getByRole('tabpanel', { name: 'Plan' }))
     .getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
 });
@@ -1071,7 +1099,8 @@ it('la barra de tareas muestra y oculta el Plan restaurandolo como estaba', asyn
   expect(hidden.panels?.plan?.open).toBe(false);
   expect(hidden.taskBar).toContain('plan');
 
-  const strip = screen.getByRole('button', { name: 'Expandir panel' });
+  const strip = [...document.querySelectorAll('.dock-strip-right .dock-strip-button')]
+    .find((el) => el.getAttribute('title') === 'Plan') as HTMLElement;
   fireEvent.click(strip);
   expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
   const shown = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
@@ -1108,6 +1137,23 @@ it('la columna izquierda y el panel inferior persisten en el layout', async () =
     expect(layout.panels?.bottom?.open).toBe(false);
   });
   expect(screen.queryByRole('tabpanel', { name: 'Prueba' })).toBeNull();
+});
+
+it('las zonas medio nacen cerradas y se abren desde la barra persistiendo', async () => {
+  stubApi();
+  await loadApp();
+
+  // Por defecto las tres zonas medio están cerradas (editor a ancho completo).
+  expect(document.querySelector('.dock-panel-right-middle')).toBeNull();
+
+  const bar = screen.getByRole('navigation', { name: 'Barra de tareas' });
+  fireEvent.click(within(bar).getByRole('button', { name: /Mostrar u ocultar: Prueba/ }));
+
+  const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+    panels?: Record<string, { open?: boolean }>;
+  };
+  expect(layout.panels?.['bottom-middle']?.open).toBe(true);
+  expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull();
 });
 
 it('permite plegar la barra lateral y redimensionar el separador', async () => {

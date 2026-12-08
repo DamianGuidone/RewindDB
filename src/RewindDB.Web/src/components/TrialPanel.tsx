@@ -274,7 +274,8 @@ export function TrialPanel({ connection, script, providerId, heartbeatMs = 60_00
     setDebugResults([]);
   }, [script]);
 
-  const lastRunSignal = useRef(runSignal ?? 0);
+  // UC-40b: arranca en 0 para procesar la señal pendiente si el panel monta tarde.
+  const lastRunSignal = useRef(0);
   useEffect(() => {
     if (!runSignal || runSignal === lastRunSignal.current) return;
     lastRunSignal.current = runSignal;

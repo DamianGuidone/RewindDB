@@ -40,7 +40,8 @@ export function PreviewPanel({ context, disabled, runSignal, onOpenHelp }: Previ
     }
   }
 
-  const lastSignal = useRef(runSignal ?? 0);
+  // UC-40b: arranca en 0 para procesar la señal pendiente si el panel monta tarde.
+  const lastSignal = useRef(0);
   useEffect(() => {
     if (!runSignal || runSignal === lastSignal.current || disabled) return;
     lastSignal.current = runSignal;

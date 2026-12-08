@@ -42,7 +42,10 @@ export function defaultLayoutState(): LayoutState {
     panels: {
       plan: { zone: 'right', open: true, pinned: true, width: 460 },
       left: { zone: 'left', open: true, pinned: true, width: 280 },
+      'left-middle': { zone: 'left-middle', open: false, pinned: true, width: 300 },
+      'right-middle': { zone: 'right-middle', open: false, pinned: true, width: 340 },
       bottom: { zone: 'bottom', open: true, pinned: true, height: 220 },
+      'bottom-middle': { zone: 'bottom-middle', open: false, pinned: true, height: 220 },
     },
     taskBar: [...DEFAULT_TASK_BAR],
   };

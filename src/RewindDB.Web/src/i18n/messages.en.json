@@ -473,5 +473,12 @@
   "WebVerified": "verified",
   "WebWarnings": "Warnings",
   "WebWithErrors": "With errors",
-  "WebYes": "yes"
+  "WebYes": "yes",
+  "ZoneDetailNone": "No script is open.",
+  "ZoneDetailPath": "Path",
+  "ZoneDetailRollback": "Associated rollback",
+  "ZoneDetailSaved": "Saved",
+  "ZoneDetailTitle": "Script details",
+  "ZoneDetailUnsaved": "Unsaved",
+  "ZonePreviewTitle": "Preview & AI"
 }
