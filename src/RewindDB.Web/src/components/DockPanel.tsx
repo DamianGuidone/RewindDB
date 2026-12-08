@@ -53,7 +53,7 @@ export function DockPanel({
   const vertical = isVerticalZone(zone);
   const onRight = zone.startsWith('right');
   const [peek, setPeek] = useState(false);
-  const rootRef = useRef<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   const effectivelyOpen = open || peek;
   const autoHidden = !open && !pinned;

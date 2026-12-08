@@ -3,7 +3,7 @@
 - **ID:** UC-38 (a+b, una rama, commits separados)
 - **Issue:** [#85](https://github.com/DamianGuidone/RewindDB/issues/85) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/dockpanel-plan-derecha` (desde `main`; Etapas 39–40)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · `DockPanel` + Plan a la derecha verificados (tests + drag real vía CDP)
 
 ## Objetivo
 
@@ -32,7 +32,7 @@ Hoy el shell tiene resize propio en dos sitios (`sidebarWidth`, `bottomHeight`) 
 
 ## Criterios de aceptación
 
-- [ ] `DockPanel` reutilizable con header, badge, pin, colapso a tira, auto-ocultar con peek y resize por mouse/teclado, testeado en aislamiento.
-- [ ] El Plan se ve en la derecha con ancho cómodo por defecto, se colapsa/auto-oculta/redimensiona, y todo persiste entre sesiones (`rewinddb.layout.v1`); la migración desde `rewinddb.planOpen` no pierde el «oculto» previo.
-- [ ] `focusPanel('plan')` y el botón de actividad muestran el panel; el resto del shell sigue funcionando.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] `DockPanel` reutilizable con header, badge, pin, colapso a tira, auto-ocultar con peek y resize por mouse/teclado, testeado en aislamiento.
+- [x] El Plan se ve en la derecha con ancho cómodo por defecto, se colapsa/auto-oculta/redimensiona, y todo persiste entre sesiones (`rewinddb.layout.v1`); la migración desde `rewinddb.planOpen` no pierde el «oculto» previo.
+- [x] `focusPanel('plan')` y el botón de actividad muestran el panel; el resto del shell sigue funcionando.
+- [x] `npm test` **95/95** y build en verde; textos nuevos desde `.resx` (462 claves); drag real con mouse vía CDP reordenó con el panel a la derecha.

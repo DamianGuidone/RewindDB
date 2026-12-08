@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-38: `DockPanel` base y Plan en zona derecha (pasos 14+15)
+
+- **UC-38** (`docs/use-cases/UC-38-dockpanel-plan-derecha.md`) + Issue [#85](https://github.com/DamianGuidone/RewindDB/issues/85) + rama `feat/dockpanel-plan-derecha`. Primeros dos pasos de la cola de layout de escritorio (#83).
+- `feat(layout)`: **`DockPanel` genérico** —header con ícono, título, badge y acciones; estado fijado (pin) con auto-ocultar y *peek* por hover/foco; colapso a tira de ícono; resize por mouse y teclado reutilizando `ResizeHandle` (ahora invertible para bordes derechos, con doble clic para restablecer)—. Todo panel futuro hereda de acá.
+- `feat(layout)`: **estado de layout versionado** (`rewinddb.layout.v1`): zona, apertura, pin, ancho/alto por panel, con defaults seguros ante JSON inválido o versión distinta y migración de la preferencia previa `rewinddb.planOpen`.
+- `feat(web)`: el **Plan** dejó el panel superior y vive en la **zona derecha** (460px por defecto) como dock anclado, redimensionable y colapsable; el botón de actividad «Plan» lo despliega. El editor conserva su alto probado de 420px dentro de la columna central.
+- `test`: estado de layout (defaults, inválido, migración, persistencia), `DockPanel` (estados, peek, resize) y el flujo completo de la SPA; `npm test` **95/95**, build OK, 462 claves `.resx`, drag real con mouse vía CDP reordenando con el panel a la derecha.
+
 ## 2026-12-08 — UC-37: Panel de secuencia de trabajo, drag por puntero y resaltados
 
 - **UC-37** (`docs/use-cases/UC-37-panel-secuencia-trabajo.md`) + Issue [#79](https://github.com/DamianGuidone/RewindDB/issues/79) + rama `feat/panel-secuencia-trabajo`. Pedido del usuario tras probar el listado: panel aparte como panel de trabajo, mejores resaltados y corrección del drag & drop que no funcionaba.

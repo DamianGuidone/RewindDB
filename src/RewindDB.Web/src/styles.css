@@ -406,6 +406,7 @@ fieldset.stack legend {
 .main-view {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -413,11 +414,26 @@ fieldset.stack legend {
 .editor-view {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   padding: 0.75rem;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.4rem;
-  align-content: start;
+}
+
+.editor-view > .editor-shell {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: auto;
+}
+
+.editor-view > .onboarding {
+  flex: 0 0 auto;
+}
+
+.main-center > .bottom-view,
+.main-center > .bottom-restore {
+  flex: 0 0 auto;
 }
 
 .bottom-view {
@@ -1084,9 +1100,11 @@ textarea:focus {
 }
 
 .editor-shell {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.35rem;
   min-width: 0;
+  min-height: 0;
   padding: 0.35rem;
   border: 1px solid var(--border-soft);
   border-radius: 11px;
@@ -1900,4 +1918,128 @@ textarea:focus {
   padding: 0;
   border: none;
   background: var(--accent);
+}
+
+/* UC-38: layout de escritorio — columnas principales y DockPanel */
+.main-columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  align-items: stretch;
+}
+
+.monaco-wrap {
+  flex: 0 0 auto;
+}
+
+.main-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main-center > .editor-view {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.editor-view > .editor-shell {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dock-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-height: 0;
+  border-left: 1px solid var(--border-soft, var(--border));
+  background: var(--surface);
+}
+
+.dock-panel .resize-handle.vertical {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+}
+
+.dock-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--border-soft, var(--border));
+}
+
+.dock-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.dock-title svg {
+  color: var(--accent);
+}
+
+.dock-badge {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft, var(--accent-bg));
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dock-spacer {
+  flex: 1;
+}
+
+.dock-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.dock-body .plan-panel.card {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+}
+
+.dock-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 34px;
+  flex: 0 0 auto;
+  padding: 0.4rem 0;
+  border-left: 1px solid var(--border-soft, var(--border));
+  background: var(--surface);
+}
+
+.dock-strip-title {
+  writing-mode: vertical-rl;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dock-peek {
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+  z-index: 5;
 }
