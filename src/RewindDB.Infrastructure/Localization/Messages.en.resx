@@ -325,6 +325,14 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="MenuSaveAs"><value>Save as…</value></data>
   <data name="MenuFormat"><value>Format SQL</value></data>
   <data name="MenuBarLabel"><value>Menu bar</value></data>
+  <data name="LayoutPresetSequence"><value>Layout preset: Sequence</value></data>
+  <data name="LayoutPresetWriting"><value>Layout preset: Writing</value></data>
+  <data name="LayoutPresetExecution"><value>Layout preset: Execution</value></data>
+  <data name="LayoutReset"><value>Reset layout</value></data>
+  <data name="LayoutResetConfirm"><value>The layout returns to its defaults and your panel and tab customization is lost. Continue?</value></data>
+  <data name="TabMoveToZone"><value>Move tab {0} to another zone…</value></data>
+  <data name="TabDragHint"><value>Drag to reorder (or Alt+arrow keys): {0}</value></data>
+  <data name="TabGroupEmpty"><value>This group has no tabs. Move one from the other group.</value></data>
   <data name="DockDragHint"><value>Drag to dock in another zone: {0}</value></data>
   <data name="DockZoneLeft"><value>Left</value></data>
   <data name="DockZoneLeftMiddle"><value>Left-middle</value></data>

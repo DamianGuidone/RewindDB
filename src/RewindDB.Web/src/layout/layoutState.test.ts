@@ -1,10 +1,17 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import {
+  DEFAULT_TAB_GROUP,
+  DEFAULT_TAB_ORDER,
   defaultLayoutState,
+  layoutWithPreset,
   loadLayoutState,
   migrateLegacyPlanOpen,
+  moveTabToGroup,
   parseLayoutState,
+  reorderTabInGroup,
+  resetLayoutState,
   saveLayoutState,
+  tabsOfGroup,
   withPanelState,
 } from './layoutState';
 
@@ -67,6 +74,63 @@ it('persiste y recarga el layout completo', () => {
 
   const loaded = loadLayoutState();
   expect(loaded.panels.plan).toMatchObject({ width: 620, pinned: false, open: true });
+});
+
+it('un layout v1 anterior sin pestañas carga los defaults de UC-41b', () => {
+  const layout = parseLayoutState(JSON.stringify({ version: 1, panels: {}, taskBar: ['plan'] }));
+
+  expect(layout.tabOrder).toEqual(DEFAULT_TAB_ORDER);
+  expect(layout.tabGroup).toEqual(DEFAULT_TAB_GROUP);
+  expect(tabsOfGroup(layout, 'left')).toEqual(['files', 'sources', 'snippets', 'connection', 'history']);
+  expect(tabsOfGroup(layout, 'bottom')).toEqual(['execution']);
+});
+
+it('mover de grupo persiste al final y el último del grupo no se mueve', () => {
+  const layout = defaultLayoutState();
+
+  // Ejecución es la única del grupo inferior: no-op.
+  expect(moveTabToGroup(layout, 'execution', 'left')).toEqual(layout);
+
+  const moved = moveTabToGroup(layout, 'history', 'bottom');
+  expect(moved.tabGroup.history).toBe('bottom');
+  expect(tabsOfGroup(moved, 'bottom')).toEqual(['execution', 'history']);
+  expect(tabsOfGroup(moved, 'left')).not.toContain('history');
+
+  // Con Historial en abajo, Ejecución ya se puede mover.
+  const moved2 = moveTabToGroup(moved, 'execution', 'left');
+  expect(moved2.tabGroup.execution).toBe('left');
+  expect(tabsOfGroup(moved2, 'bottom')).toEqual(['history']);
+});
+
+it('reordenar dentro del grupo respeta el índice destino', () => {
+  const layout = defaultLayoutState();
+
+  const reordered = reorderTabInGroup(layout, 'files', 2);
+  expect(tabsOfGroup(reordered, 'left')).toEqual(['sources', 'snippets', 'files', 'connection', 'history']);
+
+  const toEnd = reorderTabInGroup(layout, 'files', 99);
+  expect(tabsOfGroup(toEnd, 'left')).toEqual(['sources', 'snippets', 'connection', 'history', 'files']);
+});
+
+it('los presets fijan paneles y restablecen pestañas conservando la barra', () => {
+  const custom = withPanelState(
+    moveTabToGroup(defaultLayoutState(), 'history', 'bottom'),
+    'plan',
+    { zone: 'left', open: false, width: 300 },
+  );
+
+  const writing = layoutWithPreset(custom, 'writing');
+  expect(writing.panels.plan.open).toBe(false);
+  expect(writing.panels['left-middle'].open).toBe(true);
+  expect(writing.panels.bottom.open).toBe(false);
+  expect(writing.tabGroup).toEqual(DEFAULT_TAB_GROUP);
+  expect(writing.taskBar).toEqual(custom.taskBar);
+
+  const execution = layoutWithPreset(custom, 'execution');
+  expect(execution.panels.bottom).toMatchObject({ open: true, height: 280 });
+  expect(execution.panels['bottom-middle']).toMatchObject({ open: true, height: 240 });
+
+  expect(resetLayoutState()).toEqual(defaultLayoutState());
 });
 
 it('sin layout guardado migra rewinddb.planOpen', () => {

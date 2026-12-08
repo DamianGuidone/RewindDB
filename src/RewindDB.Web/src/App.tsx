@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { emptyConnectionValue, type ConnectionValue } from '@rewinddb/db-connection-panel';
 import '@rewinddb/db-connection-panel/styles.css';
 import {
@@ -44,9 +44,18 @@ import {
   withPanelState,
   withTaskBar,
   DEFAULT_TASK_BAR,
+  DEFAULT_TAB_GROUP,
   defaultLayoutState,
+  layoutWithPreset,
+  moveTabToGroup,
+  reorderTabInGroup,
+  resetLayoutState,
+  tabsOfGroup,
   type DockZone,
+  type LayoutPresetId,
   type LayoutState,
+  type TabGroupId,
+  type TabId,
 } from './layout/layoutState';
 import { useI18n, type Culture } from './i18n/I18nProvider';
 import { appReducer, initialState, panels, type AppState, type PanelId } from './state/appState';
@@ -124,10 +133,13 @@ function restoredState(): AppState {
 
 // UC-37: el Plan dejó la barra lateral; vive en el panel de trabajo principal.
 type SideViewId = 'files' | 'sources' | 'snippets' | 'connection' | 'history';
-type BottomTabId = 'execution' | 'trial';
+/** UC-41b: pestañas lógicas que viven en el grupo explorador o en el inferior. */
+type LogicalTabId = SideViewId | 'execution';
+type BottomTabId = LogicalTabId | 'trial';
 
 const SCRATCH_SQL = 'SELECT 1;\n';
 const sideViewIds: SideViewId[] = ['files', 'sources', 'snippets', 'connection', 'history'];
+const logicalTabIds: LogicalTabId[] = [...sideViewIds, 'execution'];
 
 function fileName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -188,6 +200,10 @@ export default function App() {
   const [layout, setLayout] = useState<LayoutState>(() => loadLayoutState());
   const planDock = layout.panels.plan;
   const [dockDrag, setDockDrag] = useState<{ panelId: string; zone: DockZone | null } | null>(null);
+  // UC-41b: arrastre de pestañas (reordenar) y overlay para moverlas de grupo/zona.
+  const [tabDrag, setTabDrag] = useState<{ tabId: string; targetId: string | null } | null>(null);
+  const [tabMove, setTabMove] = useState<{ tabId: string; hover: DockZone | null } | null>(null);
+  const suppressTabClickRef = useRef(false);
   const leftDock = layout.panels.left;
   const bottomDock = layout.panels.bottom;
   const planPanelOpen = planDock?.open ?? true;
@@ -195,6 +211,26 @@ export default function App() {
   const bottomOpen = bottomDock?.open ?? true;
   const sidebarWidth = leftDock?.width ?? 280;
   const bottomHeight = bottomDock?.height ?? 220;
+
+  // UC-41b: grupos de pestañas según el layout (orden y destino persistidos).
+  function tabGroupOf(tabId: string): TabGroupId {
+    return layout.tabGroup[tabId] ?? DEFAULT_TAB_GROUP[tabId as TabId] ?? 'left';
+  }
+  const explorerTabs = tabsOfGroup(layout, 'left');
+  const bottomTabs = tabsOfGroup(layout, 'bottom');
+  const explorerActive = (explorerTabs.includes(sideView) ? sideView : explorerTabs[0]) as SideViewId;
+  const bottomActive = (bottomTabs.includes(bottomTab) ? bottomTab : bottomTabs[0]) as BottomTabId;
+
+  function isLogicalTab(id: string): id is LogicalTabId {
+    return (logicalTabIds as string[]).includes(id);
+  }
+
+  /** UC-41b: ¿la pestaña lógica está visible (grupo abierto y activa)? */
+  function isTabVisible(tabId: string): boolean {
+    return tabGroupOf(tabId) === 'left'
+      ? sidebarOpen && explorerActive === tabId
+      : bottomOpen && bottomActive === tabId;
+  }
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualSection, setManualSection] = useState<string | undefined>(undefined);
@@ -373,20 +409,141 @@ export default function App() {
     setLayout((current) => withPanelState(current, panelId, patch));
   }
 
+  /** UC-41b: activa una pestaña lógica en su grupo actual. */
+  function activateTab(tabId: string) {
+    if (suppressTabClickRef.current) {
+      suppressTabClickRef.current = false;
+      return;
+    }
+    if (tabGroupOf(tabId) === 'left') setSideView(tabId as SideViewId);
+    else setBottomTab(tabId as BottomTabId);
+  }
+
+  function commitTabReorder(tabId: string, groupIndex: number) {
+    setLayout((current) => reorderTabInGroup(current, tabId, groupIndex));
+  }
+
+  /** UC-41b: Alt+←/→ sobre la pestaña la reordena dentro de su grupo. */
+  function onTabKeyDown(event: ReactKeyboardEvent, tabId: string) {
+    if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    event.preventDefault();
+    const ids = tabsOfGroup(layout, tabGroupOf(tabId));
+    const index = ids.indexOf(tabId);
+    const next = event.key === 'ArrowLeft' ? index - 1 : index + 1;
+    if (index < 0 || next < 0 || next >= ids.length) return;
+    commitTabReorder(tabId, next);
+  }
+
+  /** UC-41b: arrastre por puntero de la pestaña para reordenarla en su grupo. */
+  function startTabDrag(event: ReactPointerEvent<HTMLButtonElement>, tabId: string) {
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const group = tabGroupOf(tabId);
+    let activeDrag = false;
+    let targetId: string | null = null;
+
+    function onMove(next: PointerEvent) {
+      if (!activeDrag) {
+        if (Math.hypot(next.clientX - startX, next.clientY - startY) < 4) return;
+        activeDrag = true;
+      }
+      const el = document.elementFromPoint(next.clientX, next.clientY) as HTMLElement | null;
+      const targetEl = el?.closest?.('[data-tab-id]') as HTMLElement | null;
+      const candidate = targetEl?.dataset.tabId ?? null;
+      targetId = candidate && tabGroupOf(candidate) === group ? candidate : null;
+      setTabDrag({ tabId, targetId });
+    }
+
+    function finish(commit: boolean) {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finishUp);
+      window.removeEventListener('pointercancel', finishCancel);
+      if (!activeDrag) return;
+      suppressTabClickRef.current = true;
+      setTabDrag(null);
+      if (commit && targetId && targetId !== tabId) {
+        const ids = tabsOfGroup(layout, group).filter((id) => id !== tabId);
+        const index = ids.indexOf(targetId);
+        if (index >= 0) commitTabReorder(tabId, index);
+      }
+    }
+
+    const finishUp = () => finish(true);
+    const finishCancel = () => finish(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', finishUp);
+    window.addEventListener('pointercancel', finishCancel);
+  }
+
+  /**
+   * UC-41b: mueve una pestaña al grupo de la zona elegida en el overlay.
+   * Si ambos contenedores comparten zona (borde), la zona elige el otro grupo.
+   */
+  function moveTabBetweenGroups(tabId: string, zone: DockZone) {
+    const leftZone = leftDock?.zone ?? 'left';
+    const bottomZone = bottomDock?.zone ?? 'bottom';
+    const source = tabGroupOf(tabId);
+    const target: TabGroupId | undefined = leftZone === bottomZone
+      ? (source === 'left' ? 'bottom' : 'left')
+      : zone === leftZone
+        ? 'left'
+        : zone === bottomZone
+          ? 'bottom'
+          : undefined;
+    setTabMove(null);
+    if (!target || target === source) return;
+    setLayout((current) => moveTabToGroup(current, tabId, target));
+    if (target === 'left') {
+      setSideView(tabId as SideViewId);
+      updateLeftDock({ open: true });
+    } else {
+      setBottomTab(tabId as BottomTabId);
+      updateBottomDock({ open: true });
+    }
+  }
+
+  /** UC-41b: Esc cierra el overlay de mover pestaña sin cambios. */
+  useEffect(() => {
+    if (!tabMove) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setTabMove(null);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tabMove !== null]);
+
+  /** UC-41b: aplica un preset de layout (pestañas a defaults, barra intacta). */
+  function applyLayoutPreset(presetId: LayoutPresetId) {
+    setLayout((current) => layoutWithPreset(current, presetId));
+    setSideView('files');
+    setBottomTab('execution');
+  }
+
+  /** UC-41b: restablece el layout completo tras confirmar. */
+  function resetLayout() {
+    if (!window.confirm(t('LayoutResetConfirm'))) return;
+    setLayout(resetLayoutState());
+    setSideView('files');
+    setBottomTab('execution');
+  }
+
   /** UC-39a: alterna un panel desde la barra de tareas (vuelve como estaba). */
   function togglePanel(id: PanelId) {
     if (id === 'plan') {
       updatePlanDock({ open: !planPanelOpen });
       return;
     }
-    if ((sideViewIds as PanelId[]).includes(id)) {
-      if (sidebarOpen && sideView === id) updateLeftDock({ open: false });
-      else focusPanel(id);
+    if (isLogicalTab(id)) {
+      if (isTabVisible(id)) {
+        if (tabGroupOf(id) === 'left') updateLeftDock({ open: false });
+        else updateBottomDock({ open: false });
+      } else {
+        focusPanel(id);
+      }
       return;
     }
-    if (id === 'execution' || id === 'trial') {
-      if (bottomOpen && bottomTab === id) updateBottomDock({ open: false });
-      else focusPanel(id);
+    if (id === 'trial') {
+      updateZoneDock('bottom-middle', { open: !(bottomMiddleDock?.open ?? false) });
     }
   }
 
@@ -425,9 +582,11 @@ export default function App() {
       if (!panel) return [];
       const active = panel.id === 'plan'
         ? planPanelOpen
-        : (sideViewIds as PanelId[]).includes(panel.id)
-          ? sidebarOpen && sideView === panel.id
-          : bottomOpen && bottomTab === panel.id;
+        : isLogicalTab(panel.id)
+          ? isTabVisible(panel.id)
+          : panel.id === 'trial'
+            ? (bottomMiddleDock?.open ?? false)
+            : false;
       return [{
         id,
         labelKey: panel.labelKey,
@@ -450,14 +609,14 @@ export default function App() {
       updatePlanDock({ open: true });
       return;
     }
-    if ((sideViewIds as PanelId[]).includes(id)) {
-      setSideView(id as SideViewId);
-      updateLeftDock({ open: true });
-      return;
-    }
-    if (id === 'execution') {
-      updateBottomDock({ open: true });
-      setBottomTab(id);
+    if (isLogicalTab(id)) {
+      if (tabGroupOf(id) === 'left') {
+        setSideView(id as SideViewId);
+        updateLeftDock({ open: true });
+      } else {
+        setBottomTab(id as BottomTabId);
+        updateBottomDock({ open: true });
+      }
       return;
     }
     if (id === 'trial') {
@@ -898,6 +1057,10 @@ export default function App() {
       run: () => { focusPanel('editor'); setShowSaveAs(true); },
     },
     { id: 'palette', label: t('WbCommands'), run: () => setPaletteOpen(true) },
+    { id: 'preset-sequence', label: t('LayoutPresetSequence'), run: () => applyLayoutPreset('sequence') },
+    { id: 'preset-writing', label: t('LayoutPresetWriting'), run: () => applyLayoutPreset('writing') },
+    { id: 'preset-execution', label: t('LayoutPresetExecution'), run: () => applyLayoutPreset('execution') },
+    { id: 'reset-layout', label: t('LayoutReset'), run: resetLayout },
   ];
 
   /** UC-42a: menús de escritorio sobre la misma fuente de comandos. */
@@ -921,12 +1084,18 @@ export default function App() {
       id: 'view',
       labelKey: 'MenuView',
       entries: [
-        { commandId: 'files', checked: sidebarOpen && sideView === 'files', shortcut: 'Alt+1' },
+        { commandId: 'files', checked: isTabVisible('files'), shortcut: 'Alt+1' },
         { commandId: 'plan', checked: planPanelOpen, shortcut: 'Alt+3' },
         { separator: true },
         { commandId: 'console', checked: bottomMiddleDock?.open ?? false, shortcut: 'Alt+7' },
-        { commandId: 'snippets', checked: sidebarOpen && sideView === 'snippets', shortcut: 'Alt+4' },
-        { commandId: 'history', checked: sidebarOpen && sideView === 'history', shortcut: 'Alt+8' },
+        { commandId: 'snippets', checked: isTabVisible('snippets'), shortcut: 'Alt+4' },
+        { commandId: 'history', checked: isTabVisible('history'), shortcut: 'Alt+8' },
+        { separator: true },
+        { commandId: 'preset-sequence' },
+        { commandId: 'preset-writing' },
+        { commandId: 'preset-execution' },
+        { separator: true },
+        { commandId: 'reset-layout' },
         { separator: true },
         { commandId: 'palette', shortcut: 'Ctrl+Shift+P' },
       ],
@@ -1011,6 +1180,180 @@ export default function App() {
     focusPanel('plan');
   }
 
+  /** UC-41b: botón de pestaña lógica + botón para moverla a la otra zona. */
+  function renderTab(tabId: string, active: boolean) {
+    const panel = panels.find((entry) => entry.id === tabId);
+    const label = t(panel?.labelKey ?? 'WbFilesTitle');
+    return (
+      <div
+        key={tabId}
+        data-tab-id={tabId}
+        className={[
+          'tab-item',
+          tabDrag?.tabId === tabId ? 'dragging' : undefined,
+          tabDrag?.targetId === tabId ? 'drop-before' : undefined,
+        ].filter(Boolean).join(' ')}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={active}
+          title={t('TabDragHint', [label])}
+          onClick={() => activateTab(tabId)}
+          onPointerDown={(event) => startTabDrag(event, tabId)}
+          onKeyDown={(event) => onTabKeyDown(event, tabId)}
+        >
+          <Icon name={panel?.icon ?? 'files'} />
+          <span>{label}</span>
+        </button>
+        <button
+          type="button"
+          className="tab-move-button"
+          aria-label={t('TabMoveToZone', [label])}
+          title={t('TabMoveToZone', [label])}
+          onClick={() => setTabMove({ tabId, hover: null })}
+        >
+          ↗
+        </button>
+      </div>
+    );
+  }
+
+  // UC-41b: contenidos de las pestañas lógicas, renderizados por el grupo que las contiene.
+  const tabSections: Record<string, ReactNode> = {
+    files: (
+      <>
+                    <LocalFolderPanel
+                      initialFolder={workspace.scriptsFolder}
+                      onOpenHelp={openManual}
+                      onOpenScript={(item, folder) => {
+                        dispatch({
+                          type: 'folders',
+                          scripts: folder,
+                          rollback: '',
+                          source: folder,
+                          selectedPaths: [item.path],
+                        });
+                        openScript({
+                          order: item.order,
+                          path: item.path,
+                          selected: true,
+                          rollbackPath: item.rollbackPath,
+                          origin: 'local',
+                        });
+                      }}
+                      onUse={(folder, paths) => { clearDocuments(); dispatch({
+                        type: 'folders',
+                        scripts: folder,
+                        rollback: '',
+                        source: folder,
+                        selectedPaths: paths,
+                      }); }}
+                    />
+
+      </>
+    ),
+    sources: (
+      <>
+                    <SourcePanel
+                      sources={catalog?.sources ?? []}
+                      onOpenTokensHelp={() => openManual('tokens')}
+                      onOpenHelp={openManual}
+                      onFolder={(folder) => { clearDocuments(); dispatch({
+                        type: 'folders',
+                        scripts: folder,
+                        rollback: workspace.rollbackFolder,
+                        source: folder,
+                      }); }}
+                    />
+
+      </>
+    ),
+    snippets: (
+      <>
+                    <SnippetsPanel
+                      providerId={connection.providerId}
+                      onInsert={insertSnippet}
+                      onOpenHelp={openManual}
+                      onSelectEngine={() => focusPanel('connection')}
+                    />
+
+      </>
+    ),
+    connection: (
+      <>
+                    <ConnectionFields
+                      engines={catalog?.engines ?? []}
+                      onOpenHelp={openManual}
+                      profiles={catalog?.profiles ?? []}
+                      projects={catalog?.projects ?? []}
+                      value={connection}
+                      onChange={setConnection}
+                      onProfilesChange={(profiles) =>
+                        setCatalog((current) => (current ? { ...current, profiles } : current))}
+                      onProjectsChange={(projects) =>
+                        setCatalog((current) => (current ? { ...current, projects } : current))}
+                      onProject={(project) => { clearDocuments(); dispatch({
+                        type: 'folders',
+                        scripts: project.scriptsFolder,
+                        rollback: project.rollbackFolder,
+                      }); }}
+                    />
+                    <div className="quick-test">
+                      <strong>{t('WbQuickTest')}</strong>
+                      <div className="toolbar">
+                        <button
+                          type="button"
+                          onClick={() => setConnection({ ...emptyConnectionValue, providerId: 'sqlite', server: 'localhost', database: ':memory:' })}
+                        >
+                          {t('WbQuickSqlite')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConnection({ ...emptyConnectionValue, providerId: 'duckdb', server: 'localhost', database: ':memory:' })}
+                        >
+                          {t('WbQuickDuckDb')}
+                        </button>
+                      </div>
+                    </div>
+
+      </>
+    ),
+    history: (
+      <>
+                    <HistoryPanel
+                      entries={history}
+                      connection={connectionFromValue(connection)}
+                      onOpenHelp={openManual}
+                      onRepeat={onRepeat}
+                      onClear={() => setHistory(clearHistory())}
+                    />
+
+      </>
+    ),
+    execution: (
+      <>
+                        <ExecutionPanel
+                          context={context}
+                          disabled={!workspace.scriptsFolder || !connection.providerId}
+                          unsaved={editorDirty}
+                          onSave={() => void saveScript()}
+                          onResult={onResult}
+                          applySignal={applySignal}
+                          onOpenHelp={openManual}
+                        />
+                        {lastExecution && (
+                          <ResultsPanel
+                            title={t('WebLastExecution')}
+                            status={t('WebExecutionShort', [lastExecution.success ? t('WebSuccess') : t('WebWithErrors'), String(lastExecution.executed)])}
+                            messages={lastExecution.messages}
+                          />
+                        )}
+
+      </>
+    ),
+  };
+
   return (
     <div className="ide">
       <a className="skip-link" href="#contenido">{t('WebSkipContent')}</a>
@@ -1078,6 +1421,20 @@ export default function App() {
           onDrop={(zone) => movePanelToZone(dockDrag.panelId, zone)}
         />
       )}
+
+      {tabMove && (
+        <DockDropOverlay
+          hoverZone={tabMove.hover}
+          currentZone={tabGroupOf(tabMove.tabId) === 'left' ? (leftDock?.zone ?? 'left') : (bottomDock?.zone ?? 'bottom')}
+          disabledZones={(
+            ['left', 'left-middle', 'center', 'right-middle', 'right', 'bottom-middle', 'bottom'] as DockZone[]
+          ).filter(
+            (zone) => zone !== (leftDock?.zone ?? 'left') && zone !== (bottomDock?.zone ?? 'bottom'),
+          )}
+          onHover={(zone) => setTabMove((current) => (current ? { ...current, hover: zone } : current))}
+          onDrop={(zone) => moveTabBetweenGroups(tabMove.tabId, zone)}
+        />
+      )}
       <main className="ide-content" id="contenido">
         {error && (
           <div className="error" role="alert">
@@ -1108,10 +1465,10 @@ export default function App() {
                 const isActive =
                   panel.id === 'plan'
                     ? planPanelOpen
-                    : (sideViewIds as PanelId[]).includes(panel.id)
-                      ? sidebarOpen && sideView === panel.id
-                      : panel.id === 'execution' || panel.id === 'trial'
-                        ? bottomOpen && bottomTab === panel.id
+                    : isLogicalTab(panel.id)
+                      ? isTabVisible(panel.id)
+                      : panel.id === 'trial'
+                        ? (bottomMiddleDock?.open ?? false)
                         : false;
                 return (
                   <button
@@ -1142,8 +1499,8 @@ export default function App() {
 
             <DockPanel
               panelId="left"
-              title={t((panels.find((panel) => panel.id === sideView)?.labelKey ?? 'WbFilesTitle'))}
-              icon={panels.find((panel) => panel.id === sideView)?.icon ?? 'files'}
+              title={t((panels.find((panel) => panel.id === explorerActive)?.labelKey ?? 'WbFilesTitle'))}
+              icon={panels.find((panel) => panel.id === explorerActive)?.icon ?? 'files'}
               zone={leftDock?.zone ?? 'left'}
               open={sidebarOpen}
               pinned={leftDock?.pinned ?? true}
@@ -1151,7 +1508,7 @@ export default function App() {
               defaultWidth={280}
               minWidth={220}
               maxWidth={560}
-              headerExtra={<HelpButton sectionId={sideView === 'files' ? 'files' : sideView === 'sources' ? 'tokens' : sideView === 'snippets' ? 'snippets' : 'flow'} onOpenHelp={openManual} />}
+              headerExtra={<HelpButton sectionId={explorerActive === 'files' ? 'files' : explorerActive === 'sources' ? 'tokens' : explorerActive === 'snippets' ? 'snippets' : 'flow'} onOpenHelp={openManual} />}
               onOpenChange={(open) => updateLeftDock({ open })}
               onPinnedChange={(pinned) => updateLeftDock({ pinned })}
               onWidthChange={(width) => updateLeftDock({ width })}
@@ -1161,114 +1518,21 @@ export default function App() {
             >
                 <aside className="side-view" style={{ width: '100%', height: '100%' }}>
                   <div className="side-tabs" role="tablist" aria-label={t('WbExplorer')}>
-                    {panels.filter((panel) => (sideViewIds as PanelId[]).includes(panel.id)).map((panel) => (
-                      <button
-                        key={panel.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={sideView === panel.id}
-                        onClick={() => setSideView(panel.id as SideViewId)}
-                      >
-                        <Icon name={panel.icon} />
-                        <span>{t(panel.labelKey)}</span>
-                      </button>
-                    ))}
+                    {explorerTabs.map((tabId) => renderTab(tabId, explorerActive === tabId))}
                   </div>
-                  <section className="side-tabpanel" role="tabpanel" id="panel-files" aria-label={t('WbFilesTitle')} hidden={sideView !== 'files'}>
-                    <LocalFolderPanel
-                      initialFolder={workspace.scriptsFolder}
-                      onOpenHelp={openManual}
-                      onOpenScript={(item, folder) => {
-                        dispatch({
-                          type: 'folders',
-                          scripts: folder,
-                          rollback: '',
-                          source: folder,
-                          selectedPaths: [item.path],
-                        });
-                        openScript({
-                          order: item.order,
-                          path: item.path,
-                          selected: true,
-                          rollbackPath: item.rollbackPath,
-                          origin: 'local',
-                        });
-                      }}
-                      onUse={(folder, paths) => { clearDocuments(); dispatch({
-                        type: 'folders',
-                        scripts: folder,
-                        rollback: '',
-                        source: folder,
-                        selectedPaths: paths,
-                      }); }}
-                    />
-                  </section>
-                  <section className="side-tabpanel" role="tabpanel" id="panel-sources" aria-label={t('WbSourcesTitle')} hidden={sideView !== 'sources'}>
-                    <SourcePanel
-                      sources={catalog.sources}
-                      onOpenTokensHelp={() => openManual('tokens')}
-                      onOpenHelp={openManual}
-                      onFolder={(folder) => { clearDocuments(); dispatch({
-                        type: 'folders',
-                        scripts: folder,
-                        rollback: workspace.rollbackFolder,
-                        source: folder,
-                      }); }}
-                    />
-                  </section>
-                  <section className="side-tabpanel" role="tabpanel" id="panel-snippets" aria-label={t('WbSnippetsTitle')} hidden={sideView !== 'snippets'}>
-                    <SnippetsPanel
-                      providerId={connection.providerId}
-                      onInsert={insertSnippet}
-                      onOpenHelp={openManual}
-                      onSelectEngine={() => focusPanel('connection')}
-                    />
-                  </section>
-                  <section className="side-tabpanel" role="tabpanel" id="panel-connection" aria-label={t('WbConnectionTitle')} hidden={sideView !== 'connection'}>
-                    <ConnectionFields
-                      engines={catalog.engines}
-                      onOpenHelp={openManual}
-                      profiles={catalog.profiles}
-                      projects={catalog.projects}
-                      value={connection}
-                      onChange={setConnection}
-                      onProfilesChange={(profiles) =>
-                        setCatalog((current) => (current ? { ...current, profiles } : current))}
-                      onProjectsChange={(projects) =>
-                        setCatalog((current) => (current ? { ...current, projects } : current))}
-                      onProject={(project) => { clearDocuments(); dispatch({
-                        type: 'folders',
-                        scripts: project.scriptsFolder,
-                        rollback: project.rollbackFolder,
-                      }); }}
-                    />
-                    <div className="quick-test">
-                      <strong>{t('WbQuickTest')}</strong>
-                      <div className="toolbar">
-                        <button
-                          type="button"
-                          onClick={() => setConnection({ ...emptyConnectionValue, providerId: 'sqlite', server: 'localhost', database: ':memory:' })}
-                        >
-                          {t('WbQuickSqlite')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConnection({ ...emptyConnectionValue, providerId: 'duckdb', server: 'localhost', database: ':memory:' })}
-                        >
-                          {t('WbQuickDuckDb')}
-                        </button>
-                      </div>
-                    </div>
-                  </section>
-                  <section className="side-tabpanel" role="tabpanel" id="panel-history" aria-label={t('WbHistoryTitle')} hidden={sideView !== 'history'}>
-                    <HistoryPanel
-                      entries={history}
-                      connection={connectionFromValue(connection)}
-                      onOpenHelp={openManual}
-                      onRepeat={onRepeat}
-                      onClear={() => setHistory(clearHistory())}
-                    />
-                  </section>
+                  {explorerTabs.map((tabId) => (
+                    <section
+                      key={tabId}
+                      className="side-tabpanel"
+                      role="tabpanel"
+                      id={`panel-${tabId}`}
+                      aria-label={t(panels.find((panel) => panel.id === tabId)?.labelKey ?? 'WbFilesTitle')}
+                      hidden={explorerActive !== tabId}
+                    >
+                      {tabSections[tabId]}
+                    </section>
+                  ))}
+                  {explorerTabs.length === 0 && <p className="note">{t('TabGroupEmpty')}</p>}
                 </aside>
             </DockPanel>
 
@@ -1635,7 +1899,7 @@ export default function App() {
               <DockPanel
                 panelId="bottom"
                 title={t('WbConsole')}
-                icon={bottomTab === 'execution' ? 'execution' : 'trial'}
+                icon={panels.find((panel) => panel.id === bottomActive)?.icon ?? 'execution'}
                 zone={bottomDock?.zone ?? 'bottom'}
                 open={bottomOpen}
                 pinned={bottomDock?.pinned ?? true}
@@ -1653,15 +1917,7 @@ export default function App() {
               >
                   <section className="bottom-view" style={{ height: '100%' }} aria-label={t('WbConsole')}>
                     <div className="bottom-tabs" role="tablist" aria-label={t('WbConsole')}>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={bottomTab === 'execution'}
-                        onClick={() => setBottomTab('execution')}
-                      >
-                        <Icon name="execution" />
-                        {t('WebExecutionTitle')}
-                      </button>
+                      {bottomTabs.map((tabId) => renderTab(tabId, bottomActive === tabId))}
                       <button
                         type="button"
                         role="tab"
@@ -1681,28 +1937,18 @@ export default function App() {
                       </button>
                     </div>
                     <div className="bottom-content">
-                      <section
-                        role="tabpanel"
-                        id="panel-execution"
-                        aria-label={t('WebExecutionTitle')}
-                      >
-                        <ExecutionPanel
-                          context={context}
-                          disabled={!workspace.scriptsFolder || !connection.providerId}
-                          unsaved={editorDirty}
-                          onSave={() => void saveScript()}
-                          onResult={onResult}
-                          applySignal={applySignal}
-                          onOpenHelp={openManual}
-                        />
-                        {lastExecution && (
-                          <ResultsPanel
-                            title={t('WebLastExecution')}
-                            status={t('WebExecutionShort', [lastExecution.success ? t('WebSuccess') : t('WebWithErrors'), String(lastExecution.executed)])}
-                            messages={lastExecution.messages}
-                          />
-                        )}
-                      </section>
+                      {bottomTabs.map((tabId) => (
+                        <section
+                          key={tabId}
+                          role="tabpanel"
+                          id={`panel-${tabId}`}
+                          aria-label={t(panels.find((panel) => panel.id === tabId)?.labelKey ?? 'WbExecutionTitle')}
+                          hidden={bottomActive !== tabId}
+                        >
+                          {tabSections[tabId]}
+                        </section>
+                      ))}
+                      {bottomTabs.length === 0 && <p className="note">{t('TabGroupEmpty')}</p>}
                     </div>
                   </section>
               </DockPanel>

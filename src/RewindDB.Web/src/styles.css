@@ -2178,6 +2178,32 @@ textarea:focus {
   cursor: grabbing;
 }
 
+/* UC-41b: pestañas lógicas reordenables y movibles entre zonas */
+.tab-item {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.tab-item.dragging {
+  opacity: 0.55;
+}
+
+.tab-item.drop-before {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.side-tabs .tab-move-button,
+.bottom-tabs .tab-move-button {
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.side-tabs .tab-move-button:hover,
+.bottom-tabs .tab-move-button:hover {
+  opacity: 1;
+}
+
 /* UC-42a: barra de menú de escritorio */
 .menu-bar {
   display: flex;
