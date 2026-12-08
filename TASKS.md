@@ -127,15 +127,41 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 4. `dotnet pack` del CLI como tool → instalar desde un feed local en carpeta limpia → `rewind providers` OK.
 5. Recién ahí: `gh repo edit --visibility public`, tag `v0.1.0`, `gh release create` con notas desde `docs/CHANGELOG.md`, cerrar Issue #1.
 
+## Etapas 18–30 — Completitud profesional de la GUI (plan § `docs/PLAN_COMPLETITUD_GUI.md`)
+
+Plan de una unidad por interacción (spec UC previa + rama desde `main` + verificación + PR/merge + cierre del issue). Detalle por panel en el documento de plan.
+
+- [ ] **Etapa 18 · UC-17 (Issue #39):** shell y barra de estado profesionales (estado accionable permanente + preferencias de editor persistidas).
+- [ ] **Etapa 19 · UC-18 (Issue #40):** probar conexión real (endpoint nuevo) + advertencia DDL por motor + campos del paquete localizados.
+- [ ] **Etapa 20 · UC-19 (Issue #41):** Archivos locales completo (árbol carpeta+archivo, recientes, filtro, crear `.sql`, refresco).
+- [ ] **Etapa 21 · UC-20 (Issue #42):** Panel Plan profesional (exploradores de carpeta, selección masiva, estadísticas, refresco post-guardado).
+- [ ] **Etapa 22 · UC-21 (Issue #43):** Editor profesional (formato SQL, toggles wrap/minimap/fuente, guardar-como, cambios externos).
+- [ ] **Etapa 23 · UC-22 (Issue #44):** Ejecución profesional (resultados por script, cancelar en curso, reintentar fallido).
+- [ ] **Etapa 24 · UC-23 (Issue #45):** Preview e IA completos (exportar reporte, estado del proveedor IA).
+- [ ] **Etapa 25 · UC-24 (Issue #46):** Consola de pruebas completa (TTL visible, historial de sesión, exportar CSV).
+- [ ] **Etapa 26 · UC-25 (Issue #47):** Historial y journal del servidor por conexión (+ filtros).
+- [ ] **Etapa 27 · UC-26 (Issue #48):** Orígenes completo (explorador de salida, preview pre-materializar, presets por origen).
+- [ ] **Etapa 28 · UC-27 (Issue #49):** Snippets con búsqueda y propios del usuario (CRUD local).
+- [ ] **Etapa 29 · UC-28 (Issue #50):** Ayuda contextual por panel, onboarding de primera vez y pasada de accesibilidad.
+- [ ] **Etapa 30 · UC-29 (Issue #51, gate):** decisión escritorio/PWA — sólo con OK explícito del usuario; no se implementa por defecto.
+
 ## Backlog (issues abiertos en GitHub)
 
 | Orden | GitHub | Ítem | Milestone | Estado |
 | --- | --- | --- | --- | --- |
-| 1 | #32 | Opciones sólo del origen seleccionado (nuevo) | — | Etapa 13 (UC-12) |
-| 2 | #4 | Extraer `AzureDevOpsRestClient` compartido | Backlog | Etapa 14 (UC-13) |
-| 3 | #2 | Puertas de calidad en CI | v0.1.0 - Publicación | Etapa 15 (UC-14); parcial: CI .NET existe |
-| 4 | #5 | Tests de integración opcionales (`Trait Category=Integration`) | Backlog | Etapa 16 (UC-15) |
-| 5 | #1 | Auditoría de secretos y publicación `v0.1.0` | v0.1.0 - Publicación | Etapa 17 (UC-16); requiere confirmación |
+| 1 | #39 | UC-17 Shell y barra de estado | — | Etapa 18 |
+| 2 | #40 | UC-18 Probar conexión real | — | Etapa 19 |
+| 3 | #41 | UC-19 Archivos locales completo | — | Etapa 20 |
+| 4 | #42 | UC-20 Panel Plan profesional | — | Etapa 21 |
+| 5 | #43 | UC-21 Editor profesional | — | Etapa 22 |
+| 6 | #44 | UC-22 Ejecución profesional | — | Etapa 23 |
+| 7 | #45 | UC-23 Preview e IA completos | — | Etapa 24 |
+| 8 | #46 | UC-24 Consola de pruebas completa | — | Etapa 25 |
+| 9 | #47 | UC-25 Historial y journal del servidor | — | Etapa 26 |
+| 10 | #48 | UC-26 Orígenes completo | — | Etapa 27 |
+| 11 | #49 | UC-27 Snippets con búsqueda y propios | — | Etapa 28 |
+| 12 | #50 | UC-28 Ayuda contextual y onboarding | — | Etapa 29 |
+| 13 | #51 | UC-29 Decisión escritorio/PWA (gate) | — | Etapa 30; requiere OK explícito |
 | — | #6 | Ajustar recursos de alto contraste de Avalonia | v0.2.0 - GUI real | Cerrada: GUI retirada en Fase 6 |
 
 ## En Progreso
@@ -158,4 +184,4 @@ Protocolo por tarea (sin excepción): **rama desde `main` actualizado → spec U
 
 ## Próximo ítem
 
-Ejecutar la **cola de tareas** de arriba en orden (T0 merge PR #35 → T1 UC-14/#2 → T2 UC-15/#5 → T3 UC-16/#1 con gate de confirmación). Cada tarea: spec previa, verificación indicada y cierre en GitHub antes de pasar a la siguiente.
+La cola T0–T3 quedó **completa** (publicación `v0.1.0` hecha). Sigue el **plan de completitud GUI** (`docs/PLAN_COMPLETITUD_GUI.md`, Etapas 18–30): la primera unidad es **UC-17 (Issue #39)**, una interacción por unidad, arrancando cuando el usuario lo indique.

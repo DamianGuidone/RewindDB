@@ -2,6 +2,10 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — Plan de completitud GUI (Etapas 18–30)
+
+- `docs(PLAN_COMPLETITUD_GUI)`: relevamiento panel por panel (shell, archivos, orígenes, plan, conexión, editor, ejecución, preview, consola, snippets, historial, IA, ayuda, preferencias) y cola de 13 unidades (**UC-17→UC-29**, Issues #39–#51), una por interacción, desde la barra de estado y la prueba de conexión real hasta la decisión escritorio/PWA (gate). Sin cambios de código en esta entrada.
+
 ## 2026-12-07 — UC-16: auditoría y publicación `v0.1.0`
 
 - **UC-16** (`docs/use-cases/UC-16-publicacion-v010.md`) + Issue [#1](https://github.com/DamianGuidone/RewindDB/issues/1) + rama `feat/publicacion-v010` (cola T3; gate confirmado por el usuario). Especificación commiteada antes del código (`a724946`).
