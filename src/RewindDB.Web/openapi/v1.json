@@ -235,6 +235,27 @@
         }
       }
     },
+    "/api/ai/status": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Estado de los proveedores de IA (Ollama alcanzable, Gemini con key), sin secretos",
+        "operationId": "GetAiStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/preview": {
       "post": {
         "tags": [
@@ -954,6 +975,39 @@
   },
   "components": {
     "schemas": {
+      "AiProviderStatusDto": {
+        "required": [
+          "id",
+          "configured",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "AiStatusDto": {
+        "required": [
+          "providers"
+        ],
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiProviderStatusDto"
+            }
+          }
+        }
+      },
       "ApplyRequest": {
         "required": [
           "connection",

@@ -326,6 +326,10 @@ Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/r
 
 `ExecutionResultDto.Scripts: ScriptResultDto[]` mapeado desde `ExecutionReport.Results` en `ToDto` (aditivo). En la SPA: `apply/rollback/undo` aceptan `AbortSignal`, `ExecutionPanel` aborta con aviso propio (`cancelled`, sin alerta), *Reintentar fallidos* reaplica sólo errores (`rollback:*` excluidos) por la confirmación de apply, y el dry-run es un checkbox real. Verificación: `npm test` **56/56**, `dotnet test` 71+3, smoke SQLite, 347 claves `.resx`.
 
+### UC-23 — implementado (Issue #45, rama `feat/preview-ia-completo`)
+
+`GET /api/ai/status` → `AiStatusDto.Providers[]`: Ollama por sonda a `/api/version` (2 s; detalle = modelo o endpoint), Gemini por `REWINDDB_AI_KEY` (detalle = modelo). En la SPA: exportación CSV del `ImpactReport` en `PreviewPanel` (+ nota `PreviewWarnHint` con warnings) y estado previo en `AiPanel` (sin proveedor → aviso + botón deshabilitado; error de estado → comportamiento anterior). Verificación: `npm test` **58/58**, `dotnet test` 71+3, smoke de estado, 350 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

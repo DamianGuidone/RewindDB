@@ -3,7 +3,7 @@
 - **ID:** UC-23
 - **Issue:** [#45](https://github.com/DamianGuidone/RewindDB/issues/45)
 - **Rama:** `feat/preview-ia-completo` (desde `main`; Etapa 24 del plan de completitud)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Export CSV y estado IA verificados
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -44,7 +44,7 @@ Cambios chicos y aditivos: la exportación del preview es 100% cliente (el repor
 
 ## Criterios de aceptación
 
-- [ ] Exportar descarga un CSV con una fila por ítem (estado correcto de comillas/comas).
-- [ ] Sin IA configurada, el panel lo dice antes del clic y deshabilita Sugerir; con Ollama/Gemini listos, muestra cuál y habilita.
-- [ ] Con warnings, la nota accionable acompaña la tabla.
-- [ ] `npm test`, `dotnet test`, builds y CI en verde; OpenAPI regenerado; smoke del endpoint de estado.
+- [x] Exportar descarga un CSV con una fila por ítem (estado correcto de comillas/comas).
+- [x] Sin IA configurada, el panel lo dice antes del clic y deshabilita Sugerir; con Ollama/Gemini listos, muestra cuál y habilita.
+- [x] Con warnings, la nota accionable acompaña la tabla.
+- [x] `npm test` **58/58**, `dotnet test` 71+3 omitidos, builds y CI en verde; OpenAPI regenerado; smoke de `/api/ai/status` (ollama/gemini en false con detalle); 350 claves `.resx`.

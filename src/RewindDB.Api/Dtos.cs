@@ -125,6 +125,10 @@ public sealed record UndoRequest(
 
 public sealed record SuggestRequest(string ScriptPath, string ProviderId);
 
+public sealed record AiProviderStatusDto(string Id, bool Configured, string Detail);
+
+public sealed record AiStatusDto(IReadOnlyList<AiProviderStatusDto> Providers);
+
 public sealed record SuggestDto(
     string Sql,
     string ProviderId,

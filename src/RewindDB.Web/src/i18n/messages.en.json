@@ -1,4 +1,5 @@
 {
+  "AiNotConfigured": "Configure an AI provider via environment: local Ollama running or REWINDDB_AI_KEY for Gemini.",
   "Confirmed": "Transaction committed.",
   "ConnCompleteConnection": "Complete engine, server and database before saving the profile.",
   "ConnDatabase": "Database",
@@ -74,6 +75,8 @@
   "MissingOption": "Missing --{0}",
   "NextStep": "Next step: rewind plan --scripts {0}",
   "PlanHeader": "Plan: {0} scripts",
+  "PreviewExport": "Export report",
+  "PreviewWarnHint": "Review the warnings: non-reversible DDL and WHERE-less writes are confirmed separately when applying.",
   "Preview_Header": "Impact: {0} statements, {1} warnings",
   "ProfilesHeader": "Profiles:",
   "ProjectsHeader": "Projects:",
