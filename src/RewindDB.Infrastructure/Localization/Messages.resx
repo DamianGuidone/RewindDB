@@ -356,6 +356,10 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="PreviewExport"><value>Exportar reporte</value></data>
   <data name="PreviewWarnHint"><value>Revisá los avisos: el DDL no reversible y las escrituras sin WHERE se confirman aparte al aplicar.</value></data>
   <data name="AiNotConfigured"><value>Configurá un proveedor IA por entorno: Ollama local en marcha o REWINDDB_AI_KEY para Gemini.</value></data>
+  <data name="HistServerJournal"><value>Journal en el servidor</value></data>
+  <data name="HistLoadJournal"><value>Cargar journal</value></data>
+  <data name="HistAppliedAt"><value>Aplicado</value></data>
+  <data name="HistJournalEmpty"><value>Sin entradas en el journal para esta conexión.</value></data>
   <data name="SrcConnections"><value>Conexiones</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Probar conexión</value></data>

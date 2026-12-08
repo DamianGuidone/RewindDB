@@ -67,6 +67,8 @@ public sealed class PostgresSession : RelationalSessionBase
 
     protected override string JournalReadSql =>
         "SELECT applied_at::text FROM rewinddb_journal WHERE script_key = @key";
+    protected override string JournalListSql =>
+        "SELECT script_key, applied_at::text FROM rewinddb_journal ORDER BY applied_at, script_key";
 
     protected override string JournalWriteSql =>
         "INSERT INTO rewinddb_journal (script_key) VALUES (@key) ON CONFLICT (script_key) DO NOTHING";

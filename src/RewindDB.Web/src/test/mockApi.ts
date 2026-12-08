@@ -156,6 +156,12 @@ const defaults: Record<string, unknown> = {
       { id: 'gemini', configured: false, detail: 'REWINDDB_AI_KEY' },
     ],
   },
+  'POST /api/journal/list': {
+    entries: [
+      { scriptKey: 'C:\\scripts\\a.sql', appliedAt: '2026-12-07 10:00:00' },
+      { scriptKey: 'C:\\scripts\\b.sql', appliedAt: '2026-12-07 10:01:00' },
+    ],
+  },
   'POST /api/rollback-suggest': {
     sql: 'delete from t;', providerId: 'postgresql', model: 'prueba',
     isVerified: true, cannotReverse: false, notes: ['Revisar antes de usar'],

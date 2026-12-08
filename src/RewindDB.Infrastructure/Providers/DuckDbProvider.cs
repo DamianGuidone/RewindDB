@@ -57,6 +57,8 @@ public sealed class DuckDbSession : RelationalSessionBase
 
     protected override string JournalReadSql =>
         "SELECT CAST(applied_at AS VARCHAR) FROM rewinddb_journal WHERE script_key = @key";
+    protected override string JournalListSql =>
+        "SELECT script_key, CAST(applied_at AS VARCHAR) FROM rewinddb_journal ORDER BY applied_at, script_key";
 
     protected override string JournalWriteSql =>
         "INSERT OR IGNORE INTO rewinddb_journal (script_key) VALUES (@key)";

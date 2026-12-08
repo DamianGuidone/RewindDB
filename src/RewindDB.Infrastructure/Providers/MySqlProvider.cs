@@ -72,6 +72,8 @@ public sealed class MySqlSession : RelationalSessionBase
 
     protected override string JournalReadSql =>
         "SELECT CAST(applied_at AS CHAR) FROM rewinddb_journal WHERE script_key = @key";
+    protected override string JournalListSql =>
+        "SELECT script_key, CAST(applied_at AS CHAR) FROM rewinddb_journal ORDER BY applied_at, script_key";
 
     protected override string JournalWriteSql =>
         "INSERT IGNORE INTO rewinddb_journal (script_key) VALUES (@key)";

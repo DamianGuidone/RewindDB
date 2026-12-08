@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-25: Historial y journal del servidor (Paso 9)
+
+- **UC-25** (`docs/use-cases/UC-25-historial-journal.md`) + Issue [#47](https://github.com/DamianGuidone/RewindDB/issues/47) + rama `feat/historial-journal`. Especificación commiteada antes del código (`4dea6c3`). UC-24 (consola) queda pendiente antes de UC-26.
+- `feat(api)`: `IDbSession.ListJournalAsync` + `JournalListSql` por dialecto en `RelationalSessionBase` y los 7 proveedores; `POST /api/journal/list` (patrón UC-18) → entradas script/fecha.
+- `fix(aplicar)`: el journal se escribía **después** del commit por script y moría con la sesión —no persistía entre sesiones—. Ahora el insert va dentro de la misma transacción, antes del commit (test de persistencia entre sesiones).
+- `feat(web)`: sección *Journal en el servidor* en *Historial* (cargar + filtro por texto) y columna Resultado legible (Correcto/Con errores en vez del conteo de mensajes).
+- Verificación: `npm test` **59/59**, `dotnet test` **73 superados + 3 omitidos**, smoke HTTP (apply + list con entrada y fecha), 354 claves `.resx`.
+
 ## 2026-12-07 — UC-23: Preview e IA completos
 
 - **UC-23** (`docs/use-cases/UC-23-preview-ia-completos.md`) + Issue [#45](https://github.com/DamianGuidone/RewindDB/issues/45) + rama `feat/preview-ia-completo`. Especificación commiteada antes del código (`655c988`).

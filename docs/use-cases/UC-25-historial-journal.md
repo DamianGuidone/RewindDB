@@ -3,7 +3,7 @@
 - **ID:** UC-25
 - **Issue:** [#47](https://github.com/DamianGuidone/RewindDB/issues/47)
 - **Rama:** `feat/historial-journal` (desde `main`; Paso 9 del plan — UC-24 (consola) queda pendiente antes de UC-26)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-07 · Journal del servidor verificados (endpoint, GUI y persistencia)
 
 ## 0. Evaluación arquitectónica y criterio técnico
 
@@ -38,7 +38,9 @@ Aditivo y sobre patrones existentes: cada sesión ya sabe hablar con `rewinddb_j
 
 ## Criterios de aceptación
 
-- [ ] Con SQLite `:memory:`/archivo, tras aplicar, el journal lista las entradas con su fecha (endpoint + GUI).
-- [ ] La tabla local muestra Correcto/Con errores en Resultado.
-- [ ] El filtro reduce filas sin recargar; sin motor, el botón está deshabilitado con su tooltip de título.
-- [ ] `dotnet test`, `npm test`, builds y CI en verde; OpenAPI regenerado; smoke del endpoint.
+- [x] Con SQLite `:memory:`/archivo, tras aplicar, el journal lista las entradas con su fecha (endpoint + GUI).
+- [x] La tabla local muestra Correcto/Con errores en Resultado.
+- [x] El filtro reduce filas sin recargar; sin motor, el botón está deshabilitado con su tooltip de título.
+- [x] `dotnet test` **73 superados + 3 omitidos**, `npm test` **59/59**, builds y CI en verde; OpenAPI regenerado; smoke del endpoint; 354 claves `.resx`.
+
+**Bug corregido en esta UC:** `ExecutePlan` escribía el journal *después* del commit por script, en una transacción que se perdía al cerrar la sesión (el journal no persistía entre sesiones). Ahora el insert va dentro de la misma transacción, antes del commit; cubierto por test de persistencia entre sesiones.

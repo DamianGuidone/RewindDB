@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/journal/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lista las entradas del journal en la base destino para la conexión pedida */
+        post: operations["ListJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources": {
         parameters: {
             query?: never;
@@ -578,6 +595,13 @@ export interface components {
             warnings: number | string;
             items: components["schemas"]["ImpactItemDto"][];
         };
+        JournalEntryDto: {
+            scriptKey: string;
+            appliedAt: string;
+        };
+        JournalListDto: {
+            entries: components["schemas"]["JournalEntryDto"][];
+        };
         MaterializedScriptDto: {
             path: string;
             origin: string;
@@ -848,6 +872,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectionTestResultDto"];
+                };
+            };
+        };
+    };
+    ListJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalListDto"];
                 };
             };
         };

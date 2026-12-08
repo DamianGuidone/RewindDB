@@ -1,4 +1,5 @@
 using System.Data.Common;
+using RewindDB.Domain.Entities;
 using RewindDB.Domain.Ports;
 
 namespace RewindDB.Infrastructure.Providers;
@@ -24,6 +25,7 @@ public abstract class RelationalSessionBase : IDbSession
     protected abstract string JournalReadSql { get; }
     protected abstract string JournalWriteSql { get; }
     protected abstract string JournalDeleteSql { get; }
+    protected abstract string JournalListSql { get; }
     protected abstract string JournalKeyParameter { get; }
     protected abstract DbCommand CreateCommand(string sql, DbTransaction? transaction);
 
@@ -88,6 +90,24 @@ public abstract class RelationalSessionBase : IDbSession
         using var command = Command(JournalWriteSql, _transaction);
         AddKeyParameter(command, scriptKey);
         await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<JournalEntry>> ListJournalAsync(CancellationToken cancellationToken)
+    {
+        using (var create = Command(JournalCreateSql, null))
+            await create.ExecuteNonQueryAsync(cancellationToken);
+
+        using var command = Command(JournalListSql, null);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var entries = new List<JournalEntry>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            entries.Add(new JournalEntry(
+                reader.GetValue(0)?.ToString() ?? string.Empty,
+                reader.GetValue(1)?.ToString() ?? string.Empty));
+        }
+
+        return entries;
     }
 
     public async Task DeleteJournalAsync(string scriptKey, CancellationToken cancellationToken)

@@ -32,4 +32,5 @@ public interface IDbSession : IAsyncDisposable
     Task<string?> ReadJournalAsync(string scriptKey, CancellationToken cancellationToken);
     Task WriteJournalAsync(string scriptKey, CancellationToken cancellationToken);
     Task DeleteJournalAsync(string scriptKey, CancellationToken cancellationToken);
+    Task<IReadOnlyList<JournalEntry>> ListJournalAsync(CancellationToken cancellationToken);
 }

@@ -87,6 +87,37 @@
         }
       }
     },
+    "/api/journal/list": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Lista las entradas del journal en la base destino para la conexión pedida",
+        "operationId": "ListJournal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalListDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sources": {
       "get": {
         "tags": [
@@ -1324,6 +1355,35 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ImpactItemDto"
+            }
+          }
+        }
+      },
+      "JournalEntryDto": {
+        "required": [
+          "scriptKey",
+          "appliedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "scriptKey": {
+            "type": "string"
+          },
+          "appliedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "JournalListDto": {
+        "required": [
+          "entries"
+        ],
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryDto"
             }
           }
         }
