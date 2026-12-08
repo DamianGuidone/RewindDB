@@ -3,7 +3,7 @@
 - **ID:** UC-40a
 - **Issue:** [#91](https://github.com/DamianGuidone/RewindDB/issues/91) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/dock-migracion-izq-abajo` (desde `main`; Etapa 43)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Laterales e inferior en el layout persistido
 
 ## Objetivo
 
@@ -19,7 +19,7 @@ Que **todos** los paneles del shell vivan del mismo registro y del mismo estado 
 
 ## Criterios de aceptación
 
-- [ ] Izquierda e inferior son `DockPanel`s del layout v1: apertura, pin, ancho/alto y vista/tab activos persisten entre sesiones.
-- [ ] El Plan (derecha) y la barra de tareas siguen funcionando igual (toggles, personalización).
-- [ ] No quedan estados sueltos de apertura/tamaño fuera del layout.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx` si aplican.
+- [x] Izquierda e inferior son `DockPanel`s del layout v1: apertura, pin, ancho/alto y vista/tab activos persisten entre sesiones.
+- [x] El Plan (derecha) y la barra de tareas siguen funcionando igual (toggles, personalización).
+- [x] No quedan estados sueltos de apertura/tamaño fuera del layout.
+- [x] `npm test` **102/102** y build en verde; sin textos nuevos (se reutilizan las claves existentes).

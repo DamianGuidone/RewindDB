@@ -1,5 +1,6 @@
 import type { Plan, Script, ScriptContent } from '../api/client';
 import type { IconName } from '../components/Icons';
+import type { DockZone } from '../layout/layoutState';
 
 /** Paneles del workbench: siempre accesibles, sin flujo guiado. */
 export type PanelId =
@@ -13,16 +14,29 @@ export type PanelId =
   | 'trial'
   | 'history';
 
-export const panels: ReadonlyArray<{ id: PanelId; labelKey: string; icon: IconName }> = [
-  { id: 'files', labelKey: 'WbFilesTitle', icon: 'files' },
-  { id: 'sources', labelKey: 'WbSourcesTitle', icon: 'sources' },
-  { id: 'plan', labelKey: 'WbPlanTitle', icon: 'plan' },
-  { id: 'snippets', labelKey: 'WbSnippetsTitle', icon: 'snippets' },
-  { id: 'connection', labelKey: 'WbConnectionTitle', icon: 'connection' },
-  { id: 'editor', labelKey: 'WbEditorTitle', icon: 'editor' },
-  { id: 'execution', labelKey: 'WbExecutionTitle', icon: 'execution' },
-  { id: 'trial', labelKey: 'WbTrialTitle', icon: 'trial' },
-  { id: 'history', labelKey: 'WbHistoryTitle', icon: 'history' },
+/**
+ * UC-40a: registro único de paneles. La barra de actividad, la barra de
+ * tareas y el docking leen de acá: zona por defecto y tamaño por defecto.
+ */
+export interface PanelDefinition {
+  id: PanelId;
+  labelKey: string;
+  icon: IconName;
+  zone: DockZone;
+  defaultWidth?: number;
+  defaultHeight?: number;
+}
+
+export const panels: ReadonlyArray<PanelDefinition> = [
+  { id: 'files', labelKey: 'WbFilesTitle', icon: 'files', zone: 'left', defaultWidth: 280 },
+  { id: 'sources', labelKey: 'WbSourcesTitle', icon: 'sources', zone: 'left', defaultWidth: 280 },
+  { id: 'plan', labelKey: 'WbPlanTitle', icon: 'plan', zone: 'right', defaultWidth: 460 },
+  { id: 'snippets', labelKey: 'WbSnippetsTitle', icon: 'snippets', zone: 'left', defaultWidth: 280 },
+  { id: 'connection', labelKey: 'WbConnectionTitle', icon: 'connection', zone: 'left', defaultWidth: 280 },
+  { id: 'editor', labelKey: 'WbEditorTitle', icon: 'editor', zone: 'center' },
+  { id: 'execution', labelKey: 'WbExecutionTitle', icon: 'execution', zone: 'bottom', defaultHeight: 220 },
+  { id: 'trial', labelKey: 'WbTrialTitle', icon: 'trial', zone: 'bottom', defaultHeight: 220 },
+  { id: 'history', labelKey: 'WbHistoryTitle', icon: 'history', zone: 'left', defaultWidth: 280 },
 ];
 
 export interface AppState {

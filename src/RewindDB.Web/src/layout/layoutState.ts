@@ -35,12 +35,14 @@ export const DEFAULT_TASK_BAR: string[] = [
   'files', 'sources', 'plan', 'snippets', 'connection', 'execution', 'trial', 'history', 'palette', 'manual',
 ];
 
-/** Defaults seguros centrados en el Plan (único panel dockeado en esta fase). */
+/** Defaults seguros: Plan a la derecha, explorador a la izquierda, inferior abierto. */
 export function defaultLayoutState(): LayoutState {
   return {
     version: LAYOUT_VERSION,
     panels: {
       plan: { zone: 'right', open: true, pinned: true, width: 460 },
+      left: { zone: 'left', open: true, pinned: true, width: 280 },
+      bottom: { zone: 'bottom', open: true, pinned: true, height: 220 },
     },
     taskBar: [...DEFAULT_TASK_BAR],
   };

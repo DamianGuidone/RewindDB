@@ -28,7 +28,7 @@ import { LocalFolderPanel } from './components/LocalFolderPanel';
 import { ManualDialog } from './components/ManualDialog';
 import { PlanPanel } from './components/PlanPanel';
 import { PreviewPanel } from './components/PreviewPanel';
-import { ResizeHandle } from './components/ResizeHandle';
+
 import { ResultsPanel } from './components/ResultsPanel';
 import { SourcePanel } from './components/SourcePanel';
 import { SnippetsPanel } from './components/SnippetsPanel';
@@ -180,14 +180,16 @@ export default function App() {
   });
   const [scratch, setScratch] = useState(SCRATCH_SQL);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  // UC-38: layout de escritorio persistido (migra rewinddb.planOpen la 1ª vez).
+  // UC-38/40a: layout de escritorio persistido (plan, izquierda e inferior).
   const [layout, setLayout] = useState<LayoutState>(() => loadLayoutState());
   const planDock = layout.panels.plan;
+  const leftDock = layout.panels.left;
+  const bottomDock = layout.panels.bottom;
   const planPanelOpen = planDock?.open ?? true;
-  const [bottomOpen, setBottomOpen] = useState(true);
-  const [sidebarWidth, setSidebarWidth] = useState(280);
-  const [bottomHeight, setBottomHeight] = useState(220);
+  const sidebarOpen = leftDock?.open ?? true;
+  const bottomOpen = bottomDock?.open ?? true;
+  const sidebarWidth = leftDock?.width ?? 280;
+  const bottomHeight = bottomDock?.height ?? 220;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualSection, setManualSection] = useState<string | undefined>(undefined);
@@ -331,6 +333,15 @@ export default function App() {
     setLayout((current) => withPanelState(current, 'plan', patch));
   }
 
+  /** UC-40a: apertura/tamaño de la columna izquierda e inferior desde el layout. */
+  function updateLeftDock(patch: Parameters<typeof withPanelState>[2]) {
+    setLayout((current) => withPanelState(current, 'left', patch));
+  }
+
+  function updateBottomDock(patch: Parameters<typeof withPanelState>[2]) {
+    setLayout((current) => withPanelState(current, 'bottom', patch));
+  }
+
   /** UC-39a: alterna un panel desde la barra de tareas (vuelve como estaba). */
   function togglePanel(id: PanelId) {
     if (id === 'plan') {
@@ -338,12 +349,12 @@ export default function App() {
       return;
     }
     if ((sideViewIds as PanelId[]).includes(id)) {
-      if (sidebarOpen && sideView === id) setSidebarOpen(false);
+      if (sidebarOpen && sideView === id) updateLeftDock({ open: false });
       else focusPanel(id);
       return;
     }
     if (id === 'execution' || id === 'trial') {
-      if (bottomOpen && bottomTab === id) setBottomOpen(false);
+      if (bottomOpen && bottomTab === id) updateBottomDock({ open: false });
       else focusPanel(id);
     }
   }
@@ -404,11 +415,11 @@ export default function App() {
     }
     if ((sideViewIds as PanelId[]).includes(id)) {
       setSideView(id as SideViewId);
-      setSidebarOpen(true);
+      updateLeftDock({ open: true });
       return;
     }
     if (id === 'execution' || id === 'trial') {
-      setBottomOpen(true);
+      updateBottomDock({ open: true });
       setBottomTab(id);
       return;
     }
@@ -777,7 +788,7 @@ export default function App() {
   }
 
   function openBottom(tab: BottomTabId) {
-    setBottomOpen(true);
+    updateBottomDock({ open: true });
     setBottomTab(tab);
   }
 
@@ -973,7 +984,7 @@ export default function App() {
                 title={t('WbToggleSidebar')}
                 aria-label={t('WbToggleSidebar')}
                 aria-expanded={sidebarOpen}
-                onClick={() => setSidebarOpen((open) => !open)}
+                onClick={() => updateLeftDock({ open: !sidebarOpen })}
               >
                 {sidebarOpen ? '‹' : '›'}
                 <span className="tooltip" role="tooltip">{t('WbToggleSidebar')}</span>
@@ -1014,9 +1025,23 @@ export default function App() {
               </button>
             </nav>
 
-            {sidebarOpen && (
-              <>
-                <aside className="side-view" style={{ width: sidebarWidth }}>
+            <DockPanel
+              panelId="left"
+              title={t((panels.find((panel) => panel.id === sideView)?.labelKey ?? 'WbFilesTitle'))}
+              icon={panels.find((panel) => panel.id === sideView)?.icon ?? 'files'}
+              zone="left"
+              open={sidebarOpen}
+              pinned={leftDock?.pinned ?? true}
+              width={sidebarWidth}
+              defaultWidth={280}
+              minWidth={220}
+              maxWidth={560}
+              headerExtra={<HelpButton sectionId={sideView === 'files' ? 'files' : sideView === 'sources' ? 'tokens' : sideView === 'snippets' ? 'snippets' : 'flow'} onOpenHelp={openManual} />}
+              onOpenChange={(open) => updateLeftDock({ open })}
+              onPinnedChange={(pinned) => updateLeftDock({ pinned })}
+              onWidthChange={(width) => updateLeftDock({ width })}
+            >
+                <aside className="side-view" style={{ width: '100%', height: '100%' }}>
                   <div className="side-tabs" role="tablist" aria-label={t('WbExplorer')}>
                     {panels.filter((panel) => (sideViewIds as PanelId[]).includes(panel.id)).map((panel) => (
                       <button
@@ -1127,16 +1152,7 @@ export default function App() {
                     />
                   </section>
                 </aside>
-                <ResizeHandle
-                  orientation="vertical"
-                  value={sidebarWidth}
-                  min={220}
-                  max={560}
-                  label={t('WbToggleSidebar')}
-                  onChange={setSidebarWidth}
-                />
-              </>
-            )}
+            </DockPanel>
 
             <div className="main-view">
               <div className="main-columns">
@@ -1466,17 +1482,23 @@ export default function App() {
                   )}
                 </section>
 
-              {bottomOpen ? (
-                <>
-                  <ResizeHandle
-                    orientation="horizontal"
-                    value={bottomHeight}
-                    min={160}
-                    max={560}
-                    label={t('WbToggleBottom')}
-                    onChange={setBottomHeight}
-                  />
-                  <section className="bottom-view" style={{ height: bottomHeight }} aria-label={t('WbConsole')}>
+              <DockPanel
+                panelId="bottom"
+                title={t('WbConsole')}
+                icon={bottomTab === 'execution' ? 'execution' : 'trial'}
+                zone="bottom"
+                open={bottomOpen}
+                pinned={bottomDock?.pinned ?? true}
+                height={bottomHeight}
+                defaultHeight={220}
+                minHeight={160}
+                maxHeight={560}
+                headerExtra={<HelpButton sectionId="undo" onOpenHelp={openManual} />}
+                onOpenChange={(open) => updateBottomDock({ open })}
+                onPinnedChange={(pinned) => updateBottomDock({ pinned })}
+                onHeightChange={(height) => updateBottomDock({ height })}
+              >
+                  <section className="bottom-view" style={{ height: '100%' }} aria-label={t('WbConsole')}>
                     <div className="bottom-tabs" role="tablist" aria-label={t('WbConsole')}>
                       <button
                         type="button"
@@ -1500,7 +1522,7 @@ export default function App() {
                         type="button"
                         aria-label={t('WbToggleBottom')}
                         aria-expanded={bottomOpen}
-                        onClick={() => setBottomOpen(false)}
+                        onClick={() => updateBottomDock({ open: false })}
                       >
                         ×
                       </button>
@@ -1560,16 +1582,12 @@ export default function App() {
                       </section>
                     </div>
                   </section>
-                </>
-              ) : (
-                <button type="button" className="bottom-restore" onClick={() => setBottomOpen(true)}>
-                  {t('WbConsole')}
-                </button>
-              )}
+              </DockPanel>
                 </div>
               </div>
                 <DockPanel
                   panelId="plan"
+                  asTabPanel
                   title={t('WbPlanTitle')}
                   icon="plan"
                   zone="right"
