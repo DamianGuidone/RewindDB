@@ -318,6 +318,10 @@ Barra de estado accionable en `App.tsx` (`status-link`: conexión/plan/guardar/r
 
 `FolderTree` compartido (raíces + hijos lazy, archivos opcionales) usado por *Archivos locales* y *Plan*; `PlanPanel` suma exploradores por carpeta, selección masiva vía `onSelectPaths` y estadísticas (`WbPlanStats`) calculadas sobre la **selección efectiva** (`selectedPaths` ?? flags del plan —los checkboxes leen lo mismo—); acción `planRefreshed` en el reducer para recalcular tras guardar sin tocar el documento abierto. Verificación: `npm test` **47/47**, build OK, 332 claves `.resx`.
 
+### UC-21 — implementado (Issue #43, rama `feat/editor-profesional`)
+
+`src/utils/formatSql.ts` (protege strings/comentarios vía placeholders; keywords multiword y simples a mayúsculas, cláusulas en su línea). En `App`: `handleScriptChange` compartido, botón Formatear, fila *Guardar como* (guarda de duplicado contra `browse.files`, PUT creador de UC-19, `openScript`), y detección externa con `loadedContentRef` + `externalContent` (foco/30 s; `applyExternalContent` conserva rollback). `monacoSetup` registra un único `CompletionItemProvider` con keywords del motor (`currentKeywords` actualizable) y 5 snippets. Verificación: `npm test` **53/53**, build OK, 338 claves `.resx`.
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

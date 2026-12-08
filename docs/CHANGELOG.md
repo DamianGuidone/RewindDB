@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-21: Editor profesional
+
+- **UC-21** (`docs/use-cases/UC-21-editor-profesional.md`) + Issue [#43](https://github.com/DamianGuidone/RewindDB/issues/43) + rama `feat/editor-profesional`. Especificación commiteada antes del código (`3477903`).
+- `feat(web)`: **Formatear SQL** propio y conservador (protege strings/comentarios; cláusulas en su línea), **Guardar como…** con guarda anti-sobrescritura vía browse que abre el archivo nuevo en su tab, **detección de cambios externos** (foco + cada 30 s: recarga si está limpio, banner *Recargar/Mantener* si hay borrador) y **completado Monaco** con keywords del motor + 5 snippets con tabstops.
+- `test`: unidad del formateador (3) y flujos GUI de formato/guardar-como/cambio externo; `npm test` **53/53**, `npm run build` OK, 338 claves `.resx`.
+
 ## 2026-12-07 — UC-20: Panel Plan profesional
 
 - **UC-20** (`docs/use-cases/UC-20-plan-profesional.md`) + Issue [#42](https://github.com/DamianGuidone/RewindDB/issues/42) + rama `feat/plan-profesional`. Especificación commiteada antes del código (`d7026dd`).
