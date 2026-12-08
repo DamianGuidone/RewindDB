@@ -16,6 +16,8 @@ export interface DockDropOverlayProps {
   hoverZone: DockZone | null;
   /** Zona actual del panel arrastrado (se marca como origen). */
   currentZone: DockZone;
+  /** UC-41b: zonas extra deshabilitadas (modo mover pestaña). Por defecto sólo `center`. */
+  disabledZones?: DockZone[];
   onHover: (zone: DockZone | null) => void;
   onDrop: (zone: DockZone) => void;
 }
@@ -24,7 +26,7 @@ export interface DockDropOverlayProps {
  * UC-41a: overlay de las siete zonas durante el arrastre de un header.
  * La zona centro no recibe paneles (el editor vive ahí).
  */
-export function DockDropOverlay({ hoverZone, currentZone, onHover, onDrop }: DockDropOverlayProps) {
+export function DockDropOverlay({ hoverZone, currentZone, disabledZones, onHover, onDrop }: DockDropOverlayProps) {
   const { t } = useI18n();
   const zones: DockZone[] = ['left', 'left-middle', 'center', 'right-middle', 'right', 'bottom-middle', 'bottom'];
 
@@ -36,7 +38,7 @@ export function DockDropOverlay({ hoverZone, currentZone, onHover, onDrop }: Doc
       onPointerLeave={() => onHover(null)}
     >
       {zones.map((zone) => {
-        const disabled = zone === 'center';
+        const disabled = zone === 'center' || (disabledZones?.includes(zone) ?? false);
         const isCurrent = zone === currentZone;
         const isHover = hoverZone === zone && !disabled;
         return (

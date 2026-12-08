@@ -3,7 +3,7 @@
 - **ID:** UC-41b
 - **Issue:** [#101](https://github.com/DamianGuidone/RewindDB/issues/101) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/layout-presets-pestanas` (desde `main`; Etapa 48)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Presets, restablecer y pestañas entre zonas verificados
 
 ## Objetivo
 
@@ -28,8 +28,8 @@ Cerrar UC-41: además del docking por arrastre de headers (UC-41a), el usuario p
 
 ## Criterios de aceptación
 
-- [ ] Menú Ver y paleta ofrecen Secuencia/Escritura/Ejecución y Restablecer; aplicar un preset reconfigura paneles y persiste; restablecer vuelve a defaults tras confirmar.
-- [ ] Arrastrar una pestaña (o Alt+←/→) la reordena dentro de su grupo y persiste.
-- [ ] El botón de mover abre el overlay con las zonas de los dos grupos; soltar/clic en la otra zona mueve la pestaña ahí (activada, contenedor abierto); `Esc` cancela; el último del grupo no se mueve.
-- [ ] Layout guardado sin los campos nuevos (v1 anterior) carga con defaults de pestañas sin romper.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] Menú Ver y paleta ofrecen Secuencia/Escritura/Ejecución y Restablecer; aplicar un preset reconfigura paneles y persiste; restablecer vuelve a defaults tras confirmar.
+- [x] Arrastrar una pestaña (o Alt+←/→) la reordena dentro de su grupo y persiste.
+- [x] El botón de mover abre el overlay con las zonas de los dos grupos; soltar/clic en la otra zona mueve la pestaña ahí (activada, contenedor abierto); `Esc` cancela; el último del grupo no se mueve.
+- [x] Layout guardado sin los campos nuevos (v1 anterior) carga con defaults de pestañas sin romper.
+- [x] `npm test` y build en verde; textos nuevos desde `.resx` (509 claves); menú Ver verificado visualmente.

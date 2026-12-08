@@ -325,6 +325,14 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="MenuSaveAs"><value>Guardar como…</value></data>
   <data name="MenuFormat"><value>Formatear SQL</value></data>
   <data name="MenuBarLabel"><value>Barra de menús</value></data>
+  <data name="LayoutPresetSequence"><value>Preset de layout: Secuencia</value></data>
+  <data name="LayoutPresetWriting"><value>Preset de layout: Escritura</value></data>
+  <data name="LayoutPresetExecution"><value>Preset de layout: Ejecución</value></data>
+  <data name="LayoutReset"><value>Restablecer layout</value></data>
+  <data name="LayoutResetConfirm"><value>Se restablece el layout a los valores por defecto y se pierde la personalización de paneles y pestañas. ¿Continuar?</value></data>
+  <data name="TabMoveToZone"><value>Mover pestaña {0} a otra zona…</value></data>
+  <data name="TabDragHint"><value>Arrastrar para reordenar (o Alt+flechas): {0}</value></data>
+  <data name="TabGroupEmpty"><value>Este grupo no tiene pestañas. Mové una desde el otro grupo.</value></data>
   <data name="DockDragHint"><value>Arrastrar para anclar en otra zona: {0}</value></data>
   <data name="DockZoneLeft"><value>Izquierda</value></data>
   <data name="DockZoneLeftMiddle"><value>Izquierda-medio</value></data>

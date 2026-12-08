@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-41b: Presets de layout y pestañas entre zonas (paso 23)
+
+- **UC-41b** (`docs/use-cases/UC-41b-presets-pestanas.md`) + Issue [#101](https://github.com/DamianGuidone/RewindDB/issues/101) + rama `feat/layout-presets-pestanas`.
+- `feat(layout)`: el layout v1 suma **`tabOrder` y `tabGroup`** para las pestañas lógicas (Archivos, Orígenes, Snippets, Conexión, Historial, Ejecución): reordenables por **drag por puntero** o **Alt+←/→**, y movibles entre el grupo explorador y el inferior con el botón **↗** de cada pestaña + overlay de zonas en modo pestaña (`disabledZones`); un grupo nunca queda vacío. Defaults seguros ante layouts anteriores sin los campos.
+- `feat(web)`: **presets de layout** Secuencia / Escritura / Ejecución y **Restablecer layout** (con confirmación) como comandos de la fuente única `Command[]` —menú Ver y paleta—; los presets fijan los 6 paneles, devuelven las pestañas a defaults y conservan la barra de tareas.
+- `test`: estado puro (grupo/orden/presets/defaults), preset y reset desde el menú, Alt+flecha, drag de pestaña, mover de grupo con overlay y Esc; `npm test` **118/118**, build OK, 509 claves `.resx`, menú Ver verificado visualmente vía CDP.
+
 ## 2026-12-08 — UC-41a: Docking por arrastre entre zonas (paso 22)
 
 - **UC-41a** (`docs/use-cases/UC-41a-dock-drag-zonas.md`) + Issue [#99](https://github.com/DamianGuidone/RewindDB/issues/99) + rama `feat/dock-drag-zonas`.

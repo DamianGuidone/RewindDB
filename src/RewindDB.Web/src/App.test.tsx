@@ -1209,6 +1209,133 @@ it('arrastra el header del Plan a otra zona y persiste la nueva zona', async () 
   expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull();
 });
 
+function layoutGuardado() {
+  return JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
+    panels?: Record<string, { zone?: string; open?: boolean; height?: number }>;
+    tabOrder?: string[];
+    tabGroup?: Record<string, string>;
+  };
+}
+
+function abrirMenuVer() {
+  const menubar = screen.getByRole('menubar');
+  fireEvent.click(menubar.querySelectorAll('.menu-bar-button')[2]);
+  return screen.getByRole('menu', { name: 'Ver' });
+}
+
+function clickEnMenu(menu: HTMLElement, texto: string) {
+  const item = within(menu).getAllByRole('menuitemcheckbox')
+    .find((el) => el.textContent?.includes(texto) ?? false);
+  expect(item).toBeDefined();
+  fireEvent.click(item!);
+}
+
+it('aplica el preset Escritura desde el menú Ver y persiste', async () => {
+  stubApi();
+  await loadApp();
+
+  clickEnMenu(abrirMenuVer(), 'Preset de layout: Escritura');
+
+  await vi.waitFor(() => {
+    const layout = layoutGuardado();
+    expect(layout.panels?.plan?.open).toBe(false);
+    expect(layout.panels?.['left-middle']?.open).toBe(true);
+    expect(layout.panels?.bottom?.open).toBe(false);
+  });
+  expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
+});
+
+it('restablecer layout pide confirmación: cancelar conserva y aceptar vuelve a defaults', async () => {
+  stubApi();
+  await loadApp();
+
+  clickEnMenu(abrirMenuVer(), 'Preset de layout: Ejecución');
+  await vi.waitFor(() => expect(layoutGuardado().panels?.bottom?.height).toBe(280));
+
+  vi.stubGlobal('confirm', vi.fn(() => false));
+  clickEnMenu(abrirMenuVer(), 'Restablecer layout');
+  expect(layoutGuardado().panels?.bottom?.height).toBe(280);
+
+  vi.stubGlobal('confirm', vi.fn(() => true));
+  clickEnMenu(abrirMenuVer(), 'Restablecer layout');
+  await vi.waitFor(() => expect(layoutGuardado().panels?.bottom?.height).toBe(220));
+});
+
+it('reordena las pestañas del explorador con Alt+flecha y persiste', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Archivos locales' }), { key: 'ArrowRight', altKey: true });
+
+  await vi.waitFor(() => {
+    const layout = layoutGuardado();
+    expect(layout.tabOrder!.indexOf('sources')).toBeLessThan(layout.tabOrder!.indexOf('files'));
+  });
+  const sideTabs = document.querySelector('.side-tabs')!;
+  const labels = [...sideTabs.querySelectorAll('[role="tab"]')].map((el) => el.textContent?.trim());
+  expect(labels[0]).toContain('Orígenes');
+  expect(labels[1]).toContain('Archivos locales');
+});
+
+it('arrastra una pestaña sobre otra para reordenarla en su grupo', async () => {
+  stubApi();
+  await loadApp();
+
+  const historyTab = screen.getByRole('tab', { name: 'Historial' });
+  fireEvent.pointerDown(historyTab, { clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(window, { clientX: 60, clientY: 10 });
+
+  const filesTab = screen.getByRole('tab', { name: 'Archivos locales' });
+  Object.defineProperty(document, 'elementFromPoint', {
+    value: () => filesTab.closest('[data-tab-id]') ?? filesTab,
+    configurable: true,
+  });
+  fireEvent.pointerMove(window, { clientX: 70, clientY: 10 });
+  fireEvent.pointerUp(window);
+
+  await vi.waitFor(() => {
+    const layout = layoutGuardado();
+    expect(layout.tabOrder!.indexOf('history')).toBeLessThan(layout.tabOrder!.indexOf('files'));
+  });
+});
+
+it('mueve Historial al grupo inferior con el overlay de zonas y persiste', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mover pestaña Historial a otra zona…' }));
+  const overlay = screen.getByRole('dialog', { name: 'Soltar acá para anclar' });
+  // Sólo las zonas de los dos grupos están habilitadas.
+  expect(within(overlay).getByRole('button', { name: 'Abajo' })).toBeEnabled();
+  expect(within(overlay).getByRole('button', { name: 'Izquierda' })).toBeEnabled();
+  expect(within(overlay).getByRole('button', { name: 'Derecha' })).toBeDisabled();
+
+  fireEvent.click(within(overlay).getByRole('button', { name: 'Abajo' }));
+
+  await vi.waitFor(() => {
+    expect(layoutGuardado().tabGroup?.history).toBe('bottom');
+  });
+  const sideTabs = document.querySelector('.side-tabs')! as HTMLElement;
+  expect(within(sideTabs).queryByRole('tab', { name: 'Historial' })).toBeNull();
+  const historyPanel = screen.getByRole('tabpanel', { name: 'Historial' });
+  expect(historyPanel).not.toHaveAttribute('hidden');
+  expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull();
+});
+
+it('Esc cancela el movimiento de pestaña sin cambiar el grupo', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mover pestaña Historial a otra zona…' }));
+  expect(screen.getByRole('dialog', { name: 'Soltar acá para anclar' })).toBeInTheDocument();
+
+  fireEvent.keyDown(window, { key: 'Escape' });
+
+  await vi.waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull());
+  expect(layoutGuardado().tabGroup?.history).toBe('left');
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();
