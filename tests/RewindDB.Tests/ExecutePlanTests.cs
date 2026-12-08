@@ -57,6 +57,21 @@ public class ExecutePlanTests
     }
 
     [Fact]
+    public void OrdenDelCliente_MandaSobreElOrdenDelArbol()
+    {
+        var root = new ScriptGroup("raiz", "raiz");
+        root.AddScript(new ScriptFile("a.sql"));
+        root.AddScript(new ScriptFile("b.sql"));
+        root.AddScript(new ScriptFile("c.sql"));
+
+        var plan = new BuildExecutionPlan().Execute(
+            root, new ExecutionOptions(), orderedPaths: ["c.sql", "a.sql"]);
+
+        // Lo no listado conserva el orden de árbol al final.
+        Assert.Equal(["c.sql", "a.sql", "b.sql"], plan.Scripts.Select(s => s.RelativePath));
+    }
+
+    [Fact]
     public async Task ConStopOnFirstError_EjecutaRollbackDeLosExitososEnOrdenInverso()
     {
         var provider = new FakeProvider();
