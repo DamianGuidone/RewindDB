@@ -1,6 +1,6 @@
 # MIDDLE.md — Mapa de influencias cruzadas
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-08
 
 Documento vivo de impacto: qué contrato toca qué adaptador y qué se ve afectado al cambiarlo. Equivale al mapa de DTOs / commands / events / endpoints / hooks y componentes de UI en un proyecto React.
 

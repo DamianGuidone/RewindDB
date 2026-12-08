@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Docs: manuales actualizados tras la cola de layout (UC-38 → UC-44a)
+
+- **Issue [#110](https://github.com/DamianGuidone/RewindDB/issues/110)** + rama `docs/actualizar-manuales-layout`. Sólo documentación, sin cambios de código.
+- `docs(manual)`: `MANUAL_USUARIO.md` §6 reescrita al layout vigente (tabla de las 7 zonas, nueva sección «Personalizar el layout»: arrastre entre zonas, pestañas reordenables/movibles, presets y restablecer, ventanas flotantes con z-order y doble clic; atajos con `Alt+letra`/`Alt+flechas`).
+- `docs(manual)`: `GUI_MANUAL.md` con el diagrama de ventana actual, secciones 1.2 (zonas/pestañas/flotantes) y 1.4 (barra de tareas y menú principal) nuevas, Plan corregido a la zona derecha, ubicaciones de Ejecución/Consola/Historial y paleta/atajos al día.
+- `docs(plan)`: `PLAN_LAYOUT_ESCRITORIO.md` con el estado real (pasos 14–26 completos, gate UC-44a cerrado con decisión Tauri 2 + PWA, UC-44b pendiente); `README.md` (GUI de escritorio acomodable + PWA) y fechas de `AGENT.md`/`MIDDLE.md` al 2026-12-08.
+
 ## 2026-12-08 — UC-44a: Gate de decisión de empaquetado nativo (paso 26, cerrado: Tauri 2 + PWA)
 
 - **UC-44a** (`docs/use-cases/UC-44a-gate-nativo.md`) + Issue [#107](https://github.com/DamianGuidone/RewindDB/issues/107) + rama `feat/gate-44a-decision`. **Sin código de empaquetado.**
