@@ -2116,6 +2116,71 @@ textarea:focus {
   color: var(--accent);
 }
 
+/* UC-42a: barra de menú de escritorio */
+.menu-bar {
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.2rem 0.6rem;
+  border-bottom: 1px solid var(--border-soft, var(--border));
+  background: var(--surface-2, var(--surface));
+}
+
+.menu-root {
+  position: relative;
+}
+
+.menu-bar-button {
+  padding: 0.28rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.menu-bar-button:hover,
+.menu-bar-button[aria-expanded='true'] {
+  border-color: var(--border);
+  background: var(--accent-soft, var(--accent-bg));
+}
+
+.menu-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  min-width: 230px;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--elevated, var(--surface));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--accent-soft, var(--accent-bg));
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 0.3rem 0.2rem;
+  background: var(--border-soft, var(--border));
+}
+
 /* UC-39b: personalización de la barra */
 .task-bar {
   align-items: center;

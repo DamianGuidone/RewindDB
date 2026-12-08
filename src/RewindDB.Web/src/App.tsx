@@ -21,6 +21,7 @@ import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
 import { HelpButton } from './components/HelpButton';
 import { DockPanel } from './components/DockPanel';
+import { MenuBar, type MenuDefinition } from './components/MenuBar';
 import { TaskBar, type TaskBarCatalogEntry, type TaskBarItem } from './components/TaskBar';
 import { HistoryPanel } from './components/HistoryPanel';
 import { Icon } from './components/Icons';
@@ -869,6 +870,69 @@ export default function App() {
       label: t('UiHighContrast'),
       run: () => setHighContrast(!highContrast),
     },
+    { id: 'format', label: t('MenuFormat'), run: formatCurrent },
+    {
+      id: 'save-as',
+      label: t('MenuSaveAs'),
+      run: () => { focusPanel('editor'); setShowSaveAs(true); },
+    },
+    { id: 'palette', label: t('WbCommands'), run: () => setPaletteOpen(true) },
+  ];
+
+  /** UC-42a: menús de escritorio sobre la misma fuente de comandos. */
+  const menus: MenuDefinition[] = [
+    {
+      id: 'file',
+      labelKey: 'MenuFile',
+      entries: [
+        { commandId: 'files' },
+        { separator: true },
+        { commandId: 'save' },
+        { commandId: 'save-as' },
+      ],
+    },
+    {
+      id: 'edit',
+      labelKey: 'MenuEdit',
+      entries: [{ commandId: 'format' }],
+    },
+    {
+      id: 'view',
+      labelKey: 'MenuView',
+      entries: [
+        { commandId: 'files' },
+        { commandId: 'plan' },
+        { separator: true },
+        { commandId: 'console' },
+        { commandId: 'snippets' },
+        { commandId: 'history' },
+        { separator: true },
+        { commandId: 'palette' },
+      ],
+    },
+    {
+      id: 'run',
+      labelKey: 'MenuRun',
+      entries: [
+        { commandId: 'preview' },
+        { commandId: 'run-trial' },
+        { separator: true },
+        { commandId: 'apply' },
+      ],
+    },
+    {
+      id: 'tools',
+      labelKey: 'MenuTools',
+      entries: [
+        { commandId: 'language' },
+        { commandId: 'contrast' },
+      ],
+    },
+    {
+      id: 'help',
+      labelKey: 'MenuHelp',
+      entries: [{ commandId: 'manual' }],
+    },
   ];
 
   useEffect(() => {
@@ -973,6 +1037,7 @@ export default function App() {
           </label>
         </div>
       </header>
+      {catalog && <MenuBar menus={menus} commands={commands} />}
       {catalog && (
         <TaskBar
           items={taskBarItems()}
