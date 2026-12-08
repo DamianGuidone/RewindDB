@@ -305,7 +305,7 @@ export default function App() {
       label: t('OnboardStepSnippet'),
       action: () => focusPanel('snippets'),
     },
-    { done: firstTrialDone, label: t('OnboardStepTrial'), action: () => openBottom('trial') },
+    { done: firstTrialDone, label: t('OnboardStepTrial'), action: () => updateZoneDock('bottom-middle', { open: true }) },
   ];
   const allOnboardingDone = onboardingSteps.every((step) => step.done);
 
@@ -340,6 +340,15 @@ export default function App() {
 
   function updateBottomDock(patch: Parameters<typeof withPanelState>[2]) {
     setLayout((current) => withPanelState(current, 'bottom', patch));
+  }
+
+  /** UC-40b: zonas medio (detalle, preview/IA y consola) desde el mismo layout. */
+  const leftMiddleDock = layout.panels['left-middle'];
+  const rightMiddleDock = layout.panels['right-middle'];
+  const bottomMiddleDock = layout.panels['bottom-middle'];
+
+  function updateZoneDock(panelId: string, patch: Parameters<typeof withPanelState>[2]) {
+    setLayout((current) => withPanelState(current, panelId, patch));
   }
 
   /** UC-39a: alterna un panel desde la barra de tareas (vuelve como estaba). */
@@ -408,6 +417,12 @@ export default function App() {
     });
   }
 
+  /** UC-40b: abre/cierra las zonas medio desde la barra de tareas. */
+  function toggleZone(panelId: string) {
+    const dock = layout.panels[panelId];
+    updateZoneDock(panelId, { open: !dock?.open });
+  }
+
   function focusPanel(id: PanelId) {
     if (id === 'plan') {
       updatePlanDock({ open: true });
@@ -418,9 +433,13 @@ export default function App() {
       updateLeftDock({ open: true });
       return;
     }
-    if (id === 'execution' || id === 'trial') {
+    if (id === 'execution') {
       updateBottomDock({ open: true });
       setBottomTab(id);
+      return;
+    }
+    if (id === 'trial') {
+      updateZoneDock('bottom-middle', { open: true });
       return;
     }
     if (id === 'editor') {
@@ -769,7 +788,7 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    openBottom('trial');
+    updateZoneDock('bottom-middle', { open: true });
     setSelectionRun((previous) => ({
       sql: selectionSql,
       signal: (previous?.signal ?? 0) + 1,
@@ -801,7 +820,8 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    openBottom('execution');
+    // UC-40b: el Preview vive en derecha-medio; abrirla para no perder la señal.
+    updateZoneDock('right-middle', { open: true });
     setPreviewSignal((value) => value + 1);
   }
 
@@ -810,7 +830,8 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    openBottom('trial');
+    // UC-40b: la Consola vive en bottom-middle; abrirla para no perder la señal.
+    updateZoneDock('bottom-middle', { open: true });
     setTrialSignal((value) => value + 1);
   }
 
@@ -1152,6 +1173,35 @@ export default function App() {
                     />
                   </section>
                 </aside>
+            </DockPanel>
+
+            <DockPanel
+              panelId="left-middle"
+              title={t('ZoneDetailTitle')}
+              icon="editor"
+              zone="left-middle"
+              open={leftMiddleDock?.open ?? false}
+              pinned={leftMiddleDock?.pinned ?? true}
+              width={leftMiddleDock?.width}
+              defaultWidth={300}
+              minWidth={240}
+              maxWidth={560}
+              onOpenChange={(open) => updateZoneDock('left-middle', { open })}
+              onPinnedChange={(pinned) => updateZoneDock('left-middle', { pinned })}
+              onWidthChange={(width) => updateZoneDock('left-middle', { width })}
+            >
+              <div className="zone-detail">
+                {workspace.selectedScript ? (
+                  <>
+                    <p><strong>{t('ZoneDetailPath')}:</strong> <code>{workspace.selectedScript.path}</code></p>
+                    <p><strong>{t('ZoneDetailRollback')}:</strong> {workspace.selectedScript.rollbackPath ?? t('WebNone')}</p>
+                    <p><strong>{t('ZoneDetailSaved')}:</strong> {editorDirty ? t('ZoneDetailUnsaved') : t('ZoneDetailSaved')}</p>
+                    {engine && <p><strong>{t('WebEngineInline')}:</strong> {engine.displayName}</p>}
+                  </>
+                ) : (
+                  <p className="note">{t('ZoneDetailNone')}</p>
+                )}
+              </div>
             </DockPanel>
 
             <div className="main-view">
@@ -1513,7 +1563,7 @@ export default function App() {
                         type="button"
                         role="tab"
                         aria-selected={bottomTab === 'trial'}
-                        onClick={() => setBottomTab('trial')}
+                        onClick={() => toggleZone('bottom-middle')}
                       >
                         <Icon name="trial" />
                         {t('WbConsole')}
@@ -1532,9 +1582,7 @@ export default function App() {
                         role="tabpanel"
                         id="panel-execution"
                         aria-label={t('WebExecutionTitle')}
-                        hidden={bottomTab !== 'execution'}
                       >
-                        <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} onOpenHelp={openManual} />
                         <ExecutionPanel
                           context={context}
                           disabled={!workspace.scriptsFolder || !connection.providerId}
@@ -1544,16 +1592,6 @@ export default function App() {
                           applySignal={applySignal}
                           onOpenHelp={openManual}
                         />
-                        <AiPanel
-                          scriptPath={workspace.scriptPath}
-                          providerId={connection.providerId}
-                          onInsert={(sql) => {
-                            setRollbackDraft(sql);
-                            if (workspace.scriptPath) {
-                              setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: sql }));
-                            }
-                          }}
-                        />
                         {lastExecution && (
                           <ResultsPanel
                             title={t('WebLastExecution')}
@@ -1562,29 +1600,66 @@ export default function App() {
                           />
                         )}
                       </section>
-                      <section
-                        role="tabpanel"
-                        id="panel-trial"
-                        aria-label={t('WbConsole')}
-                        hidden={bottomTab !== 'trial'}
-                      >
-                        <p className="note">{t('WbConsoleHint')}</p>
-                        <TrialPanel
-                          connection={context.connection}
-                          script={editorValue}
-                          providerId={connection.providerId}
-                          runSignal={trialSignal}
-                          runSelection={selectionRun}
-                          onOpenHelp={openManual}
-                          onExecuted={markFirstTrialDone}
-                          onDebugLine={setDebugLine}
-                        />
-                      </section>
                     </div>
                   </section>
               </DockPanel>
+              <DockPanel
+                panelId="bottom-middle"
+                title={t('WbConsole')}
+                icon="trial"
+                zone="bottom-middle"
+                open={bottomMiddleDock?.open ?? false}
+                pinned={bottomMiddleDock?.pinned ?? true}
+                height={bottomMiddleDock?.height}
+                defaultHeight={220}
+                minHeight={160}
+                maxHeight={560}
+                headerExtra={<HelpButton sectionId="first" onOpenHelp={openManual} />}
+                onOpenChange={(open) => updateZoneDock('bottom-middle', { open })}
+                onPinnedChange={(pinned) => updateZoneDock('bottom-middle', { pinned })}
+                onHeightChange={(height) => updateZoneDock('bottom-middle', { height })}
+              >
+                <p className="note">{t('WbConsoleHint')}</p>
+                <TrialPanel
+                  connection={context.connection}
+                  script={editorValue}
+                  providerId={connection.providerId}
+                  runSignal={trialSignal}
+                  runSelection={selectionRun}
+                  onOpenHelp={openManual}
+                  onExecuted={markFirstTrialDone}
+                  onDebugLine={setDebugLine}
+                />
+              </DockPanel>
                 </div>
               </div>
+                <DockPanel
+                  panelId="right-middle"
+                  title={t('ZonePreviewTitle')}
+                  icon="search"
+                  zone="right-middle"
+                  open={rightMiddleDock?.open ?? false}
+                  pinned={rightMiddleDock?.pinned ?? true}
+                  width={rightMiddleDock?.width}
+                  defaultWidth={340}
+                  minWidth={260}
+                  maxWidth={640}
+                  onOpenChange={(open) => updateZoneDock('right-middle', { open })}
+                  onPinnedChange={(pinned) => updateZoneDock('right-middle', { pinned })}
+                  onWidthChange={(width) => updateZoneDock('right-middle', { width })}
+                >
+                  <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} onOpenHelp={openManual} />
+                  <AiPanel
+                    scriptPath={workspace.scriptPath}
+                    providerId={connection.providerId}
+                    onInsert={(sql) => {
+                      setRollbackDraft(sql);
+                      if (workspace.scriptPath) {
+                        setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: sql }));
+                      }
+                    }}
+                  />
+                </DockPanel>
                 <DockPanel
                   panelId="plan"
                   asTabPanel

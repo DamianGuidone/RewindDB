@@ -308,6 +308,13 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="TaskBarPresetFull"><value>Full</value></data>
   <data name="TaskBarReset"><value>Reset bar</value></data>
   <data name="TaskBarDrag"><value>Drag to reorder: {0}</value></data>
+  <data name="ZoneDetailTitle"><value>Script details</value></data>
+  <data name="ZoneDetailNone"><value>No script is open.</value></data>
+  <data name="ZoneDetailPath"><value>Path</value></data>
+  <data name="ZoneDetailRollback"><value>Associated rollback</value></data>
+  <data name="ZoneDetailSaved"><value>Saved</value></data>
+  <data name="ZoneDetailUnsaved"><value>Unsaved</value></data>
+  <data name="ZonePreviewTitle"><value>Preview &amp; AI</value></data>
   <data name="WbNoCommands"><value>No commands match that text.</value></data>
   <data name="WbCopy"><value>Copy</value></data>
   <data name="WbConsoleHint"><value>Run SQL in a trial transaction: rows, errors and safe rollback.</value></data>

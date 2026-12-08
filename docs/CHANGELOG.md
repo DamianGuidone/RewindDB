@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-40b: Zonas medio operativas (paso 19)
+
+- **UC-40b** (`docs/use-cases/UC-40b-zonas-medio.md`) + Issue [#93](https://github.com/DamianGuidone/RewindDB/issues/93) + rama `feat/dock-zonas-medio`.
+- `feat(layout)`: las **siete zonas** pedidas están operativas como `DockPanel`s persistidos. Nuevas: **`left-middle`** (detalle del script abierto), **`right-middle`** (Preview de impacto + sugerencia IA junto al editor) y **`bottom-middle`** (Consola de pruebas sobre Ejecución). Nacen cerradas —el editor conserva su área útil— y se abren desde la barra de tareas, sus tiras, o solas al ejecutar preview/prueba desde el editor.
+- `fix(web)`: las señales de preview/prueba ya no se pierden si su panel monta tarde (los contadores de señal arrancan en 0) —bug latente que la nueva ubicación dejó al descubierto—.
+- `test`: zonas medio cerradas/abiertas con persistencia y los flujos de preview/consola en su nueva casa; `npm test` **103/103**, build OK, 482 claves `.resx`, layout verificado visualmente.
+
 ## 2026-12-08 — UC-40a: Laterales e inferior en el layout persistido (paso 18)
 
 - **UC-40a** (`docs/use-cases/UC-40a-migracion-dock.md`) + Issue [#91](https://github.com/DamianGuidone/RewindDB/issues/91) + rama `feat/dock-migracion-izq-abajo`.

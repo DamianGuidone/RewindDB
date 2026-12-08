@@ -3,7 +3,7 @@
 - **ID:** UC-40b
 - **Issue:** [#93](https://github.com/DamianGuidone/RewindDB/issues/93) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/dock-zonas-medio` (desde `main`; Etapa 44)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Siete zonas operativas y persistidas
 
 ## Objetivo
 
@@ -28,7 +28,7 @@ Las tres **nacen cerradas** (el editor conserva su área útil por defecto) y se
 
 ## Criterios de aceptación
 
-- [ ] Las tres zonas medio existen como `DockPanel`s persistidos y nacen cerradas sin achicar el editor.
-- [ ] Se abren/cierran desde la barra de tareas y su estado (apertura, pin, tamaño) persiste entre sesiones.
-- [ ] Preview/IA viven en `right-middle`, la Consola en `bottom-middle` y el detalle en `left-middle`; Ejecución conserva aplicar/rollback/undo y resultados.
-- [ ] `npm test` y build en verde; textos nuevos desde `.resx`.
+- [x] Las tres zonas medio existen como `DockPanel`s persistidos y nacen cerradas sin achicar el editor.
+- [x] Se abren/cierran desde la barra de tareas y su estado (apertura, pin, tamaño) persiste entre sesiones.
+- [x] Preview/IA viven en `right-middle`, la Consola en `bottom-middle` y el detalle en `left-middle`; Ejecución conserva aplicar/rollback/undo y resultados.
+- [x] `npm test` **103/103** y build en verde; textos nuevos desde `.resx` (482 claves); layout verificado visualmente.
