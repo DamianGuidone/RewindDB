@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-07 — UC-20: Panel Plan profesional
+
+- **UC-20** (`docs/use-cases/UC-20-plan-profesional.md`) + Issue [#42](https://github.com/DamianGuidone/RewindDB/issues/42) + rama `feat/plan-profesional`. Especificación commiteada antes del código (`d7026dd`).
+- `feat(web)`: `FolderTree` compartido (extraído de *Archivos locales*) para elegir ambas carpetas desde el árbol permitido; selección masiva **Todo/Ninguno/Invertir** sobre la selección efectiva; línea de estadísticas del plan; botón **Actualizar** y refresco automático tras guardar (`planRefreshed` conserva documento y contenido).
+- Corrección incluida: checkboxes, columna Sí/No, estadísticas e invertir ahora leen la selección efectiva (`selectedPaths`), no el plan viejo.
+- `test`: explorador en el Plan, selección masiva, estadísticas y refresco post-guardado; `npm test` **47/47**, `npm run build` OK, 332 claves `.resx`.
+
 ## 2026-12-07 — UC-19: Archivos locales completo
 
 - **UC-19** (`docs/use-cases/UC-19-archivos-completo.md`) + Issue [#41](https://github.com/DamianGuidone/RewindDB/issues/41) + rama `feat/archivos-completo`. Especificación commiteada antes del código (`22b0dc8`).

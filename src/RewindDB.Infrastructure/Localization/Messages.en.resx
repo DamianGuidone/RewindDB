@@ -334,6 +334,10 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbFileExists"><value>A file with that name already exists.</value></data>
   <data name="WbScriptCreated"><value>File created.</value></data>
   <data name="WbRefresh"><value>Refresh</value></data>
+  <data name="WbSelectAll"><value>Select all</value></data>
+  <data name="WbSelectNone"><value>None</value></data>
+  <data name="WbInvertSelection"><value>Invert selection</value></data>
+  <data name="WbPlanStats"><value>{0} scripts · {1} selected · {2} with rollback · {3} without rollback</value></data>
   <data name="SrcConnections"><value>Connections</value></data>
   <data name="SrcToken"><value>Token (PAT)</value></data>
   <data name="SrcTestConnection"><value>Test connection</value></data>

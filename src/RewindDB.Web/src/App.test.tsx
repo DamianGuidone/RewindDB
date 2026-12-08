@@ -546,6 +546,37 @@ it('filtra, crea un .sql, refresca conservando marcas y recuerda recientes', asy
   expect(body.path).toContain('nuevo_test.sql');
 });
 
+it('explora carpetas en el Plan, selecciona en masa y refresca al guardar', async () => {
+  stubApi();
+  await loadApp();
+  await showSideView('Plan');
+
+  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  fireEvent.click(within(plan).getByRole('button', { name: 'Explorar: Carpeta de scripts' }));
+  fireEvent.click(await within(plan).findByRole('button', { name: 'scripts' }));
+  await vi.waitFor(() =>
+    expect(within(plan).getByLabelText('Carpeta de scripts')).toHaveValue('C:\\scripts'));
+
+  fireEvent.click(within(plan).getByRole('button', { name: 'Calcular plan' }));
+  expect(await within(plan).findByText(/1 scripts · 1 seleccionados · 1 con rollback · 0 sin rollback/)).toBeInTheDocument();
+
+  fireEvent.click(within(plan).getByRole('button', { name: 'Ninguno' }));
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('0 de 1 seleccionados');
+  fireEvent.click(within(plan).getByRole('button', { name: 'Invertir selección' }));
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('1 de 1 seleccionados');
+
+  fireEvent.click(await within(plan).findByRole('button', { name: 'C:\\scripts\\a.sql' }));
+  const editor = screen.getByRole('region', { name: 'Editor' });
+  await vi.waitFor(() =>
+    expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 1;'));
+  fireEvent.change(within(editor).getByLabelText('Contenido del script'), { target: { value: 'select 9;' } });
+  fireEvent.click(within(editor).getByRole('button', { name: 'Guardar' }));
+  await vi.waitFor(() => expect(callsTo('/api/plans', 'POST').length).toBeGreaterThanOrEqual(2));
+  // El documento sigue abierto y ya no está sucio tras el refresco.
+  expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 9;');
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('Script guardado.');
+});
+
 it('permite plegar la barra lateral y redimensionar el separador', async () => {
   stubApi();
   await loadApp();
