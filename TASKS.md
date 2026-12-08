@@ -143,7 +143,7 @@ Plan de una unidad por interacción (spec UC previa + rama desde `main` + verifi
 - [x] **Etapa 27 · UC-26 (Issue #48):** Orígenes completo —explorador de salida (`FolderTree`), preview de archivos/contenido antes de materializar y presets de opciones por origen (`localStorage`). `npm test` 60/60, build OK, 357 claves `.resx`. Rama `feat/origenes-completo`. (Paso 9 directo; UC-24 sigue pendiente antes de UC-28.)
 - [x] **Etapa 28 · UC-27 (Issue #49):** Snippets con búsqueda y propios del usuario —filtro por título/SQL, CRUD local por motor en `localStorage` (insertar/copiar/eliminar) y comentarios del catálogo neutros. `npm test` 62/62, build OK, 367 claves `.resx`. Rama `feat/snippets-profesional`.
 - [x] **Etapa 29 · UC-28 (Issue #50):** Ayuda contextual por panel (`HelpButton` → manual en su sección, incl. sección nueva *Snippets*), tarjeta de primeros pasos persistida (3 pasos navegables, se completa sola) y a11y (autoFocus en manual, `aria-live` en estado). `npm test` 64/64, build OK, 376 claves `.resx`. Rama `feat/ayuda-contextual`.
-- [ ] **Etapa 30 · UC-29 (Issue #51, en progreso):** decisión tomada con el usuario el 2026-12-07: **PWA instalable** (Tauri diferido, Electron descartado). Spec/decisión en `docs/use-cases/UC-29-pwa-instalable.md`, rama `feat/pwa-instalable`.
+- [x] **Etapa 30 · UC-29 (Issue #51):** decisión (usuario, 2026-12-07) **PWA instalable** implementada —manifest + íconos 192/512/maskable, `sw.js` (API nunca cacheada, assets cache-first, registro sólo en producción)—. Tauri diferido, Electron descartado (registro en la spec). `npm test` 67/67, build OK. Rama `feat/pwa-instalable`. **Plan de completitud GUI completo (UC-17→UC-29).**
 
 ## Backlog (issues abiertos en GitHub)
 

@@ -350,6 +350,10 @@ Sólo presentación en `SourcePanel`: `FolderTree` para la carpeta de salida, pr
 
 `HelpButton` compartido cableado al `openManual(section)` existente en 9 paneles (sección nueva `snippets` en `ManualDialog`); onboarding en `App` con pasos derivados (`providerId`, documento/SQL distinto del borrador, `firstTrialDone` vía `onExecuted` de `TrialPanel`) y persistencia `rewinddb.onboardingDone`/`firstTrialDone`; `autoFocus` en el cierre del manual y `aria-live="polite"` en el footer. Verificación: `npm test` **64/64**, build OK, 376 claves `.resx`.
 
+### UC-29 — implementado (Issue #51, rama `feat/pwa-instalable`)
+
+Decisión registrada en la spec (PWA instalable; Tauri diferido, Electron descartado). `public/manifest.webmanifest` + íconos PNG generados con PIL (192/512/maskable), `public/sw.js` (pre-cache `/` + assets, bypass total de `/api/*`, limpieza de cachés viejas), registro en `main.tsx` sólo `PROD`, enlaces en `index.html`. Verificación: `npm test` **67/67**, build OK con assets en `dist`. **Plan de completitud completo (UC-17→UC-29).**
+
 **Notas:** `ConnectionDto` sigue sin password (secretos por entorno del servidor). `ApiProgressReporter` sigue siendo singleton, con riesgo de mezclar mensajes entre requests concurrentes: se documenta como limitación conocida para el uso local monousuario. El resumen de la API formatea segundos con la cultura del host (`0,00s`), a diferencia del localizer de CLI.
 
 **Verificación:** `npm test` 2/2; `npm run build` OK; `dotnet build RewindDB.slnx` 0 errores / 0 advertencias; `dotnet test` 45/45. Smoke HTTP: `GET /` → SPA, `GET /api/health` → `{"status":"ok","engines":9,"sources":6}`, `POST /api/plans` y `/api/apply` (dry-run) → 200, `/api/no-existe` → 404, `/ruta/cliente` → fallback SPA.

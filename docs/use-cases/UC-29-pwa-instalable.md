@@ -3,7 +3,7 @@
 - **ID:** UC-29
 - **Issue:** [#51](https://github.com/DamianGuidone/RewindDB/issues/51)
 - **Rama:** `feat/pwa-instalable` (desde `main`; Etapa 30, última del plan de completitud)
-- **Estado:** Decisión tomada con el usuario el 2026-12-07 (PWA instalable) · En progreso
+- **Estado:** Implementado el 2026-12-07 · PWA instalable en el paquete (manifest + SW + íconos)
 - **Gate:** cumplido — el usuario eligió «PWA instalable (recomendado)» entre las opciones presentadas.
 
 ## Decisión (registro)
@@ -26,7 +26,7 @@ La API .NET local continúa siendo requisito para trabajar (igual que hoy): la P
 
 ## Criterios de aceptación
 
-- [ ] El HTML enlaza el manifest y el theme-color; el SW se registra en producción.
-- [ ] `/api/*` nunca se cachea; los assets se sirven cache-first tras la primera visita.
-- [ ] Manifest válido con íconos 192/512 (+maskable) presentes en el paquete.
-- [ ] `npm test`, builds y CI en verde; decisión registrada arriba.
+- [x] El HTML enlaza el manifest y el theme-color; el SW se registra en producción.
+- [x] `/api/*` nunca se cachea; los assets se sirven cache-first tras la primera visita.
+- [x] Manifest válido con íconos 192/512 (+maskable) presentes en el paquete (generados por programa con PIL: cilindro + flecha rewind).
+- [x] `npm test` **67/67**, builds y CI en verde; decisión registrada arriba.
