@@ -14,11 +14,11 @@ Esta GUI es una herramienta de trabajo para desarrolladores con aspecto de **app
 ┌──────────────────────────────────────────────────────────────────┐
 │ RewindDB Archivo Editar Ver Ejecutar Herramientas Ayuda  [⚙ es][◐]│  menú principal (marca + herramientas)
 ├──────────────────────────────────────────────────────────────────┤
-│ [Archivos][Plan][…] Personalizar                                 │  barra de tareas (personalizable)
+│ [Archivos][Trabajo][…] Personalizar                               │  barra de tareas (personalizable)
 ├─┬────────────┬────────────┬──────────────────┬────────────┬───────┤
 │A│ Izquierda  │ Izquierda- │ Centro:          │ Derecha-   │ Dere- │
 │c│ (explorador│ medio      │ editor (Monaco)  │ medio      │ cha   │
-│t│  por tabs) │ (detalle)  ├──────────────────┤ (Preview/  │ (Plan)│
+│t│  por tabs) │ (detalle)  ├──────────────────┤ (Preview/  │(Trabajo)│
 │ │            │            │ Abajo-medio      │  IA)       │       │
 │ │            │            │ (Consola SQL)    │            │       │
 │ │            │            ├──────────────────┤            │       │
@@ -36,7 +36,7 @@ Iconos con tooltip y `aria-label` (no números):
 | --- | --- | --- |
 | Carpeta | Panel *Archivos locales* | Archivos locales |
 | Rama | *Orígenes remotos* | Orígenes remotos |
-| Lista | *Plan* | Plan |
+| Lista | *Trabajo* | Trabajo |
 | `</>` | *Snippets* | Snippets |
 | Base de datos | *Conexión* | Conexión |
 | Corchetes | *Editor* | Editor |
@@ -51,9 +51,9 @@ El primer icono (‹/›) muestra u oculta el panel del explorador. Cada icono a
 
 ### 1.2 Árbol de pestañas, bordes y ventanas flotantes
 
-El área de trabajo es un **árbol de grupos de pestañas** (flexlayout) con splits arrastrables y **persistencia completa** en `rewinddb.layout.v2`: cada panel es una pestaña (Archivos, Orígenes, Snippets, Conexión, Historial, Detalle, Editor, Preview, IA, Consola, Ejecución, Plan) y puede vivir en cualquier grupo.
+El área de trabajo es un **árbol de grupos de pestañas** (flexlayout) con splits arrastrables y **persistencia completa** en `rewinddb.layout.v2`: cada panel es una pestaña (Archivos, Orígenes, Snippets, Conexión, Historial, Detalle, Editor, Preview, IA, Consola, Ejecución, Trabajo) y puede vivir en cualquier grupo.
 
-- **Distribución por defecto**: explorador a la izquierda, editor al centro (Ejecución y Consola debajo), Plan a la derecha. Detalle, Preview/IA y Consola nacen cerradas y se abren desde la barra de tareas, el menú Ver o solas al ejecutar la acción desde el editor.
+- **Distribución por defecto**: explorador a la izquierda, editor al centro (Ejecución y Consola debajo), Trabajo a la derecha. Detalle, Preview/IA y Consola nacen cerradas y se abren desde la barra de tareas, el menú Ver o solas al ejecutar la acción desde el editor.
 - **Mover pestañas**: arrastrá la pestaña — al **centro** de un grupo queda como tab; a un **borde** parte el área y crea un grupo nuevo (las guías en rectángulo anticipan el resultado). Reordenar dentro del grupo es el mismo gesto. El contenido conserva su estado (los datos viven en la app).
 - **Bordes colapsables**: clic derecho en una pestaña → *Mover al borde …* la deja como tira plegada en ese borde; desde la tira podés desplegarla con un clic o arrastrarla de vuelta a un grupo. (Arrastrar al borde de la ventana crea un grupo nuevo entero, no la tira.)
 - **Ventanas flotantes**: botón flotar del header del grupo o *Desanclar* en el menú contextual desanclan la pestaña como ventana interna; se mueve por su header, se redimensiona por la esquina inferior derecha y queda dentro del área. Al tocarla pasa al frente. **Doble clic en su header**, arrastrarla a un grupo o *Anclar panel* en su menú la devuelve como pestaña. Los presets de layout anclan todo.
@@ -118,36 +118,43 @@ Para traer cambios de Azure DevOps, GitHub o GitLab.
 5. Indicá la **carpeta de salida** (dentro de las raíces permitidas) y pulsá **Materializar**.
 6. La SPA fija esa carpeta como origen de scripts.
 
-Las opciones del formulario son públicas (sin secretos). El token se carga sólo en la sección *Conexiones*, viaja una vez a la API local, se valida y queda en memoria del servidor hasta quitarlo o reiniciar; también siguen funcionando las variables de entorno. Cada script conserva su origen, visible en el plan.
+Las opciones del formulario son públicas (sin secretos). El token se carga sólo en la sección *Conexiones*, viaja una vez a la API local, se valida y queda en memoria del servidor hasta quitarlo o reiniciar; también siguen funcionando las variables de entorno. Cada script conserva su origen en los datos; la lista del panel **Trabajo** muestra el nombre del archivo.
 
 ---
 
-## 5. Panel *Plan*
+## 5. Panel *Trabajo* — la lista de archivos en curso
 
-1. Confirmá **Carpeta de scripts** y, si aplica, **Carpeta de rollbacks**.
-2. Pulsá **Calcular plan**.
-3. La tabla muestra: casilla de inclusión, orden, ruta, rollback, origen y si está seleccionado.
+La idea en una mirada: **estos son los archivos que vas a probar o aplicar, en este orden**. El panel lo dice en su primera línea y la lista ocupa el resto.
+
+1. Confirmá **Carpeta de scripts**. La **Carpeta de rollbacks** es opcional (los rollback en disco se emparejan solos) y vive colapsada bajo *Carpeta de rollbacks (opcional)*: la mayoría de las veces no hace falta tocarla.
+2. Pulsá **Cargar archivos**. Sin nada cargado, el panel muestra una guía de un paso sobre el área vacía.
+3. La tabla muestra, en este orden: arrastre (⠿) y ↑/↓ para reordenar, casilla de inclusión (**Incluir**), número, **nombre del archivo** y estado del **Rollback**. Cada carpeta encabeza su grupo de filas; la ruta completa se ve en el `title` al pasar el mouse sobre el nombre.
 4. Podés desmarcar scripts directamente aquí: se recalcula la selección sin volver al origen.
-5. Pulsá el botón de una ruta para cargarla en el editor.
+5. Pulsá el **nombre de un archivo** para cargarlo en el editor.
 6. **Rollbacks faltantes:** la columna *Rollback* muestra el estado por archivo. En los que no tienen, **Generar** crea el borrador desde la definición vigente en la BD (sin IA); **Generar rollbacks faltantes (n)** lo hace para todos los seleccionados y **Guardar generados (n)** persiste los `*_VOLVER.sql` —nada se escribe hasta ese clic—. Los borradores se revisan en la **vista Rollback** del editor.
 
-![Plan con rollbacks faltantes listos para generar desde la BD](manual/manual-flow.png)
+![Panel Trabajo con los archivos en orden y su estado de rollback](manual/manual-flow.png)
 
-**Panel de trabajo:** el Plan vive por defecto en el **grupo de la derecha** (redimensionable): se despliega con el botón *Plan* de la barra de actividad o su acceso de la barra de tareas. Podés arrastrar su pestaña a otro grupo/borde o desanclarla como ventana flotante (sección 1.2). La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
+**El panel de trabajo:** *Trabajo* vive por defecto en el **grupo de la derecha** (redimensionable): se despliega con el botón *Trabajo* de la barra de actividad o su acceso de la barra de tareas. Podés arrastrar su pestaña a otro grupo/borde o desanclarla como ventana flotante (sección 1.2). La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
 
 El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
 
 ---
 
-## 6. Panel *Conexión*
+## 6. Panel *Conexión* (sólo selección) y diálogo *Gestionar conexiones*
 
-- Los campos de conexión se muestran en **dos columnas** (motor y botón de envío a ancho completo): motor, servidor, base, usuario opcional y timeouts.
-- **Guardar un perfil:** completá la conexión, escribí un nombre en *Guardar perfil como* y pulsá **Guardar perfil**. Queda en la lista de **Perfiles guardados** (motor, servidor/base y usuario), con **Usar** y **Eliminar**. Los selectores superiores siguen siendo el atajo rápido. Se persiste en `%AppData%\RewindDB\profiles.json`.
-- **Crear un proyecto:** en el mismo panel completá *Nombre del proyecto*, *Perfil de conexión* (precarga la base del perfil), *Base de datos*, *Proyecto habilitado* y las carpetas de scripts/rollback/logs; pulsá **Guardar proyecto**. **Usar** precarga las carpetas en el plan y deja el borrador listo para editar; **Eliminar** lo quita de la lista. Se persiste en `%AppData%\RewindDB\projects.json`.
-- El panel de conexión (paquete reutilizable) pide motor, servidor, base, usuario opcional y timeouts.
+Seleccionar rápido y gestionar aparte: el panel muestra **sólo la conexión activa** —selectores de **Perfil guardado** y **Proyecto guardado**, el resumen *motor · servidor/base* y las pruebas rápidas—. Todo lo demás (crear, probar, guardar, modificar o eliminar) vive en el diálogo **Gestionar conexiones y perfiles**, que se abre con el botón **Gestionar conexiones…** y se cierra con `Esc`, el botón × o el fondo.
+
+![Diálogo Gestionar conexiones y perfiles: formulario del motor y guardado de perfiles](manual/manual-connections.png)
+
+Adentro del diálogo:
+
+- **Formulario de conexión** (paquete reutilizable, en dos columnas con el botón de envío a ancho completo): motor, servidor, base, usuario opcional y timeouts; **Probar conexión** muestra el detalle y si el DDL es reversible.
+- **Guardar un perfil:** completá la conexión, escribí un nombre en *Guardar perfil como* y pulsá **Guardar perfil**. Queda en la lista de **Perfiles guardados** (motor, servidor/base y usuario), con **Usar** y **Eliminar**. Se persiste en `%AppData%\RewindDB\profiles.json`.
+- **Crear un proyecto:** en el mismo diálogo completá *Nombre del proyecto*, *Perfil de conexión* (precarga la base del perfil), *Base de datos*, *Proyecto habilitado* y las carpetas de scripts/rollback/logs; pulsá **Guardar proyecto**. **Usar** precarga las carpetas en el panel *Trabajo* y deja el borrador listo para editar; **Eliminar** lo quita de la lista. Se persiste en `%AppData%\RewindDB\projects.json`.
 - **Nunca aparece un campo de password.** La autenticación con usuario resuelve la clave desde `REWINDDB_DB_PASSWORD` en el servidor.
 - El motor elegido gobierna el resaltado SQL de Monaco y las advertencias de DDL no reversible.
-- **Primera prueba rápida:** los botones **SQLite en memoria** y **DuckDB en memoria** configuran `:memory:` sin servidor. Son ideales para aprender y probar SQL sin tocar datos reales.
+- **Primera prueba rápida** (en el panel, no en el diálogo): los botones **SQLite en memoria** y **DuckDB en memoria** configuran `:memory:` sin servidor. Son ideales para aprender y probar SQL sin tocar datos reales.
 
 ---
 
@@ -161,7 +168,7 @@ La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conex
 
 ![La ventana principal: barra de actividad, panel lateral, editor y barra de estado](manual/manual-gui.png)
 
-- Cada script abierto desde el plan tiene su **tab** con buffer propio: si editás y cambiás de tab, el borrador se conserva, con un punto ámbar de cambios sin guardar.
+- Cada script abierto desde el panel *Trabajo* tiene su **tab** con buffer propio: si editás y cambiás de tab, el borrador se conserva, con un punto ámbar de cambios sin guardar.
 - Cerrá una tab con `×`. Si hay cambios sin guardar, se pide confirmación; si cancelás, el borrador permanece.
 - **Vista Script | Rollback:** el mismo editor edita el script o su `*_VOLVER.sql` (borrador o archivo). Ahí revisás lo generado desde la BD o desde la selección antes de guardar.
 - **Comparar** tiene tres modos: *Editor*, *Diff vs rollback* y *Diff vs BD*. **Comparar vs BD** trae la definición vigente del objeto (SP/función/vista/trigger) desde la base: izquierda = BD, derecha = archivo; si el objeto es nuevo lo dice, y **Usar original como rollback** deja la definición como borrador. Motores soportados: SQL Server, PostgreSQL/Cockroach, MySQL/MariaDB y SQLite (resto: la IA/manual).
@@ -270,7 +277,7 @@ Vista por defecto del grupo explorador (izquierda); como toda pestaña, puede ar
 | --- | --- |
 | `Ruta fuera de raíces permitidas` | Configurar `RewindDB__AllowedRoots__0` o usar una carpeta dentro de las mostradas |
 | *Usar selección* deshabilitado | Esperar a que termine el listado y marcar al menos un script |
-| *Calcular plan* deshabilitado | Falta la carpeta de scripts; usar *Archivos locales* o *Proyecto guardado* |
+| *Cargar archivos* deshabilitado | Falta la carpeta de scripts; usar *Archivos locales* o un proyecto guardado (desde *Gestionar conexiones…*) |
 | El editor muestra el archivo original tras editar | Guardar con `Ctrl+S` antes de aplicar |
 | La prueba desaparece | Expiró por inactividad: se revirtió; volver a probar |
 | Idioma/contraste no cambia | La preferencia se guarda en el navegador; recargar si está desactivado |

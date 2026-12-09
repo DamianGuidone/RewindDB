@@ -2,6 +2,15 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — UC-49: manual de usuario actualizado a UC-48 y capturas nuevas
+
+- **Issue [#161](https://github.com/DamianGuidone/RewindDB/issues/161)** + rama `docs/manuales-uc48`. Documentación y capturas (más los textos del manual in-app en `.resx`).
+- **Pedido del usuario:** actualizar el manual porque las capturas quedaron viejas, tras la simplificación de UC-48 y los fixes de scroll/tema claro.
+- `docs(manual)`: `MANUAL_USUARIO.md` §6.1–6.3 y recetas al día —panel **Trabajo** con *Cargar archivos* (carpeta de rollbacks opcional colapsada, sin columnas Origen/Seleccionado), **Conexión** como panel de sólo selección con las pruebas rápidas y la gestión en el diálogo **Gestionar conexiones…**—, tema claro «papel suave» en §6.2 y conteos corregidos (524 claves, 146 tests).
+- `docs(manual)`: `GUI_MANUAL.md` §1 (diagrama y barra de actividad con *Trabajo*), §5 reescrita como «Panel *Trabajo* — la lista de archivos en curso» y §6 reescrita como «Panel *Conexión* (sólo selección) y diálogo *Gestionar conexiones*», con la captura nueva del diálogo embebida.
+- `docs(manual)`: **set de capturas recapturado** desde la app real (1376×808, fixture demo): `manual-gui` (ventana por defecto con la guía de estado vacío de Trabajo), `manual-files`, `manual-flow` (Trabajo con 6 archivos), `manual-connections` (**nueva**: diálogo de gestión), `manual-first` (consola de pruebas con su grilla) y `manual-float` (Ejecución como ventana flotante), con espejos en `docs-site/img/` y `src/RewindDB.Web/public/manual/`.
+- `fix(i18n)`: textos del manual in-app al día (`ManualFlowSteps1`, `ManualFlowCaption`, `ManualUndoTip`, `ManualGuiSteps1`, `ManualFirstText` en es/en) y JSON regenerado (524 claves). `npm test` **146/146**.
+
 ## 2026-12-09 — Fix: tema claro suave, legible sin encandilar
 
 - **Issue [#157](https://github.com/DamianGuidone/RewindDB/issues/157)** + rama `fix/tema-claro-suave`.
