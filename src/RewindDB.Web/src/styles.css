@@ -46,10 +46,17 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--bg);
+  /* La app llena el viewport: el scroll vive dentro de los paneles. */
+  overflow: hidden;
 }
 
 .skip-link {
@@ -375,6 +382,8 @@ fieldset.stack legend {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .ide-content {
@@ -651,10 +660,16 @@ fieldset.stack legend {
   transform: translateY(-50%);
 }
 
-.preferences .tooltip,
-.status-bar .tooltip {
+.preferences .tooltip {
   right: 0;
   top: calc(100% + 6px);
+}
+
+/* La barra de estado es la última fila: su tooltip va hacia arriba, no
+   fuera del viewport (eso expandía el scroll de página en 25px). */
+.status-bar .tooltip {
+  right: 0;
+  bottom: calc(100% + 6px);
 }
 
 .activity-bottom {

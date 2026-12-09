@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — Fix: la GUI llena el viewport sin scroll vertical de página
+
+- **Issue [#155](https://github.com/DamianGuidone/RewindDB/issues/155)** + rama `fix/sin-scroll-vertical`. Sólo CSS (`styles.css`).
+- Reporte del usuario: la interfaz debía mostrarse en toda la pantalla (maximizado) sin barras de scroll a nivel vertical. Medición por CDP a 900/700/550/450px de alto: el documento desbordaba **25px constantes** (`scrollHeight = innerHeight + 25`) en todos los altos.
+- Causa raíz: el `span.tooltip` del botón de estado de la barra inferior se posicionaba **debajo** de la barra (`top: calc(100% + 6px)`), fuera del viewport; aun oculto (opacity/visibility), expandía el área scrollable del documento y generaba la barra de scroll de página.
+- Corrección en tres capas: (1) el tooltip de `.status-bar` ahora abre **hacia arriba** (`bottom: calc(100% + 6px)`), separado del de `.preferences`; (2) cadena de altura cerrada —`html, body, #root { height: 100% }` y `body { overflow: hidden }`—; (3) `.ide` con `height: 100dvh` y `overflow: hidden`. El scroll queda sólo dentro de los paneles con contenido excedente.
+- Verificado en navegador real (perfil fresco, SW bypassed): `scrollHeight == clientHeight == innerHeight` y `scrollY` inamovible en 900/700/550/450px, tooltip dentro del viewport, captura a 550px sin scroll de página. `npm test` **145/145**. Nota: con un perfil ya cacheado, el service worker puede seguir sirviendo el CSS anterior hasta la próxima navegación network-first.
+
 ## 2026-12-08 — GitHub: épicas, milestones y Project Roadmap organizados
 
 - **Issue [#153](https://github.com/DamianGuidone/RewindDB/issues/153)** + rama `docs/github-estructura` (la organización en GitHub se aplicó vía API; este PR sólo la documenta).
