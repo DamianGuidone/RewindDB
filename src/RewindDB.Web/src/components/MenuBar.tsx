@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Command } from './CommandPalette';
 
@@ -20,6 +20,10 @@ export interface MenuDefinition {
 export interface MenuBarProps {
   menus: MenuDefinition[];
   commands: Command[];
+  /** UC-46: marca al principio de la fila (sustituye a la cabecera eliminada). */
+  brand?: ReactNode;
+  /** UC-46: herramientas al final derecho de la fila del menú. */
+  rightSlot?: ReactNode;
 }
 
 /** UC-42b: mnemónico de un label (primera letra libre sin repetir). */
@@ -63,7 +67,7 @@ function mnemonicSpan(text: string, key?: string) {
  * la paleta (una sola fuente). Navegación: clic o flechas entre menús,
  * ↑/↓ dentro del menú, Enter ejecuta, Esc cierra y devuelve el foco.
  */
-export function MenuBar({ menus, commands }: MenuBarProps) {
+export function MenuBar({ menus, commands, brand, rightSlot }: MenuBarProps) {
   const { t } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -200,6 +204,7 @@ export function MenuBar({ menus, commands }: MenuBarProps) {
 
   return (
     <div className="menu-bar" role="menubar" aria-label={t('MenuBarLabel')} ref={rootRef}>
+      {brand && <div className="menu-brand">{brand}</div>}
       {menus.map((menu) => (
         <div key={menu.id} className="menu-root">
           <button
@@ -271,6 +276,7 @@ export function MenuBar({ menus, commands }: MenuBarProps) {
           )}
         </div>
       ))}
+      {rightSlot && <div className="menu-tools">{rightSlot}</div>}
     </div>
   );
 }

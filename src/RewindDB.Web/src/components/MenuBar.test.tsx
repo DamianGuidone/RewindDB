@@ -46,6 +46,25 @@ it('abre un menú, ejecuta su comando y cierra', () => {
   expect(screen.queryByRole('menu', { name: 'Archivo' })).toBeNull();
 });
 
+it('UC-46: la marca va primero y las herramientas al final de la fila', () => {
+  render(
+    <I18nProvider>
+      <MenuBar
+        menus={[{ id: 'file', labelKey: 'MenuFile', entries: [{ commandId: 'save' }] }]}
+        commands={[{ id: 'save', label: 'Guardar', run: vi.fn() }]}
+        brand={<span>RewindDB</span>}
+        rightSlot={<span>Herramientas</span>}
+      />
+    </I18nProvider>,
+  );
+
+  const bar = screen.getByRole('menubar');
+  const children = [...bar.children];
+  expect(children[0]).toHaveTextContent('RewindDB');
+  expect(children[children.length - 1]).toHaveTextContent('Herramientas');
+  expect(bar.querySelector('.menu-tools')).not.toBeNull();
+});
+
 it('muestra checks y atajos, y Alt+letra ejecuta el ítem', () => {
   const run = setup();
 
