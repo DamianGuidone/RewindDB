@@ -64,3 +64,7 @@ Criterio rector del spike: **que el gesto “suelto acá y cae partido/tab” fu
 - **Persistencia**: v2 con migración explícita desde v1 (nunca rompe el arranque: defaults seguros, como siempre). Los presets Secuencia/Escritura/Ejecución se traducen a árboles semilla.
 - **Orden de prioridades** (decisión del usuario): primero la comodidad de la GUI (UC-45); el empaquetado nativo UC-44b/Tauri queda **postergado, no cancelado**, para después de UC-45. Mientras tanto la PWA sigue siendo el canal de distribución.
 - **Sin regresiones funcionales**: el registro de pestañas reutiliza los contenidos ya extraídos (UC-41b); plan/preview/apply/rollback, journal y trials no cambian — cambia dónde vive visualmente cada panel.
+
+## Después de UC-45: UC-46 sin cabecera
+
+Pedido del usuario (2026-12-08), para ejecutar **cuando termine UC-45**: eliminar la fila de cabecera (`.topbar`) — la marca `RewindDB` va al principio de la fila del menú y las herramientas (paleta, manual, idioma, alto contraste) al final derecho de esa misma fila, ganando una fila de espacio útil. Detalle y aceptación en [`UC-46-sin-cabecera.md`](use-cases/UC-46-sin-cabecera.md), Issue #124.

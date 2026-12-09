@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-46 registrada: sin cabecera después de UC-45
+
+- **Issue [#124](https://github.com/DamianGuidone/RewindDB/issues/124)** + rama `docs/uc46-cabecera`. Sólo documentación.
+- Pedido del usuario: «cuando termines esto [UC-45], quitemos esa cabecera: el nombre del programa lo podemos dejar al principio del Menú, y las herramientas pueden ir al final del menú del lado derecho». Queda especificada en `docs/use-cases/UC-46-sin-cabecera.md` (eliminar `.topbar`; marca al principio del menú; paleta/manual/idioma/alto contraste al final derecho de esa fila) y anotada tras UC-45e en `PLAN_DOCKING_VS.md`, `TASKS.md` (Etapa 56), `AGENT.md` y `MIDDLE.md`. Sin código hasta cerrar UC-45.
+
 ## 2026-12-08 — UC-45b: modelo de layout v2 (árbol flexlayout) con migración desde v1
 
 - **UC-45b** (`docs/use-cases/UC-45b-modelo-v2.md`) + Issue [#122](https://github.com/DamianGuidone/RewindDB/issues/122) + rama `feat/uc45b-modelo-v2`.
