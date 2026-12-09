@@ -127,9 +127,9 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WebOrganization"><value>Organización</value></data>
   <data name="WebScriptsFolder"><value>Carpeta de scripts</value></data>
   <data name="WebRollbackFolder"><value>Carpeta de rollbacks (opcional)</value></data>
-  <data name="WebCalculatePlan"><value>Calcular plan</value></data>
-  <data name="WebCalculating"><value>Calculando…</value></data>
-  <data name="WebPlansCount"><value>{0} scripts en orden</value></data>
+  <data name="WebCalculatePlan"><value>Cargar archivos</value></data>
+  <data name="WebCalculating"><value>Cargando…</value></data>
+  <data name="WebPlansCount"><value>{0} archivos</value></data>
   <data name="WebNumber"><value>#</value></data>
   <data name="WebScript"><value>Script</value></data>
   <data name="WebRollback"><value>Rollback</value></data>
@@ -256,7 +256,9 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WebExecutionShort"><value>{0} · {1} ejecutados</value></data>
   <data name="WbFilesTitle"><value>Archivos locales</value></data>
   <data name="WbSourcesTitle"><value>Orígenes remotos</value></data>
-  <data name="WbPlanTitle"><value>Plan</value></data>
+  <data name="WbPlanTitle"><value>Trabajo</value></data>
+  <data name="WbWorkIntro"><value>Estos son los archivos que vas a probar o aplicar, en este orden. Marcá los que querés incluir y arrastrá para reordenar.</value></data>
+  <data name="WbWorkEmpty"><value>Todavía no hay archivos cargados. Elegí la carpeta de scripts y tocá «Cargar archivos»: la lista aparece acá, en el orden en que se va a ejecutar.</value></data>
   <data name="WbConnectionTitle"><value>Conexión</value></data>
   <data name="WbEditorTitle"><value>Editor</value></data>
   <data name="WbExecutionTitle"><value>Ejecución</value></data>
@@ -440,6 +442,8 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="SnipNoEngine"><value>Elegí un motor en Conexión para ver sus snippets.</value></data>
   <data name="SnipRollback"><value>Rollback</value></data>
   <data name="ConnSaveProfileAs"><value>Guardar perfil como</value></data>
+  <data name="ConnManageOpen"><value>Gestionar conexiones…</value></data>
+  <data name="ConnManageTitle"><value>Gestionar conexiones y perfiles</value></data>
   <data name="ConnSaveProfile"><value>Guardar perfil</value></data>
   <data name="ConnSavedProfiles"><value>Perfiles guardados</value></data>
   <data name="ConnNoProfiles"><value>Todavía no hay perfiles guardados.</value></data>
@@ -481,7 +485,7 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbSelectAll"><value>Seleccionar todo</value></data>
   <data name="WbSelectNone"><value>Ninguno</value></data>
   <data name="WbInvertSelection"><value>Invertir selección</value></data>
-  <data name="WbPlanStats"><value>{0} scripts · {1} seleccionados · {2} con rollback · {3} sin rollback</value></data>
+  <data name="WbPlanStats"><value>{0} archivos · {1} marcados · {2} con rollback · {3} sin rollback</value></data>
   <data name="WbFormatSql"><value>Formatear SQL</value></data>
   <data name="WbSaveAs"><value>Guardar como…</value></data>
   <data name="WbSaveAsName"><value>Nombre del archivo</value></data>

@@ -127,9 +127,9 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WebOrganization"><value>Organization</value></data>
   <data name="WebScriptsFolder"><value>Scripts folder</value></data>
   <data name="WebRollbackFolder"><value>Rollback folder (optional)</value></data>
-  <data name="WebCalculatePlan"><value>Build plan</value></data>
-  <data name="WebCalculating"><value>Building…</value></data>
-  <data name="WebPlansCount"><value>{0} scripts in order</value></data>
+  <data name="WebCalculatePlan"><value>Load files</value></data>
+  <data name="WebCalculating"><value>Loading…</value></data>
+  <data name="WebPlansCount"><value>{0} files</value></data>
   <data name="WebNumber"><value>#</value></data>
   <data name="WebScript"><value>Script</value></data>
   <data name="WebRollback"><value>Rollback</value></data>
@@ -256,7 +256,9 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WebExecutionShort"><value>{0} · {1} executed</value></data>
   <data name="WbFilesTitle"><value>Local files</value></data>
   <data name="WbSourcesTitle"><value>Remote sources</value></data>
-  <data name="WbPlanTitle"><value>Plan</value></data>
+  <data name="WbPlanTitle"><value>Work</value></data>
+  <data name="WbWorkIntro"><value>These are the files you are about to try or apply, in this order. Check the ones to include and drag to reorder.</value></data>
+  <data name="WbWorkEmpty"><value>No files loaded yet. Choose the scripts folder and tap “Load files”: the list appears here, in execution order.</value></data>
   <data name="WbConnectionTitle"><value>Connection</value></data>
   <data name="WbEditorTitle"><value>Editor</value></data>
   <data name="WbExecutionTitle"><value>Execution</value></data>
@@ -440,6 +442,8 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="SnipNoEngine"><value>Choose an engine in Connection to see its snippets.</value></data>
   <data name="SnipRollback"><value>Rollback</value></data>
   <data name="ConnSaveProfileAs"><value>Save profile as</value></data>
+  <data name="ConnManageOpen"><value>Manage connections…</value></data>
+  <data name="ConnManageTitle"><value>Manage connections and profiles</value></data>
   <data name="ConnSaveProfile"><value>Save profile</value></data>
   <data name="ConnSavedProfiles"><value>Saved profiles</value></data>
   <data name="ConnNoProfiles"><value>No saved profiles yet.</value></data>
@@ -481,7 +485,7 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbSelectAll"><value>Select all</value></data>
   <data name="WbSelectNone"><value>None</value></data>
   <data name="WbInvertSelection"><value>Invert selection</value></data>
-  <data name="WbPlanStats"><value>{0} scripts · {1} selected · {2} with rollback · {3} without rollback</value></data>
+  <data name="WbPlanStats"><value>{0} files · {1} checked · {2} with rollback · {3} without rollback</value></data>
   <data name="WbFormatSql"><value>Format SQL</value></data>
   <data name="WbSaveAs"><value>Save as…</value></data>
   <data name="WbSaveAsName"><value>File name</value></data>

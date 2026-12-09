@@ -1871,6 +1871,34 @@ textarea:focus {
   box-shadow: none;
 }
 
+/* UC-48: intro y estado vacío del panel de Trabajo (guía en una mirada). */
+.work-intro {
+  margin: 0 0 0.6rem;
+}
+
+.work-empty {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  margin: 0.6rem 0 0;
+}
+
+.work-rollback-folder {
+  margin: 0.45rem 0 0.2rem;
+}
+
+/* El diálogo de conexiones reusa .manual-header (3 columnas con marca):
+   acá son sólo título y ×. */
+.connection-dialog .manual-header {
+  grid-template-columns: 1fr auto;
+}
+
+.work-rollback-folder > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .plan-table-wrap {
   max-height: min(44vh, 520px);
   overflow: auto;
