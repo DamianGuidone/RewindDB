@@ -3,7 +3,7 @@
 - **ID:** UC-44a
 - **Issue:** [#107](https://github.com/DamianGuidone/RewindDB/issues/107) · Cola #83 · Plan `docs/PLAN_LAYOUT_ESCRITORIO.md`
 - **Rama:** `feat/gate-44a-decision` (desde `main`; Etapa 51)
-- **Estado:** Cerrado el 2026-12-08 · **Decisión del usuario: Tauri 2 + PWA** (registrada en la issue #107). **Actualización posterior del mismo día:** tras revisar la PWA instalada, el usuario decidió **quedarse con la PWA** y no avanzar con el empaquetado nativo: UC-44b queda cancelada y el esfuerzo pasa al docking real estilo VS ([`../PLAN_DOCKING_VS.md`](../PLAN_DOCKING_VS.md), UC-45)
+- **Estado:** Cerrado el 2026-12-08 · **Decisión del usuario: Tauri 2 + PWA** (registrada en la issue #107). **Actualización posterior del mismo día:** tras revisar la PWA instalada, el usuario decidió quedarse con la PWA **por ahora** y priorizar el docking real estilo VS ([`../PLAN_DOCKING_VS.md`](../PLAN_DOCKING_VS.md), UC-45): **UC-44b se posterga hasta completar UC-45** — la decisión Tauri 2 + PWA de este gate sigue vigente, no se cancela
 
 > Este documento **no** implementa nada: es la comparación y la recomendación para que el usuario elija. UC-44b (paso 27) no arranca sin su OK explícito a una tecnología.
 

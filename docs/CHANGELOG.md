@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Corrección: Tauri postergado (no cancelado) tras UC-45
+
+- **Issue [#118](https://github.com/DamianGuidone/RewindDB/issues/118)** + rama `docs/tauri-postergado`. Sólo documentación.
+- Aclaración del usuario sobre la entrada anterior: «lo de Tauri no lo canceles, sólo lo postergamos». **UC-44b queda postergada hasta completar UC-45**; la decisión del gate UC-44a (**Tauri 2 + PWA**) sigue vigente y se ejecuta después de que la GUI sea cómoda. Mientras tanto, PWA. Registrado en la spec UC-44a, `PLAN_DOCKING_VS.md`, `PLAN_LAYOUT_ESCRITORIO.md`, `TASKS.md` (Etapas 52–53), `AGENT.md`, `MIDDLE.md` y el sitio. La dirección UC-45 quedó aprobada por el usuario.
+
 ## 2026-12-08 — Plan UC-45: docking real estilo Visual Studio (y PWA se queda)
 
 - **Issue [#116](https://github.com/DamianGuidone/RewindDB/issues/116)** + rama `docs/plan-docking-vs`. Sólo documentación.
