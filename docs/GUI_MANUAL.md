@@ -49,16 +49,15 @@ El primer icono (‹/›) muestra u oculta el panel del explorador. Cada icono a
 
 `Alt+1…8` activa la vista/panel correspondiente y lo expande si estaba oculto.
 
-### 1.2 Zonas anclables, pestañas y ventanas flotantes
+### 1.2 Árbol de pestañas, bordes y ventanas flotantes
 
-Todo panel hereda un mismo componente (`DockPanel`) con encabezado (ícono, título, acciones), pin (fijar/auto-ocultar con *peek*), colapso a tira, separador redimensionable por mouse y teclado (doble clic restaura el tamaño por defecto) y **persistencia completa** del layout.
+El área de trabajo es un **árbol de grupos de pestañas** (flexlayout) con splits arrastrables y **persistencia completa** en `rewinddb.layout.v2`: cada panel es una pestaña (Archivos, Orígenes, Snippets, Conexión, Historial, Detalle, Editor, Preview, IA, Consola, Ejecución, Plan) y puede vivir en cualquier grupo.
 
-- **Siete zonas**: izquierda (explorador), izquierda-medio (detalle del script), centro (editor), derecha-medio (Preview/IA), derecha (Plan), abajo-medio (Consola SQL) y abajo (Ejecución). Las zonas medio nacen cerradas y se abren desde la barra de tareas, su tira o al ejecutar la acción correspondiente desde el editor.
-- **Mover un panel entre zonas**: arrastrá el **título** del encabezado — aparece un overlay con las siete zonas y la previa; la central no recibe paneles. Soltá para anclar (con el tamaño por defecto de la zona destino); `Esc` cancela. El contenido **no se remonta**: conserva estado y selección.
-- **Grupo explorador**: una sola pestaña activa por vez (`tablist` con icono y etiqueta). Las inactivas permanecen montadas (ocultas): no perdés listados ni estado al alternar.
-- **Reordenar pestañas**: arrastrá la pestaña por el puntero o usá `Alt+←/→` con la pestaña enfocada; el orden persiste.
-- **Mover una pestaña al otro grupo**: el botón **↗** abre el mismo overlay acotado a las zonas del grupo explorador y del inferior; la pestaña llega activada y con su contenedor abierto (un grupo nunca queda vacío). Archivos, Orígenes, Snippets, Conexión, Historial y Ejecución son las pestañas movibles; el Plan, el detalle, Preview/IA y la Consola son paneles sueltos.
-- **Ventanas flotantes**: el botón de ventana del encabezado desancla el panel como ventana interna sobre la app; se mueve arrastrando el título y se redimensiona por la esquina inferior derecha. Al tocar o enfocar una flotante, pasa **al frente** (borde de acento; el orden persiste). **Doble clic en el título** —o el mismo botón— la ancla de nuevo en su zona y tamaño anteriores. Los presets de layout anclan todo.
+- **Distribución por defecto**: explorador a la izquierda, editor al centro (Ejecución y Consola debajo), Plan a la derecha. Detalle, Preview/IA y Consola nacen cerradas y se abren desde la barra de tareas, el menú Ver o solas al ejecutar la acción desde el editor.
+- **Mover pestañas**: arrastrá la pestaña — al **centro** de un grupo queda como tab; a un **borde** parte el área y crea un grupo nuevo (las guías en rectángulo anticipan el resultado). Reordenar dentro del grupo es el mismo gesto. El contenido conserva su estado (los datos viven en la app).
+- **Bordes colapsables**: clic derecho en una pestaña → *Mover al borde …* la deja como tira plegada en ese borde; desde la tira podés desplegarla con un clic o arrastrarla de vuelta a un grupo. (Arrastrar al borde de la ventana crea un grupo nuevo entero, no la tira.)
+- **Ventanas flotantes**: botón flotar del header del grupo o *Desanclar* en el menú contextual desanclan la pestaña como ventana interna; se mueve por su header, se redimensiona por la esquina inferior derecha y queda dentro del área. Al tocarla pasa al frente. **Doble clic en su header**, arrastrarla a un grupo o *Anclar panel* en su menú la devuelve como pestaña. Los presets de layout anclan todo.
+- **Alternar paneles**: barra de actividad, barra de tareas y menú Ver abren/cierran/activan la pestaña de cada panel (los checks de Ver reflejan la presencia real en el árbol).
 
 ### 1.3 Barra de estado
 
@@ -66,7 +65,7 @@ Muestra, de izquierda a derecha: escudo (seguridad), estado del servicio, motor,
 
 ### 1.4 Barra de tareas superior y menú principal
 
-- **Barra de tareas** (debajo de la cabecera): accesos icono+etiqueta a cada panel (muestran/ocultan con un clic, con estado activo) y a comandos frecuentes (paleta, manual). Con **Personalizar** podés agregar accesos desde el catálogo, quitarlos (×), moverlos (‹/› o arrastrando) y aplicar los presets de barra **Mínima / Trabajo / Completa** o restablecerla. Quitar/agregar un acceso no toca su panel: al volver, está exactamente como estaba.
+- **Barra de tareas** (debajo del menú): accesos icono+etiqueta a cada panel (muestran/ocultan con un clic, con estado activo) y a comandos frecuentes (paleta, manual). Con **Personalizar** podés agregar accesos desde el catálogo, quitarlos (×), moverlos (‹/› o arrastrando) y aplicar los presets de barra **Mínima / Trabajo / Completa** o restablecerla. Quitar/agregar un acceso no toca su panel: al volver, está exactamente como estaba.
 - **Menú principal**: Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda, invocando **los mismos comandos** que la paleta `Ctrl+Shift+P` (una sola fuente de acciones). Navegación completa por teclado: `Alt+letra` abre cada menú o ejecuta su ítem homónimo (la letra va subrayada), flechas se mueven dentro/entre menús, `Enter` ejecuta, `Esc` cierra y devuelve el foco. **Ver** muestra checks con la visibilidad real de cada panel, los atajos (`Ctrl+S`, `Ctrl+Shift+P`, `Alt+1…8`), los presets de layout (**Secuencia / Escritura / Ejecución**) y **Restablecer layout** (con confirmación).
 
 ---
@@ -134,7 +133,7 @@ Las opciones del formulario son públicas (sin secretos). El token se carga sól
 
 ![Plan con rollbacks faltantes listos para generar desde la BD](manual/manual-flow.png)
 
-**Panel de trabajo:** el Plan vive anclado en la **zona derecha** (460 px por defecto, redimensionable y colapsable a tira): se despliega con el botón *Plan* de la barra de actividad o su acceso de la barra de tareas. Podés arrastrar su título a otra zona o desanclarlo como ventana flotante (sección 1.2). La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
+**Panel de trabajo:** el Plan vive por defecto en el **grupo de la derecha** (redimensionable): se despliega con el botón *Plan* de la barra de actividad o su acceso de la barra de tareas. Podés arrastrar su pestaña a otro grupo/borde o desanclarla como ventana flotante (sección 1.2). La secuencia se agrupa por carpeta, se reordena **arrastrando el handle (⠿)** de cada fila —con línea de inserción— o con ↑/↓, y el orden se respeta al ejecutar. Resaltados: badge de número relleno si el script va a ejecutarse, fila con barra si está abierta en el editor, y chips «con rollback» / «sin rollback» / «borrador listo».
 
 El orden lo decide `BuildExecutionPlan` (alfabético con prefijos numéricos); las casillas deciden **qué se ejecuta**.
 
@@ -178,7 +177,7 @@ La vista **Snippets** muestra cuatro fragmentos del motor activo: versión/conex
 
 ## 8. Panel *Ejecución*
 
-Vive en la zona **Abajo** (por defecto abierto, 220 px). Es una pestaña del grupo inferior: con el botón **↗** podés moverla al grupo explorador y viceversa (sección 1.2).
+Es la pestaña del **grupo inferior central** (por defecto abierta). Como toda pestaña, podés arrastrarla a otro grupo/borde o flotarla (sección 1.2).
 
 ![Ejecución: aplicar, revertir (rollback) o deshacer (undo), siempre con confirmación](manual/manual-undo.png)
 
@@ -202,7 +201,7 @@ Los mensajes del reporter aparecen en el panel de resultados. Cada ejecución se
 
 ## 9. Panel *Prueba* (consola SQL)
 
-Vive como panel suelto en la zona **Abajo-medio** (nace cerrada: se abre desde la barra de tareas, el botón *Consola* del panel inferior o sola al ejecutar una prueba/selección desde el editor).
+Es una pestaña del grupo inferior central (nace cerrada: se abre desde la barra de tareas, el comando *Consola de pruebas* o sola al ejecutar una prueba/selección desde el editor).
 
 1. Asegurate de tener un motor y una base en *Conexión* (o un preset **SQLite/DuckDB en memoria**) y SQL en el editor: un script abierto o el **Borrador SQL**.
 2. Pulsá **Probar (abrir transacción)**: la API devuelve un id de trial.
@@ -223,7 +222,7 @@ Regla: **por defecto toda prueba se descarta**. Nunca se toca nada que no quiera
 
 ## 10. Panel *Historial*
 
-Vista por defecto del grupo explorador (izquierda); como toda pestaña lógica, puede moverse al grupo inferior con su botón **↗** (sección 1.2).
+Vista por defecto del grupo explorador (izquierda); como toda pestaña, puede arrastrarse a otro grupo o borde (sección 1.2).
 
 - Cada ejecución queda registrada en `localStorage` (`rewinddb.history`, máximo 50 entradas): hora, motor/base, cantidad de scripts, éxito/errores y mensajes.
 - **Repetir** restaura motor, base, carpetas y selección de esa ejecución y enfoca el plan.
@@ -259,8 +258,8 @@ Vista por defecto del grupo explorador (izquierda); como toda pestaña lógica, 
 | `Ctrl+Shift+P` | Paleta de comandos |
 | `Alt+1…8` | Saltar al panel |
 | `Alt+letra` | Menús: abrirlos o ejecutar el ítem del mismo mnemónico |
-| `Alt+←/→` | Reordenar la pestaña enfocada |
-| `Esc` | Cerrar diálogos, menús y overlays |
+| `Ctrl+Supr` | Cerrar la pestaña enfocada |
+| `Esc` | Cerrar diálogos, menús y el menú contextual de pestaña |
 | Flechas en separador | Redimensionar |
 
 ---
