@@ -23,18 +23,18 @@ Prob una consulta, un `UPDATE` o un procedure directamente contra la base y desp
 - **Idempotencia**: tabla `rewinddb_journal` en la base destino; los scripts ya aplicados se omiten.
 - **API con Swagger**: OpenAPI 3.1 en `/openapi/v1.json` y Swagger UI en `/swagger`.
 - **Internacionalización**: español (es-AR, por defecto) e inglés, con `REWINDDB_CULTURE`.
-- **GUI web**: SPA React servida por la API (también instalable como PWA), con idioma es/en en caliente y tema de alto contraste. Layout de escritorio totalmente acomodable y persistido: barra de tareas personalizable, menú principal, 7 zonas anclables con arrastre, presets de layout, pestañas movibles entre grupos y **ventanas flotantes internas** con foco/z-order.
+- **GUI web**: SPA React servida por la API (también instalable como **PWA**), con idioma es/en en caliente y **tres temas** (Oscuro, Claro y Alto contraste). Docking real estilo Visual Studio: árbol de splits con grupos de pestañas arrastrables entre sí, bordes colapsables, menú contextual de pestaña, **ventanas flotantes** que entran y salen arrastrando (doble clic en el header para anclar) y presets de layout persistidos — una sola fila superior con la marca, el menú y las herramientas.
 - **Rollback autogenerado desde la BD**: si un script no tiene rollback, se crea desde la definición vigente del objeto (o `DROP IF EXISTS` si es nuevo), como borrador revisable — individual o en lote desde el Plan. Y **diff contra la BD** para comparar un SP del archivo contra el aplicado, línea a línea.
 - **Consola de pruebas estilo SSMS**: grilla de resultados con columnas reales (copiar TSV/CSV), **depuración por pasos** con breakpoints sobre la transacción de prueba y **planes de ejecución** sin ejecutar la sentencia.
 - **Manual guiado integrado**: recorrido de aprendizaje con pasos numerados, consejos y capturas reales, desde el icono de libro o el botón `?` de cada panel.
 
 ## Capturas
 
-<p align="center"><img src="docs/manual/manual-gui.png" alt="RewindDB: ventana principal con barra de actividad, editor y primeros pasos" width="920"></p>
-<p align="center"><em>Ventana principal: barra de tareas, menú, barra de actividad, zonas anclables con el editor Monaco y barra de estado.</em></p>
+<p align="center"><img src="docs/manual/manual-gui.png" alt="RewindDB: ventana principal con menú, barra de tareas, árbol de pestañas y editor Monaco" width="920"></p>
+<p align="center"><em>Ventana principal: menú con marca y herramientas a la derecha (sin cabecera), barra de tareas, árbol de grupos de pestañas con el editor Monaco y barra de estado.</em></p>
 
-<p align="center"><img src="docs/manual/manual-float.png" alt="Panel Plan desanclado como ventana flotante sobre la interfaz" width="920"></p>
-<p align="center"><em>Ventana flotante interna: el Plan desanclado, movible y redimensionable sobre la app (doble clic en el título para anclar).</em></p>
+<p align="center"><img src="docs/manual/manual-float.png" alt="Panel Ejecución flotando como ventana interna sobre la interfaz" width="920"></p>
+<p align="center"><em>Ventana flotante interna: Ejecución desanclada sobre la app — se mueve, se redimensiona y vuelve a anclar con doble clic en su header.</em></p>
 
 <p align="center"><img src="docs/manual/manual-first.png" alt="Consola de pruebas con grilla de resultados sobre SQLite en memoria" width="920"></p>
 <p align="center"><em>Primera prueba reversible con grilla de resultados estilo SSMS (SQLite en memoria, sin servidor).</em></p>
@@ -126,7 +126,7 @@ src/
   RewindDB.Api             Minimal APIs + OpenAPI + Swagger UI.
   RewindDB.Web             SPA Vite + React + TypeScript (servida por la API).
 tests/
-  RewindDB.Tests           92 tests .NET (+3 de integración omitidos sin credenciales) y 131 de la SPA: dominio, motores, orígenes, rendimiento, localización, IA sin red y GUI.
+  RewindDB.Tests           92 tests .NET (+3 de integración omitidos sin credenciales) y 145 de la SPA: dominio, motores, orígenes, rendimiento, localización, IA sin red y GUI.
 ```
 
 El dominio no conoce React, Npgsql ni el proveedor de IA. Cada motor implementa `IDbProvider`; cada origen, `ISourceChangeProvider`; cada generador, `IRollbackGenerator`.

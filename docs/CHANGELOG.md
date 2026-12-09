@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Docs: README actualizado tras UC-45/46/47 y fixes
+
+- **Issue [#144](https://github.com/DamianGuidone/RewindDB/issues/144)** + rama `docs/readme-actualizacion`. Sólo documentación/capturas.
+- `docs(readme)`: funcionalidad GUI al día (docking VS real con árbol de splits, borders, flotantes con doble clic, tres temas y fila única sin cabecera), **capturas nuevas** de la ventana actual y del flotante (`docs/manual/` + espejo en `docs-site/img/`) y conteo de la SPA corregido (**145**).
+
 ## 2026-12-08 — Fix: checkboxes de «Opciones de apply» alineados con su texto
 
 - **Issue [#142](https://github.com/DamianGuidone/RewindDB/issues/142)** + rama `fix/alineacion-checkboxes`. Sólo CSS/markup.
