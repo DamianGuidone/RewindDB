@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-45e: flotantes integrados, presets sobre v2 y focos visibles
+
+- **UC-45e** (`docs/use-cases/UC-45e-flotantes-integrados.md`) + Issue [#130](https://github.com/DamianGuidone/RewindDB/issues/130) + rama `feat/uc45e-flotantes-integrados`. **Con esto UC-45 queda completa.**
+- `feat(layout)`: **anclar flotantes como en VS** —doble clic en el header de la ventana flotante y ítem «Anclar panel» primero en su menú contextual (`withDockTabDocked`), flotantes constreñidos al área (`constrainFloatPanels`) y poda de sublayouts vacíos al serializar—; presets/restablecer sobre v2 verificados (árboles sin flotantes/borders residuales).
+- `a11y`: outlines `:focus-visible` en tabs/splitters/botones del árbol, foco inicial en el menú contextual y retorno de foco a la pestaña seleccionada al cerrar desde el menú.
+- `test`: ops de anclado/presets en `dockModel` y menú de `DockView` con Layout falso; `npm test` **143/143**. Verificado en navegador real: flotar Ejecución → doble clic en el drag-handle → re-anclada sin residuo (capturas en `uc45e-flotantes/`).
+
 ## 2026-12-08 — UC-45d: gestos finos VS (borders por menú, tira arrastrable y re-dock de flotante)
 
 - **UC-45d** (`docs/use-cases/UC-45d-gestos-vs.md`) + Issue [#128](https://github.com/DamianGuidone/RewindDB/issues/128) + rama `feat/uc45d-gestos-vs`.

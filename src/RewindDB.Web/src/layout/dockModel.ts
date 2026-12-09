@@ -549,12 +549,22 @@ export function withLocalizedTabNames(
   return clone;
 }
 
+/** UC-45e: quita sublayouts flotantes sin pestañas (residuo al re-anclar). */
+function pruneEmptySubLayouts(model: IJsonModel): void {
+  if (!model.subLayouts) return;
+  for (const [key, sub] of Object.entries(model.subLayouts)) {
+    if (dockModelTabIds({ layout: sub.layout }).length === 0) delete model.subLayouts[key];
+  }
+}
+
 /** UC-45c: reemplaza el modelo serializado (p. ej. desde onModelChange) y deriva hiddenTabs. */
 export function withDockModel(v2: DockLayoutV2, model: IJsonModel): DockLayoutV2 {
-  // UC-45d: el motor deja borders vacíos al sacar su última pestaña; se podan.
+  // UC-45d/e: el motor deja borders y sublayouts vacíos al sacar su última
+  // pestaña; se podan para que el JSON guardado quede limpio.
   const cleaned = model.borders
     ? { ...model, borders: model.borders.filter((border) => (border.children ?? []).length > 0) }
     : model;
+  pruneEmptySubLayouts(cleaned);
   return { ...v2, model: cleaned, hiddenTabs: deriveHiddenTabs(cleaned) };
 }
 
@@ -578,6 +588,7 @@ export function withDockTabClosed(v2: DockLayoutV2, tabId: string): DockLayoutV2
     }
     model.borders = model.borders.filter((border) => (border.children ?? []).length > 0);
   }
+  pruneEmptySubLayouts(model);
   return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
 }
 
@@ -605,4 +616,32 @@ export function withDockTabToBorder(
   }
   border.children = [...(border.children ?? []), tabNode(tabId)];
   return { ...closed, model, hiddenTabs: deriveHiddenTabs(model) };
+}
+
+/** UC-45e: ids de pestañas que viven en layouts flotantes (subLayouts). */
+export function dockFloatingTabIds(model: IJsonModel): string[] {
+  const ids: string[] = [];
+  const visitRow = (row: IJsonRowNode): void => {
+    for (const child of row.children ?? []) {
+      if (child.type === 'tabset') {
+        for (const tab of child.children ?? []) {
+          const tabNode = tab as IJsonTabNode;
+          if (tabNode.id) ids.push(tabNode.id);
+        }
+      } else {
+        visitRow(child);
+      }
+    }
+  };
+  for (const sub of Object.values(model.subLayouts ?? {})) visitRow(sub.layout);
+  return ids;
+}
+
+/**
+ * UC-45e: ancla una pestaña flotante de vuelta a su grupo por defecto
+ * (sale del sublayout y se abre seleccionada en el árbol principal).
+ */
+export function withDockTabDocked(v2: DockLayoutV2, tabId: string): DockLayoutV2 {
+  if (tabId === 'editor' || !dockFloatingTabIds(v2.model).includes(tabId)) return v2;
+  return withDockTabOpened(withDockTabClosed(v2, tabId), tabId);
 }

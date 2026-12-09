@@ -44,6 +44,7 @@ import {
 } from './layout/layoutState';
 import {
   defaultDockLayoutV2,
+  dockFloatingTabIds,
   dockModelTabIds,
   dockTabById,
   loadDockLayoutV2,
@@ -51,6 +52,7 @@ import {
   saveDockLayoutV2,
   withDockModel,
   withDockTabClosed,
+  withDockTabDocked,
   withDockTabOpened,
   withDockTabToBorder,
   type DockBorderLocation,
@@ -1668,6 +1670,8 @@ export default function App() {
               onMoveTabToBorder={(tabId, location: DockBorderLocation) =>
                 applyDockLayout(withDockTabToBorder(dockState.v2, tabId, location))}
               onCloseTab={closeDockTab}
+              floatingTabs={new Set(dockFloatingTabIds(dockState.v2.model))}
+              onDockTab={(tabId) => applyDockLayout(withDockTabDocked(dockState.v2, tabId))}
             />
           </div>
         )}

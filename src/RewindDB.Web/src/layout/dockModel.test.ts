@@ -3,6 +3,7 @@ import {
   DOCK_LAYOUT_STORAGE_KEY,
   DOCK_TAB_IDS,
   DOCK_TABS,
+  dockFloatingTabIds,
   dockModelTabIds,
   dockTabPresent,
   layoutV1ToDockV2,
@@ -10,12 +11,15 @@ import {
   parseDockLayoutV2,
   presetDockLayoutV2,
   saveDockLayoutV2,
+  defaultDockLayoutV2,
   withDockModel,
   withDockTabClosed,
+  withDockTabDocked,
   withDockTabOpened,
   withDockTabToBorder,
 } from './dockModel';
 import {
+  DEFAULT_TASK_BAR,
   defaultLayoutState,
   moveTabToGroup,
   saveLayoutState,
@@ -207,6 +211,31 @@ it('UC-45d: withDockModel poda los borders vacíos que deja el motor', () => {
   const cleaned = withDockModel(base, model);
   expect(cleaned.model.borders).toHaveLength(1);
   expect(cleaned.model.borders?.[0]?.location).toBe('right');
+});
+
+it('UC-45e: anclar una flotante la devuelve seleccionada a su grupo; preset/reset nacen limpios', () => {
+  const floating = layoutV1ToDockV2(withPanelState(defaultLayoutState(), 'plan', {
+    floating: { x: 10, y: 10, width: 400, height: 300 },
+  }));
+  expect(dockFloatingTabIds(floating.model)).toEqual(['plan']);
+
+  const docked = withDockTabDocked(floating, 'plan');
+  expect(dockFloatingTabIds(docked.model)).toEqual([]);
+  expect(Object.keys(docked.model.subLayouts ?? {})).toHaveLength(0);
+  expect(dockModelTabIds(docked.model)).toContain('plan');
+  expect(docked.hiddenTabs).not.toContain('plan');
+  // Sale del sublayout y selecciona en su tabset nuevo: sin duplicar.
+  expect(dockModelTabIds(docked.model).filter((id) => id === 'plan')).toHaveLength(1);
+  // No flotante: no-op misma referencia.
+  expect(withDockTabDocked(docked, 'plan')).toBe(docked);
+
+  const preset = presetDockLayoutV2('sequence', defaultLayoutState());
+  expect(Object.keys(preset.model.subLayouts ?? {})).toHaveLength(0);
+  expect(preset.model.borders ?? []).toHaveLength(0);
+
+  const reset = defaultDockLayoutV2();
+  expect(reset.taskBar).toEqual(DEFAULT_TASK_BAR);
+  expect(Object.keys(reset.model.subLayouts ?? {})).toHaveLength(0);
 });
 
 it('UC-45c: la barra de tareas migra en v2 y sobrevive al roundtrip', () => {
