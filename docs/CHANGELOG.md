@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — UC-50: pantalla «Acerca de RewindDB» con copyright y licencia MIT
+
+- **Issue [#163](https://github.com/DamianGuidone/RewindDB/issues/163)** + rama `feat/acerca-de`. Spec previa: `docs/use-cases/UC-50-acerca-de.md`.
+- Consulta del usuario: la obligación de atribución de la MIT estaba sólo en el archivo `LICENSE` del repo, invisible desde la app. Ahora **Ayuda → Acerca de RewindDB** (y la paleta de comandos) abre un diálogo con la marca, el propósito de la app en una línea, `Copyright (c) 2026 Damián Guidone` y el resumen llano de la licencia MIT —permiso para usar/copiar/modificar/distribuir/vender, **incluyendo el aviso de copyright y el de permiso en todas las copias o porciones sustanciales**— con la aclaración «sin garantías».
+- `feat(web)`: componente `AboutDialog` (patrón del manual integrado: backdrop, `Esc`, × con foco) + comando `about` en la fuente única menú/paleta; textos en `.resx` es/en (530 claves) y JSON regenerado. Conteos en `MANUAL_USUARIO.md` al día.
+- Verificado en navegador real (menú Ayuda → diálogo con copyright/MIT visibles). `npm test` **150/150** (3 tests nuevos del diálogo + 1 de integración del menú).
+
 ## 2026-12-09 — UC-49: manual de usuario actualizado a UC-48 y capturas nuevas
 
 - **Issue [#161](https://github.com/DamianGuidone/RewindDB/issues/161)** + rama `docs/manuales-uc48`. Documentación y capturas (más los textos del manual in-app en `.resx`).

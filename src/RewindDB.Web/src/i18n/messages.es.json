@@ -1,4 +1,10 @@
 {
+  "AboutClose": "Cerrar",
+  "AboutCopyright": "Copyright (c) 2026 Damián Guidone",
+  "AboutLicense": "Licencia MIT. Se concede permiso para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender copias del software y sus versiones modificadas, con la condición de incluir el aviso de copyright y este aviso de permiso en todas las copias o porciones sustanciales. El software se entrega «tal cual», sin garantías de ningún tipo.",
+  "AboutOpen": "Acerca de RewindDB",
+  "AboutPurpose": "Probá y aplicá cambios SQL sobre tu base de datos —con su rollback a mano— sin escribir código de conexión ni perder el control de qué se ejecuta.",
+  "AboutTitle": "Acerca de RewindDB",
   "AiNotConfigured": "Configurá un proveedor IA por entorno: Ollama local en marcha o REWINDDB_AI_KEY para Gemini.",
   "CompareDb": "Comparar vs BD",
   "Confirmed": "Transacción confirmada.",

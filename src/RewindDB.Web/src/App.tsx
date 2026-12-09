@@ -25,6 +25,7 @@ import { TaskBar, type TaskBarCatalogEntry, type TaskBarItem } from './component
 import { HistoryPanel } from './components/HistoryPanel';
 import { Icon } from './components/Icons';
 import { LocalFolderPanel } from './components/LocalFolderPanel';
+import { AboutDialog } from './components/AboutDialog';
 import { ManualDialog } from './components/ManualDialog';
 import { PlanPanel } from './components/PlanPanel';
 import { PreviewPanel } from './components/PreviewPanel';
@@ -273,6 +274,7 @@ export default function App() {
   }
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [manualSection, setManualSection] = useState<string | undefined>(undefined);
 
   function openManual(section?: string) {
@@ -877,6 +879,7 @@ export default function App() {
 
   const commands: Command[] = [
     { id: 'manual', label: t('ManualOpen'), run: () => openManual() },
+    { id: 'about', label: t('AboutOpen'), run: () => setAboutOpen(true) },
     { id: 'files', label: t('WbFilesTitle'), run: () => focusPanel('files') },
     { id: 'plan', label: t('WebCalculatePlan'), run: () => focusPanel('plan') },
     { id: 'save', label: t('WbSave'), run: () => void saveScript() },
@@ -971,7 +974,7 @@ export default function App() {
     {
       id: 'help',
       labelKey: 'MenuHelp',
-      entries: [{ commandId: 'manual' }],
+      entries: [{ commandId: 'manual' }, { separator: true }, { commandId: 'about' }],
     },
   ];
 
@@ -1765,6 +1768,7 @@ export default function App() {
         initialSectionId={manualSection}
         onClose={() => setManualOpen(false)}
       />
+      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
 }

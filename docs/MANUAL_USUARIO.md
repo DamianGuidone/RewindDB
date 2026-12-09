@@ -463,7 +463,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 524 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
+- GUI: selector es/en en caliente; 530 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
 - Tema visual a elección (**Oscuro / Claro / Alto contraste**) persistido entre sesiones; el editor Monaco sigue al tema (`vs-dark` / `vs` / `hc-black`) y el árbol de pestañas se adapta solo vía variables de color.
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 
@@ -502,7 +502,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 ```bash
 dotnet build RewindDB.slnx          # 0 errores / 0 advertencias
 dotnet test RewindDB.slnx           # 92 tests (+3 de integración omitidos sin credenciales)
-cd src/RewindDB.Web && npm test     # 146 tests de la SPA
+cd src/RewindDB.Web && npm test     # 150 tests de la SPA
 npm run build
 python .opencode/tools/check_resx_parity.py \
   src/RewindDB.Infrastructure/Localization/Messages.resx \

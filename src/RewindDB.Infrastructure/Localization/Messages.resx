@@ -359,6 +359,12 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="WbCopy"><value>Copiar</value></data>
   <data name="WbConsoleHint"><value>Ejecuta SQL en una transacción de prueba: filas, errores y rollback seguro.</value></data>
   <data name="ManualOpen"><value>Manual de usuario</value></data>
+  <data name="AboutOpen"><value>Acerca de RewindDB</value></data>
+  <data name="AboutTitle"><value>Acerca de RewindDB</value></data>
+  <data name="AboutPurpose"><value>Probá y aplicá cambios SQL sobre tu base de datos —con su rollback a mano— sin escribir código de conexión ni perder el control de qué se ejecuta.</value></data>
+  <data name="AboutCopyright"><value>Copyright (c) 2026 Damián Guidone</value></data>
+  <data name="AboutClose"><value>Cerrar</value></data>
+  <data name="AboutLicense"><value>Licencia MIT. Se concede permiso para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender copias del software y sus versiones modificadas, con la condición de incluir el aviso de copyright y este aviso de permiso en todas las copias o porciones sustanciales. El software se entrega «tal cual», sin garantías de ningún tipo.</value></data>
   <data name="ManualTitle"><value>Guía rápida de RewindDB</value></data>
   <data name="ManualIntro"><value>Una herramienta de trabajo: tú eliges qué se ejecuta, contra qué base y cuándo detenerlo.</value></data>
   <data name="ManualSecurityTitle"><value>Seguridad por diseño</value></data>
