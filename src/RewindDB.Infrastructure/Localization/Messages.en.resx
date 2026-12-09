@@ -359,6 +359,12 @@ Options: --user, --dry-run, --stop-on-error, --single-transaction, --file, --log
   <data name="WbCopy"><value>Copy</value></data>
   <data name="WbConsoleHint"><value>Run SQL in a trial transaction: rows, errors and safe rollback.</value></data>
   <data name="ManualOpen"><value>User manual</value></data>
+  <data name="AboutOpen"><value>About RewindDB</value></data>
+  <data name="AboutTitle"><value>About RewindDB</value></data>
+  <data name="AboutPurpose"><value>Try and apply SQL changes to your database —with its rollback at hand— without writing connection code or losing control over what runs.</value></data>
+  <data name="AboutCopyright"><value>Copyright (c) 2026 Damián Guidone</value></data>
+  <data name="AboutClose"><value>Close</value></data>
+  <data name="AboutLicense"><value>MIT License. Permission is hereby granted to use, copy, modify, merge, publish, distribute, sublicense and sell copies of the software and modified versions of it, subject to including the copyright notice and this permission notice in all copies or substantial portions. The software is provided “as is”, without warranty of any kind.</value></data>
   <data name="ManualTitle"><value>RewindDB quick guide</value></data>
   <data name="ManualIntro"><value>A work tool: you choose what runs, against which database and when to stop.</value></data>
   <data name="ManualSecurityTitle"><value>Security by design</value></data>

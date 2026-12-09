@@ -1223,6 +1223,20 @@ it('cerrar el Plan desde la barra de tareas persiste en v2 y reabrir lo restaura
   expect(screen.getByRole('tabpanel', { name: 'Trabajo' })).toBeInTheDocument();
 });
 
+it('UC-50: Ayuda → Acerca de RewindDB abre el diálogo con copyright y licencia MIT', async () => {
+  stubApi();
+  await loadApp();
+
+  const menubar = screen.getByRole('menubar');
+  fireEvent.click(menubar.querySelectorAll('.menu-bar-button')[5]);
+  const menu = screen.getByRole('menu', { name: 'Ayuda' });
+  clickEnMenu(menu, 'Acerca de RewindDB');
+
+  expect(screen.getByRole('dialog', { name: 'Acerca de RewindDB' })).toBeInTheDocument();
+  expect(screen.getByText('Copyright (c) 2026 Damián Guidone')).toBeInTheDocument();
+  expect(screen.getByText(/Licencia MIT/)).toBeInTheDocument();
+});
+
 it('la pestaña activa se recuerda al recargar la app', async () => {
   stubApi();
   await loadApp();

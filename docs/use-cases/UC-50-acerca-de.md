@@ -3,7 +3,7 @@
 - **ID:** UC-50
 - **Issue:** [#163](https://github.com/DamianGuidone/RewindDB/issues/163)
 - **Rama:** `feat/acerca-de` (desde `main`)
-- **Estado:** En curso (spec previa al código)
+- **Estado:** Implementado el 2026-12-09 · Diálogo verificado en navegador real (tests + captura)
 
 ## Objetivo (consulta del usuario)
 
@@ -25,6 +25,6 @@ Hoy la obligación está sólo en el archivo `LICENSE` del repo (`LICENSE:12-13`
 
 ## Criterios de aceptación
 
-- [ ] Ayuda → *Acerca de RewindDB* y la paleta abren el diálogo; `Esc`, × y el fondo lo cierran y el foco vuelve donde corresponde.
-- [ ] El diálogo muestra marca, propósito, `Copyright (c) 2026 Damián Guidone` y el resumen MIT con la condición de atribución («incluir el aviso de copyright y este aviso de permiso en todas las copias o porciones sustanciales») y la aclaración sin garantías.
-- [ ] `npm test` en verde (test del diálogo + integración del comando en `App`), build en verde, paridad `.resx` es/en y verificación en navegador real.
+- [x] Ayuda → *Acerca de RewindDB* y la paleta abren el diálogo; `Esc`, × y el fondo lo cierran y el foco vuelve donde corresponde.
+- [x] El diálogo muestra marca, propósito, `Copyright (c) 2026 Damián Guidone` y el resumen MIT con la condición de atribución («incluir el aviso de copyright y este aviso de permiso en todas las copias o porciones sustanciales») y la aclaración sin garantías.
+- [x] `npm test` en verde (test del diálogo + integración del comando en `App`), build en verde, paridad `.resx` es/en y verificación en navegador real.
