@@ -36,7 +36,7 @@ import { SqlEditor } from './components/SqlEditor';
 import { TrialPanel } from './components/TrialPanel';
 import { errorMessage, useAsync } from './hooks/useAsync';
 import { formatSql } from './utils/formatSql';
-import { Model, type IJsonModel } from 'flexlayout-react';
+import { Actions, DockLocation, Model, type IJsonModel } from 'flexlayout-react';
 import {
   DEFAULT_TASK_BAR,
   defaultLayoutState,
@@ -51,7 +51,6 @@ import {
   presetDockLayoutV2,
   saveDockLayoutV2,
   withDockModel,
-  withDockTabClosed,
   withDockTabDocked,
   withDockTabOpened,
   withDockTabToBorder,
@@ -221,12 +220,49 @@ export default function App() {
     }));
   }
 
+  /**
+   * Fix contenido en blanco: abrir/cerrar/seleccionar despacha acciones sobre
+   * la MISMA instancia de Model (vía idiomática de flexlayout) en vez de
+   * reconstruirla con Model.fromJson en cada toggle — la reconstrucción
+   * reseteaba el estado medido del motor y los contenidos quedaban vacíos
+   * hasta reabrir cada pestaña. El rebuild completo queda sólo para
+   * presets/reset y para recrear un tabset que ya no existe.
+   */
   function openDockTab(tabId: string) {
+    const definition = dockTabById(tabId);
+    if (!definition) return;
+    const model = dockState.model;
+    if (isTabVisible(tabId)) {
+      model.doAction(Actions.selectTab(tabId));
+      handleDockModelChange(model);
+      return;
+    }
+    const tabSetId = `dock-${definition.defaultContainer}`;
+    if (model.getNodeById(tabSetId)) {
+      model.doAction(Actions.addNode(
+        {
+          type: 'tab',
+          id: tabId,
+          name: definition ? t(definition.labelKey) : tabId,
+          component: tabId,
+          enableFloat: true,
+        },
+        tabSetId,
+        DockLocation.CENTER,
+        -1,
+        true,
+      ));
+      handleDockModelChange(model);
+      return;
+    }
     applyDockLayout(withDockTabOpened(dockState.v2, tabId));
   }
 
   function closeDockTab(tabId: string) {
-    applyDockLayout(withDockTabClosed(dockState.v2, tabId));
+    if (tabId === 'editor' || !isTabVisible(tabId)) return;
+    const model = dockState.model;
+    model.doAction(Actions.deleteTab(tabId));
+    handleDockModelChange(model);
   }
 
   /** Cambios del propio flexlayout (splits, arrastres, cierres): persisten tal cual. */

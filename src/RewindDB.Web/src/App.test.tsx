@@ -17,11 +17,29 @@ vi.mock('flexlayout-react', async (importOriginal) => {
     factory: (node: never) => React.ReactNode;
   }) {
     const [selectedByTabSet, setSelectedByTabSet] = React.useState<Record<string, string>>({});
-    // La selección programática (focusPanel) llega por el modelo: al cambiar
-    // de instancia se descarta la selección local del stub.
-    const [lastModel, setLastModel] = React.useState(props.model);
-    if (lastModel !== props.model) {
-      setLastModel(props.model);
+    // La selección programática (focusPanel vía Actions.selectTab) llega por
+    // el modelo sin cambiar su instancia: si el `selected` del JSON cambió
+    // respecto del render anterior, manda el modelo sobre la selección local.
+    const [prevJsonSelected, setPrevJsonSelected] = React.useState<Record<string, string>>({});
+    const jsonForSelection = props.model.toJson() as unknown as {
+      layout: { children?: Array<{ type?: string; id?: string; selected?: number; children?: Array<{ id?: string }> }> };
+    };
+    const nextJsonSelected: Record<string, string> = {};
+    const collectSelected = (node: { type?: string; id?: string; selected?: number; children?: Array<{ id?: string }> }): void => {
+      if (node.type === 'tabset' && node.id) {
+        nextJsonSelected[node.id] = node.children?.[node.selected ?? 0]?.id ?? '';
+        return;
+      }
+      for (const child of node.children ?? []) {
+        collectSelected(child as never);
+      }
+    };
+    collectSelected(jsonForSelection.layout as never);
+    const selectionChanged = Object.keys(nextJsonSelected).some(
+      (tabSetId) => prevJsonSelected[tabSetId] !== nextJsonSelected[tabSetId],
+    );
+    if (selectionChanged) {
+      setPrevJsonSelected(nextJsonSelected);
       setSelectedByTabSet({});
     }
     const json = props.model.toJson() as unknown as {
