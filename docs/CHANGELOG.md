@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — Docs: la wiki enlazada desde GitHub Pages
+
+- **Issue [#168](https://github.com/DamianGuidone/RewindDB/issues/168)** + rama `docs/wiki-en-pages`. Sólo `docs-site/index.html`.
+- Pedido del usuario: agregar la wiki (publicada en UC-167 vía repo wiki de GitHub, 14 páginas en español) al GitHub Pages del repo. El sitio enlaza ahora la wiki desde **tres lugares**: primer ítem de la navegación lateral («Wiki completa»), badge del hero («Wiki en español →», con el conteo SPA actualizado a 150) y el pie junto al enlace al repositorio.
+- Verificado sirviendo `docs-site/` en local (sidebar y hero visibles, 3 enlaces a `/wiki`). El deploy es automático al mergear a `main` (`pages.yml`).
+
 ## 2026-12-09 — UC-51: todos los endpoints documentados en Swagger (OpenAPI presentable)
 
 - **Issue [#165](https://github.com/DamianGuidone/RewindDB/issues/165)** + rama `fix/swagger-documentacion`. Spec previa: `docs/use-cases/UC-51-swagger-documentacion.md`.
