@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Fix: el contenido ya no se borra al alternar pestañas + cluster Idioma prolijo
+
+- **Issue [#136](https://github.com/DamianGuidone/RewindDB/issues/136)** + rama `fix/contenido-paneles-bug`.
+- `fix(layout)`: abrir/cerrar/seleccionar pestañas ahora despacha **acciones sobre la misma instancia de `Model`** (`Actions.selectTab/addNode/deleteTab`) en vez de reconstruirla con `Model.fromJson` en cada toggle — la reconstrucción reseteaba el estado medido de flexlayout y los contenidos quedaban en blanco hasta cerrar/reabrir cada panel—. El rebuild completo queda sólo para presets/reset y para recrear un tabset inexistente.
+- `fix(web)`: el cluster de la derecha del menú (Idioma/contraste) va en una sola línea: etiqueta inline, select compacto con fondo/borde de la casa y checkbox alineada.
+- Verificado en dev (5173) y suite completa: contenidos íntegros tras toggles, drags, splitter, flotar/anclar y resize (`npm test` 144/144).
+
 ## 2026-12-08 — Fix: colores del árbol armonizados con la paleta de la app
 
 - **Issue [#134](https://github.com/DamianGuidone/RewindDB/issues/134)** + rama `fix/tema-flexlayout`. Sólo CSS.

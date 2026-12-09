@@ -88,15 +88,30 @@ body {
   gap: 0.5rem;
 }
 
+/* UC-46/fix: cluster de herramientas en una línea (idioma inline, sin apilar) */
 .preferences label:not(.check) {
-  display: grid;
-  gap: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .preferences select {
   width: auto;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.8rem;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.preferences .check input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 .badge {
@@ -223,6 +238,18 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* El cluster de la derecha del menú va en una sola línea */
+.preferences {
+  gap: 0.7rem;
+}
+
+.preferences .check {
+  display: inline-flex;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 input,
