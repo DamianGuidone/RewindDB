@@ -13,6 +13,10 @@ export interface DockViewProps {
   onMoveTabToBorder: (tabId: string, location: DockBorderLocation) => void;
   /** UC-45d: cierra la pestaña (sale del árbol a hiddenTabs). */
   onCloseTab: (tabId: string) => void;
+  /** UC-45e: pestañas que viven en ventanas flotantes (para ofrecer «Anclar»). */
+  floatingTabs?: ReadonlySet<string>;
+  /** UC-45e: ancla una pestaña flotante de vuelta a su grupo. */
+  onDockTab?: (tabId: string) => void;
 }
 
 const BORDER_ITEMS: Array<{ location: DockBorderLocation; labelKey: string }> = [
@@ -29,7 +33,7 @@ const BORDER_ITEMS: Array<{ location: DockBorderLocation; labelKey: string }> = 
  * El menú contextual de pestaña suma lo que el drop al borde del motor no
  * garantiza en 0.11 (crear el border): anclar a un borde, flotar o cerrar.
  */
-export function DockView({ model, contents, onModelChange, onMoveTabToBorder, onCloseTab }: DockViewProps) {
+export function DockView({ model, contents, onModelChange, onMoveTabToBorder, onCloseTab, floatingTabs, onDockTab }: DockViewProps) {
   const { t } = useI18n();
   const [menu, setMenu] = useState<{ x: number; y: number; tabId: string } | null>(null);
 
@@ -75,23 +79,63 @@ export function DockView({ model, contents, onModelChange, onMoveTabToBorder, on
     setMenu(null);
   }
 
+  /** UC-45e: al cerrar desde el menú, el foco vuelve a la pestaña seleccionada. */
+  function closeTab(tabId: string) {
+    onCloseTab(tabId);
+    setMenu(null);
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('.dock-area [role="tab"][aria-selected="true"]')?.focus();
+    });
+  }
+
+  /** UC-45e: doble clic en el header de una ventana flotante la ancla (como VS). */
+  function handleDoubleClick(event: React.MouseEvent) {
+    if (!onDockTab) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('button')) return;
+    const header = target.closest(
+      '.flexlayout__float_window_drag_handle, .flexlayout__tabset_tabbar_outer, .flexlayout__tabset_header',
+    );
+    if (!header || !target.closest('.flexlayout__float_window')) return;
+    const tabEl = target.closest('.flexlayout__float_window')?.querySelector('[id^="flexlayout-tab-"]');
+    const tabId = tabEl?.id.replace('flexlayout-tab-', '');
+    if (tabId && floatingTabs?.has(tabId)) onDockTab(tabId);
+  }
+
+  const menuIsFloating = menu ? (floatingTabs?.has(menu.tabId) ?? false) : false;
+
   return (
-    <div className="dock-area">
+    <div className="dock-area" onDoubleClick={handleDoubleClick}>
       <Layout
         model={model}
         factory={factory}
         onModelChange={onModelChange}
         onContextMenu={handleContextMenu}
+        constrainFloatPanels
       />
       {menu && (
         <>
           <div className="dock-tab-menu-backdrop" onClick={() => setMenu(null)} />
           <div className="dock-tab-menu" style={{ left: menu.x, top: menu.y }} role="menu">
-            {BORDER_ITEMS.map((item) => (
+            {menuIsFloating && onDockTab && (
+              <button
+                type="button"
+                role="menuitem"
+                autoFocus
+                onClick={() => {
+                  onDockTab(menu.tabId);
+                  setMenu(null);
+                }}
+              >
+                {t('DockDock')}
+              </button>
+            )}
+            {BORDER_ITEMS.map((item, index) => (
               <button
                 key={item.location}
                 type="button"
                 role="menuitem"
+                autoFocus={!menuIsFloating && index === 0}
                 onClick={() => {
                   onMoveTabToBorder(menu.tabId, item.location);
                   setMenu(null);
@@ -100,20 +144,19 @@ export function DockView({ model, contents, onModelChange, onMoveTabToBorder, on
                 {t(item.labelKey)}
               </button>
             ))}
+            {!menuIsFloating && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => floatTab(menu.tabId)}
+              >
+                {t('DockFloat')}
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
-              onClick={() => floatTab(menu.tabId)}
-            >
-              {t('DockFloat')}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                onCloseTab(menu.tabId);
-                setMenu(null);
-              }}
+              onClick={() => closeTab(menu.tabId)}
             >
               {t('DockTabClose')}
             </button>

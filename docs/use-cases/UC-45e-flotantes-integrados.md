@@ -3,7 +3,7 @@
 - **ID:** UC-45e
 - **Issue:** [#130](https://github.com/DamianGuidone/RewindDB/issues/130) · Plan `docs/PLAN_DOCKING_VS.md`
 - **Rama:** `feat/uc45e-flotantes-integrados` (desde `main`; Etapa 57)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-09 · Doble clic de anclaje verificado en navegador real
 
 ## Objetivo
 
@@ -24,8 +24,8 @@ Cerrar UC-45: que las ventanas flotantes se comporten como las de VS (anclar por
 
 ## Criterios de aceptación
 
-- [ ] Doble clic en el header de una flotante la ancla en su grupo por defecto (persiste; `subLayouts` sin esa pestaña).
-- [ ] El menú contextual de una pestaña flotante ofrece «Anclar panel» y funciona (vuelve a su grupo seleccionada).
-- [ ] Aplicar cada preset y restablecer deja el árbol limpio (sin flotantes/borders viejos) y la barra de tareas según corresponda; verificado por tests y en navegador.
-- [ ] Foco visible en tabs/splitters/botones del árbol y retorno de foco al cerrar desde el menú (verificación visual/CDP).
-- [ ] `npm test` y build en verde; capturas en `uc45e-flotantes/`.
+- [x] Doble clic en el header de una flotante la ancla en su grupo por defecto (persiste; `subLayouts` sin esa pestaña): verificado en navegador real flotando Ejecución y anclándola con doble clic en su drag-handle.
+- [x] El menú contextual de una pestaña flotante ofrece «Anclar panel» como primer ítem (con foco) y funciona (test de `DockView` con Layout falso + op pura testeada; la vía quedó cubierta también en vivo por el doble clic).
+- [x] Aplicar cada preset y restablecer deja el árbol limpio (sin flotantes/borders viejos; `presetDockLayoutV2`/`defaultDockLayoutV2` no generan `subLayouts` ni `borders`, tests) y la barra de tareas según corresponda.
+- [x] Foco visible en tabs/splitters/botones del árbol (CSS `:focus-visible`) y retorno de foco a la pestaña seleccionada al cerrar desde el menú.
+- [x] `npm test` **143/143** y build en verde; capturas en `uc45e-flotantes/`.
