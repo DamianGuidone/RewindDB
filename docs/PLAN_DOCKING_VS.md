@@ -1,7 +1,7 @@
 # Plan UC-45 — Docking real estilo Visual Studio
 
 - **Origen:** revisión del usuario tras instalar la PWA (2026-12-08): «no son los paneles resizables, si los colapso no los puedo arrastrar a otro sitio […] la idea es que cualquier panel pueda anclarse a cualquier punto como hace Visual Studio, que dibuja líneas (rectángulos) para indicar en qué espacio cae si lo soltamos, y si se agrega más de uno se presentan como tabs resizables siempre. Quiero que la interfaz sea cómoda en serio, no que lo parezca».
-- **Decisión acompañante del usuario:** quedarse con la **PWA**; UC-44b (Tauri) queda **cancelada** (ver `UC-44a-gate-nativo.md`).
+- **Decisión acompañante del usuario:** quedarse con la **PWA por ahora** y priorizar la comodidad de la interfaz; el empaquetado nativo **UC-44b (Tauri 2) se posterga hasta completar UC-45** — no se cancela, la decisión del gate UC-44a sigue vigente (ver `UC-44a-gate-nativo.md`). Orden acordado: primero que la GUI ande cómoda, después el escritorio nativo.
 - **Issue:** [#116](https://github.com/DamianGuidone/RewindDB/issues/116)
 
 ## Diagnóstico honesto del estado actual (verificado en código)
@@ -60,5 +60,5 @@ Criterio rector del spike: **que el gesto “suelto acá y cae partido/tab” fu
 
 - **Alcance honesto**: es la refactorización de GUI más grande desde la SPA (UC-03). Las fases 45b–e asumen que el spike elige bien; si el árbol propio ganara, UC-45c/d crecen y se replantean antes de codear.
 - **Persistencia**: v2 con migración explícita desde v1 (nunca rompe el arranque: defaults seguros, como siempre). Los presets Secuencia/Escritura/Ejecución se traducen a árboles semilla.
-- **PWA se queda** (decisión del usuario): UC-44b/Tauri cancelada; el foco de esfuerzo va a comodidad de uso, no a empaquetado. La PWA sigue siendo el canal de distribución.
+- **Orden de prioridades** (decisión del usuario): primero la comodidad de la GUI (UC-45); el empaquetado nativo UC-44b/Tauri queda **postergado, no cancelado**, para después de UC-45. Mientras tanto la PWA sigue siendo el canal de distribución.
 - **Sin regresiones funcionales**: el registro de pestañas reutiliza los contenidos ya extraídos (UC-41b); plan/preview/apply/rollback, journal y trials no cambian — cambia dónde vive visualmente cada panel.

@@ -2,7 +2,7 @@
 
 - **Issue épico:** [#81](https://github.com/DamianGuidone/RewindDB/issues/81)
 - **Origen:** pedido del usuario (2026-12-08) —primero el Plan a la derecha colapsable/redimensionable; luego paneles anclables estilo Visual Studio, flotantes/modales y auto-colapsables; barra de tareas superior personalizable con persistencia total; menú principal estilo app de escritorio; cierre como aplicación de escritorio nativa.
-- **Estado:** en ejecución — **pasos 14–26 completos** (UC-38 a UC-44a). El gate UC-44a decidió Tauri 2 + PWA, pero tras revisar la PWA instalada el usuario resolvió **quedarse con la PWA**: el paso 27 (UC-44b) queda **cancelado** y el esfuerzo sigue en el docking real estilo VS de [`PLAN_DOCKING_VS.md`](PLAN_DOCKING_VS.md) (UC-45)
+- **Estado:** en ejecución — **pasos 14–26 completos** (UC-38 a UC-44a). El gate UC-44a decidió Tauri 2 + PWA; tras revisar la PWA instalada, el usuario priorizó la comodidad de uso: el paso 27 (UC-44b) se **posterga hasta completar el docking real estilo VS** de [`PLAN_DOCKING_VS.md`](PLAN_DOCKING_VS.md) (UC-45) — la decisión Tauri sigue vigente, no se cancela; mientras tanto se usa la PWA
 
 ## Estado de ejecución (al 2026-12-08)
 
@@ -13,7 +13,7 @@
 | 22–23 | UC-41a/b | ✅ Docking por arrastre entre zonas con overlay; pestañas reordenables/movibles entre grupos; presets de layout (Secuencia, Escritura, Ejecución) y restablecer |
 | 24–25 | UC-43a/b | ✅ Paneles flotantes internos (desanclar, mover, redimensionar), foco/z-order persistido y re-anclar con doble clic |
 | 26 | UC-44a | ✅ **Gate cerrado**: decisión del usuario **Tauri 2 + PWA** ([`UC-44a-gate-nativo.md`](use-cases/UC-44a-gate-nativo.md), Issue #107) |
-| 27 | UC-44b | ⛔ Cancelada por decisión del usuario (se queda con la PWA); reemplazada por UC-45 (ver [`PLAN_DOCKING_VS.md`](PLAN_DOCKING_VS.md)) |
+| 27 | UC-44b | ⏸️ **Postergada** por decisión del usuario hasta completar UC-45 (docking VS); la decisión Tauri 2 + PWA del gate sigue vigente — ver [`PLAN_DOCKING_VS.md`](PLAN_DOCKING_VS.md) |
 
 Cada paso se implementó como UC separada con spec previa, rama desde `main`, verificación (`npm test` 131/131 al cierre de UC-43b), docs vivas, PR y merge. El detalle por UC está en `docs/use-cases/UC-38*` a `UC-44a*`, `docs/CHANGELOG.md` y `TASKS.md`.
 
