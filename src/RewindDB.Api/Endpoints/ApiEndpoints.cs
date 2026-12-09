@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using RewindDB.Application.Services;
 using RewindDB.Application.UseCases;
 using RewindDB.Domain.Entities;
@@ -17,6 +18,7 @@ public static class ApiEndpoints
             .WithName("Health")
             .WithTags("Meta")
             .WithSummary("Estado del servicio y cantidad de proveedores")
+            .WithDescription("Devuelve el estado del servicio y cuántos motores y orígenes tiene registrados. No toca ninguna base de datos.")
             .Produces<HealthDto>();
 
         app.MapGet("/api/engines", (IDbProviderResolver resolver) =>
@@ -24,6 +26,7 @@ public static class ApiEndpoints
             .WithName("ListEngines")
             .WithTags("Catalog")
             .WithSummary("Motores de base de datos soportados y sus capacidades")
+            .WithDescription("Lista los motores disponibles con su identificador (providerId), capacidades de DDL transaccional/savepoints, terminador de sentencia y palabras clave para el editor.")
             .Produces<EngineDto[]>();
 
         // UC-18: prueba de conexión sin ejecutar SQL del usuario (sin password en el body).
@@ -52,7 +55,9 @@ public static class ApiEndpoints
             .WithName("TestConnection")
             .WithTags("Catalog")
             .WithSummary("Abre y verifica la conexión contra el motor, sin ejecutar SQL del usuario")
-            .Produces<ConnectionTestResultDto>();
+            .WithDescription("Abre una sesión contra el motor y la verifica. El body nunca lleva contraseña: la clave se resuelve en el servidor desde variables de entorno. 400 si el motor no existe o la conexión falla.")
+            .Produces<ConnectionTestResultDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         // UC-25: journal del servidor para la conexión pedida (sólo lectura).
         app.MapPost("/api/journal/list", async (
@@ -78,13 +83,16 @@ public static class ApiEndpoints
             .WithName("ListJournal")
             .WithTags("Catalog")
             .WithSummary("Lista las entradas del journal en la base destino para la conexión pedida")
-            .Produces<JournalListDto>();
+            .WithDescription("Abre la conexión pedida, la verifica y lista las entradas del journal del servidor en esa base (sólo lectura). 400 si el motor no existe o la conexión falla.")
+            .Produces<JournalListDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapGet("/api/sources", (ISourceProviderResolver resolver) =>
                 Results.Ok(resolver.All.Select(p => new SourceDto(p.Id, p.DisplayName)).ToArray()))
             .WithName("ListSources")
             .WithTags("Catalog")
             .WithSummary("Sistemas de origen de código soportados")
+            .WithDescription("Lista los sistemas de origen disponibles (GitHub, Azure DevOps, GitLab, Git local) con su identificador (sourceId).")
             .Produces<SourceDto[]>();
 
         app.MapPost("/api/plans", async (
@@ -113,7 +121,9 @@ public static class ApiEndpoints
             .WithName("BuildPlan")
             .WithTags("Plans")
             .WithSummary("Calcula el orden de scripts y sus rollbacks sin ejecutarlos")
-            .Produces<PlanDto>();
+            .WithDescription("Lee los .sql de la carpeta (y sus *_VOLVER.sql emparejados), aplica la selección y el orden elegidos por el usuario y devuelve la secuencia con el estado de rollback de cada archivo. No ejecuta nada. 400 si las carpetas no existen o están fuera de las raíces permitidas.")
+            .Produces<PlanDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapPost("/api/apply", async (
                 ApplyRequest request,
@@ -153,7 +163,9 @@ public static class ApiEndpoints
             .WithName("ApplyPlan")
             .WithTags("Execution")
             .WithSummary("Aplica el plan con commit por script o transacción única")
-            .Produces<ExecutionResultDto>();
+            .WithDescription("Ejecuta los scripts del plan sobre la base destino respetando opciones (commit por script o transacción única, corte ante error, rollback de lo ya aplicado si algo falla) y escribe el journal en el servidor. La contraseña nunca viaja en el body. 400 si el motor no existe, las carpetas son inválidas o la conexión falla.")
+            .Produces<ExecutionResultDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapPost("/api/rollback", async (
                 RollbackRequest request,
@@ -200,7 +212,9 @@ public static class ApiEndpoints
             .WithName("RollbackScripts")
             .WithTags("Execution")
             .WithSummary("Ejecuta los rollbacks emparejados en orden inverso")
-            .Produces<ExecutionResultDto>();
+            .WithDescription("Corre los *_VOLVER.sql emparejados de los scripts seleccionados en orden inverso a la secuencia elegida, y limpia sus entradas del journal. 400 si el motor no existe, las carpetas son inválidas o la conexión falla.")
+            .Produces<ExecutionResultDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapPost("/api/rollback-suggest", async (
                 SuggestRequest request,
@@ -223,7 +237,9 @@ public static class ApiEndpoints
             .WithName("SuggestRollback")
             .WithTags("AI")
             .WithSummary("Sugiere un rollback sin aplicarlo; requiere revisión humana")
-            .Produces<SuggestDto>();
+            .WithDescription("Pide a un proveedor de IA (Ollama/Gemini configurados en el servidor) un rollback borrador para el script. Nunca lo aplica ni lo guarda: el usuario lo revisa y lo persiste a mano. 400 si el script no existe o no hay proveedor disponible.")
+            .Produces<SuggestDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         // UC-30: definición vigente en la BD (sólo lectura) + rollback autogenerado.
         // No usa VerifyAsync: comparar nunca crea el journal ni ejecuta el script.
@@ -276,7 +292,9 @@ public static class ApiEndpoints
             .WithName("GetObjectDefinition")
             .WithTags("Catalog")
             .WithSummary("Trae la definición vigente del objeto del script y sugiere su rollback (sólo lectura)")
-            .Produces<ObjectDefinitionDto>();
+            .WithDescription("Detecta el CREATE/ALTER PROCEDURE/FUNCTION/TRIGGER/VIEW del script, consulta su definición vigente en la BD (sin ejecutar el script ni crear journal) y deriva el rollback determinístico (DROP + recreación) desde esa definición. Si el objeto no existe, el rollback sugerido es su DROP. 400 si la conexión falla.")
+            .Produces<ObjectDefinitionDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         // UC-31: plan de ejecución sin ejecutar la sentencia (sólo SELECT/WITH).
         app.MapPost("/api/explain", async (
@@ -343,7 +361,9 @@ public static class ApiEndpoints
             .WithName("GetExplainPlan")
             .WithTags("Catalog")
             .WithSummary("Calcula el plan de ejecución de un SELECT/WITH sin ejecutarlo")
-            .Produces<ExplainDto>();
+            .WithDescription("Calcula el plan de ejecución (EXPLAIN/EXPLAIN QUERY PLAN/SHOWPLAN según el motor) únicamente para sentencias SELECT/WITH: así nunca se ejecuta SQL del usuario. Para el resto devuelve supported=false con el detalle. 400 si la conexión falla.")
+            .Produces<ExplainDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         // UC-23: estado de proveedores IA sin ejecutar ninguna sugerencia.
         app.MapGet("/api/ai/status", async (CancellationToken cancellationToken) =>
@@ -377,6 +397,7 @@ public static class ApiEndpoints
             .WithName("GetAiStatus")
             .WithTags("AI")
             .WithSummary("Estado de los proveedores de IA (Ollama alcanzable, Gemini con key), sin secretos")
+            .WithDescription("Informa si Ollama responde (endpoint/modelo por variables de entorno) y si Gemini tiene clave configurada. Nunca devuelve secretos; no genera ninguna sugerencia.")
             .Produces<AiStatusDto>();
 
         app.MapPost("/api/preview", async (
@@ -414,7 +435,9 @@ public static class ApiEndpoints
             .WithName("PreviewImpact")
             .WithTags("Impact")
             .WithSummary("Estima impacto y avisos sin ejecutar escrituras")
-            .Produces<ImpactReportDto>();
+            .WithDescription("Analiza el plan en dry-run y estima el impacto por sentencia (categoría, reversibilidad, filas estimadas y avisos) sin escribir en la base. 400 si el motor no existe o las carpetas son inválidas.")
+            .Produces<ImpactReportDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapPost("/api/undo", async (
                 UndoRequest request,
@@ -449,7 +472,10 @@ public static class ApiEndpoints
             .WithName("UndoApplied")
             .WithTags("Impact")
             .WithSummary("Deshace un script aplicado y borra su entrada del journal")
-            .Produces<ExecutionResultDto>();
+            .WithDescription("Ejecuta el rollback emparejado de un único script ya aplicado y borra su entrada del journal. 404 si el script no está entre los archivos de la carpeta; 400 si la conexión o el motor fallan.")
+            .Produces<ExecutionResultDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         app.MapPost("/api/trials", async (
                 TrialStartRequest request,
@@ -475,7 +501,9 @@ public static class ApiEndpoints
             .WithName("BeginTrial")
             .WithTags("Trials")
             .WithSummary("Abre una transacción de prueba")
-            .Produces<TrialDto>();
+            .WithDescription("Abre una transacción reversible sobre la conexión pedida y devuelve su id y vencimiento. La prueba expira por inactividad (TTL) y el servidor la revierte sola. 400 si la conexión falla.")
+            .Produces<TrialDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapPost("/api/trials/{id}/execute", async (
                 string id,
@@ -503,7 +531,10 @@ public static class ApiEndpoints
             .WithName("ExecuteInTrial")
             .WithTags("Trials")
             .WithSummary("Ejecuta sentencias en la prueba y devuelve filas de consultas")
-            .Produces<TrialResultDto>();
+            .WithDescription("Ejecuta el SQL dentro de la transacción de prueba, sentencia por sentencia, y devuelve por cada una duración, error (si hubo) y —para consultas— filas con sus nombres reales de columna. Nada se confirma hasta /commit. 404 si la prueba no existe o expiró; 400 ante otros errores.")
+            .Produces<TrialResultDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         app.MapPost("/api/trials/{id}/commit", async (string id, TrialService trials) =>
             {
@@ -520,7 +551,9 @@ public static class ApiEndpoints
             .WithName("CommitTrial")
             .WithTags("Trials")
             .WithSummary("Confirma la transacción de prueba")
-            .Produces<TrialStatusDto>();
+            .WithDescription("Confirma (COMMIT) la transacción de prueba: los cambios quedan en la base y la prueba se cierra. 404 si la prueba no existe o expiró.")
+            .Produces<TrialStatusDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         app.MapPost("/api/trials/{id}/rollback", async (string id, TrialService trials) =>
             {
@@ -537,7 +570,9 @@ public static class ApiEndpoints
             .WithName("RollbackTrial")
             .WithTags("Trials")
             .WithSummary("Descarta la transacción de prueba")
-            .Produces<TrialStatusDto>();
+            .WithDescription("Revierte (ROLLBACK) la transacción de prueba sin tocar la base y cierra la prueba. 404 si la prueba no existe o expiró.")
+            .Produces<TrialStatusDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         // ---- UC-03, Fase 3: endpoints lectores y ciclo de vida de trials ----
 
@@ -563,7 +598,10 @@ public static class ApiEndpoints
             .WithName("GetScriptContent")
             .WithTags("Scripts")
             .WithSummary("Lee un archivo .sql dentro de las raíces permitidas")
-            .Produces<ScriptContentDto>();
+            .WithDescription("Devuelve la ruta canónica y el contenido de un .sql que esté dentro de las raíces permitidas (RewindDB:AllowedRoots o las unidades locales). 404 si el archivo no existe; 400 si la ruta está fuera de las raíces o no es .sql.")
+            .Produces<ScriptContentDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         app.MapPost("/api/sources/changes", async (
                 SourceChangesRequest request,
@@ -593,7 +631,9 @@ public static class ApiEndpoints
             .WithName("ListSourceChanges")
             .WithTags("Sources")
             .WithSummary("Lista conjuntos de cambios con sus scripts SQL y su origen")
-            .Produces<SourceChangesDto>();
+            .WithDescription("Lista los conjuntos de cambios del origen (PRs, commits o ramas según el servicio) con el contenido SQL de cada archivo y su trazabilidad de origen. El token, si hace falta, vive sólo en memoria del servidor. 400 si el origen o las opciones son inválidas.")
+            .Produces<SourceChangesDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapPost("/api/sources/materialize", async (
                 MaterializeSourceRequest request,
@@ -620,7 +660,9 @@ public static class ApiEndpoints
             .WithName("MaterializeSourceChanges")
             .WithTags("Sources")
             .WithSummary("Materializa los cambios SQL de un conjunto en carpetas permitidas")
-            .Produces<MaterializedScriptsDto>();
+            .WithDescription("Descarga los .sql de un conjunto de cambios y los escribe en la carpeta destino, que debe estar dentro de las raíces permitidas, conservando la trazabilidad de origen en cada archivo. 400 si el conjunto no existe o la carpeta no está permitida.")
+            .Produces<MaterializedScriptsDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         // UC-11: conexiones a servicios de origen (tokens sólo en memoria del servidor).
         app.MapGet("/api/sources/connections", (SourceCredentialStore store) =>
@@ -628,6 +670,7 @@ public static class ApiEndpoints
             .WithName("ListSourceConnections")
             .WithTags("Sources")
             .WithSummary("Estado de las conexiones a GitHub/Azure/GitLab/Git local, sin secretos")
+            .WithDescription("Estado de cada servicio de origen: si hay token en memoria del proceso (hasToken) y su estado legible. El token nunca se devuelve.")
             .Produces<SourceConnectionDto[]>();
 
         app.MapPost("/api/sources/connections/{service}", async (
@@ -658,7 +701,9 @@ public static class ApiEndpoints
             .WithName("TestSourceConnection")
             .WithTags("Sources")
             .WithSummary("Prueba la conexión a un servicio y, si el token es válido, lo deja en memoria del servidor")
-            .Produces<SourceConnectionResultDto>();
+            .WithDescription("Valida la credencial contra el servicio (github | azure | gitlab | git-local) y, si es válida y no es Git local, la guarda sólo en la memoria del proceso para las próximas llamadas. Nunca se persiste en disco. 400 si el servicio no existe o la credencial es inválida.")
+            .Produces<SourceConnectionResultDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapDelete("/api/sources/connections/{service}", (string service, SourceCredentialStore store) =>
             {
@@ -671,7 +716,9 @@ public static class ApiEndpoints
             .WithName("RemoveSourceConnection")
             .WithTags("Sources")
             .WithSummary("Quita el token de la sesión del servidor para un servicio")
-            .Produces<SourceConnectionDto[]>();
+            .WithDescription("Borra el token del servicio de la memoria del proceso y devuelve el estado actualizado de todas las conexiones. 400 si el servicio no existe.")
+            .Produces<SourceConnectionDto[]>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapGet("/api/profiles", async (
                 IProjectRepository repository,
@@ -685,6 +732,7 @@ public static class ApiEndpoints
             .WithName("ListProfiles")
             .WithTags("Catalog")
             .WithSummary("Perfiles guardados, sin contraseñas")
+            .WithDescription("Lista los perfiles de conexión guardados en el servidor, sin contraseñas: la clave se resuelve en el servidor desde variables de entorno.")
             .Produces<ProfileDto[]>();
 
         app.MapGet("/api/projects", async (
@@ -699,6 +747,7 @@ public static class ApiEndpoints
             .WithName("ListProjects")
             .WithTags("Catalog")
             .WithSummary("Proyectos de despliegue guardados")
+            .WithDescription("Lista los proyectos de despliegue guardados (perfil asociado, base y carpetas de scripts/rollback/logs).")
             .Produces<ProjectDto[]>();
 
         // UC-09: gestión de perfiles y proyectos (sin contraseñas).
@@ -725,7 +774,9 @@ public static class ApiEndpoints
             .WithName("SaveProfile")
             .WithTags("Catalog")
             .WithSummary("Guarda o actualiza un perfil por nombre, sin contraseña")
-            .Produces<ProfileDto[]>();
+            .WithDescription("Guarda el perfil (reemplaza otro del mismo nombre) y devuelve la lista completa ordenada. Sin contraseña: la clave vive en variables de entorno del servidor. 400 si el perfil no tiene nombre o el motor no existe.")
+            .Produces<ProfileDto[]>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapDelete("/api/profiles/{name}", async (
                 string name,
@@ -740,6 +791,7 @@ public static class ApiEndpoints
             .WithName("DeleteProfile")
             .WithTags("Catalog")
             .WithSummary("Elimina un perfil guardado")
+            .WithDescription("Elimina el perfil del nombre indicado (si no existe, no cambia nada) y devuelve la lista actualizada.")
             .Produces<ProfileDto[]>();
 
         app.MapPost("/api/projects", async (
@@ -767,7 +819,9 @@ public static class ApiEndpoints
             .WithName("SaveProject")
             .WithTags("Catalog")
             .WithSummary("Guarda o actualiza un proyecto por nombre")
-            .Produces<ProjectDto[]>();
+            .WithDescription("Guarda el proyecto (reemplaza otro del mismo nombre) y devuelve la lista completa ordenada. 400 si falta el nombre o la carpeta de scripts.")
+            .Produces<ProjectDto[]>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         app.MapDelete("/api/projects/{name}", async (
                 string name,
@@ -782,6 +836,7 @@ public static class ApiEndpoints
             .WithName("DeleteProject")
             .WithTags("Catalog")
             .WithSummary("Elimina un proyecto guardado")
+            .WithDescription("Elimina el proyecto del nombre indicado (si no existe, no cambia nada) y devuelve la lista actualizada.")
             .Produces<ProjectDto[]>();
 
         app.MapPost("/api/trials/{id}/heartbeat", (string id, TrialService trials, ITextLocalizer text) =>
@@ -799,7 +854,9 @@ public static class ApiEndpoints
             .WithName("TrialHeartbeat")
             .WithTags("Trials")
             .WithSummary("Renueva el TTL de una prueba abierta")
-            .Produces<TrialStatusDto>();
+            .WithDescription("Renueva la ventana de inactividad de la prueba (heartbeat): sin latidos, el servidor la revierte al vencer. 404 si la prueba no existe o ya expiró.")
+            .Produces<TrialStatusDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         // ---- UC-04: origen local y guardado controlado de scripts ----
 
@@ -830,7 +887,10 @@ public static class ApiEndpoints
             .WithName("ListLocalScripts")
             .WithTags("Scripts")
             .WithSummary("Lista los .sql de una carpeta local permitida y sus rollbacks")
-            .Produces<ScriptListDto>();
+            .WithDescription("Lista recursiva de los .sql de la carpeta con su *_VOLVER.sql emparejado, más las raíces permitidas vigentes. 404 si la carpeta no existe; 400 si está fuera de las raíces permitidas.")
+            .Produces<ScriptListDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         // UC-10: árbol de carpetas (hijos inmediatos) sólo dentro de las raíces permitidas.
         app.MapGet("/api/scripts/browse", (string? folder, AllowedPathPolicy policy) =>
@@ -872,7 +932,10 @@ public static class ApiEndpoints
             .WithName("BrowseLocalFolders")
             .WithTags("Scripts")
             .WithSummary("Explora las carpetas permitidas (hijos inmediatos) para elegir una carpeta de scripts")
-            .Produces<ScriptBrowseDto>();
+            .WithDescription("Navegación del árbol dentro de las raíces permitidas: sin folder devuelve las raíces; con folder, sus subcarpetas y .sql directos más el padre si también está permitido. 404 si la carpeta no existe; 400 si está fuera de las raíces.")
+            .Produces<ScriptBrowseDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         app.MapPut("/api/scripts/content", async (
                 ScriptContentWriteDto request,
@@ -898,7 +961,10 @@ public static class ApiEndpoints
             .WithName("SaveScriptContent")
             .WithTags("Scripts")
             .WithSummary("Guarda el contenido de un .sql dentro de las raíces permitidas")
-            .Produces<ScriptContentDto>();
+            .WithDescription("Escribe el .sql completo (lo crea si no existe, siempre que su carpeta padre exista y esté permitida) y devuelve la ruta canónica con el contenido guardado. 404 si falta la carpeta padre; 400 si la ruta está fuera de las raíces o no es .sql.")
+            .Produces<ScriptContentDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         app.MapPut("/api/scripts/rollback", async (
                 ScriptContentWriteDto request,
@@ -924,7 +990,10 @@ public static class ApiEndpoints
             .WithName("SaveScriptRollback")
             .WithTags("Scripts")
             .WithSummary("Crea o actualiza el rollback _VOLVER.sql junto al script")
-            .Produces<ScriptContentDto>();
+            .WithDescription("Guarda el contenido como rollback (*_VOLVER.sql) junto al script indicado, que debe existir. Devuelve la ruta del rollback creado/actualizado. 404 si el script no existe; 400 si la ruta está fuera de las raíces o no es .sql.")
+            .Produces<ScriptContentDto>()
+            .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
         return app;
     }

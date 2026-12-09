@@ -20,6 +20,10 @@ CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("es-AR");
 
 builder.Services.AddOpenApi(options =>
 {
+    // UC-51: descripciones de esquemas DTO en Swagger (el generador no lee
+    // comentarios XML; ver OpenApiDocumentation).
+    options.AddSchemaTransformer(OpenApiDocumentation.DescribeSchema);
+    options.AddOperationTransformer(OpenApiDocumentation.ApplyOperation);
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "RewindDB API";
@@ -27,6 +31,23 @@ builder.Services.AddOpenApi(options =>
         document.Info.Description =
             "Aplicador seguro de scripts multi-motor con rollback, modo prueba, " +
             "trazabilidad de origen y preview de impacto. Los secretos nunca viajan en el body.";
+        document.Info.License = new Microsoft.OpenApi.OpenApiLicense
+        {
+            Name = "MIT License",
+            Url = new Uri("https://github.com/DamianGuidone/RewindDB/blob/main/LICENSE"),
+        };
+        document.Tags = new HashSet<Microsoft.OpenApi.OpenApiTag>
+        {
+            new() { Name = "Meta", Description = "Estado general del servicio." },
+            new() { Name = "Catalog", Description = "Catálogos y configuración guardada: motores, perfiles, proyectos, journal en la BD y definiciones vigentes (sólo lectura)." },
+            new() { Name = "Plans", Description = "Cálculo del plan de ejecución: orden, selección y estado de rollback por archivo, sin ejecutar nada." },
+            new() { Name = "Execution", Description = "Aplicación de planes y ejecución de rollbacks sobre la base destino, con journal en el servidor." },
+            new() { Name = "Impact", Description = "Preview de impacto (dry-run) y undo de scripts ya aplicados." },
+            new() { Name = "AI", Description = "Proveedores de IA: estado de Ollama/Gemini y sugerencia de rollback sin aplicar (requiere revisión humana)." },
+            new() { Name = "Trials", Description = "Transacciones de prueba reversibles: abrir, ejecutar, confirmar o descartar; vencen por inactividad." },
+            new() { Name = "Sources", Description = "Orígenes remotos de código (GitHub, Azure DevOps, GitLab, Git local): cambios, materialización y credenciales sólo en memoria." },
+            new() { Name = "Scripts", Description = "Archivos .sql locales: lectura, listado, navegación y guardado siempre dentro de las raíces permitidas." },
+        };
         return Task.CompletedTask;
     });
 });
