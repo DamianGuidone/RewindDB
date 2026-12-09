@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { I18nProvider, interpolate, useI18n } from './I18nProvider';
+import { I18nProvider, interpolate, monacoThemeFor, useI18n } from './I18nProvider';
 
 function Probe() {
   const { t, culture, setCulture, highContrast, setHighContrast, theme, setTheme } = useI18n();
@@ -57,6 +57,13 @@ it('UC-47: migra el contraste previo a high y persiste el theme claro', () => {
   expect(document.documentElement.dataset.contrast).toBe('normal');
   expect(screen.getByTestId('contraste')).toHaveTextContent('false');
   expect(localStorage.getItem('rewinddb.theme')).toBe('light');
+});
+
+it('tema claro suave: Monaco usa rewinddb-light, nunca el vs blanco puro', () => {
+  expect(monacoThemeFor('light')).toBe('rewinddb-light');
+  expect(monacoThemeFor('light')).not.toBe('vs');
+  expect(monacoThemeFor('dark')).toBe('vs-dark');
+  expect(monacoThemeFor('high')).toBe('hc-black');
 });
 
 it('interpola parametros nombrados, posicionales y con formato', () => {

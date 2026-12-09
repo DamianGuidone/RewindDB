@@ -12,6 +12,41 @@ declare global {
 window.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 loader.config({ monaco });
 
+/** Tema claro propio ("papel suave"): el fondo `editor.background` es la
+ * superficie más grande de la GUI; el `vs` integrado es blanco puro (#fff).
+ * Hereda de `vs` y recolorea fondo, texto, línea actual, selección y gutter
+ * para acompañar la paleta clara sin encandilar (texto ~9.7:1, AAA). */
+export const REWINDDB_LIGHT_THEME = 'rewinddb-light';
+monaco.editor.defineTheme(REWINDDB_LIGHT_THEME, {
+  base: 'vs',
+  inherit: true,
+  rules: [
+    { token: 'keyword', foreground: '2B5FC7', fontStyle: 'bold' },
+    { token: 'comment', foreground: '7A8798', fontStyle: 'italic' },
+    { token: 'number', foreground: '9A5B13' },
+    { token: 'string', foreground: '1E7A46' },
+    { token: 'delimiter', foreground: '5B6B7F' },
+    { token: 'identifier', foreground: '33404F' },
+  ],
+  colors: {
+    'editor.background': '#F4F6F8',
+    'editor.foreground': '#33404F',
+    'editor.lineHighlightBackground': '#E9EEF3',
+    'editorLineNumber.foreground': '#8A97A8',
+    'editorLineNumber.activeForeground': '#55677C',
+    'editorCursor.foreground': '#2B5FC7',
+    'editor.selectionBackground': '#C9D9F2',
+    'editor.inactiveSelectionBackground': '#DCE6F2',
+    'editorWhitespace.foreground': '#C6D0DC',
+    'editorIndentGuide.background1': '#E2E8EF',
+    'editorIndentGuide.activeBackground1': '#C4D0DE',
+    'editorGutter.background': '#F4F6F8',
+    'minimap.background': '#F4F6F8',
+    'editorWidget.background': '#FBFCFD',
+    'editorWidget.border': '#BFCBD9',
+  },
+});
+
 const standardKeywords = [
   'select', 'insert', 'update', 'delete', 'from', 'where', 'join', 'left', 'right', 'inner',
   'outer', 'on', 'group', 'by', 'order', 'having', 'limit', 'offset', 'create', 'alter', 'drop',

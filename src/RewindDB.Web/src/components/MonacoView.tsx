@@ -1,4 +1,4 @@
-import { useI18n } from '../i18n/I18nProvider';
+import { monacoThemeFor, useI18n } from '../i18n/I18nProvider';
 import { useEffect, useRef } from 'react';
 import { DiffEditor, Editor, type Monaco } from '@monaco-editor/react';
 import type * as monacoEditor from 'monaco-editor';
@@ -78,7 +78,7 @@ export default function MonacoView({
         language="sql"
         original={original}
         modified={value}
-        theme={theme === 'high' ? 'hc-black' : theme === 'light' ? 'vs' : 'vs-dark'}
+        theme={monacoThemeFor(theme)}
         options={{ ...options, renderSideBySide: true }}
       />
       </div>
@@ -104,7 +104,7 @@ export default function MonacoView({
           );
         });
       }}
-      theme={theme === 'high' ? 'hc-black' : theme === 'light' ? 'vs' : 'vs-dark'}
+      theme={monacoThemeFor(theme)}
       options={options}
     />
     </div>

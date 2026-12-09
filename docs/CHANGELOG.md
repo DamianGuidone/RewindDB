@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — Fix: tema claro suave, legible sin encandilar
+
+- **Issue [#157](https://github.com/DamianGuidone/RewindDB/issues/157)** + rama `fix/tema-claro-suave`.
+- Reporte del usuario: el modo claro debía ser claro pero sin dejar ciego al usuario. Diagnóstico: superficies/controles/elevados en blanco puro (`#ffffff`, luminancia 1.0) y Monaco con el tema `vs` (fondo blanco) en el área más grande de la pantalla, con texto casi negro (`#17202e`, contraste ~16.4:1).
+- `fix(web)`: paleta papel suave en `:root[data-theme='light']` —fondo `#e9edf1`, superficies `#f4f6f8/#e9eef3`, texto `#33404f` (contraste ~9.7:1, sigue AAA), muted `#55677c` (~5.4:1) y acento `#2b5fc7` (~5.4:1); overrides claros para la barra de actividad y la de estado, que traían fondos oscuros fijos `rgba(15,22,34,…)` de la sección de pulido oscuro—.
+- `fix(web)`: tema Monaco propio **`rewinddb-light`** (definido en `monacoSetup.ts`, heredado de `vs` con fondo `#F4F6F8`, línea actual, selección y gutter suaves) y mapeo centralizado `monacoThemeFor(theme)` en `I18nProvider` (el claro ya no usa nunca el `vs` blanco); guarda en `I18nProvider.test`.
+- Verificado en navegador real: variables y fondo del editor (`rgb(244,246,248)`) ya no son blancos puros, captura del tema claro completo. `npm test` **146/146**.
+
 ## 2026-12-09 — Fix: la GUI llena el viewport sin scroll vertical de página
 
 - **Issue [#155](https://github.com/DamianGuidone/RewindDB/issues/155)** + rama `fix/sin-scroll-vertical`. Sólo CSS (`styles.css`).
