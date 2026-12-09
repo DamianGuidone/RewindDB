@@ -116,7 +116,7 @@ export REWINDDB_DB_PASSWORD='...'
 export RewindDB__AllowedRoots__0=/home/dev/scripts
 ```
 
-La GUI guarda en `localStorage`: idioma, alto contraste, carpeta/motor/base, selección y orden de scripts, preferencias del editor, historial, onboarding y el **layout completo** (`rewinddb.layout.v1`: zonas, tamaños, pestañas, barra de tareas, flotantes y su z-order). **Nunca guarda contraseñas**; los tokens de orígenes pegados en la GUI viven sólo en la memoria del proceso de la API (ver §8).
+La GUI guarda en `localStorage`: idioma, tema (oscuro/claro/alto contraste), carpeta/motor/base, selección y orden de scripts, preferencias del editor, historial, onboarding y el **layout completo** (`rewinddb.layout.v2`: árbol de grupos y tamaños, pestañas cerradas, barra de tareas y flotantes). **Nunca guarda contraseñas**; los tokens de orígenes pegados en la GUI viven sólo en la memoria del proceso de la API (ver §8).
 
 ---
 
@@ -194,34 +194,30 @@ Cada script aplicado se registra en `rewinddb_journal`; volver a ejecutar el mis
 
 ## 6. GUI tipo IDE
 
-La GUI es un shell de trabajo **tipo escritorio y totalmente acomodable**: barra de tareas superior personalizable con accesos a paneles y comandos, menú principal (Archivo, Editar, Ver, Ejecutar, Herramientas, Ayuda) sobre la misma fuente de comandos que la paleta, siete zonas de anclaje para los paneles, editor Monaco central con tabs de documentos, ventanas flotantes internas y barra de estado. Todo el layout (zona, tamaño, orden de pestañas, barra de tareas y rectángulo de flotantes) **persiste entre sesiones** en el navegador (`rewinddb.layout.v1`) y un panel oculto vuelve exactamente como estaba al mostrarlo. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
+La GUI es un shell de trabajo **tipo escritorio y totalmente acomodable** (docking estilo Visual Studio): una sola fila superior con la marca, el menú principal (Archivo, Editar, Ver, Ejecutar, Herramientas, Ayuda; misma fuente de comandos que la paleta) y las herramientas a la derecha, barra de tareas personalizable, y un **árbol de grupos de pestañas** con splits arrastrables donde cada panel es una pestaña movible — el editor Monaco vive en su grupo central con tabs de documentos —, ventanas flotantes internas y barra de estado. Todo el layout (árbol, tamaños, pestañas cerradas, barra de tareas y flotantes) **persiste entre sesiones** en el navegador (`rewinddb.layout.v2`) y un panel oculto vuelve exactamente como estaba al mostrarlo. Guía detallada: [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 
 ### 6.1 Resumen visual
 
 | Zona | Función |
 | --- | --- |
 | Barra de tareas | Accesos icono+etiqueta que muestran/ocultan cada panel y lanzan comandos frecuentes; personalizable (agregar, quitar, reordenar; presets Mínima/Trabajo/Completa). |
-| Menú principal | Primera fila (sin cabecera separada): la marca `RewindDB` abre la fila, siguen Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda (mnemónicos `Alt+letra`, checks de visibilidad en **Ver** y atajos visibles) y a la derecha viven paleta, manual, idioma y alto contraste. Comparte comandos con la paleta `Ctrl+Shift+P`. |
+| Menú principal | Primera fila (sin cabecera separada): la marca `RewindDB` abre la fila, siguen Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda (mnemónicos `Alt+letra`, checks de visibilidad en **Ver** y atajos visibles) y a la derecha viven paleta, manual, idioma y tema. Comparte comandos con la paleta `Ctrl+Shift+P`. |
 | Barra de actividad | Iconos con tooltip: archivos, orígenes, plan, snippets, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
-| Izquierda | Explorador por pestañas (Archivos locales, Orígenes, Snippets, Conexión, Historial); las pestañas se pueden mover al grupo inferior. |
-| Izquierda-medio | Detalle del script abierto (ruta, rollback, estado de guardado, motor). Nace cerrada. |
-| Centro (editor) | Monaco con diff, minimapa y resaltado por motor; tabs de documentos con borrador propio. Guardá con `Ctrl+S`. |
-| Derecha-medio | Análisis de impacto y sugerencia de IA junto al editor. Nace cerrada; se abre sola al ejecutar desde el editor. |
-| Derecha | **Plan (secuencia de trabajo)**, anclado y redimensionable. |
-| Abajo-medio | Consola de pruebas (trial) con grillas, planes y depuración por pasos. Nace cerrada. |
-| Abajo | Ejecución y resultados. |
+| Árbol de grupos | Cada panel es una **pestaña** en un grupo; los grupos se separan con splits arrastrables. Por defecto: explorador a la izquierda (Archivos, Orígenes, Snippets, Conexión, Historial), editor al centro con Ejecución y Consola debajo, y Plan a la derecha. Detalle, Preview, IA y Consola nacen cerradas y se abren desde Ver/barra de tareas o solas al ejecutar desde el editor. |
+| Editor (al centro) | Monaco a todo el alto disponible, con diff, minimapa y resaltado por motor; tabs de documentos con borrador propio. Guardá con `Ctrl+S`. |
 | Barra de estado | Motor, base, selección, estado de guardado, idioma y escudo de seguridad. |
 
 ### 6.2 Personalizar el layout
 
 Nada de esto requiere recargar ni reconfigurar: cada gesto persiste al instante en el layout versionado.
 
-- **Mover un panel de zona:** arrastrá el **título** de su encabezado; aparece un overlay con las siete zonas (la central —el editor— no recibe paneles). Soltá para anclar ahí; `Esc` cancela. El contenido no se remonta: conserva datos y selección.
-- **Reordenar pestañas:** arrastrá la pestaña dentro de su franja o enfocála y usá `Alt+←/→`. Las vistas inactivas quedan montadas (ocultas), así que no perdés estado al alternar.
-- **Mover una pestaña a otra zona:** el botón **↗** de cada pestaña abre el overlay con las zonas del grupo explorador y del inferior; al elegir, la pestaña se activa en destino (un grupo nunca queda vacío). Desde ahí también la reorganizan la barra de actividad, la barra de tareas y el menú **Ver**.
+- **Mover pestañas entre grupos:** arrastrá la pestaña — al **centro** de un grupo queda como pestaña ahí; a un **borde** parte el área y crea un grupo nuevo al lado (las guías en rectángulo muestran el resultado antes de soltar). Reordenar dentro del grupo es el mismo gesto. El contenido conserva su estado al moverse.
+- **Splits:** arrastrá los divisores entre grupos para redimensionarlos; las proporciones persisten.
+- **Bordes colapsables:** clic derecho en una pestaña → *Mover al borde …* la deja como tira plegada en ese borde; desde la tira podés arrastrarla de vuelta a un grupo o hacerle clic para desplegarla. (Soltar en el borde de la ventana crea un grupo nuevo entero, no la tira.)
+- **Alternar paneles:** la barra de actividad, la barra de tareas y el menú **Ver** abren/cierran/activan la pestaña de cada panel; una pestaña cerrada no pierde su lugar: al reabrirla vuelve a su grupo.
 - **Presets y restablecer:** en **Ver** (o la paleta): *Preset de layout: Secuencia* (flujo completo), *Escritura* (editor protagonista: Plan e inferiores cerrados, detalle abierto) y *Ejecución* (Plan + Preview/IA + Ejecución + Consola abiertos). *Restablecer layout* vuelve a los valores por defecto tras confirmar.
-- **Ventanas flotantes:** el botón de ventana del encabezado desancla cualquier panel como ventana interna sobre la app; se mueve arrastrando el título y se redimensiona desde la esquina inferior derecha. Al tocar o enfocar una ventana, pasa **al frente** (su orden se persiste); la activa lleva borde de acento. **Doble clic en el título** (o el mismo botón) la ancla de nuevo en su zona y tamaño anteriores.
-- **Cada panel** se fija/desfija (auto-ocultar con peek al pasar el mouse), se colapsa a una tira y se redimensiona por mouse o teclado (doble clic en el separador restaura el tamaño por defecto).
+- **Ventanas flotantes:** el botón flotar del header del grupo (o *Desanclar* en el menú contextual de la pestaña) desancla el panel como ventana interna sobre la app; se mueve arrastrando su header y se redimensiona desde la esquina inferior derecha, sin salirse del área de trabajo. Al tocar o enfocar una ventana, pasa **al frente** (con borde de acento). **Doble clic en su header**, arrastrarla a un grupo o *Anclar panel* en su menú la devuelve como pestaña a su grupo.
+- **Apariencia:** el selector **Tema** de la derecha alterna **Oscuro / Claro / Alto contraste** y persiste; las pestañas y los divisores del árbol tienen foco visible navegable por teclado.
 
 ### 6.3 Flujo en la GUI
 
@@ -242,13 +238,13 @@ Nada de esto requiere recargar ni reconfigurar: cada gesto persiste al instante 
 | `Ctrl+Shift+P` | Paleta de comandos |
 | `Alt+1…8` | Saltar al panel indicado |
 | `Alt+letra` | Abrir un menú (A Archivo · E Editar · V Ver · X Ejecutar · H Herramientas · Y Ayuda) o ejecutar su ítem con el mismo mnemónico |
-| `Alt+←/→` | Reordenar la pestaña enfocada dentro de su grupo |
-| `Esc` | Cerrar diálogos, menús y overlays de anclaje |
-| Flechas sobre separador | Redimensionar el panel enfocado |
+| `Ctrl+Supr` | Cerrar la pestaña enfocada |
+| `Esc` | Cerrar diálogos, menús y el menú contextual de pestaña |
+| Flechas sobre un divisor enfocado | Redimensionar el split del árbol |
 
 ### 6.5 Manual integrado
 
-Está disponible desde el icono de libro en la cabecera, el último icono de la barra de actividad, la paleta de comandos y el botón **?** de cada panel (abre el manual ya en la sección de ese panel). Está pensado como **recorrido guiado** para quien abre el programa por primera vez: orden de aprendizaje (primera prueba → archivos → flujo → reversibilidad → seguridad → interfaz → referencia), **pasos numerados**, un **consejo** destacado por sección, **capturas reales** de la interfaz y navegación *Anterior/Siguiente* con progreso. Este documento es la referencia extendida; la guía visual paso a paso está en [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
+Está disponible desde el icono de libro a la derecha del menú, el último icono de la barra de actividad, la paleta de comandos y el botón **?** de cada panel (abre el manual ya en la sección de ese panel). Está pensado como **recorrido guiado** para quien abre el programa por primera vez: orden de aprendizaje (primera prueba → archivos → flujo → reversibilidad → seguridad → interfaz → referencia), **pasos numerados**, un **consejo** destacado por sección, **capturas reales** de la interfaz y navegación *Anterior/Siguiente* con progreso. Este documento es la referencia extendida; la guía visual paso a paso está en [`docs/GUI_MANUAL.md`](GUI_MANUAL.md).
 
 ---
 
@@ -467,8 +463,8 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 512 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
-- Alto contraste persistente (incluye Monaco `hc-black` y el panel de conexión).
+- GUI: selector es/en en caliente; 520 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
+- Tema visual a elección (**Oscuro / Claro / Alto contraste**) persistido entre sesiones; el editor Monaco sigue al tema (`vs-dark` / `vs` / `hc-black`) y el árbol de pestañas se adapta solo vía variables de color.
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 
 ---
@@ -506,7 +502,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 ```bash
 dotnet build RewindDB.slnx          # 0 errores / 0 advertencias
 dotnet test RewindDB.slnx           # 92 tests (+3 de integración omitidos sin credenciales)
-cd src/RewindDB.Web && npm test     # 131 tests de la SPA
+cd src/RewindDB.Web && npm test     # 145 tests de la SPA
 npm run build
 python .opencode/tools/check_resx_parity.py \
   src/RewindDB.Infrastructure/Localization/Messages.resx \
@@ -532,7 +528,7 @@ CI: auditoría de secretos, paquete y SPA (Node 24), build con `-warnaserror`, t
 | El tool no se encuentra | PATH sin actualizar | Reabrir terminal o `dotnet tool list --global` |
 | IA no responde | Ollama apagado/modelo faltante | `ollama serve` y `ollama pull llama3.2` |
 | Un panel «desapareció» | Está colapsado a tira, en otra zona o su pestaña se movió de grupo | Barra de tareas o menú **Ver** (los checks muestran la visibilidad real); en última instancia, *Restablecer layout* |
-| El layout no persiste | `localStorage` bloqueado (modo privado) o layout guardado de otra versión | Revisar la clave `rewinddb.layout.v1` en las devtools del navegador; un JSON inválido vuelve a defaults sin romper |
+| El layout no persiste | `localStorage` bloqueado (modo privado) o layout guardado de otra versión | Revisar las claves `rewinddb.layout.v2` (árbol) y `rewinddb.theme` en las devtools del navegador; un JSON inválido vuelve a defaults sin romper |
 | Error de compilación en la GUI | `node_modules` desactualizado | `npm ci` y `npm run build` |
 
 ---

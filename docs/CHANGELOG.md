@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Docs: manual de usuario actualizado a UC-45/46/47 y fixes
+
+- **Issue [#146](https://github.com/DamianGuidone/RewindDB/issues/146)** + rama `docs/manual-usuario-actualizacion`. Sólo documentación.
+- `docs(manual)`: `MANUAL_USUARIO.md` reescrita en lo que cambió —§6 pasa del modelo de zonas/overlay a **árbol de grupos de pestañas** (drag centro/borde, splits, borders por menú contextual, flotantes con doble clic para anclar, editor compacto a todo el alto), atajos sin el viejo `Alt+←/→` (con `Ctrl+Supr` para cerrar pestaña enfocada), persistencia v2 + theme en §3/§16, temas Oscuro/Claro/Alto contraste en §13 (520 claves) y conteo SPA en §15 (**145**).
+- `docs(manual)`: consistencia en `GUI_MANUAL.md` (§1.2 al árbol real con borders/flotantes por menú contextual y doble clic, ubicaciones de Plan/Ejecución/Consola como pestañas).
+
 ## 2026-12-08 — Docs: README actualizado tras UC-45/46/47 y fixes
 
 - **Issue [#144](https://github.com/DamianGuidone/RewindDB/issues/144)** + rama `docs/readme-actualizacion`. Sólo documentación/capturas.
