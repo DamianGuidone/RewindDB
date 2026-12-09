@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { emptyConnectionValue, type ConnectionValue } from '@rewinddb/db-connection-panel';
 import '@rewinddb/db-connection-panel/styles.css';
 import {
@@ -19,9 +19,7 @@ import { AiPanel } from './components/AiPanel';
 import { CommandPalette, type Command } from './components/CommandPalette';
 import { ConnectionFields } from './components/ConnectionFields';
 import { ExecutionPanel } from './components/ExecutionPanel';
-import { HelpButton } from './components/HelpButton';
-import { DockDropOverlay } from './components/DockDropOverlay';
-import { DockPanel } from './components/DockPanel';
+import { DockView } from './components/DockView';
 import { MenuBar, type MenuDefinition } from './components/MenuBar';
 import { TaskBar, type TaskBarCatalogEntry, type TaskBarItem } from './components/TaskBar';
 import { HistoryPanel } from './components/HistoryPanel';
@@ -38,28 +36,25 @@ import { SqlEditor } from './components/SqlEditor';
 import { TrialPanel } from './components/TrialPanel';
 import { errorMessage, useAsync } from './hooks/useAsync';
 import { formatSql } from './utils/formatSql';
+import { Model, type IJsonModel } from 'flexlayout-react';
 import {
-  loadLayoutState,
-  saveLayoutState,
-  withPanelState,
-  withTaskBar,
   DEFAULT_TASK_BAR,
-  DEFAULT_TAB_GROUP,
-  bringFloatingToFront,
   defaultLayoutState,
-  layoutWithPreset,
-  moveTabToGroup,
-  removeFromFloatingOrder,
-  reorderTabInGroup,
-  resetLayoutState,
-  tabsOfGroup,
-  type DockZone,
-  type FloatingRect,
   type LayoutPresetId,
-  type LayoutState,
-  type TabGroupId,
-  type TabId,
 } from './layout/layoutState';
+import {
+  defaultDockLayoutV2,
+  dockModelTabIds,
+  dockTabById,
+  loadDockLayoutV2,
+  presetDockLayoutV2,
+  saveDockLayoutV2,
+  withDockModel,
+  withDockTabClosed,
+  withDockTabOpened,
+  withLocalizedTabNames,
+  type DockLayoutV2,
+} from './layout/dockModel';
 import { useI18n, type Culture } from './i18n/I18nProvider';
 import { appReducer, initialState, panels, type AppState, type PanelId } from './state/appState';
 import { appendHistory, clearHistory, loadHistory, type HistoryEntry } from './state/history';
@@ -135,14 +130,7 @@ function restoredState(): AppState {
 }
 
 // UC-37: el Plan dejó la barra lateral; vive en el panel de trabajo principal.
-type SideViewId = 'files' | 'sources' | 'snippets' | 'connection' | 'history';
-/** UC-41b: pestañas lógicas que viven en el grupo explorador o en el inferior. */
-type LogicalTabId = SideViewId | 'execution';
-type BottomTabId = LogicalTabId | 'trial';
-
 const SCRATCH_SQL = 'SELECT 1;\n';
-const sideViewIds: SideViewId[] = ['files', 'sources', 'snippets', 'connection', 'history'];
-const logicalTabIds: LogicalTabId[] = [...sideViewIds, 'execution'];
 
 function fileName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
@@ -183,8 +171,8 @@ export default function App() {
   const [showSaveAs, setShowSaveAs] = useState(false);
   const [saveAsName, setSaveAsName] = useState('');
   const [saveAsError, setSaveAsError] = useState<string | null>(null);
-  const [sideView, setSideView] = useState<SideViewId>('files');
-  const [bottomTab, setBottomTab] = useState<BottomTabId>('execution');
+  // (sideView/bottomTab de los contenedores fijos ya no existen: la pestaña
+  // activa vive en el modelo v2 de flexlayout, UC-45c.)
   const [openScripts, setOpenScripts] = useState<Script[]>([]);
   const [buffers, setBuffers] = useState<Record<string, string>>({});
   const [rollbackDrafts, setRollbackDrafts] = useState<Record<string, string>>({});
@@ -199,40 +187,49 @@ export default function App() {
   });
   const [scratch, setScratch] = useState(SCRATCH_SQL);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
-  // UC-38/40a: layout de escritorio persistido (plan, izquierda e inferior).
-  const [layout, setLayout] = useState<LayoutState>(() => loadLayoutState());
-  const planDock = layout.panels.plan;
-  const [dockDrag, setDockDrag] = useState<{ panelId: string; zone: DockZone | null } | null>(null);
-  // UC-41b: arrastre de pestañas (reordenar) y overlay para moverlas de grupo/zona.
-  const [tabDrag, setTabDrag] = useState<{ tabId: string; targetId: string | null } | null>(null);
-  const [tabMove, setTabMove] = useState<{ tabId: string; hover: DockZone | null } | null>(null);
-  const suppressTabClickRef = useRef(false);
-  const leftDock = layout.panels.left;
-  const bottomDock = layout.panels.bottom;
-  const planPanelOpen = planDock?.open ?? true;
-  const sidebarOpen = leftDock?.open ?? true;
-  const bottomOpen = bottomDock?.open ?? true;
-  const sidebarWidth = leftDock?.width ?? 280;
-  const bottomHeight = bottomDock?.height ?? 220;
-
-  // UC-41b: grupos de pestañas según el layout (orden y destino persistidos).
-  function tabGroupOf(tabId: string): TabGroupId {
-    return layout.tabGroup[tabId] ?? DEFAULT_TAB_GROUP[tabId as TabId] ?? 'left';
-  }
-  const explorerTabs = tabsOfGroup(layout, 'left');
-  const bottomTabs = tabsOfGroup(layout, 'bottom');
-  const explorerActive = (explorerTabs.includes(sideView) ? sideView : explorerTabs[0]) as SideViewId;
-  const bottomActive = (bottomTabs.includes(bottomTab) ? bottomTab : bottomTabs[0]) as BottomTabId;
-
-  function isLogicalTab(id: string): id is LogicalTabId {
-    return (logicalTabIds as string[]).includes(id);
+  // UC-45c: layout v2 (árbol flexlayout) como única fuente de layout.
+  function localizeDockModel(model: IJsonModel): IJsonModel {
+    return withLocalizedTabNames(model, (tabId) => {
+      const definition = dockTabById(tabId);
+      return definition ? t(definition.labelKey) : tabId;
+    });
   }
 
-  /** UC-41b: ¿la pestaña lógica está visible (grupo abierto y activa)? */
+  const [dockState, setDockState] = useState<{ v2: DockLayoutV2; model: Model }>(() => {
+    const loaded = loadDockLayoutV2();
+    const v2 = { ...loaded, model: localizeDockModel(loaded.model) };
+    return { v2, model: Model.fromJson(v2.model) };
+  });
+  const presentDockTabs = dockModelTabIds(dockState.v2.model);
+
+  /** UC-45c: ¿la pestaña está en el árbol (visible o flotante)? */
   function isTabVisible(tabId: string): boolean {
-    return tabGroupOf(tabId) === 'left'
-      ? sidebarOpen && explorerActive === tabId
-      : bottomOpen && bottomActive === tabId;
+    return presentDockTabs.includes(tabId);
+  }
+
+  /** Aplica un layout v2 nuevo: reconstruye el Model, guarda y persiste. */
+  function applyDockLayout(next: DockLayoutV2, rebuildModel = true) {
+    const localized = { ...next, model: localizeDockModel(next.model) };
+    saveDockLayoutV2(localized);
+    setDockState((current) => ({
+      v2: localized,
+      model: rebuildModel ? Model.fromJson(localized.model, current.model) : current.model,
+    }));
+  }
+
+  function openDockTab(tabId: string) {
+    applyDockLayout(withDockTabOpened(dockState.v2, tabId));
+  }
+
+  function closeDockTab(tabId: string) {
+    applyDockLayout(withDockTabClosed(dockState.v2, tabId));
+  }
+
+  /** Cambios del propio flexlayout (splits, arrastres, cierres): persisten tal cual. */
+  function handleDockModelChange(model: Model) {
+    const next = withDockModel(dockState.v2, localizeDockModel(model.toJson()));
+    saveDockLayoutV2(next);
+    setDockState({ v2: next, model });
   }
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
@@ -279,10 +276,6 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('rewinddb.planOrder', JSON.stringify(planOrder));
   }, [planOrder]);
-
-  useEffect(() => {
-    saveLayoutState(layout);
-  }, [layout]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -349,7 +342,7 @@ export default function App() {
       label: t('OnboardStepSnippet'),
       action: () => focusPanel('snippets'),
     },
-    { done: firstTrialDone, label: t('OnboardStepTrial'), action: () => updateZoneDock('bottom-middle', { open: true }) },
+    { done: firstTrialDone, label: t('OnboardStepTrial'), action: () => openDockTab('trial') },
   ];
   const allOnboardingDone = onboardingSteps.every((step) => step.done);
 
@@ -369,206 +362,28 @@ export default function App() {
   const editorValue = isScratch ? scratch : editorOverride ?? workspace.scriptContent;
   const effectiveRollback = rollbackDraft ?? workspace.rollbackContent;
 
-  const planSelectedCount = workspace.selectedPaths?.length
-    ?? workspace.plan?.scripts.filter((script) => script.selected).length
-    ?? 0;
-
-  function updatePlanDock(patch: Parameters<typeof withPanelState>[2]) {
-    setLayout((current) => withPanelState(current, 'plan', patch));
-  }
-
-  /** UC-40a: apertura/tamaño de la columna izquierda e inferior desde el layout. */
-  function updateLeftDock(patch: Parameters<typeof withPanelState>[2]) {
-    setLayout((current) => withPanelState(current, 'left', patch));
-  }
-
-  function updateBottomDock(patch: Parameters<typeof withPanelState>[2]) {
-    setLayout((current) => withPanelState(current, 'bottom', patch));
-  }
-
-  /** UC-41a: reancata un panel en otra zona (tamaño por defecto de esa zona). */
-  function movePanelToZone(panelId: string, zone: DockZone) {
-    const definition = panels.find((panel) => panel.id === panelId);
-    const vertical = zone.startsWith('left') || zone.startsWith('right');
-    setLayout((current) => {
-      const currentState = current.panels[panelId] ?? defaultLayoutState().panels[panelId];
-      if (!currentState) return current;
-      return withPanelState(current, panelId, {
-        zone,
-        open: true,
-        width: vertical ? definition?.defaultWidth : currentState.width,
-        height: vertical ? currentState.height : definition?.defaultHeight,
-      });
-    });
-    setDockDrag(null);
-  }
-
-  /** UC-43b: flotar trae al frente; anclar quita del orden persistido. */
-  function setPanelFloating(panelId: string, rect: FloatingRect | null) {
-    setLayout((current) => {
-      const withRect = withPanelState(current, panelId, { floating: rect ?? undefined });
-      return rect ? bringFloatingToFront(withRect, panelId) : removeFromFloatingOrder(withRect, panelId);
-    });
-  }
-
-  function bringPanelToFront(panelId: string) {
-    setLayout((current) => bringFloatingToFront(current, panelId));
-  }
-
-  function floatingZIndex(panelId: string): number | undefined {
-    if (!layout.panels[panelId]?.floating) return undefined;
-    const index = layout.floatingOrder.indexOf(panelId);
-    return index >= 0 ? 35 + index : 35;
-  }
-
-  const topFloatingId = [...layout.floatingOrder].reverse()
-    .find((panelId) => layout.panels[panelId]?.floating);
-
-  /** UC-40b: zonas medio (detalle, preview/IA y consola) desde el mismo layout. */
-  const leftMiddleDock = layout.panels['left-middle'];
-  const rightMiddleDock = layout.panels['right-middle'];
-  const bottomMiddleDock = layout.panels['bottom-middle'];
-
-  function updateZoneDock(panelId: string, patch: Parameters<typeof withPanelState>[2]) {
-    setLayout((current) => withPanelState(current, panelId, patch));
-  }
-
-  /** UC-41b: activa una pestaña lógica en su grupo actual. */
-  function activateTab(tabId: string) {
-    if (suppressTabClickRef.current) {
-      suppressTabClickRef.current = false;
-      return;
-    }
-    if (tabGroupOf(tabId) === 'left') setSideView(tabId as SideViewId);
-    else setBottomTab(tabId as BottomTabId);
-  }
-
-  function commitTabReorder(tabId: string, groupIndex: number) {
-    setLayout((current) => reorderTabInGroup(current, tabId, groupIndex));
-  }
-
-  /** UC-41b: Alt+←/→ sobre la pestaña la reordena dentro de su grupo. */
-  function onTabKeyDown(event: ReactKeyboardEvent, tabId: string) {
-    if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-    event.preventDefault();
-    const ids = tabsOfGroup(layout, tabGroupOf(tabId));
-    const index = ids.indexOf(tabId);
-    const next = event.key === 'ArrowLeft' ? index - 1 : index + 1;
-    if (index < 0 || next < 0 || next >= ids.length) return;
-    commitTabReorder(tabId, next);
-  }
-
-  /** UC-41b: arrastre por puntero de la pestaña para reordenarla en su grupo. */
-  function startTabDrag(event: ReactPointerEvent<HTMLButtonElement>, tabId: string) {
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const group = tabGroupOf(tabId);
-    let activeDrag = false;
-    let targetId: string | null = null;
-
-    function onMove(next: PointerEvent) {
-      if (!activeDrag) {
-        if (Math.hypot(next.clientX - startX, next.clientY - startY) < 4) return;
-        activeDrag = true;
-      }
-      const el = document.elementFromPoint(next.clientX, next.clientY) as HTMLElement | null;
-      const targetEl = el?.closest?.('[data-tab-id]') as HTMLElement | null;
-      const candidate = targetEl?.dataset.tabId ?? null;
-      targetId = candidate && tabGroupOf(candidate) === group ? candidate : null;
-      setTabDrag({ tabId, targetId });
-    }
-
-    function finish(commit: boolean) {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', finishUp);
-      window.removeEventListener('pointercancel', finishCancel);
-      if (!activeDrag) return;
-      suppressTabClickRef.current = true;
-      setTabDrag(null);
-      if (commit && targetId && targetId !== tabId) {
-        const ids = tabsOfGroup(layout, group).filter((id) => id !== tabId);
-        const index = ids.indexOf(targetId);
-        if (index >= 0) commitTabReorder(tabId, index);
-      }
-    }
-
-    const finishUp = () => finish(true);
-    const finishCancel = () => finish(false);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', finishUp);
-    window.addEventListener('pointercancel', finishCancel);
-  }
-
-  /**
-   * UC-41b: mueve una pestaña al grupo de la zona elegida en el overlay.
-   * Si ambos contenedores comparten zona (borde), la zona elige el otro grupo.
-   */
-  function moveTabBetweenGroups(tabId: string, zone: DockZone) {
-    const leftZone = leftDock?.zone ?? 'left';
-    const bottomZone = bottomDock?.zone ?? 'bottom';
-    const source = tabGroupOf(tabId);
-    const target: TabGroupId | undefined = leftZone === bottomZone
-      ? (source === 'left' ? 'bottom' : 'left')
-      : zone === leftZone
-        ? 'left'
-        : zone === bottomZone
-          ? 'bottom'
-          : undefined;
-    setTabMove(null);
-    if (!target || target === source) return;
-    setLayout((current) => moveTabToGroup(current, tabId, target));
-    if (target === 'left') {
-      setSideView(tabId as SideViewId);
-      updateLeftDock({ open: true });
-    } else {
-      setBottomTab(tabId as BottomTabId);
-      updateBottomDock({ open: true });
-    }
-  }
-
-  /** UC-41b: Esc cierra el overlay de mover pestaña sin cambios. */
-  useEffect(() => {
-    if (!tabMove) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setTabMove(null);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [tabMove !== null]);
-
-  /** UC-41b: aplica un preset de layout (pestañas a defaults, barra intacta). */
+  /** UC-45c: aplica un preset de layout sobre el modelo v2 (barra intacta). */
   function applyLayoutPreset(presetId: LayoutPresetId) {
-    setLayout((current) => layoutWithPreset(current, presetId));
-    setSideView('files');
-    setBottomTab('execution');
+    applyDockLayout(presetDockLayoutV2(presetId, {
+      ...defaultLayoutState(),
+      taskBar: dockState.v2.taskBar,
+    }));
   }
 
-  /** UC-41b: restablece el layout completo tras confirmar. */
+  /** UC-45c: restablece el layout v2 por defecto tras confirmar. */
   function resetLayout() {
     if (!window.confirm(t('LayoutResetConfirm'))) return;
-    setLayout(resetLayoutState());
-    setSideView('files');
-    setBottomTab('execution');
+    applyDockLayout(defaultDockLayoutV2());
   }
 
-  /** UC-39a: alterna un panel desde la barra de tareas (vuelve como estaba). */
+  /** UC-45c: alterna la pestaña del panel en el árbol (vuelve como estaba). */
   function togglePanel(id: PanelId) {
-    if (id === 'plan') {
-      updatePlanDock({ open: !planPanelOpen });
+    if (id === 'editor') {
+      focusPanel(id);
       return;
     }
-    if (isLogicalTab(id)) {
-      if (isTabVisible(id)) {
-        if (tabGroupOf(id) === 'left') updateLeftDock({ open: false });
-        else updateBottomDock({ open: false });
-      } else {
-        focusPanel(id);
-      }
-      return;
-    }
-    if (id === 'trial') {
-      updateZoneDock('bottom-middle', { open: !(bottomMiddleDock?.open ?? false) });
-    }
+    if (isTabVisible(id)) closeDockTab(id);
+    else openDockTab(id);
   }
 
   /** UC-39b: catálogo completo de accesos ofrecidos para agregar. */
@@ -591,11 +406,11 @@ export default function App() {
   ];
 
   function setTaskBar(ids: string[]) {
-    setLayout((current) => withTaskBar(current, ids));
+    applyDockLayout({ ...dockState.v2, taskBar: [...ids] }, false);
   }
 
   function taskBarItems(): TaskBarItem[] {
-    return (layout.taskBar ?? []).flatMap<TaskBarItem>((id) => {
+    return (dockState.v2.taskBar ?? []).flatMap<TaskBarItem>((id) => {
       if (id === 'palette') {
         return [{ id, labelKey: 'WbCommands', icon: 'commands' as const, onActivate: () => setPaletteOpen(true) }];
       }
@@ -604,13 +419,7 @@ export default function App() {
       }
       const panel = panels.find((entry) => entry.id === id);
       if (!panel) return [];
-      const active = panel.id === 'plan'
-        ? planPanelOpen
-        : isLogicalTab(panel.id)
-          ? isTabVisible(panel.id)
-          : panel.id === 'trial'
-            ? (bottomMiddleDock?.open ?? false)
-            : false;
+      const active = isTabVisible(panel.id);
       return [{
         id,
         labelKey: panel.labelKey,
@@ -622,31 +431,9 @@ export default function App() {
     });
   }
 
-  /** UC-40b: abre/cierra las zonas medio desde la barra de tareas. */
-  function toggleZone(panelId: string) {
-    const dock = layout.panels[panelId];
-    updateZoneDock(panelId, { open: !dock?.open });
-  }
-
+  /** UC-45c: abre/selecciona la pestaña del panel en el árbol (los ids coinciden). */
   function focusPanel(id: PanelId) {
-    if (id === 'plan') {
-      updatePlanDock({ open: true });
-      return;
-    }
-    if (isLogicalTab(id)) {
-      if (tabGroupOf(id) === 'left') {
-        setSideView(id as SideViewId);
-        updateLeftDock({ open: true });
-      } else {
-        setBottomTab(id as BottomTabId);
-        updateBottomDock({ open: true });
-      }
-      return;
-    }
-    if (id === 'trial') {
-      updateZoneDock('bottom-middle', { open: true });
-      return;
-    }
+    openDockTab(id);
     if (id === 'editor') {
       document.getElementById('panel-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -993,7 +780,7 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    updateZoneDock('bottom-middle', { open: true });
+    openDockTab('trial');
     setSelectionRun((previous) => ({
       sql: selectionSql,
       signal: (previous?.signal ?? 0) + 1,
@@ -1011,11 +798,6 @@ export default function App() {
     setDiffMode('edit');
   }
 
-  function openBottom(tab: BottomTabId) {
-    updateBottomDock({ open: true });
-    setBottomTab(tab);
-  }
-
   function runPreviewFromEditor() {
     if (!workspace.scriptsFolder) {
       focusPanel('files');
@@ -1025,8 +807,8 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    // UC-40b: el Preview vive en derecha-medio; abrirla para no perder la señal.
-    updateZoneDock('right-middle', { open: true });
+    // UC-45c: abrir la pestaña Preview en el árbol para no perder la señal.
+    openDockTab('preview');
     setPreviewSignal((value) => value + 1);
   }
 
@@ -1035,8 +817,8 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    // UC-40b: la Consola vive en bottom-middle; abrirla para no perder la señal.
-    updateZoneDock('bottom-middle', { open: true });
+    // UC-45c: abrir la pestaña de Consola en el árbol para no perder la señal.
+    openDockTab('trial');
     setTrialSignal((value) => value + 1);
   }
 
@@ -1049,7 +831,7 @@ export default function App() {
       focusPanel('connection');
       return;
     }
-    openBottom('execution');
+    openDockTab('execution');
     setApplySignal((value) => value + 1);
   }
 
@@ -1062,6 +844,8 @@ export default function App() {
     { id: 'apply', label: t('WebApplyPlan'), run: runApplyFromEditor },
     { id: 'run-trial', label: t('WbRunTrial'), run: runTrialFromEditor },
     { id: 'console', label: t('WbConsole'), run: () => focusPanel('trial') },
+    { id: 'detail', label: t('ZoneDetailTitle'), run: () => openDockTab('detail') },
+    { id: 'ai', label: t('WebAiTitle'), run: () => openDockTab('ai') },
     { id: 'snippets', label: t('WbSnippetsTitle'), run: () => focusPanel('snippets') },
     { id: 'history', label: t('WbHistoryTitle'), run: () => focusPanel('history') },
     {
@@ -1109,11 +893,13 @@ export default function App() {
       labelKey: 'MenuView',
       entries: [
         { commandId: 'files', checked: isTabVisible('files'), shortcut: 'Alt+1' },
-        { commandId: 'plan', checked: planPanelOpen, shortcut: 'Alt+3' },
+        { commandId: 'plan', checked: isTabVisible('plan'), shortcut: 'Alt+3' },
         { separator: true },
-        { commandId: 'console', checked: bottomMiddleDock?.open ?? false, shortcut: 'Alt+7' },
+        { commandId: 'console', checked: isTabVisible('trial'), shortcut: 'Alt+7' },
         { commandId: 'snippets', checked: isTabVisible('snippets'), shortcut: 'Alt+4' },
         { commandId: 'history', checked: isTabVisible('history'), shortcut: 'Alt+8' },
+        { commandId: 'detail', checked: isTabVisible('detail') },
+        { commandId: 'ai', checked: isTabVisible('ai') },
         { separator: true },
         { commandId: 'preset-sequence' },
         { commandId: 'preset-writing' },
@@ -1202,45 +988,6 @@ export default function App() {
     });
     setConnection((previous) => ({ ...previous, providerId: entry.providerId, database: entry.database }));
     focusPanel('plan');
-  }
-
-  /** UC-41b: botón de pestaña lógica + botón para moverla a la otra zona. */
-  function renderTab(tabId: string, active: boolean) {
-    const panel = panels.find((entry) => entry.id === tabId);
-    const label = t(panel?.labelKey ?? 'WbFilesTitle');
-    return (
-      <div
-        key={tabId}
-        data-tab-id={tabId}
-        className={[
-          'tab-item',
-          tabDrag?.tabId === tabId ? 'dragging' : undefined,
-          tabDrag?.targetId === tabId ? 'drop-before' : undefined,
-        ].filter(Boolean).join(' ')}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active}
-          title={t('TabDragHint', [label])}
-          onClick={() => activateTab(tabId)}
-          onPointerDown={(event) => startTabDrag(event, tabId)}
-          onKeyDown={(event) => onTabKeyDown(event, tabId)}
-        >
-          <Icon name={panel?.icon ?? 'files'} />
-          <span>{label}</span>
-        </button>
-        <button
-          type="button"
-          className="tab-move-button"
-          aria-label={t('TabMoveToZone', [label])}
-          title={t('TabMoveToZone', [label])}
-          onClick={() => setTabMove({ tabId, hover: null })}
-        >
-          ↗
-        </button>
-      </div>
-    );
   }
 
   // UC-41b: contenidos de las pestañas lógicas, renderizados por el grupo que las contiene.
@@ -1376,219 +1123,51 @@ export default function App() {
 
       </>
     ),
-  };
-
-  return (
-    <div className="ide">
-      <a className="skip-link" href="#contenido">{t('WebSkipContent')}</a>
-      <header className="topbar">
-        <h1>RewindDB</h1>
-        <div className="preferences">
-          <button
-            type="button"
-            className="icon-button"
-            title={t('WbCommands')}
-            aria-label={t('WbCommands')}
-            onClick={() => setPaletteOpen(true)}
-          >
-            <Icon name="commands" />
-            <span className="tooltip" role="tooltip">{t('WbCommands')}</span>
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            title={t('ManualOpen')}
-            aria-label={t('ManualOpen')}
-            onClick={() => openManual()}
-          >
-            <Icon name="manual" />
-            <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
-          </button>
-          <label>
-            {t('UiLanguage')}
-            <select
-              aria-label={t('UiLanguage')}
-              value={culture}
-              onChange={(event) => setCulture(event.target.value as Culture)}
-            >
-              <option value="es">Español</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={highContrast}
-              onChange={(event) => setHighContrast(event.target.checked)}
-            />
-            {t('UiHighContrast')}
-          </label>
-        </div>
-      </header>
-      {catalog && <MenuBar menus={menus} commands={commands} />}
-      {catalog && (
-        <TaskBar
-          items={taskBarItems()}
-          catalog={taskBarCatalog}
-          presets={taskBarPresets}
-          onReorder={setTaskBar}
-          onAdd={(id) => setTaskBar([...(layout.taskBar ?? []), id])}
-          onReset={() => setTaskBar([...DEFAULT_TASK_BAR])}
-        />
-      )}
-
-      {dockDrag && (
-        <DockDropOverlay
-          hoverZone={dockDrag.zone}
-          currentZone={layout.panels[dockDrag.panelId]?.zone ?? 'right'}
-          onHover={(zone) => setDockDrag((current) => (current ? { ...current, zone } : current))}
-          onDrop={(zone) => movePanelToZone(dockDrag.panelId, zone)}
-        />
-      )}
-
-      {tabMove && (
-        <DockDropOverlay
-          hoverZone={tabMove.hover}
-          currentZone={tabGroupOf(tabMove.tabId) === 'left' ? (leftDock?.zone ?? 'left') : (bottomDock?.zone ?? 'bottom')}
-          disabledZones={(
-            ['left', 'left-middle', 'center', 'right-middle', 'right', 'bottom-middle', 'bottom'] as DockZone[]
-          ).filter(
-            (zone) => zone !== (leftDock?.zone ?? 'left') && zone !== (bottomDock?.zone ?? 'bottom'),
-          )}
-          onHover={(zone) => setTabMove((current) => (current ? { ...current, hover: zone } : current))}
-          onDrop={(zone) => moveTabBetweenGroups(tabMove.tabId, zone)}
-        />
-      )}
-      <main className="ide-content" id="contenido">
-        {error && (
-          <div className="error" role="alert">
-            <span>{error}</span>
-            <button type="button" onClick={() => setAttempt((value) => value + 1)}>{t('WebRetry')}</button>
-          </div>
-        )}
-        {saveStatus && <p role="status" aria-live="polite">{saveStatus}</p>}
-        {!catalog && !error && (
-          <p className="status" role="status">{t('WebLoadingCatalog')}</p>
-        )}
-
-        {catalog && (
-          <div className="ide-body">
-            <nav className="activity-bar" aria-label={t('WbActivityBar')}>
-              <button
-                type="button"
-                className="icon-button"
-                title={t('WbToggleSidebar')}
-                aria-label={t('WbToggleSidebar')}
-                aria-expanded={sidebarOpen}
-                onClick={() => updateLeftDock({ open: !sidebarOpen })}
-              >
-                {sidebarOpen ? '‹' : '›'}
-                <span className="tooltip" role="tooltip">{t('WbToggleSidebar')}</span>
-              </button>
-              {panels.map((panel) => {
-                const isActive =
-                  panel.id === 'plan'
-                    ? planPanelOpen
-                    : isLogicalTab(panel.id)
-                      ? isTabVisible(panel.id)
-                      : panel.id === 'trial'
-                        ? (bottomMiddleDock?.open ?? false)
-                        : false;
-                return (
-                  <button
-                    key={panel.id}
-                    type="button"
-                    className="icon-button"
-                    title={t(panel.labelKey)}
-                    aria-label={t(panel.labelKey)}
-                    aria-current={isActive ? 'true' : undefined}
-                    onClick={() => focusPanel(panel.id)}
-                  >
-                    <Icon name={panel.icon} />
-                    <span className="tooltip" role="tooltip">{t(panel.labelKey)}</span>
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                className="icon-button activity-bottom"
-                title={t('ManualOpen')}
-                aria-label={t('ManualOpen')}
-                onClick={() => openManual()}
-              >
-                <Icon name="manual" />
-                <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
-              </button>
-            </nav>
-
-            <DockPanel
-              panelId="left"
-              floating={leftDock?.floating ?? null}
-              zIndex={floatingZIndex('left')}
-              floatingActive={topFloatingId === 'left'}
-              onBringToFront={() => bringPanelToFront('left')}
-              onFloatingChange={(rect) => setPanelFloating('left', rect)}
-              title={t((panels.find((panel) => panel.id === explorerActive)?.labelKey ?? 'WbFilesTitle'))}
-              icon={panels.find((panel) => panel.id === explorerActive)?.icon ?? 'files'}
-              zone={leftDock?.zone ?? 'left'}
-              open={sidebarOpen}
-              pinned={leftDock?.pinned ?? true}
-              width={sidebarWidth}
-              defaultWidth={280}
-              minWidth={220}
-              maxWidth={560}
-              headerExtra={<HelpButton sectionId={explorerActive === 'files' ? 'files' : explorerActive === 'sources' ? 'tokens' : explorerActive === 'snippets' ? 'snippets' : 'flow'} onOpenHelp={openManual} />}
-              onOpenChange={(open) => updateLeftDock({ open })}
-              onPinnedChange={(pinned) => updateLeftDock({ pinned })}
-              onWidthChange={(width) => updateLeftDock({ width })}
-              onZoneChange={(zone) => movePanelToZone("left", zone)}
-              onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
-                setDockDrag(dragging ? { panelId: "left", zone: hover } : null)}
-            >
-                <aside className="side-view" style={{ width: '100%', height: '100%' }}>
-                  <div className="side-tabs" role="tablist" aria-label={t('WbExplorer')}>
-                    {explorerTabs.map((tabId) => renderTab(tabId, explorerActive === tabId))}
-                  </div>
-                  {explorerTabs.map((tabId) => (
-                    <section
-                      key={tabId}
-                      className="side-tabpanel"
-                      role="tabpanel"
-                      id={`panel-${tabId}`}
-                      aria-label={t(panels.find((panel) => panel.id === tabId)?.labelKey ?? 'WbFilesTitle')}
-                      hidden={explorerActive !== tabId}
-                    >
-                      {tabSections[tabId]}
-                    </section>
-                  ))}
-                  {explorerTabs.length === 0 && <p className="note">{t('TabGroupEmpty')}</p>}
-                </aside>
-            </DockPanel>
-
-            <DockPanel
-              panelId="left-middle"
-              floating={leftMiddleDock?.floating ?? null}
-              zIndex={floatingZIndex('left-middle')}
-              floatingActive={topFloatingId === 'left-middle'}
-              onBringToFront={() => bringPanelToFront('left-middle')}
-              onFloatingChange={(rect) => setPanelFloating('left-middle', rect)}
-              title={t('ZoneDetailTitle')}
-              icon="editor"
-              zone="left-middle"
-              open={leftMiddleDock?.open ?? false}
-              pinned={leftMiddleDock?.pinned ?? true}
-              width={leftMiddleDock?.width}
-              defaultWidth={300}
-              minWidth={240}
-              maxWidth={560}
-              onOpenChange={(open) => updateZoneDock('left-middle', { open })}
-              onPinnedChange={(pinned) => updateZoneDock('left-middle', { pinned })}
-              onWidthChange={(width) => updateZoneDock('left-middle', { width })}
-              onZoneChange={(zone) => movePanelToZone("left-middle", zone)}
-              onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
-                setDockDrag(dragging ? { panelId: "left-middle", zone: hover } : null)}
-            >
-              <div className="zone-detail">
+    plan: (
+      <>
+<PlanPanel
+                      showHeading={false}
+                      scriptsFolder={workspace.scriptsFolder}
+                      rollbackFolder={workspace.rollbackFolder}
+                      plan={workspace.plan}
+                      selectedPath={workspace.scriptPath}
+                      selectedPaths={workspace.selectedPaths}
+                      onFolders={(scripts, rollback) => { clearDocuments(); dispatch({ type: 'folders', scripts, rollback }); }}
+                      onPlan={(plan) => {
+                        dispatch({ type: 'plan', plan });
+                        setEditorOverride(null);
+                      }}
+                      onSelect={openScript}
+                      onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
+                      onOpenHelp={openManual}
+                      orderPaths={planOrder}
+                      onReorder={handleReorder}
+                      onGenerateRollback={connection.providerId ? (script) => {
+                        setRollbackBusy(true);
+                        void generateRollbackForScript(script)
+                          .then((generated) => { if (generated) openScript(script); })
+                          .catch((cause: unknown) => setRollbackStatus(errorMessage(cause)))
+                          .finally(() => setRollbackBusy(false));
+                      } : undefined}
+                      onGenerateMissing={connection.providerId ? () => void generateMissingRollbacks() : undefined}
+                      onSaveGenerated={() => void saveGeneratedRollbacks()}
+                      generatedPaths={Object.keys(rollbackDrafts)}
+                      rollbackBusy={rollbackBusy}
+                      onToggle={(path) => {
+                        const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
+                        dispatch({
+                          type: 'selection',
+                          selectedPaths: current.includes(path)
+                            ? current.filter((item) => item !== path)
+                            : [...current, path],
+                        });
+                      }}
+                    />
+      </>
+    ),
+    detail: (
+      <>
+<div className="zone-detail">
                 {workspace.selectedScript ? (
                   <>
                     <p><strong>{t('ZoneDetailPath')}:</strong> <code>{workspace.selectedScript.path}</code></p>
@@ -1600,12 +1179,45 @@ export default function App() {
                   <p className="note">{t('ZoneDetailNone')}</p>
                 )}
               </div>
-            </DockPanel>
-
-            <div className="main-view">
-              <div className="main-columns">
-                <div className="main-center">
-              <div className="editor-view">
+      </>
+    ),
+    preview: (
+      <>
+<PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} onOpenHelp={openManual} />
+      </>
+    ),
+    ai: (
+      <>
+<AiPanel
+                    scriptPath={workspace.scriptPath}
+                    providerId={connection.providerId}
+                    onInsert={(sql) => {
+                      setRollbackDraft(sql);
+                      if (workspace.scriptPath) {
+                        setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: sql }));
+                      }
+                    }}
+                  />
+      </>
+    ),
+    trial: (
+      <>
+<p className="note">{t('WbConsoleHint')}</p>
+                <TrialPanel
+                  connection={context.connection}
+                  script={editorValue}
+                  providerId={connection.providerId}
+                  runSignal={trialSignal}
+                  runSelection={selectionRun}
+                  onOpenHelp={openManual}
+                  onExecuted={markFirstTrialDone}
+                  onDebugLine={setDebugLine}
+                />
+      </>
+    ),
+    editor: (
+      <>
+<div className="editor-view">
                 {!onboardingDismissed && (
                   <section className="card onboarding" aria-label={t('OnboardTitle')}>
                     <div className="panel-title-row">
@@ -1928,209 +1540,130 @@ export default function App() {
                       />
                     </>
                   )}
-                </section>
+                </section></div>
+      </>
+    ),
+  };
 
-              <DockPanel
-                panelId="bottom"
-                floating={bottomDock?.floating ?? null}
-                zIndex={floatingZIndex('bottom')}
-                floatingActive={topFloatingId === 'bottom'}
-                onBringToFront={() => bringPanelToFront('bottom')}
-                onFloatingChange={(rect) => setPanelFloating('bottom', rect)}
-                title={t('WbConsole')}
-                icon={panels.find((panel) => panel.id === bottomActive)?.icon ?? 'execution'}
-                zone={bottomDock?.zone ?? 'bottom'}
-                open={bottomOpen}
-                pinned={bottomDock?.pinned ?? true}
-                height={bottomHeight}
-                defaultHeight={220}
-                minHeight={160}
-                maxHeight={560}
-                headerExtra={<HelpButton sectionId="undo" onOpenHelp={openManual} />}
-                onOpenChange={(open) => updateBottomDock({ open })}
-                onPinnedChange={(pinned) => updateBottomDock({ pinned })}
-                onHeightChange={(height) => updateBottomDock({ height })}
-                onZoneChange={(zone) => movePanelToZone("bottom", zone)}
-                onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
-                  setDockDrag(dragging ? { panelId: "bottom", zone: hover } : null)}
+  return (
+    <div className="ide">
+      <a className="skip-link" href="#contenido">{t('WebSkipContent')}</a>
+      <header className="topbar">
+        <h1>RewindDB</h1>
+        <div className="preferences">
+          <button
+            type="button"
+            className="icon-button"
+            title={t('WbCommands')}
+            aria-label={t('WbCommands')}
+            onClick={() => setPaletteOpen(true)}
+          >
+            <Icon name="commands" />
+            <span className="tooltip" role="tooltip">{t('WbCommands')}</span>
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            title={t('ManualOpen')}
+            aria-label={t('ManualOpen')}
+            onClick={() => openManual()}
+          >
+            <Icon name="manual" />
+            <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
+          </button>
+          <label>
+            {t('UiLanguage')}
+            <select
+              aria-label={t('UiLanguage')}
+              value={culture}
+              onChange={(event) => setCulture(event.target.value as Culture)}
+            >
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={highContrast}
+              onChange={(event) => setHighContrast(event.target.checked)}
+            />
+            {t('UiHighContrast')}
+          </label>
+        </div>
+      </header>
+      {catalog && <MenuBar menus={menus} commands={commands} />}
+      {catalog && (
+        <TaskBar
+          items={taskBarItems()}
+          catalog={taskBarCatalog}
+          presets={taskBarPresets}
+          onReorder={setTaskBar}
+          onAdd={(id) => setTaskBar([...(dockState.v2.taskBar ?? []), id])}
+          onReset={() => setTaskBar([...DEFAULT_TASK_BAR])}
+        />
+      )}
+
+      <main className="ide-content" id="contenido">
+        {error && (
+          <div className="error" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => setAttempt((value) => value + 1)}>{t('WebRetry')}</button>
+          </div>
+        )}
+        {saveStatus && <p role="status" aria-live="polite">{saveStatus}</p>}
+        {!catalog && !error && (
+          <p className="status" role="status">{t('WebLoadingCatalog')}</p>
+        )}
+
+        {catalog && (
+          <div className="ide-body">
+            <nav className="activity-bar" aria-label={t('WbActivityBar')}>
+              <button
+                type="button"
+                className="icon-button"
+                title={t('WbToggleSidebar')}
+                aria-label={t('WbToggleSidebar')}
+                aria-expanded={isTabVisible('files')}
+                onClick={() => togglePanel('files')}
               >
-                  <section className="bottom-view" style={{ height: '100%' }} aria-label={t('WbConsole')}>
-                    <div className="bottom-tabs" role="tablist" aria-label={t('WbConsole')}>
-                      {bottomTabs.map((tabId) => renderTab(tabId, bottomActive === tabId))}
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={bottomTab === 'trial'}
-                        onClick={() => toggleZone('bottom-middle')}
-                      >
-                        <Icon name="trial" />
-                        {t('WbConsole')}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t('WbToggleBottom')}
-                        aria-expanded={bottomOpen}
-                        onClick={() => updateBottomDock({ open: false })}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <div className="bottom-content">
-                      {bottomTabs.map((tabId) => (
-                        <section
-                          key={tabId}
-                          role="tabpanel"
-                          id={`panel-${tabId}`}
-                          aria-label={t(panels.find((panel) => panel.id === tabId)?.labelKey ?? 'WbExecutionTitle')}
-                          hidden={bottomActive !== tabId}
-                        >
-                          {tabSections[tabId]}
-                        </section>
-                      ))}
-                      {bottomTabs.length === 0 && <p className="note">{t('TabGroupEmpty')}</p>}
-                    </div>
-                  </section>
-              </DockPanel>
-              <DockPanel
-                panelId="bottom-middle"
-                floating={bottomMiddleDock?.floating ?? null}
-                zIndex={floatingZIndex('bottom-middle')}
-                floatingActive={topFloatingId === 'bottom-middle'}
-                onBringToFront={() => bringPanelToFront('bottom-middle')}
-                onFloatingChange={(rect) => setPanelFloating('bottom-middle', rect)}
-                title={t('WbConsole')}
-                icon="trial"
-                zone="bottom-middle"
-                open={bottomMiddleDock?.open ?? false}
-                pinned={bottomMiddleDock?.pinned ?? true}
-                height={bottomMiddleDock?.height}
-                defaultHeight={220}
-                minHeight={160}
-                maxHeight={560}
-                headerExtra={<HelpButton sectionId="first" onOpenHelp={openManual} />}
-                onOpenChange={(open) => updateZoneDock('bottom-middle', { open })}
-                onPinnedChange={(pinned) => updateZoneDock('bottom-middle', { pinned })}
-                onHeightChange={(height) => updateZoneDock('bottom-middle', { height })}
-                onZoneChange={(zone) => movePanelToZone("bottom-middle", zone)}
-                onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
-                  setDockDrag(dragging ? { panelId: "bottom-middle", zone: hover } : null)}
+                {isTabVisible('files') ? '‹' : '›'}
+                <span className="tooltip" role="tooltip">{t('WbToggleSidebar')}</span>
+              </button>
+              {panels.map((panel) => {
+                const isActive = isTabVisible(panel.id);
+                return (
+                  <button
+                    key={panel.id}
+                    type="button"
+                    className="icon-button"
+                    title={t(panel.labelKey)}
+                    aria-label={t(panel.labelKey)}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => focusPanel(panel.id)}
+                  >
+                    <Icon name={panel.icon} />
+                    <span className="tooltip" role="tooltip">{t(panel.labelKey)}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                className="icon-button activity-bottom"
+                title={t('ManualOpen')}
+                aria-label={t('ManualOpen')}
+                onClick={() => openManual()}
               >
-                <p className="note">{t('WbConsoleHint')}</p>
-                <TrialPanel
-                  connection={context.connection}
-                  script={editorValue}
-                  providerId={connection.providerId}
-                  runSignal={trialSignal}
-                  runSelection={selectionRun}
-                  onOpenHelp={openManual}
-                  onExecuted={markFirstTrialDone}
-                  onDebugLine={setDebugLine}
-                />
-              </DockPanel>
-                </div>
-              </div>
-                <DockPanel
-                  panelId="right-middle"
-                  floating={rightMiddleDock?.floating ?? null}
-                  zIndex={floatingZIndex('right-middle')}
-                  floatingActive={topFloatingId === 'right-middle'}
-                  onBringToFront={() => bringPanelToFront('right-middle')}
-                  onFloatingChange={(rect) => setPanelFloating('right-middle', rect)}
-                  title={t('ZonePreviewTitle')}
-                  icon="search"
-                  zone="right-middle"
-                  open={rightMiddleDock?.open ?? false}
-                  pinned={rightMiddleDock?.pinned ?? true}
-                  width={rightMiddleDock?.width}
-                  defaultWidth={340}
-                  minWidth={260}
-                  maxWidth={640}
-                  onOpenChange={(open) => updateZoneDock('right-middle', { open })}
-                  onPinnedChange={(pinned) => updateZoneDock('right-middle', { pinned })}
-                  onWidthChange={(width) => updateZoneDock('right-middle', { width })}
-                  onZoneChange={(zone) => movePanelToZone("right-middle", zone)}
-                  onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
-                    setDockDrag(dragging ? { panelId: "right-middle", zone: hover } : null)}
-                >
-                  <PreviewPanel context={context} disabled={!workspace.scriptsFolder || !connection.providerId} runSignal={previewSignal} onOpenHelp={openManual} />
-                  <AiPanel
-                    scriptPath={workspace.scriptPath}
-                    providerId={connection.providerId}
-                    onInsert={(sql) => {
-                      setRollbackDraft(sql);
-                      if (workspace.scriptPath) {
-                        setRollbackDrafts((current) => ({ ...current, [workspace.scriptPath!]: sql }));
-                      }
-                    }}
-                  />
-                </DockPanel>
-                <DockPanel
-                  panelId="plan"
-                  floating={planDock?.floating ?? null}
-                  zIndex={floatingZIndex('plan')}
-                  floatingActive={topFloatingId === 'plan'}
-                  onBringToFront={() => bringPanelToFront('plan')}
-                  onFloatingChange={(rect) => setPanelFloating('plan', rect)}
-                  asTabPanel
-                  title={t('WbPlanTitle')}
-                  icon="plan"
-                  zone={planDock?.zone ?? 'right'}
-                  open={planDock?.open ?? true}
-                  pinned={planDock?.pinned ?? true}
-                  width={planDock?.width}
-                  defaultWidth={460}
-                  badge={workspace.plan
-                    ? t('WbSelectedCount', [String(planSelectedCount), String(workspace.plan.scripts.length)])
-                    : undefined}
-                  headerExtra={<HelpButton sectionId="flow" onOpenHelp={openManual} />}
-                  onOpenChange={(open) => updatePlanDock({ open })}
-                  onPinnedChange={(pinned) => updatePlanDock({ pinned })}
-                  onWidthChange={(width) => updatePlanDock({ width })}
-                  onZoneChange={(zone) => movePanelToZone("plan", zone)}
-                  onDragStateChange={(dragging: boolean, hover: DockZone | null) =>
-                    setDockDrag(dragging ? { panelId: "plan", zone: hover } : null)}
-                >
-                    <PlanPanel
-                      showHeading={false}
-                      scriptsFolder={workspace.scriptsFolder}
-                      rollbackFolder={workspace.rollbackFolder}
-                      plan={workspace.plan}
-                      selectedPath={workspace.scriptPath}
-                      selectedPaths={workspace.selectedPaths}
-                      onFolders={(scripts, rollback) => { clearDocuments(); dispatch({ type: 'folders', scripts, rollback }); }}
-                      onPlan={(plan) => {
-                        dispatch({ type: 'plan', plan });
-                        setEditorOverride(null);
-                      }}
-                      onSelect={openScript}
-                      onSelectPaths={(paths) => dispatch({ type: 'selection', selectedPaths: paths })}
-                      onOpenHelp={openManual}
-                      orderPaths={planOrder}
-                      onReorder={handleReorder}
-                      onGenerateRollback={connection.providerId ? (script) => {
-                        setRollbackBusy(true);
-                        void generateRollbackForScript(script)
-                          .then((generated) => { if (generated) openScript(script); })
-                          .catch((cause: unknown) => setRollbackStatus(errorMessage(cause)))
-                          .finally(() => setRollbackBusy(false));
-                      } : undefined}
-                      onGenerateMissing={connection.providerId ? () => void generateMissingRollbacks() : undefined}
-                      onSaveGenerated={() => void saveGeneratedRollbacks()}
-                      generatedPaths={Object.keys(rollbackDrafts)}
-                      rollbackBusy={rollbackBusy}
-                      onToggle={(path) => {
-                        const current = workspace.selectedPaths ?? workspace.plan?.scripts.map((s) => s.path) ?? [];
-                        dispatch({
-                          type: 'selection',
-                          selectedPaths: current.includes(path)
-                            ? current.filter((item) => item !== path)
-                            : [...current, path],
-                        });
-                      }}
-                    />
-                </DockPanel>
-              </div>
-            </div>
+                <Icon name="manual" />
+                <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
+              </button>
+            </nav>
+
+            <DockView
+              model={dockState.model}
+              contents={tabSections}
+              onModelChange={handleDockModelChange}
+            />
           </div>
         )}
       </main>

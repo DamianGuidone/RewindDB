@@ -7,6 +7,7 @@ import type {
 } from 'flexlayout-react';
 import type { IconName } from '../components/Icons';
 import {
+  defaultLayoutState,
   layoutWithPreset,
   loadLayoutState,
   tabsOfGroup,
@@ -66,6 +67,8 @@ export interface DockLayoutV2 {
   model: IJsonModel;
   /** Pestañas cerradas (fuera del árbol): se reabren en su grupo por defecto. */
   hiddenTabs: string[];
+  /** UC-45c: accesos de la barra de tareas (viven en v2 desde esta versión). */
+  taskBar: string[];
 }
 
 export const DOCK_LAYOUT_STORAGE_KEY = 'rewinddb.layout.v2';
@@ -253,7 +256,12 @@ export function layoutV1ToDockV2(v1: LayoutState): DockLayoutV2 {
     ...(Object.keys(subLayouts).length > 0 ? { subLayouts } : {}),
   };
 
-  return { version: 2, model, hiddenTabs };
+  return { version: 2, model, hiddenTabs, taskBar: [...v1.taskBar] };
+}
+
+/** UC-45c: layout v2 por defecto (migración del v1 por defecto). */
+export function defaultDockLayoutV2(): DockLayoutV2 {
+  return layoutV1ToDockV2(defaultLayoutState());
 }
 
 /** UC-45b: presets v1 convertidos a v2 (semillas de los presets de UC-45e). */
@@ -308,7 +316,12 @@ export function parseDockLayoutV2(raw: string | null, fallbackV1: LayoutState): 
         (id): id is string => typeof id === 'string' && DOCK_TAB_IDS.includes(id),
       ))]
       : [];
-    return { version: 2, model: parsed.model, hiddenTabs };
+    const taskBar = Array.isArray(parsed.taskBar)
+      && parsed.taskBar.length > 0
+      && parsed.taskBar.every((id): id is string => typeof id === 'string')
+      ? [...parsed.taskBar]
+      : [...fallbackV1.taskBar];
+    return { version: 2, model: parsed.model, hiddenTabs, taskBar };
   } catch {
     return layoutV1ToDockV2(fallbackV1);
   }
@@ -335,4 +348,207 @@ export function loadDockLayoutV2(): DockLayoutV2 {
   } catch {
     return layoutV1ToDockV2(loadLayoutState());
   }
+}
+
+// ---------------------------------------------------------------------------
+// UC-45c: operaciones puras sobre el JSON del modelo (abrir/cerrar pestañas).
+// ---------------------------------------------------------------------------
+
+function deriveHiddenTabs(model: IJsonModel): string[] {
+  const present = new Set(dockModelTabIds(model));
+  return DOCK_TAB_IDS.filter((id) => id !== 'editor' && !present.has(id));
+}
+
+export function dockTabPresent(model: IJsonModel, tabId: string): boolean {
+  return dockModelTabIds(model).includes(tabId);
+}
+
+type MutableRow = IJsonRowNode & { children: (IJsonRowNode | IJsonTabSetNode)[] };
+
+function collectTabSets(row: MutableRow): IJsonTabSetNode[] {
+  const found: IJsonTabSetNode[] = [];
+  for (const child of row.children) {
+    if (child.type === 'tabset') found.push(child);
+    else found.push(...collectTabSets(child as MutableRow));
+  }
+  return found;
+}
+
+function findTabSet(row: MutableRow, tabSetId: string): IJsonTabSetNode | undefined {
+  return collectTabSets(row).find((tabSet) => tabSet.id === tabSetId);
+}
+
+function findRowById(row: MutableRow, id: string): MutableRow | undefined {
+  if (row.id === id) return row;
+  for (const child of row.children) {
+    if (child.type !== 'tabset') {
+      const found = findRowById(child as MutableRow, id);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+function containerOfTabSetId(tabSetId: string | undefined): DockContainerId | undefined {
+  if (!tabSetId?.startsWith('dock-')) return undefined;
+  const suffix = tabSetId.slice('dock-'.length);
+  return (Object.keys(PANEL_KEY) as DockContainerId[]).includes(suffix as DockContainerId)
+    ? (suffix as DockContainerId)
+    : undefined;
+}
+
+function selectTabInModel(model: IJsonModel, tabId: string): boolean {
+  const rows: MutableRow[] = [model.layout as MutableRow];
+  for (const sub of Object.values(model.subLayouts ?? {})) rows.push(sub.layout as MutableRow);
+  for (const row of rows) {
+    for (const tabSet of collectTabSets(row)) {
+      const index = (tabSet.children ?? []).findIndex(
+        (tab) => (tab as IJsonTabNode).id === tabId,
+      );
+      if (index >= 0) {
+        tabSet.selected = index;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function removeTabFromRow(row: MutableRow, tabId: string): boolean {
+  let removed = false;
+  const kept: (IJsonRowNode | IJsonTabSetNode)[] = [];
+  for (const child of row.children) {
+    if (child.type === 'tabset') {
+      const before = (child.children ?? []).length;
+      child.children = (child.children ?? []).filter(
+        (tab) => (tab as IJsonTabNode).id !== tabId,
+      );
+      if (child.children.length !== before) {
+        removed = true;
+        if (child.children.length === 0) continue;
+        const tabSet = child as IJsonTabSetNode;
+        tabSet.selected = Math.min(tabSet.selected ?? 0, tabSet.children!.length - 1);
+      }
+      kept.push(child);
+    } else {
+      if (removeTabFromRow(child as MutableRow, tabId)) removed = true;
+      if ((child.children ?? []).length > 0) kept.push(child);
+    }
+  }
+  row.children = kept;
+  return removed;
+}
+
+/**
+ * UC-45c: abre (o selecciona) una pestaña en el árbol. Si su tabset por
+ * defecto no existe, lo crea en la columna de su zona (o en la columna
+ * central para las zonas inferiores). El editor siempre está presente.
+ */
+export function withDockTabOpened(v2: DockLayoutV2, tabId: string): DockLayoutV2 {
+  const definition = dockTabById(tabId);
+  if (!definition) return v2;
+  const model = structuredClone(v2.model) as IJsonModel;
+  const root = model.layout as MutableRow;
+
+  if (dockTabPresent(model, tabId)) {
+    selectTabInModel(model, tabId);
+    return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+  }
+
+  const tabSetId = `dock-${definition.defaultContainer}`;
+  const existing = findTabSet(root, tabSetId);
+  if (existing) {
+    existing.children = [...(existing.children ?? []), tabNode(tabId)];
+    existing.selected = existing.children.length - 1;
+    return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+  }
+
+  const isBottomContainer = definition.defaultContainer === 'bottom'
+    || definition.defaultContainer === 'bottom-middle';
+  const weight = definition.defaultContainer === 'center'
+    ? 60
+    : isBottomContainer
+      ? (DEFAULT_HEIGHTS[definition.defaultContainer] ?? 220) / 10
+      : (DEFAULT_WIDTHS[definition.defaultContainer] ?? 300);
+  // Un tabset recién creado nace con todas sus pestañas por defecto
+  // (p. ej. Preview + IA juntas, como en el contenedor UC-40b).
+  const defaultTabs = DOCK_TABS
+    .filter((tab) => tab.defaultContainer === definition.defaultContainer)
+    .map((tab) => tab.id);
+  const newTabSet = tabSetNode(
+    definition.defaultContainer,
+    defaultTabs.length > 0 ? defaultTabs : [tabId],
+    weight,
+  );
+  newTabSet.selected = Math.max(0, newTabSet.children!.findIndex((tab) => (tab as IJsonTabNode).id === tabId));
+
+  if (definition.defaultContainer === 'bottom' || definition.defaultContainer === 'bottom-middle') {
+    const centerColumn = findRowById(root, 'dock-center-column');
+    if (centerColumn) {
+      const order = ['dock-center', 'dock-bottom-middle', 'dock-bottom'];
+      const insertAt = centerColumn.children.findIndex((child) => {
+        if (child.type !== 'tabset') return false;
+        return order.indexOf(child.id ?? '') > order.indexOf(tabSetId);
+      });
+      if (insertAt >= 0) centerColumn.children.splice(insertAt, 0, newTabSet);
+      else centerColumn.children.push(newTabSet);
+      return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+    }
+  }
+
+  const targetColumn = ZONE_COLUMN[definition.defaultContainer];
+  const insertAt = root.children.findIndex((child) => {
+    if (child.type === 'tabset') {
+      const container = containerOfTabSetId(child.id);
+      return container ? ZONE_COLUMN[container] > targetColumn : false;
+    }
+    // La columna central ocupa la posición 2.
+    return 2 > targetColumn;
+  });
+  if (insertAt >= 0) root.children.splice(insertAt, 0, newTabSet);
+  else root.children.push(newTabSet);
+  return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+}
+
+/**
+ * UC-45c: flexlayout pinta el `name` del nodo JSON en la pestaña y no ofrece
+ * render propio del botón: la capa UI localiza los nombres al serializar
+ * (el modelo puro guarda el id; acá se escribe la etiqueta visible).
+ */
+export function withLocalizedTabNames(
+  model: IJsonModel,
+  labelFor: (tabId: string) => string,
+): IJsonModel {
+  const clone = structuredClone(model) as IJsonModel;
+  const visitRow = (row: IJsonRowNode): void => {
+    for (const child of row.children ?? []) {
+      if (child.type === 'tabset') {
+        for (const tab of child.children ?? []) {
+          const tabNode = tab as IJsonTabNode;
+          if (tabNode.id) tabNode.name = labelFor(tabNode.id);
+        }
+      } else {
+        visitRow(child);
+      }
+    }
+  };
+  visitRow(clone.layout);
+  for (const sub of Object.values(clone.subLayouts ?? {})) visitRow(sub.layout);
+  return clone;
+}
+
+/** UC-45c: reemplaza el modelo serializado (p. ej. desde onModelChange) y deriva hiddenTabs. */
+export function withDockModel(v2: DockLayoutV2, model: IJsonModel): DockLayoutV2 {
+  return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+}
+
+/** UC-45c: cierra una pestaña (el editor nunca se cierra). */
+export function withDockTabClosed(v2: DockLayoutV2, tabId: string): DockLayoutV2 {
+  if (tabId === 'editor' || !dockTabPresent(v2.model, tabId)) return v2;
+  const model = structuredClone(v2.model) as IJsonModel;
+  removeTabFromRow(model.layout as MutableRow, tabId);
+  for (const sub of Object.values(model.subLayouts ?? {})) {
+    removeTabFromRow(sub.layout as MutableRow, tabId);
+  }
+  return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
 }

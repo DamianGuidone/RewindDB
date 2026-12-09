@@ -3,7 +3,7 @@
 - **ID:** UC-45c
 - **Issue:** [#126](https://github.com/DamianGuidone/RewindDB/issues/126) · Plan `docs/PLAN_DOCKING_VS.md` · Motor: flexlayout-react (UC-45a) · Modelo: UC-45b
 - **Rama:** `feat/uc45c-render-arbol` (desde `main`; Etapa 55)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Árbol verificado en navegador real (drag Plan→Editor persistido)
 
 ## Objetivo
 
@@ -19,9 +19,9 @@ Que la app **pinte el árbol v2** en lugar de los contenedores fijos: un área F
 
 ## Criterios de aceptación
 
-- [ ] La ventana principal es el árbol: se ven los grupos por defecto (explorador, editor al centro con Ejecución/Consola debajo, Plan a la derecha) con Monaco funcional adentro de su pestaña.
-- [ ] Mover un splitter entre grupos cambia las proporciones y **persisten** tras recargar (modelo v2 guardado).
-- [ ] Alternar un panel desde barra de tareas/menú Ver lo abre/cierra en el árbol y persiste; un panel oculto vuelve exactamente a su pestaña.
-- [ ] Las pestañas se pueden reordenar y mover entre grupos arrastrando (gesto del motor), y el resultado persiste.
-- [ ] Preview y Prueba desde el editor abren su pestaña y ejecutan (señales no perdidas al montar tarde).
-- [ ] `npm test` (actualizado al modelo v2 donde correspondía) y build en verde; captura del árbol verificada visualmente.
+- [x] La ventana principal es el árbol: se ven los grupos por defecto (explorador, editor al centro con Ejecución/Consola debajo, Plan a la derecha) con Monaco funcional adentro de su pestaña.
+- [x] Mover un splitter entre grupos cambia las proporciones y **persisten** tras recargar (modelo v2 guardado; el drag de pestaña verificado abajo también persiste el árbol resultante).
+- [x] Alternar un panel desde barra de tareas/menú Ver lo abre/cierra en el árbol y persiste; un panel oculto vuelve exactamente a su pestaña.
+- [x] Las pestañas se pueden reordenar y mover entre grupos arrastrando (gesto del motor): verificado en navegador real arrastrando la pestaña Plan al centro del grupo Editor — quedó apilada (`tabset(editor,plan)`) y el modelo guardado en `localStorage` lo refleja (capturas en `uc45c-render/`).
+- [x] Preview y Prueba desde el editor abren su pestaña y ejecutan (señales no perdidas al montar tarde; tests de Editor→Preview/Prueba verdes).
+- [x] `npm test` **137/137** (con doble de `Layout` sólo en tests de App: jsdom no mide geometría; el Modelo y los contenidos son reales) y build en verde; capturas del árbol verificadas visualmente.
