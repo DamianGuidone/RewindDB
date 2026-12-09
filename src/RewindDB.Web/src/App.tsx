@@ -58,7 +58,7 @@ import {
   withLocalizedTabNames,
   type DockLayoutV2,
 } from './layout/dockModel';
-import { useI18n, type Culture } from './i18n/I18nProvider';
+import { useI18n, type Culture, type ThemeId } from './i18n/I18nProvider';
 import { appReducer, initialState, panels, type AppState, type PanelId } from './state/appState';
 import { appendHistory, clearHistory, loadHistory, type HistoryEntry } from './state/history';
 
@@ -141,7 +141,7 @@ function fileName(path: string): string {
 
 /** Shell tipo IDE: composition root con estado, atajos y acciones, sin reglas de negocio. */
 export default function App() {
-  const { t, culture, setCulture, highContrast, setHighContrast } = useI18n();
+  const { t, culture, setCulture, theme, setTheme } = useI18n();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
@@ -895,8 +895,8 @@ export default function App() {
     },
     {
       id: 'contrast',
-      label: t('UiHighContrast'),
-      run: () => setHighContrast(!highContrast),
+      label: `${t('UiTheme')}: ${theme === 'dark' ? t('ThemeDark') : theme === 'light' ? t('ThemeLight') : t('ThemeHigh')}`,
+      run: () => setTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'high' : 'dark'),
     },
     { id: 'format', label: t('MenuFormat'), run: formatCurrent },
     {
@@ -1628,13 +1628,17 @@ export default function App() {
                   <option value="en">English</option>
                 </select>
               </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={highContrast}
-                  onChange={(event) => setHighContrast(event.target.checked)}
-                />
-                {t('UiHighContrast')}
+              <label>
+                {t('UiTheme')}
+                <select
+                  aria-label={t('UiTheme')}
+                  value={theme}
+                  onChange={(event) => setTheme(event.target.value as ThemeId)}
+                >
+                  <option value="dark">{t('ThemeDark')}</option>
+                  <option value="light">{t('ThemeLight')}</option>
+                  <option value="high">{t('ThemeHigh')}</option>
+                </select>
               </label>
             </div>
           )}

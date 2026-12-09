@@ -426,6 +426,10 @@ Defaults v1 suman `left-middle` (300px, cerrada), `right-middle` (340px, cerrada
 
 Sólo CSS: `.dock-area` remapea las custom props públicas `--flexlayout-color-*` a la paleta de la app (`--surface*`, `--border*`, `--accent`, `--muted`, `--text`) porque el theme `dark.css` del motor es negro puro y peleaba con el resto de la UI (splitters invisibles, tabs apagadas); overrides puntuales para tab seleccionada (subrayado de acento), splitters (visibles, hover de acento), borders y flotantes (borde/sombra). Captura en `docs/use-cases/uc-tema-flexlayout/`.
 
+### UC-47 — theme claro (Issue #140, rama `feat/tema-claro`)
+
+`I18nProvider` expone `theme: 'dark'|'light'|'high'` + `setTheme` (persistencia `rewinddb.theme`; migración desde `rewinddb.contrast`; `highContrast`/`setHighContrast` derivados por compatibilidad) y marca `<html data-theme>` (+ `data-contrast="high"` sólo en high). La paleta clara vive en `:root[data-theme='light']` sobre las variables del sistema (mismo lugar que el sistema visual moderno), así que árbol flexlayout, panel de conexión y chrome se aclaran sin reglas nuevas por componente; Monaco elige `vs`/`vs-dark`/`hc-black` según el theme. UI: select **Tema** en el cluster derecho del menú (reemplaza el checkbox) y comando de paleta que cicla. Claves nuevas: `ThemeDark/Light/High` (`UiTheme` ya existía; 520 en paridad).
+
 ### UC-46 — sin cabecera implementada (Issues #124/#132, rama `feat/uc46-sin-cabecera`)
 
 `App` eliminó el `<header className="topbar">` y sus estilos; `MenuBar` suma props `brand?: ReactNode` (primer hijo de la fila, antes de los menús) y `rightSlot?: ReactNode` (último hijo en `.menu-tools` con `margin-left:auto`). La marca viaja como `<h1 className="menu-brand-text">` (se conserva el encabezado de página) y el slot derecho recibe el bloque `.preferences` intacto (paleta/manual/idioma/contraste, mismas etiquetas y handlers). `npm test` 144/144; captura en `uc46-cabecera/`.

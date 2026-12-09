@@ -822,6 +822,30 @@ fieldset.stack legend {
   --warning: #fbbf24;
 }
 
+/* UC-47: theme claro (misma variable system, valores claros) */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef1f6;
+  --bg-2: #e6ebf2;
+  --surface: #ffffff;
+  --surface-2: #f0f3f8;
+  --elevated: #ffffff;
+  --border: #c9d4e4;
+  --border-soft: #dde5ef;
+  --text: #17202e;
+  --muted: #5a6b80;
+  --accent: #2f6fed;
+  --accent-2: #7c5cd6;
+  --accent-soft: rgba(47, 111, 237, 0.12);
+  --accent-bg: rgba(47, 111, 237, 0.12);
+  --control: #ffffff;
+  --success: #178a4c;
+  --danger: #d92d20;
+  --danger-bg: #fdecea;
+  --warning: #b54708;
+  --warning-bg: #fef4e2;
+}
+
 body {
   background:
     radial-gradient(circle at 8% -8%, rgba(122, 162, 255, 0.1), transparent 42%),
