@@ -242,9 +242,11 @@ export function layoutV1ToDockV2(v1: LayoutState): DockLayoutV2 {
   const model: IJsonModel = {
     global: {
       tabEnableFloat: true,
+      tabEnableFloatIcon: true,
       tabEnablePopout: false,
       enableEdgeDock: true,
       enableEdgeDockIndicators: true,
+      borderEnableAutoHide: true,
     },
     borders: [],
     layout: {
@@ -411,6 +413,16 @@ function selectTabInModel(model: IJsonModel, tabId: string): boolean {
       }
     }
   }
+  // UC-45d: una pestaña en un border se selecciona expandiendo ese border.
+  for (const border of model.borders ?? []) {
+    const index = (border.children ?? []).findIndex(
+      (tab) => tab.type === 'tab' && (tab as IJsonTabNode).id === tabId,
+    );
+    if (index >= 0) {
+      border.selected = index;
+      return true;
+    }
+  }
   return false;
 }
 
@@ -539,7 +551,11 @@ export function withLocalizedTabNames(
 
 /** UC-45c: reemplaza el modelo serializado (p. ej. desde onModelChange) y deriva hiddenTabs. */
 export function withDockModel(v2: DockLayoutV2, model: IJsonModel): DockLayoutV2 {
-  return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+  // UC-45d: el motor deja borders vacíos al sacar su última pestaña; se podan.
+  const cleaned = model.borders
+    ? { ...model, borders: model.borders.filter((border) => (border.children ?? []).length > 0) }
+    : model;
+  return { ...v2, model: cleaned, hiddenTabs: deriveHiddenTabs(cleaned) };
 }
 
 /** UC-45c: cierra una pestaña (el editor nunca se cierra). */
@@ -550,5 +566,43 @@ export function withDockTabClosed(v2: DockLayoutV2, tabId: string): DockLayoutV2
   for (const sub of Object.values(model.subLayouts ?? {})) {
     removeTabFromRow(sub.layout as MutableRow, tabId);
   }
+  // UC-45d: también sale de los borders (y el border vacío desaparece).
+  if (model.borders) {
+    for (const border of model.borders) {
+      border.children = (border.children ?? []).filter(
+        (tab) => (tab as IJsonTabNode).id !== tabId,
+      );
+      if (border.selected !== undefined && border.selected >= border.children.length) {
+        border.selected = border.children.length - 1;
+      }
+    }
+    model.borders = model.borders.filter((border) => (border.children ?? []).length > 0);
+  }
   return { ...v2, model, hiddenTabs: deriveHiddenTabs(model) };
+}
+
+/**
+ * UC-45d: ancla una pestaña en un borde como tira colapsable (selected -1).
+ * El drop del motor al edge crea splits, no borders (verificado por CDP en
+ * el spike), así que el borde se crea por comando/menú contextual y desde
+ * la tira el arrastre nativo vuelve a funcionar.
+ */
+export type DockBorderLocation = 'left' | 'right' | 'top' | 'bottom';
+
+export function withDockTabToBorder(
+  v2: DockLayoutV2,
+  tabId: string,
+  location: DockBorderLocation,
+): DockLayoutV2 {
+  if (tabId === 'editor' || !dockTabById(tabId)) return v2;
+  const closed = withDockTabClosed(v2, tabId);
+  const model = structuredClone(closed.model) as IJsonModel;
+  model.borders = model.borders ?? [];
+  let border = model.borders.find((entry) => entry.location === location);
+  if (!border) {
+    border = { type: 'border', location, selected: -1, children: [] };
+    model.borders.push(border);
+  }
+  border.children = [...(border.children ?? []), tabNode(tabId)];
+  return { ...closed, model, hiddenTabs: deriveHiddenTabs(model) };
 }

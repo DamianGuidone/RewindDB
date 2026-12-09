@@ -52,6 +52,8 @@ import {
   withDockModel,
   withDockTabClosed,
   withDockTabOpened,
+  withDockTabToBorder,
+  type DockBorderLocation,
   withLocalizedTabNames,
   type DockLayoutV2,
 } from './layout/dockModel';
@@ -1663,6 +1665,9 @@ export default function App() {
               model={dockState.model}
               contents={tabSections}
               onModelChange={handleDockModelChange}
+              onMoveTabToBorder={(tabId, location: DockBorderLocation) =>
+                applyDockLayout(withDockTabToBorder(dockState.v2, tabId, location))}
+              onCloseTab={closeDockTab}
             />
           </div>
         )}

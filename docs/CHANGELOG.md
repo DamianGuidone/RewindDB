@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-45d: gestos finos VS (borders por menú, tira arrastrable y re-dock de flotante)
+
+- **UC-45d** (`docs/use-cases/UC-45d-gestos-vs.md`) + Issue [#128](https://github.com/DamianGuidone/RewindDB/issues/128) + rama `feat/uc45d-gestos-vs`.
+- `feat(layout)`: **gestos finos verificados por CDP** —el drop al borde del motor crea splits (no borders) en flexlayout 0.11, así que el border colapsable se crea por **menú contextual de pestaña** («Mover al borde…» con la op pura `withDockTabToBorder`); desde la tira, el arrastre nativo reubica la pestaña en el grupo destino ✅—; flotante por botón/menú con **re-anclado por arrastre** del drag-handle ✅ (`subLayouts` vacío al volver). Botón flotar visible (`tabEnableFloatIcon`) y poda de borders vacíos al serializar.
+- `docs`: limitación registrada —flexlayout 0.11 **no cancela drags con `Esc`** (workaround: soltar sobre el origen)— y capturas de menú/border/re-dock en `uc45d-gestos/`.
+- `test`: ops de borde en `dockModel` (mover/presente/cerrar/poda); `npm test` **140/140**, build OK, 517 claves `.resx`.
+
 ## 2026-12-08 — UC-45c: la app pinta el árbol v2 (grupos de pestañas y splits reales)
 
 - **UC-45c** (`docs/use-cases/UC-45c-render-arbol.md`) + Issue [#126](https://github.com/DamianGuidone/RewindDB/issues/126) + rama `feat/uc45c-render-arbol`.
