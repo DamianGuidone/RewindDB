@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ConnectionPanel,
   emptyConnectionValue,
@@ -64,6 +65,18 @@ export function ConnectionFields({
   const [testBusy, setTestBusy] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
   const [testError, setTestError] = useState<string | null>(null);
+  // UC-48: la gestión (crear/editar/eliminar) vive en un diálogo aparte; el
+  // panel muestra sólo la selección de la conexión activa.
+  const [manageOpen, setManageOpen] = useState(false);
+
+  useEffect(() => {
+    if (!manageOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setManageOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [manageOpen]);
 
   // UC-18: campos localizados (el paquete ya no impone sus textos en español).
   const fields: ConnectionField[] = [
@@ -195,16 +208,6 @@ export function ConnectionFields({
         <h2 id="connection-title">{t('WebStepConnection')}</h2>
         <HelpButton sectionId="first" onOpenHelp={onOpenHelp} />
       </div>
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
-      {status && (
-        <p className="note" role="status">
-          {status}
-        </p>
-      )}
       <div className="grid">
         <label>
           {t('WebSavedProfile')}
@@ -241,7 +244,49 @@ export function ConnectionFields({
           </select>
         </label>
       </div>
+      {value.providerId && (
+        <p className="note" role="status">
+          {engines.find((engine) => engine.id === value.providerId)?.displayName ?? value.providerId}
+          {value.server ? ` · ${value.server}` : ''}
+          {value.database ? `/${value.database}` : ''}
+        </p>
+      )}
+      <div className="toolbar">
+        <button
+          type="button"
+          className="action-button"
+          onClick={() => setManageOpen(true)}
+        >
+          <Icon name="connection" />
+          {t('ConnManageOpen')}
+        </button>
+      </div>
 
+      {manageOpen && createPortal(
+        <div className="palette-backdrop" onMouseDown={() => setManageOpen(false)}>
+          <div
+            className="manual-dialog connection-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('ConnManageTitle')}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <header className="manual-header">
+              <div>
+                <h2>{t('ConnManageTitle')}</h2>
+              </div>
+              <button type="button" autoFocus aria-label={t('WebCancel')} onClick={() => setManageOpen(false)}>×</button>
+            </header>
+            {error && (
+              <p className="error-text" role="alert">
+                {error}
+              </p>
+            )}
+            {status && (
+              <p className="note" role="status">
+                {status}
+              </p>
+            )}
       <ConnectionPanel
         engines={engineOptions}
         fields={fields}
@@ -437,6 +482,8 @@ export function ConnectionFields({
           ))}
         </ul>
       )}
+          </div>
+        </div>, document.body)}
     </section>
   );
 }

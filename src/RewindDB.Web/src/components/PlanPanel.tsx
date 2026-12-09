@@ -198,6 +198,8 @@ export function PlanPanel({
           <HelpButton sectionId="flow" onOpenHelp={onOpenHelp} />
         </div>
       )}
+      {/* UC-48: el panel se explica en una línea antes de pedir carpetas. */}
+      <p className="note work-intro">{t('WbWorkIntro')}</p>
       <div className="grid">
         <label>
           {t('WebScriptsFolder')}
@@ -217,6 +219,11 @@ export function PlanPanel({
             {t('WbExploreFolder')}
           </button>
         </label>
+      </div>
+      {/* UC-48: los rollbacks en disco son opcionales (si faltan, se pueden
+          generar); la carpeta vive colapsada para no competir con la lista. */}
+      <details className="work-rollback-folder">
+        <summary>{t('WebRollbackFolder')}</summary>
         <label>
           {t('WebRollbackFolder')}
           <input
@@ -235,7 +242,7 @@ export function PlanPanel({
             {t('WbExploreFolder')}
           </button>
         </label>
-      </div>
+      </details>
       {exploringFor && (
         <FolderTree
           selectedFolder={exploringFor === 'scripts' ? scriptsFolder : rollbackFolder}
@@ -328,6 +335,10 @@ export function PlanPanel({
         </>
       )}
       {build.error && <p role="alert" className="error-text">{build.error}</p>}
+      {/* UC-48: sin archivos todavía, una guía explícita en vez de un hueco. */}
+      {!plan && !build.error && (
+        <p className="note work-empty">{t('WbWorkEmpty')}</p>
+      )}
 
       {plan && (
         <div className="plan-table-wrap">
@@ -339,8 +350,6 @@ export function PlanPanel({
               <th scope="col">{t('WebNumber')}</th>
               <th scope="col">{t('WebScript')}</th>
               <th scope="col">{t('WebRollback')}</th>
-              <th scope="col">{t('WebOrigin')}</th>
-              <th scope="col">{t('WebSelected')}</th>
             </tr>
           </thead>
           <tbody>
@@ -353,14 +362,14 @@ export function PlanPanel({
               if (insertIndex === index) {
                 rows.push(
                   <tr key={`drop-${index}`} className="drop-line" aria-hidden="true">
-                    <td colSpan={7} />
+                    <td colSpan={5} />
                   </tr>,
                 );
               }
               if (showGroup) {
                 rows.push(
                   <tr key={`group-${script.path}`} className="group-row">
-                    <td colSpan={7}>{label} ({groupCount})</td>
+                    <td colSpan={5}>{label} ({groupCount})</td>
                   </tr>,
                 );
               }
@@ -429,7 +438,7 @@ export function PlanPanel({
                     aria-current={script.path === selectedPath ? 'true' : undefined}
                     onClick={() => onSelect(script)}
                   >
-                    {script.path}
+                    {script.path.split(/[\\/]+/).filter(Boolean).pop() ?? script.path}
                   </button>
                 </td>
                 <td>
@@ -466,15 +475,13 @@ export function PlanPanel({
                     t('WebNone')
                   )}
                 </td>
-                <td>{script.origin ?? t('WebNone')}</td>
-                <td>{effectiveSelected.includes(script.path) ? t('WebYes') : t('WebNo')}</td>
               </tr>,
               );
               return rows;
             })}
             {insertIndex === displayedScripts.length && displayedScripts.length > 0 && (
               <tr className="drop-line" aria-hidden="true">
-                <td colSpan={7} />
+                <td colSpan={5} />
               </tr>
             )}
           </tbody>

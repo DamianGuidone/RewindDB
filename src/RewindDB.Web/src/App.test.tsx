@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+﻿import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { I18nProvider } from './i18n/I18nProvider';
@@ -123,8 +123,8 @@ async function loadApp() {
 
 async function showSideView(label: string) {
   // UC-37: Plan es panel de trabajo principal; se abre desde la barra de actividad.
-  if (label === 'Plan') {
-    fireEvent.click(screen.getByRole('button', { name: 'Plan' }));
+  if (label === 'Trabajo') {
+    fireEvent.click(screen.getByRole('button', { name: 'Trabajo' }));
     return;
   }
   fireEvent.click(screen.getByRole('tab', { name: label }));
@@ -148,6 +148,12 @@ async function useLocalFolder() {
   });
 }
 
+// UC-48: la gestión de conexiones/perfiles vive en un diálogo aparte.
+async function openConnectionManager() {
+  fireEvent.click(screen.getByRole('button', { name: 'Gestionar conexiones…' }));
+  return screen.getByRole('dialog', { name: 'Gestionar conexiones y perfiles' });
+}
+
 async function chooseProfile() {
   await showSideView('Conexión');
   const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
@@ -155,10 +161,10 @@ async function chooseProfile() {
 }
 
 async function buildAndSelect() {
-  await showSideView('Plan');
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
-  fireEvent.click(within(plan).getByRole('button', { name: 'Calcular plan' }));
-  fireEvent.click(await within(plan).findByRole('button', { name: 'C:\\scripts\\a.sql' }));
+  await showSideView('Trabajo');
+  const plan = screen.getByRole('tabpanel', { name: 'Trabajo' });
+  fireEvent.click(within(plan).getByRole('button', { name: 'Cargar archivos' }));
+  fireEvent.click(await within(plan).findByRole('button', { name: 'a.sql' }));
   const editor = screen.getByRole('region', { name: 'Editor' });
   await vi.waitFor(() =>
     expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 1;'));
@@ -201,7 +207,8 @@ it('muestra un shell por tabs sin pasos guiados', async () => {
   expect(screen.queryByRole('navigation', { name: 'Pasos del flujo' })).toBeNull();
 
   await showSideView('Conexión');
-  expect(screen.getByRole('form', { name: 'Conexión a base de datos' })).toBeInTheDocument();
+  const manager = await openConnectionManager();
+  expect(within(manager).getByRole('form', { name: 'Conexión a base de datos' })).toBeInTheDocument();
 
   await showSideView('Historial');
   expect(screen.getByRole('tabpanel', { name: 'Historial' })).toBeInTheDocument();
@@ -248,12 +255,12 @@ it('lista la carpeta local y envia la seleccion al plan', async () => {
   await vi.waitFor(() =>
     expect(within(files).getByRole('button', { name: 'Usar selección' })).toBeEnabled());
   fireEvent.click(within(files).getByRole('button', { name: 'Usar selección' }));
-  await showSideView('Plan');
+  await showSideView('Trabajo');
   await vi.waitFor(() =>
     expect(screen.getByRole('textbox', { name: 'Carpeta de scripts' })).toHaveValue('C:\\scripts'));
   await vi.waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Calcular plan' })).toBeEnabled());
-  fireEvent.click(screen.getByRole('button', { name: 'Calcular plan' }));
+    expect(screen.getByRole('button', { name: 'Cargar archivos' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Cargar archivos' }));
 
   await vi.waitFor(() => expect(callsTo('/api/plans').length).toBe(1));
   const call = callsTo('/api/plans')[0];
@@ -373,7 +380,8 @@ it('ofrece un borrador ejecutable y presets para probar sin servidor', async () 
   await showSideView('Conexión');
   fireEvent.click(screen.getByRole('button', { name: 'SQLite en memoria' }));
   expect(screen.getByRole('contentinfo')).toHaveTextContent('sqlite');
-  expect(screen.getByLabelText('Motor')).toHaveValue('sqlite');
+  const manager = await openConnectionManager();
+  expect(within(manager).getByLabelText('Motor')).toHaveValue('sqlite');
 });
 
 it('alterna tabs inferiores sin perder la consola de pruebas', async () => {
@@ -493,12 +501,12 @@ it('guarda el perfil actual sin contrasena y lo muestra en la lista', async () =
   await loadApp();
   await chooseProfile();
 
-  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
-  fireEvent.change(within(connection).getByLabelText('Guardar perfil como'), { target: { value: 'nuevo' } });
-  fireEvent.click(within(connection).getByRole('button', { name: 'Guardar perfil' }));
+  const manager = await openConnectionManager();
+  fireEvent.change(within(manager).getByLabelText('Guardar perfil como'), { target: { value: 'nuevo' } });
+  fireEvent.click(within(manager).getByRole('button', { name: 'Guardar perfil' }));
 
-  expect(await within(connection).findByText('Perfil guardado.')).toBeInTheDocument();
-  expect(within(connection).getByRole('button', { name: 'Usar nuevo' })).toBeInTheDocument();
+  expect(await within(manager).findByText('Perfil guardado.')).toBeInTheDocument();
+  expect(within(manager).getByRole('button', { name: 'Usar nuevo' })).toBeInTheDocument();
   expect(callsTo('/api/profiles', 'POST').length).toBe(1);
   expect(String(callsTo('/api/profiles', 'POST')[0][1]?.body)).not.toMatch(/"password"\s*:/i);
 });
@@ -508,18 +516,18 @@ it('crea un proyecto y lo usa precargando las carpetas', async () => {
   await loadApp();
   await showSideView('Conexión');
 
-  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
-  fireEvent.change(within(connection).getByLabelText('Nombre del proyecto'), { target: { value: 'nuevo-proyecto' } });
-  fireEvent.change(within(connection).getByLabelText('Perfil de conexión'), { target: { value: 'local' } });
-  fireEvent.change(within(connection).getByLabelText('Carpeta de scripts'), { target: { value: 'C:\\scripts' } });
-  fireEvent.click(within(connection).getByRole('button', { name: 'Guardar proyecto' }));
+  const manager = await openConnectionManager();
+  fireEvent.change(within(manager).getByLabelText('Nombre del proyecto'), { target: { value: 'nuevo-proyecto' } });
+  fireEvent.change(within(manager).getByLabelText('Perfil de conexión'), { target: { value: 'local' } });
+  fireEvent.change(within(manager).getByLabelText('Carpeta de scripts'), { target: { value: 'C:\\scripts' } });
+  fireEvent.click(within(manager).getByRole('button', { name: 'Guardar proyecto' }));
 
-  expect(await within(connection).findByText('Proyecto guardado.')).toBeInTheDocument();
+  expect(await within(manager).findByText('Proyecto guardado.')).toBeInTheDocument();
   expect(callsTo('/api/projects', 'POST').length).toBe(1);
 
-  fireEvent.click(within(connection).getByRole('button', { name: 'Usar nuevo-proyecto' }));
-  await showSideView('Plan');
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  fireEvent.click(within(manager).getByRole('button', { name: 'Usar nuevo-proyecto' }));
+  await showSideView('Trabajo');
+  const plan = screen.getByRole('tabpanel', { name: 'Trabajo' });
   await vi.waitFor(() =>
     expect(within(plan).getByLabelText('Carpeta de scripts')).toHaveValue('C:\\scripts'));
 });
@@ -529,13 +537,13 @@ it('elimina un perfil guardado y actualiza la lista', async () => {
   await loadApp();
   await showSideView('Conexión');
 
-  const connection = screen.getByRole('tabpanel', { name: 'Conexión' });
-  fireEvent.click(within(connection).getByRole('button', { name: 'Eliminar local' }));
+  const manager = await openConnectionManager();
+  fireEvent.click(within(manager).getByRole('button', { name: 'Eliminar local' }));
 
-  expect(await within(connection).findByText('Perfil eliminado.')).toBeInTheDocument();
+  expect(await within(manager).findByText('Perfil eliminado.')).toBeInTheDocument();
   expect(callsTo('/api/profiles/local', 'DELETE').length).toBe(1);
   await vi.waitFor(() =>
-    expect(within(connection).queryByRole('button', { name: 'Eliminar local' })).toBeNull());
+    expect(within(manager).queryByRole('button', { name: 'Eliminar local' })).toBeNull());
 });
 
 it('prueba la conexion de un servicio y muestra el detalle', async () => {
@@ -645,11 +653,11 @@ it('prueba la conexion real y muestra la reversibilidad DDL', async () => {
   await showSideView('Conexión');
   fireEvent.click(screen.getByRole('button', { name: 'SQLite en memoria' }));
 
-  const panel = screen.getByRole('tabpanel', { name: 'Conexión' });
-  fireEvent.click(within(panel).getByRole('button', { name: 'Probar conexión' }));
+  const manager = await openConnectionManager();
+  fireEvent.click(within(manager).getByRole('button', { name: 'Probar conexión' }));
 
-  expect(await within(panel).findByText(/SQLite OK/)).toBeInTheDocument();
-  expect(within(panel).getByText(/DDL reversible \(transaccional\)/)).toBeInTheDocument();
+  expect(await within(manager).findByText(/SQLite OK/)).toBeInTheDocument();
+  expect(within(manager).getByText(/DDL reversible \(transaccional\)/)).toBeInTheDocument();
   expect(callsTo('/api/connections/test', 'POST').length).toBe(1);
   const body = JSON.parse(String(callsTo('/api/connections/test', 'POST')[0][1]?.body)) as Record<string, unknown>;
   expect(body).toMatchObject({ providerId: 'sqlite', database: ':memory:' });
@@ -702,23 +710,23 @@ it('filtra, crea un .sql, refresca conservando marcas y recuerda recientes', asy
 it('explora carpetas en el Plan, selecciona en masa y refresca al guardar', async () => {
   stubApi();
   await loadApp();
-  await showSideView('Plan');
+  await showSideView('Trabajo');
 
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  const plan = screen.getByRole('tabpanel', { name: 'Trabajo' });
   fireEvent.click(within(plan).getByRole('button', { name: 'Explorar: Carpeta de scripts' }));
   fireEvent.click(await within(plan).findByRole('button', { name: 'scripts' }));
   await vi.waitFor(() =>
     expect(within(plan).getByLabelText('Carpeta de scripts')).toHaveValue('C:\\scripts'));
 
-  fireEvent.click(within(plan).getByRole('button', { name: 'Calcular plan' }));
-  expect(await within(plan).findByText(/1 scripts · 1 seleccionados · 1 con rollback · 0 sin rollback/)).toBeInTheDocument();
+  fireEvent.click(within(plan).getByRole('button', { name: 'Cargar archivos' }));
+  expect(await within(plan).findByText(/1 archivos · 1 marcados · 1 con rollback · 0 sin rollback/)).toBeInTheDocument();
 
   fireEvent.click(within(plan).getByRole('button', { name: 'Ninguno' }));
   expect(screen.getByRole('contentinfo')).toHaveTextContent('0 de 1 seleccionados');
   fireEvent.click(within(plan).getByRole('button', { name: 'Invertir selección' }));
   expect(screen.getByRole('contentinfo')).toHaveTextContent('1 de 1 seleccionados');
 
-  fireEvent.click(await within(plan).findByRole('button', { name: 'C:\\scripts\\a.sql' }));
+  fireEvent.click(await within(plan).findByRole('button', { name: 'a.sql' }));
   const editor = screen.getByRole('region', { name: 'Editor' });
   await vi.waitFor(() =>
     expect(within(editor).getByLabelText('Contenido del script')).toHaveValue('select 1;'));
@@ -1024,7 +1032,7 @@ it('genera el rollback faltante desde la BD, lo revisa en la vista Rollback y lo
   await useLocalFolder();
   await buildAndSelect();
 
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  const plan = screen.getByRole('tabpanel', { name: 'Trabajo' });
   fireEvent.click(within(plan).getByRole('button', { name: 'Generar: C:\\scripts\\a.sql' }));
   expect(await within(plan).findByRole('button', { name: 'Guardar generados (1)' })).toBeInTheDocument();
   expect(callsTo('/api/scripts/rollback', 'PUT').length).toBe(0);
@@ -1104,7 +1112,7 @@ it('reordena la secuencia con botones, la persiste y apply la respeta', async ()
   await useLocalFolder();
   await buildAndSelect();
 
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  const plan = screen.getByRole('tabpanel', { name: 'Trabajo' });
   expect(within(plan).getByText(/Raíz \(2\)/)).toBeInTheDocument();
   fireEvent.click(within(plan).getByLabelText('Incluir C:\\scripts\\b.sql'));
   fireEvent.click(within(plan).getByRole('button', { name: 'Bajar: C:\\scripts\\a.sql' }));
@@ -1155,7 +1163,7 @@ it('arrastra con el puntero desde el handle y persiste el orden', async () => {
   await useLocalFolder();
   await buildAndSelect();
 
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
+  const plan = screen.getByRole('tabpanel', { name: 'Trabajo' });
   const handle = within(plan).getByRole('button', { name: 'Arrastrar para reordenar: C:\\scripts\\a.sql' });
   fireEvent.pointerDown(handle, { clientY: 0 });
   fireEvent.pointerMove(window, { clientY: 9999 });
@@ -1206,13 +1214,13 @@ it('cerrar el Plan desde la barra de tareas persiste en v2 y reabrir lo restaura
   stubApi();
   await loadApp();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Plan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Trabajo' }));
   await vi.waitFor(() => expect(layoutGuardado().hiddenTabs).toContain('plan'));
-  expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
+  expect(screen.queryByRole('tabpanel', { name: 'Trabajo' })).toBeNull();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Plan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Trabajo' }));
   await vi.waitFor(() => expect(layoutGuardado().present).toContain('plan'));
-  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
+  expect(screen.getByRole('tabpanel', { name: 'Trabajo' })).toBeInTheDocument();
 });
 
 it('la pestaña activa se recuerda al recargar la app', async () => {
@@ -1291,7 +1299,7 @@ it('aplica el preset Escritura desde el menú Ver y persiste en v2', async () =>
     expect(layout.present).toContain('detail');
     expect(layout.present).toContain('editor');
   });
-  expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
+  expect(screen.queryByRole('tabpanel', { name: 'Trabajo' })).toBeNull();
 });
 
 it('restablecer layout pide confirmación: cancelar conserva y aceptar vuelve a defaults', async () => {

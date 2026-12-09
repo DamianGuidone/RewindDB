@@ -17,7 +17,7 @@ it('muestra accesos, marca el activo y avisa al activar', () => {
     </I18nProvider>,
   );
 
-  const plan = screen.getByRole('button', { name: /Plan/ });
+  const plan = screen.getByRole('button', { name: /Trabajo/ });
   expect(plan).toHaveAttribute('aria-pressed', 'true');
   expect(plan).toHaveAttribute('aria-current', 'true');
 
@@ -57,7 +57,7 @@ it('personaliza: quita, mueve, agrega y aplica presets persistiendo el orden', (
   fireEvent.click(screen.getByRole('button', { name: 'Personalizar' }));
 
   // Mover a la derecha: plan pasa despues de files.
-  fireEvent.click(screen.getByRole('button', { name: 'Mover a la derecha: Plan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mover a la derecha: Trabajo' }));
   expect(onReorder).toHaveBeenLastCalledWith(['files', 'plan']);
 
   // Quitar files.
