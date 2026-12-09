@@ -336,6 +336,11 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="DockFloat"><value>Desanclar (flotante)</value></data>
   <data name="DockDock"><value>Anclar panel</value></data>
   <data name="DockRedockHint"><value>Doble clic en el título para anclar</value></data>
+  <data name="DockToBorderLeft"><value>Mover al borde izquierdo</value></data>
+  <data name="DockToBorderRight"><value>Mover al borde derecho</value></data>
+  <data name="DockToBorderTop"><value>Mover al borde superior</value></data>
+  <data name="DockToBorderBottom"><value>Mover al borde inferior</value></data>
+  <data name="DockTabClose"><value>Cerrar pestaña</value></data>
   <data name="DockDragHint"><value>Arrastrar para anclar en otra zona: {0}</value></data>
   <data name="DockZoneLeft"><value>Izquierda</value></data>
   <data name="DockZoneLeftMiddle"><value>Izquierda-medio</value></data>

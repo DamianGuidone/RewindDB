@@ -10,8 +10,10 @@ import {
   parseDockLayoutV2,
   presetDockLayoutV2,
   saveDockLayoutV2,
+  withDockModel,
   withDockTabClosed,
   withDockTabOpened,
+  withDockTabToBorder,
 } from './dockModel';
 import {
   defaultLayoutState,
@@ -145,6 +147,66 @@ it('UC-45c: reabrir tras cerrar todo el grupo recrea el tabset en su columna', (
   const reopened = withDockTabOpened(v2, 'history');
   expect(dockModelTabIds(reopened.model)).toContain('history');
   expect(JSON.stringify(reopened.model)).toContain('"dock-left"');
+});
+
+it('UC-45d: una pestaña en un border cuenta como presente y se selecciona expandiéndolo', () => {
+  const base = layoutV1ToDockV2(defaultLayoutState());
+  const model = structuredClone(base.model);
+  // Mover `history` del tabset izquierdo a un border izquierdo cerrado.
+  const root = model.layout as { children: Array<{ type: string; id?: string; children?: Array<{ id?: string }> }> };
+  const left = root.children.find((child) => child.id === 'dock-left')!;
+  const historyTab = left.children!.find((tab) => tab.id === 'history')!;
+  left.children = left.children!.filter((tab) => tab.id !== 'history');
+  model.borders = [{
+    type: 'border',
+    location: 'left',
+    selected: -1,
+    children: [historyTab as never],
+  }];
+
+  const v2 = { ...base, model };
+  expect(dockTabPresent(v2.model, 'history')).toBe(true);
+  expect(v2.hiddenTabs).not.toContain('history');
+
+  const opened = withDockTabOpened(v2, 'history');
+  expect(opened.model.borders?.[0]?.selected).toBe(0);
+});
+
+it('UC-45d: mover una pestaña a un borde la deja colapsada y presente; cerrarla limpia el border', () => {
+  const base = layoutV1ToDockV2(defaultLayoutState());
+
+  const bordered = withDockTabToBorder(base, 'history', 'left');
+  expect(bordered.model.borders).toHaveLength(1);
+  expect(bordered.model.borders?.[0]?.location).toBe('left');
+  expect(bordered.model.borders?.[0]?.selected).toBe(-1);
+  expect(bordered.model.borders?.[0]?.children?.map((tab) => tab.id)).toEqual(['history']);
+  expect(bordered.hiddenTabs).not.toContain('history');
+  expect(dockTabPresent(bordered.model, 'history')).toBe(true);
+
+  const closed = withDockTabClosed(bordered, 'history');
+  expect(closed.model.borders ?? []).toHaveLength(0);
+  expect(closed.hiddenTabs).toContain('history');
+
+  // El editor nunca va al borde.
+  expect(withDockTabToBorder(base, 'editor', 'left')).toBe(base);
+});
+
+it('UC-45d: withDockModel poda los borders vacíos que deja el motor', () => {
+  const base = layoutV1ToDockV2(defaultLayoutState());
+  const model = structuredClone(base.model);
+  model.borders = [
+    { type: 'border', location: 'left', selected: -1, children: [] },
+    {
+      type: 'border',
+      location: 'right',
+      selected: -1,
+      children: [{ type: 'tab', id: 'plan', name: 'plan', component: 'plan' }],
+    },
+  ];
+
+  const cleaned = withDockModel(base, model);
+  expect(cleaned.model.borders).toHaveLength(1);
+  expect(cleaned.model.borders?.[0]?.location).toBe('right');
 });
 
 it('UC-45c: la barra de tareas migra en v2 y sobrevive al roundtrip', () => {
