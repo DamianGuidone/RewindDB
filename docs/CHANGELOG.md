@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Plan UC-45: docking real estilo Visual Studio (y PWA se queda)
+
+- **Issue [#116](https://github.com/DamianGuidone/RewindDB/issues/116)** + rama `docs/plan-docking-vs`. Sólo documentación.
+- `docs(plan)`: diagnóstico verificado del docking actual —el arrastre entre zonas persiste la `zone` pero el panel sigue en su columna DOM fija; la tira colapsada no es arrastrable (ni la flotante); no hay grupos de pestañas entre paneles sueltos ni splits proporcionales; las guías son zonas enteras, no bordes/centro por grupo— y modelo objetivo VS: árbol de splits con grupos de pestañas, guías en rectángulo por borde/centro, tiras arrastrables y flotantes que entran/salen arrastrando. Fases **UC-45a** (spike de motor: flexlayout-react vs dockview vs árbol propio) → **45e** (flotantes integrados), con migración de persistencia v1→v2.
+- `docs(gate)`: tras revisar la PWA instalada, el usuario decidió **quedarse con la PWA**: **UC-44b (Tauri) cancelada** (spec UC-44a, `PLAN_LAYOUT_ESCRITORIO.md`, `TASKS.md`, `AGENT.md` y `MIDDLE.md` actualizados).
+
 ## 2026-12-08 — Docs: auditoría completa del manual de usuario
 
 - **Issue [#114](https://github.com/DamianGuidone/RewindDB/issues/114)** + rama `docs/manual-usuario-completo`. Sólo documentación.
