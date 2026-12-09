@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Fix: checkboxes de «Opciones de apply» alineados con su texto
+
+- **Issue [#142](https://github.com/DamianGuidone/RewindDB/issues/142)** + rama `fix/alineacion-checkboxes`. Sólo CSS/markup.
+- Reporte del usuario con captura: los checkboxes quedaban desfasados de la línea del texto. Causa: las etiquetas del `fieldset.stack` heredaban el `display:grid` de campos label-arriba/input-abajo y el input checkbox global arrastraba padding/borde del estilo de inputs de texto.
+- Corrección: las cuatro filas usan la clase `check` (flex centrado, gana por especificidad dentro del fieldset) y reset global de checkbox/radio (`1rem`, sin padding/margen, `accent-color` del tema). Verificado en dev (5173) por captura (`uc-checks-alineados/`); tests de ejecución verdes.
+
 ## 2026-12-09 — UC-47: theme claro (Oscuro / Claro / Alto contraste)
 
 - **UC-47** (`docs/use-cases/UC-47-tema-claro.md`) + Issue [#140](https://github.com/DamianGuidone/RewindDB/issues/140) + rama `feat/tema-claro`.
