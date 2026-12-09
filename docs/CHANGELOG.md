@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-45a: spike de docking cerrado — motor elegido flexlayout-react
+
+- **UC-45a** (`docs/use-cases/UC-45a-spike-docking.md`) + Issue [#120](https://github.com/DamianGuidone/RewindDB/issues/120) + rama `feat/uc45a-spike-docking`.
+- `docs(spike)`: prototipos **desechables** de flexlayout-react y dockview conducidos por CDP con los gestos del usuario (soltar en centro/borde, flotante, Monaco real adentro, contador de estado como testigo). flexlayout pasó centro→tab, borde→split (2→3 tabsets) y flotante interno conservando el estado (2 tras cada movimiento); dockview pasó centro/borde pero **sin tiras de borde colapsables** (G4) y con el doble de bundle (~103 vs ~51 kB gzip, ambos MIT). El re-dock por arrastre y el gesto de border quedan como verificación obligatoria de UC-45d en ambos casos.
+- **Decisión: flexlayout-react 0.11.2** para UC-45b→e (su modelo JSON es la base del layout v2). El código del spike y las dependencias **no se mergean**: app intacta (`npm test` 131/131, bundle limpio regenerado). Evidencia: capturas en `docs/use-cases/uc45a-spike/`.
+
 ## 2026-12-08 — Corrección: Tauri postergado (no cancelado) tras UC-45
 
 - **Issue [#118](https://github.com/DamianGuidone/RewindDB/issues/118)** + rama `docs/tauri-postergado`. Sólo documentación.

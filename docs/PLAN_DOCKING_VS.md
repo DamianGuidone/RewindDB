@@ -56,6 +56,8 @@ Conclusión: UC-38→43 construyó persistencia, resize, presets, pestañas lóg
 
 Criterio rector del spike: **que el gesto “suelto acá y cae partido/tab” funcione de verdad**, no que el prototipo se vea lindo en una captura.
 
+> **Decisión UC-45a (2026-12-08): flexlayout-react 0.11.2**, con evidencia de prototipos desechables (gestos de centro/borde/flotante reales por CDP, ~51 kB gzip, MIT). Detalle y puntaje en [`UC-45a-spike-docking.md`](use-cases/UC-45a-spike-docking.md).
+
 ## Riesgos y decisiones
 
 - **Alcance honesto**: es la refactorización de GUI más grande desde la SPA (UC-03). Las fases 45b–e asumen que el spike elige bien; si el árbol propio ganara, UC-45c/d crecen y se replantean antes de codear.
