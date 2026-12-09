@@ -136,10 +136,10 @@ scripts/
 ```
 
 - Los archivos `_VOLVER.sql` **no** cuentan como scripts principales: se emparejan automáticamente.
-- El orden base es alfabético por carpeta y archivo; usá prefijos numéricos para controlarlo. En la GUI, el orden del *Plan* es tuyo: se reordena arrastrando filas (o con ↑/↓), persiste entre sesiones y lo respetan plan, preview, apply y rollback.
+- El orden base es alfabético por carpeta y archivo; usá prefijos numéricos para controlarlo. En la GUI, el orden en el panel **Trabajo** es tuyo: se reordena arrastrando filas (o con ↑/↓), persiste entre sesiones y lo respetan plan, preview, apply y rollback.
 - La carga es recursiva y respeta subgrupos.
-- Un script sin rollback aparece en el plan, pero `undo` no podrá deshacerlo.
-- En la GUI podés desmarcar scripts: `selectedPaths` viaja al plan, preview y apply, así que **sólo se ejecuta lo seleccionado**.
+- Un script sin rollback aparece en la lista de Trabajo, pero `undo` no podrá deshacerlo.
+- En la GUI podés desmarcar scripts: `selectedPaths` viaja a la lista de trabajo, el preview y el apply, así que **sólo se ejecuta lo seleccionado**.
 
 ---
 
@@ -202,8 +202,8 @@ La GUI es un shell de trabajo **tipo escritorio y totalmente acomodable** (docki
 | --- | --- |
 | Barra de tareas | Accesos icono+etiqueta que muestran/ocultan cada panel y lanzan comandos frecuentes; personalizable (agregar, quitar, reordenar; presets Mínima/Trabajo/Completa). |
 | Menú principal | Primera fila (sin cabecera separada): la marca `RewindDB` abre la fila, siguen Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda (mnemónicos `Alt+letra`, checks de visibilidad en **Ver** y atajos visibles) y a la derecha viven paleta, manual, idioma y tema. Comparte comandos con la paleta `Ctrl+Shift+P`. |
-| Barra de actividad | Iconos con tooltip: archivos, orígenes, plan, snippets, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
-| Árbol de grupos | Cada panel es una **pestaña** en un grupo; los grupos se separan con splits arrastrables. Por defecto: explorador a la izquierda (Archivos, Orígenes, Snippets, Conexión, Historial), editor al centro con Ejecución y Consola debajo, y Plan a la derecha. Detalle, Preview, IA y Consola nacen cerradas y se abren desde Ver/barra de tareas o solas al ejecutar desde el editor. |
+| Barra de actividad | Iconos con tooltip: archivos, orígenes, trabajo, snippets, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
+| Árbol de grupos | Cada panel es una **pestaña** en un grupo; los grupos se separan con splits arrastrables. Por defecto: explorador a la izquierda (Archivos, Orígenes, Snippets, Conexión, Historial), editor al centro con Ejecución y Consola debajo, y Trabajo a la derecha. Detalle, Preview, IA y Consola nacen cerradas y se abren desde Ver/barra de tareas o solas al ejecutar desde el editor. |
 | Editor (al centro) | Monaco a todo el alto disponible, con diff, minimapa y resaltado por motor; tabs de documentos con borrador propio. Guardá con `Ctrl+S`. |
 | Barra de estado | Motor, base, selección, estado de guardado, idioma y escudo de seguridad. |
 
@@ -215,15 +215,15 @@ Nada de esto requiere recargar ni reconfigurar: cada gesto persiste al instante 
 - **Splits:** arrastrá los divisores entre grupos para redimensionarlos; las proporciones persisten.
 - **Bordes colapsables:** clic derecho en una pestaña → *Mover al borde …* la deja como tira plegada en ese borde; desde la tira podés arrastrarla de vuelta a un grupo o hacerle clic para desplegarla. (Soltar en el borde de la ventana crea un grupo nuevo entero, no la tira.)
 - **Alternar paneles:** la barra de actividad, la barra de tareas y el menú **Ver** abren/cierran/activan la pestaña de cada panel; una pestaña cerrada no pierde su lugar: al reabrirla vuelve a su grupo.
-- **Presets y restablecer:** en **Ver** (o la paleta): *Preset de layout: Secuencia* (flujo completo), *Escritura* (editor protagonista: Plan e inferiores cerrados, detalle abierto) y *Ejecución* (Plan + Preview/IA + Ejecución + Consola abiertos). *Restablecer layout* vuelve a los valores por defecto tras confirmar.
+- **Presets y restablecer:** en **Ver** (o la paleta): *Preset de layout: Secuencia* (flujo completo), *Escritura* (editor protagonista: Trabajo e inferiores cerrados, detalle abierto) y *Ejecución* (Trabajo + Preview/IA + Ejecución + Consola abiertos). *Restablecer layout* vuelve a los valores por defecto tras confirmar.
 - **Ventanas flotantes:** el botón flotar del header del grupo (o *Desanclar* en el menú contextual de la pestaña) desancla el panel como ventana interna sobre la app; se mueve arrastrando su header y se redimensiona desde la esquina inferior derecha, sin salirse del área de trabajo. Al tocar o enfocar una ventana, pasa **al frente** (con borde de acento). **Doble clic en su header**, arrastrarla a un grupo o *Anclar panel* en su menú la devuelve como pestaña a su grupo.
-- **Apariencia:** el selector **Tema** de la derecha alterna **Oscuro / Claro / Alto contraste** y persiste; las pestañas y los divisores del árbol tienen foco visible navegable por teclado.
+- **Apariencia:** el selector **Tema** de la derecha alterna **Oscuro / Claro / Alto contraste** y persiste (el claro es papel suave, sin blanco puro); las pestañas y los divisores del árbol tienen foco visible navegable por teclado.
 
 ### 6.3 Flujo en la GUI
 
 1. **Archivos locales:** las raíces permitidas se muestran siempre. Pulsá *Explorar* para navegar el árbol de carpetas permitidas y elegir una carpeta (se lista sola), o escribila y pulsá *Listar archivos*. La API devuelve la ruta canónica y los `.sql` con su rollback. Marcá los scripts y pulsá *Usar selección*. Sin configuración, el explorador recorre las **unidades locales** de la máquina donde corre la API (el proceso es local, en `localhost`); si definiste `RewindDB__AllowedRoots__0`, sólo esas raíces (fuera de ellas verás el error 400).
-2. **Plan:** *Calcular plan* muestra orden, rollback (con estado por archivo: con rollback / sin rollback / borrador listo) y origen. Podés desmarcar scripts. Si falta un rollback, **Generar** lo crea desde la definición vigente en la BD —individual o en lote con **Generar rollbacks faltantes (n)**— y **Guardar generados (n)** persiste los `*_VOLVER.sql` sólo tras tu clic; el borrador se revisa en la vista **Rollback** del editor.
-3. **Conexión:** completá motor/servidor/base en dos columnas o elegí un perfil guardado. Para reutilizarla, escribí un nombre en *Guardar perfil como* → **Guardar perfil** (queda en *Perfiles guardados* con Usar/Eliminar) y, si aplica, creá un proyecto con su perfil y carpetas de scripts/rollback/logs → **Guardar proyecto**. Todo se guarda en `%AppData%\RewindDB` **sin contraseñas**. También podés usar los presets **SQLite/DuckDB en memoria** para una primera prueba sin servidor.
+2. **Trabajo:** la lista de archivos que se está trabajando, en su orden de ejecución. Elegí la carpeta de scripts y pulsá **Cargar archivos**: aparecen agrupados por carpeta, con nombre, número, casilla de inclusión y estado del rollback (`con rollback` / `sin rollback` / `borrador listo`). Podés desmarcar los que no van y reordenar arrastrando ⠿ o con ↑/↓. La carpeta de rollbacks en disco es opcional y vive colapsada en *Carpeta de rollbacks (opcional)*. Si falta un rollback, **Generar** lo crea desde la definición vigente en la BD —individual o en lote con **Generar rollbacks faltantes (n)**— y **Guardar generados (n)** persiste los `*_VOLVER.sql` sólo tras tu clic; el borrador se revisa en la vista **Rollback** del editor.
+3. **Conexión:** el panel muestra sólo la conexión activa —elegí un **perfil guardado** o un **proyecto** y mirá el resumen (motor · servidor/base)—, más las pruebas rápidas **SQLite/DuckDB en memoria** para una primera prueba sin servidor. Para crear, probar, guardar o eliminar conexiones, perfiles y proyectos, pulsá **Gestionar conexiones…**: se abre un diálogo aparte con el formulario completo del motor (**Probar conexión**), *Guardar perfil como* → **Guardar perfil** (queda en *Perfiles guardados* con Usar/Eliminar) y, si aplica, el proyecto con su perfil y carpetas de scripts/rollback/logs → **Guardar proyecto**. Todo se guarda en `%AppData%\RewindDB` **sin contraseñas**.
 4. **Snippets (opcional):** abrí la vista *Snippets*, elegí un fragmento del motor activo (versión, tablas, columnas o crear+rollback) y pulsá **Insertar en el editor**.
 5. **Editor:** seleccioná un script (se abre en su tab) o escribí en el **Borrador SQL**; editá y guardá. La vista alterna **Script | Rollback** (el mismo editor edita el `*_VOLVER.sql`). La comparación tiene tres modos: *Editor*, *Diff vs rollback* y *Diff vs BD* —este último trae la definición vigente del objeto (SP/función/vista/trigger) desde la base para ver qué cambia, con **Usar original como rollback**—. Con texto seleccionado podés **Ejecutar selección** (sólo ese fragmento, en la consola de pruebas) o **Rollback con selección** (crea el borrador con el fragmento o lo agrega al existente).
 6. **Ejecución:** *Analizar impacto* es sólo lectura; *Aplicar plan…* pide confirmación y muestra el resumen; rollback y undo también.
@@ -463,7 +463,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 
 - CLI: `--culture en` o `REWINDDB_CULTURE=en`.
 - API: `?culture=` / `Accept-Language`.
-- GUI: selector es/en en caliente; 520 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
+- GUI: selector es/en en caliente; 524 claves generadas desde los `.resx`. El manual integrado y los mensajes de la API comparten esa única fuente.
 - Tema visual a elección (**Oscuro / Claro / Alto contraste**) persistido entre sesiones; el editor Monaco sigue al tema (`vs-dark` / `vs` / `hc-black`) y el árbol de pestañas se adapta solo vía variables de color.
 - Navegación por teclado, foco visible, tooltips accesibles y `aria-*` en diálogos.
 
@@ -474,7 +474,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 ### A) Scripts locales → aplicar con control
 
 1. GUI → *Archivos locales* → listar carpeta → marcar scripts → *Usar selección*.
-2. *Calcular plan* → revisar orden y desmarcar lo que no quieras.
+2. En el panel *Trabajo*: *Cargar archivos* → revisar el orden y desmarcar lo que no quieras.
 3. Si falta un rollback: *Generar* desde la BD (o *Generar faltantes* en lote), revisar el borrador en la vista *Rollback* y *Guardar generados*. En SPs, comparar con *Diff vs BD* antes de aplicar.
 4. Seleccionar script → editar → `Ctrl+S`.
 5. *Analizar impacto* → leer avisos.
@@ -502,7 +502,7 @@ Antes de enviar se **sanitiza** el script: se quitan comentarios y se reemplazan
 ```bash
 dotnet build RewindDB.slnx          # 0 errores / 0 advertencias
 dotnet test RewindDB.slnx           # 92 tests (+3 de integración omitidos sin credenciales)
-cd src/RewindDB.Web && npm test     # 145 tests de la SPA
+cd src/RewindDB.Web && npm test     # 146 tests de la SPA
 npm run build
 python .opencode/tools/check_resx_parity.py \
   src/RewindDB.Infrastructure/Localization/Messages.resx \
