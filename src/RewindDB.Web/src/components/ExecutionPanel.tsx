@@ -118,10 +118,10 @@ export function ExecutionPanel({ context, disabled, unsaved, onSave, onResult, a
       )}
       <fieldset className="stack">
         <legend>{t('WebApplyOptions')}</legend>
-        <label><input type="checkbox" checked={commitPerScript} onChange={(e) => setCommitPerScript(e.target.checked)} /> {t('WebCommitPerScript')}</label>
-        <label><input type="checkbox" checked={stopOnFirstError} onChange={(e) => setStopOnFirstError(e.target.checked)} /> {t('WebStopOnError')}</label>
-        <label><input type="checkbox" checked={rollbackOnFailure} onChange={(e) => setRollbackOnFailure(e.target.checked)} /> {t('WebRollbackOnFailure')}</label>
-        <label><input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} /> {t('ExecDryRun')}</label>
+        <label className="check"><input type="checkbox" checked={commitPerScript} onChange={(e) => setCommitPerScript(e.target.checked)} /> {t('WebCommitPerScript')}</label>
+        <label className="check"><input type="checkbox" checked={stopOnFirstError} onChange={(e) => setStopOnFirstError(e.target.checked)} /> {t('WebStopOnError')}</label>
+        <label className="check"><input type="checkbox" checked={rollbackOnFailure} onChange={(e) => setRollbackOnFailure(e.target.checked)} /> {t('WebRollbackOnFailure')}</label>
+        <label className="check"><input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} /> {t('ExecDryRun')}</label>
       </fieldset>
       <label>
         {t('WebJournalKey')}

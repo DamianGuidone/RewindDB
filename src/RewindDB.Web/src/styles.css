@@ -266,7 +266,19 @@ textarea {
 
 input[type='checkbox'],
 input[type='radio'] {
-  width: auto;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+/* Filas checkbox dentro de un stack: flex en una linea (no el grid de campos) */
+fieldset.stack > label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .options {
