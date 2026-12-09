@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-46: sin cabecera (marca al menú y herramientas a la derecha)
+
+- **UC-46** (`docs/use-cases/UC-46-sin-cabecera.md`) + Issues [#124](https://github.com/DamianGuidone/RewindDB/issues/124) (registro) / [#132](https://github.com/DamianGuidone/RewindDB/issues/132) (implementación) + rama `feat/uc46-sin-cabecera`.
+- `feat(web)`: **eliminada la fila de cabecera** —`MenuBar` suma los slots `brand` (la marca `RewindDB` como `h1` abre la fila del menú) y `rightSlot` (paleta, manual, idioma y alto contraste al final derecho, tal cual)—; una fila más de espacio útil para el árbol, sin cambios de comportamiento ni de etiquetas accesibles.
+- `docs`: manuales al día (`GUI_MANUAL` §1/§2 y `MANUAL_USUARIO` §6.1) y captura verificada en `uc46-cabecera/`. `npm test` **144/144**.
+
 ## 2026-12-08 — UC-45e: flotantes integrados, presets sobre v2 y focos visibles
 
 - **UC-45e** (`docs/use-cases/UC-45e-flotantes-integrados.md`) + Issue [#130](https://github.com/DamianGuidone/RewindDB/issues/130) + rama `feat/uc45e-flotantes-integrados`. **Con esto UC-45 queda completa.**

@@ -3,7 +3,7 @@
 - **ID:** UC-46
 - **Issue:** [#124](https://github.com/DamianGuidone/RewindDB/issues/124) · Viene después de UC-45 (`docs/PLAN_DOCKING_VS.md`)
 - **Rama:** a crear desde `main` cuando arranque (tras UC-45e)
-- **Estado:** Registrada por pedido del usuario (2026-12-08) · **Pendiente hasta terminar UC-45**
+- **Estado:** Implementada el 2026-12-09 · Verificada visualmente en navegador real
 
 ## Pedido
 
@@ -18,7 +18,7 @@
 
 ## Criterios de aceptación (borrador para su paso)
 
-- [ ] No existe la fila de cabecera: la primera fila es la del menú, con `RewindDB` al principio y las herramientas a la derecha.
-- [ ] Paleta, manual, idioma y alto contraste funcionan igual desde su nueva ubicación (mismas etiquetas accesibles; los tests existentes pasan sin cambios de nombre).
-- [ ] El layout de escritorio (UC-45) no se afecta: la ganancia de una fila se la queda el área de trabajo.
-- [ ] `npm test` y build en verde; manuales actualizados.
+- [x] No existe la fila de cabecera: la primera fila es la del menú, con `RewindDB` al principio y las herramientas a la derecha.
+- [x] Paleta, manual, idioma y alto contraste funcionan igual desde su nueva ubicación (mismas etiquetas accesibles; los tests existentes pasan sin cambios de nombre).
+- [x] El layout de escritorio (UC-45) no se afecta: la ganancia de una fila se la queda el área de trabajo.
+- [x] `npm test` **144/144** y build en verde; manuales actualizados y captura en `uc46-cabecera/`.

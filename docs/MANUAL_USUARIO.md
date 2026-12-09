@@ -201,7 +201,7 @@ La GUI es un shell de trabajo **tipo escritorio y totalmente acomodable**: barra
 | Zona | Función |
 | --- | --- |
 | Barra de tareas | Accesos icono+etiqueta que muestran/ocultan cada panel y lanzan comandos frecuentes; personalizable (agregar, quitar, reordenar; presets Mínima/Trabajo/Completa). |
-| Menú principal | Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda, con mnemónicos `Alt+letra`, checks de visibilidad en **Ver** y atajos visibles. Comparte comandos con la paleta `Ctrl+Shift+P`. |
+| Menú principal | Primera fila (sin cabecera separada): la marca `RewindDB` abre la fila, siguen Archivo · Editar · Ver · Ejecutar · Herramientas · Ayuda (mnemónicos `Alt+letra`, checks de visibilidad en **Ver** y atajos visibles) y a la derecha viven paleta, manual, idioma y alto contraste. Comparte comandos con la paleta `Ctrl+Shift+P`. |
 | Barra de actividad | Iconos con tooltip: archivos, orígenes, plan, snippets, conexión, editor, ejecución, prueba e historial. El último abre el manual. |
 | Izquierda | Explorador por pestañas (Archivos locales, Orígenes, Snippets, Conexión, Historial); las pestañas se pueden mover al grupo inferior. |
 | Izquierda-medio | Detalle del script abierto (ruta, rollback, estado de guardado, motor). Nace cerrada. |

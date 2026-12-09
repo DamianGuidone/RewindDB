@@ -12,10 +12,9 @@ Esta GUI es una herramienta de trabajo para desarrolladores con aspecto de **app
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ RewindDB   [paleta Ctrl+Shift+P] [manual] [idioma] [contraste]   │  cabecera
+│ RewindDB Archivo Editar Ver Ejecutar Herramientas Ayuda  [⚙ es][◐]│  menú principal (marca + herramientas)
 ├──────────────────────────────────────────────────────────────────┤
 │ [Archivos][Plan][…] Personalizar                                 │  barra de tareas (personalizable)
-│ Archivo Editar Ver Ejecutar Herramientas Ayuda                    │  menú principal
 ├─┬────────────┬────────────┬──────────────────┬────────────┬───────┤
 │A│ Izquierda  │ Izquierda- │ Centro:          │ Derecha-   │ Dere- │
 │c│ (explorador│ medio      │ editor (Monaco)  │ medio      │ cha   │
@@ -72,18 +71,18 @@ Muestra, de izquierda a derecha: escudo (seguridad), estado del servicio, motor,
 
 ---
 
-## 2. Cabecera
+## 2. Primera fila: menú y herramientas (sin cabecera)
 
-Sólo lo imprescindible: el título `RewindDB` a la izquierda y, a la derecha, accesos directos y preferencias. Debajo corren la barra de tareas y el menú principal (sección 1.4).
+No hay fila de cabecera separada (UC-46): la primera fila es la del **menú principal**, con la marca `RewindDB` al principio y las herramientas al final derecho. Debajo corre la barra de tareas (sección 1.4).
 
-| Control | Función |
+| Control (extremo derecho) | Función |
 | --- | --- |
 | Icono `>_` | Paleta de comandos (`Ctrl+Shift+P`) |
 | Icono libro | Manual de usuario integrado |
 | Idioma | Cambia es-AR / en al instante; también envía la cultura a la API |
 | Alto contraste | Persistente; aplica a la SPA, al panel de conexión y a Monaco (`hc-black`) |
 
-No hay tagline ni badge: es una herramienta, no una landing.
+No hay tagline ni badge: es una herramienta, no una landing. La marca sí es el `h1` de la página (encabezado accesible).
 
 ---
 

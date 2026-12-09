@@ -1552,51 +1552,58 @@ export default function App() {
   return (
     <div className="ide">
       <a className="skip-link" href="#contenido">{t('WebSkipContent')}</a>
-      <header className="topbar">
-        <h1>RewindDB</h1>
-        <div className="preferences">
-          <button
-            type="button"
-            className="icon-button"
-            title={t('WbCommands')}
-            aria-label={t('WbCommands')}
-            onClick={() => setPaletteOpen(true)}
-          >
-            <Icon name="commands" />
-            <span className="tooltip" role="tooltip">{t('WbCommands')}</span>
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            title={t('ManualOpen')}
-            aria-label={t('ManualOpen')}
-            onClick={() => openManual()}
-          >
-            <Icon name="manual" />
-            <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
-          </button>
-          <label>
-            {t('UiLanguage')}
-            <select
-              aria-label={t('UiLanguage')}
-              value={culture}
-              onChange={(event) => setCulture(event.target.value as Culture)}
-            >
-              <option value="es">Español</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={highContrast}
-              onChange={(event) => setHighContrast(event.target.checked)}
-            />
-            {t('UiHighContrast')}
-          </label>
-        </div>
-      </header>
-      {catalog && <MenuBar menus={menus} commands={commands} />}
+      {/* UC-46: sin cabecera — la marca abre la fila del menú y las
+          herramientas (paleta, manual, idioma, contraste) cierran a la derecha. */}
+      {catalog && (
+        <MenuBar
+          menus={menus}
+          commands={commands}
+          brand={<h1 className="menu-brand-text">RewindDB</h1>}
+          rightSlot={(
+            <div className="preferences">
+              <button
+                type="button"
+                className="icon-button"
+                title={t('WbCommands')}
+                aria-label={t('WbCommands')}
+                onClick={() => setPaletteOpen(true)}
+              >
+                <Icon name="commands" />
+                <span className="tooltip" role="tooltip">{t('WbCommands')}</span>
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                title={t('ManualOpen')}
+                aria-label={t('ManualOpen')}
+                onClick={() => openManual()}
+              >
+                <Icon name="manual" />
+                <span className="tooltip" role="tooltip">{t('ManualOpen')}</span>
+              </button>
+              <label>
+                {t('UiLanguage')}
+                <select
+                  aria-label={t('UiLanguage')}
+                  value={culture}
+                  onChange={(event) => setCulture(event.target.value as Culture)}
+                >
+                  <option value="es">Español</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={highContrast}
+                  onChange={(event) => setHighContrast(event.target.checked)}
+                />
+                {t('UiHighContrast')}
+              </label>
+            </div>
+          )}
+        />
+      )}
       {catalog && (
         <TaskBar
           items={taskBarItems()}

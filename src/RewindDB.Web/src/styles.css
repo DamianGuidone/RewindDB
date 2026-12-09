@@ -75,23 +75,6 @@ body {
   min-height: 100vh;
 }
 
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.3rem 0.6rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.topbar h1 {
-  margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-}
-
 .tagline {
   margin: 0.25rem 0 0;
   color: var(--muted);
@@ -817,17 +800,6 @@ body {
     radial-gradient(circle at 8% -8%, rgba(122, 162, 255, 0.1), transparent 42%),
     radial-gradient(circle at 100% 0%, rgba(167, 139, 250, 0.08), transparent 36%),
     var(--bg);
-}
-
-.topbar {
-  background: rgba(20, 28, 40, 0.82);
-  backdrop-filter: blur(14px);
-  border-bottom-color: var(--border-soft);
-}
-
-.topbar h1 {
-  font-weight: 650;
-  letter-spacing: -0.02em;
 }
 
 button,
@@ -2333,10 +2305,34 @@ textarea:focus {
 /* UC-42a: barra de menú de escritorio */
 .menu-bar {
   display: flex;
+  align-items: center;
   gap: 0.15rem;
   padding: 0.2rem 0.6rem;
   border-bottom: 1px solid var(--border-soft, var(--border));
   background: var(--surface-2, var(--surface));
+}
+
+/* UC-46: marca al principio del menú y herramientas a la derecha (sin cabecera) */
+.menu-brand {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem 0 0.1rem;
+  white-space: nowrap;
+}
+
+.menu-brand-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.menu-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--border-soft, var(--border));
 }
 
 .menu-root {
