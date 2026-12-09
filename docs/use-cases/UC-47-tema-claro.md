@@ -3,7 +3,7 @@
 - **ID:** UC-47
 - **Issue:** [#140](https://github.com/DamianGuidone/RewindDB/issues/140)
 - **Rama:** `feat/tema-claro` (desde `main`)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-09 · Theme claro verificado en navegador real
 
 ## Objetivo
 
@@ -18,6 +18,6 @@ Sumar un **theme claro** real como tercera opción de apariencia: hoy sólo hay 
 
 ## Criterios de aceptación
 
-- [ ] Elegir Claro aclara toda la app (chrome, árbol, paneles y Monaco `vs`) y persiste entre sesiones.
-- [ ] Una preferencia previa de alto contraste (`rewinddb.contrast=high`) se migra a `high` sin perderla; el default sigue siendo oscuro.
-- [ ] `npm test` y build en verde; captura del theme claro verificada en navegador.
+- [x] Elegir Claro aclara toda la app (chrome, árbol, paneles y Monaco `vs`) y persiste entre sesiones.
+- [x] Una preferencia previa de alto contraste (`rewinddb.contrast=high`) se migra a `high` sin perderla; el default sigue siendo oscuro.
+- [x] `npm test` **145/145** y build en verde; captura del theme claro en `uc47-tema/claro.png`.

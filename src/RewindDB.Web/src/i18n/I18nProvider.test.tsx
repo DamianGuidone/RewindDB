@@ -3,15 +3,17 @@ import { afterEach, expect, it } from 'vitest';
 import { I18nProvider, interpolate, useI18n } from './I18nProvider';
 
 function Probe() {
-  const { t, culture, setCulture, highContrast, setHighContrast } = useI18n();
+  const { t, culture, setCulture, highContrast, setHighContrast, theme, setTheme } = useI18n();
   return (
     <>
       <p data-testid="titulo">{t('WebSourceTitle')}</p>
       <p data-testid="interpolado">{t('WebMaterialized', [2, 'salida'])}</p>
       <span data-testid="cultura">{culture}</span>
       <span data-testid="contraste">{String(highContrast)}</span>
+      <span data-testid="tema">{theme}</span>
       <button type="button" onClick={() => setCulture('en')}>en</button>
       <button type="button" onClick={() => setHighContrast(true)}>contrast</button>
+      <button type="button" onClick={() => setTheme('light')}>light</button>
     </>
   );
 }
@@ -19,6 +21,7 @@ function Probe() {
 afterEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute('data-contrast');
+  document.documentElement.removeAttribute('data-theme');
 });
 
 it('cambia idioma y contraste en caliente sin recargar', () => {
@@ -38,6 +41,22 @@ it('cambia idioma y contraste en caliente sin recargar', () => {
   fireEvent.click(screen.getByRole('button', { name: 'contrast' }));
   expect(document.documentElement.dataset.contrast).toBe('high');
   expect(screen.getByTestId('contraste')).toHaveTextContent('true');
+});
+
+it('UC-47: migra el contraste previo a high y persiste el theme claro', () => {
+  localStorage.setItem('rewinddb.contrast', 'high');
+  render(<I18nProvider><Probe /></I18nProvider>);
+
+  expect(screen.getByTestId('tema')).toHaveTextContent('high');
+  expect(document.documentElement.dataset.theme).toBe('high');
+  expect(screen.getByTestId('contraste')).toHaveTextContent('true');
+
+  fireEvent.click(screen.getByRole('button', { name: 'light' }));
+  expect(screen.getByTestId('tema')).toHaveTextContent('light');
+  expect(document.documentElement.dataset.theme).toBe('light');
+  expect(document.documentElement.dataset.contrast).toBe('normal');
+  expect(screen.getByTestId('contraste')).toHaveTextContent('false');
+  expect(localStorage.getItem('rewinddb.theme')).toBe('light');
 });
 
 it('interpola parametros nombrados, posicionales y con formato', () => {

@@ -25,7 +25,7 @@ export default function MonacoView({
   value, original, keywords, readOnly, onChange, onSelectionChange, currentLine,
   fontSize = 13, wordWrap = false, minimap = true,
 }: MonacoViewProps) {
-  const { highContrast } = useI18n();
+  const { theme } = useI18n();
   useEffect(() => registerSql(keywords), [keywords]);
   const selectionRef = useRef(onSelectionChange);
   selectionRef.current = onSelectionChange;
@@ -78,7 +78,7 @@ export default function MonacoView({
         language="sql"
         original={original}
         modified={value}
-        theme={highContrast ? 'hc-black' : 'vs-dark'}
+        theme={theme === 'high' ? 'hc-black' : theme === 'light' ? 'vs' : 'vs-dark'}
         options={{ ...options, renderSideBySide: true }}
       />
       </div>
@@ -104,7 +104,7 @@ export default function MonacoView({
           );
         });
       }}
-      theme={highContrast ? 'hc-black' : 'vs-dark'}
+      theme={theme === 'high' ? 'hc-black' : theme === 'light' ? 'vs' : 'vs-dark'}
       options={options}
     />
     </div>

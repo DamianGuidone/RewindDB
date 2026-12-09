@@ -11,6 +11,8 @@ import es from './messages.es.json';
 import en from './messages.en.json';
 
 export type Culture = 'es' | 'en';
+/** UC-47: apariencia — oscuro (default), claro o alto contraste. */
+export type ThemeId = 'dark' | 'light' | 'high';
 export type Messages = Record<string, string>;
 export type TranslateParams = Record<string, string | number> | Array<string | number>;
 
@@ -21,6 +23,10 @@ export interface I18nValue {
   setCulture: (culture: Culture) => void;
   /** Busca en la cultura activa; fallback a es-AR y, por último, a la clave. */
   t: (key: string, params?: TranslateParams) => string;
+  /** UC-47: theme activo (`high` = alto contraste). */
+  theme: ThemeId;
+  setTheme: (theme: ThemeId) => void;
+  /** Derivado de `theme === 'high'` (compatibilidad con consumidores previos). */
   highContrast: boolean;
   setHighContrast: (value: boolean) => void;
 }
@@ -47,11 +53,21 @@ function initialCulture(): Culture {
   return navigator.language.toLowerCase().startsWith('en') ? 'en' : 'es';
 }
 
+function initialTheme(): ThemeId {
+  const saved = localStorage.getItem('rewinddb.theme');
+  if (saved === 'dark' || saved === 'light' || saved === 'high') return saved;
+  // Migración desde la preferencia previa de alto contraste.
+  return localStorage.getItem('rewinddb.contrast') === 'high' ? 'high' : 'dark';
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [culture, setCultureState] = useState<Culture>(initialCulture);
-  const [highContrast, setHighContrastState] = useState(
-    () => localStorage.getItem('rewinddb.contrast') === 'high',
-  );
+  const [theme, setThemeState] = useState<ThemeId>(initialTheme);
+  const highContrast = theme === 'high';
+
+  const setHighContrast = useCallback((value: boolean) => {
+    setThemeState(value ? 'high' : 'dark');
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = culture === 'en' ? 'en' : 'es-AR';
@@ -59,9 +75,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [culture]);
 
   useEffect(() => {
-    document.documentElement.dataset.contrast = highContrast ? 'high' : 'normal';
-    localStorage.setItem('rewinddb.contrast', highContrast ? 'high' : 'normal');
-  }, [highContrast]);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.contrast = theme === 'high' ? 'high' : 'normal';
+    localStorage.setItem('rewinddb.theme', theme);
+    localStorage.setItem('rewinddb.contrast', theme === 'high' ? 'high' : 'normal');
+  }, [theme]);
 
   const t = useCallback(
     (key: string, params?: TranslateParams) =>
@@ -74,10 +92,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       culture,
       setCulture: setCultureState,
       t,
+      theme,
+      setTheme: setThemeState,
       highContrast,
-      setHighContrast: setHighContrastState,
+      setHighContrast,
     }),
-    [culture, t, highContrast],
+    [culture, t, theme, highContrast, setHighContrast],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
@@ -87,6 +107,8 @@ const fallback: I18nValue = {
   culture: 'es',
   setCulture: () => undefined,
   t: (key, params) => interpolate((es as Messages)[key] ?? key, params),
+  theme: 'dark',
+  setTheme: () => undefined,
   highContrast: false,
   setHighContrast: () => undefined,
 };

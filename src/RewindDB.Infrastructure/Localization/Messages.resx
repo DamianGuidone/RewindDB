@@ -90,6 +90,9 @@ Opciones: --user, --dry-run, --stop-on-error, --single-transaction, --file, --lo
   <data name="UiLight"><value>Claro</value></data>
   <data name="UiDark"><value>Oscuro</value></data>
   <data name="UiHighContrast"><value>Alto contraste</value></data>
+  <data name="ThemeDark"><value>Oscuro</value></data>
+  <data name="ThemeLight"><value>Claro</value></data>
+  <data name="ThemeHigh"><value>Alto contraste</value></data>
   <data name="UiFolder"><value>Carpeta de scripts</value></data>
   <data name="UiError"><value>ERROR: {0}</value></data>
   <data name="UiTrialNone"><value>No hay una prueba abierta.</value></data>

@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — UC-47: theme claro (Oscuro / Claro / Alto contraste)
+
+- **UC-47** (`docs/use-cases/UC-47-tema-claro.md`) + Issue [#140](https://github.com/DamianGuidone/RewindDB/issues/140) + rama `feat/tema-claro`.
+- `feat(web)`: **theme claro** como tercera opción de apariencia —el provider pasa a `theme: dark|light|high` con persistencia `rewinddb.theme` y migración transparente desde la preferencia previa de alto contraste (`highContrast` queda derivado)—; paleta clara completa en CSS (chrome, árbol flexlayout y panel de conexión se aclaran vía variables) y Monaco según theme (`vs-dark`/`vs`/`hc-black`). El select **Tema** del cluster reemplaza al checkbox de alto contraste; el comando de paleta cicla los tres temas.
+- `test`: migración legacy y persistencia del claro en `I18nProvider.test`; `npm test` **145/145**, 520 claves `.resx`, captura del claro verificada en navegador (`uc47-tema/claro.png`).
+
 ## 2026-12-08 — Fix: espaciado del editor compacto (el código protagonista)
 
 - **Issue [#138](https://github.com/DamianGuidone/RewindDB/issues/138)** + rama `fix/espaciado-editor`. Sólo CSS/Monaco.
