@@ -2,6 +2,14 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-09 — UC-51: todos los endpoints documentados en Swagger (OpenAPI presentable)
+
+- **Issue [#165](https://github.com/DamianGuidone/RewindDB/issues/165)** + rama `fix/swagger-documentacion`. Spec previa: `docs/use-cases/UC-51-swagger-documentacion.md`.
+- Pedido del usuario: revisar cada método de la API y documentarlo porque en Swagger aparecían pelados. Diagnóstico medido sobre `/openapi/v1.json`: los 34 endpoints tenían nombre/tag/resumen, pero sin descripción de operación, sin respuestas 400/404, sin parámetros descritos, sin ejemplos de request, DTOs sin ninguna descripción de propiedades, tags sin texto e `info` sin licencia.
+- `docs(api)`: **las 35 operaciones** con descripción completa (qué hace, efectos secundarios y notas de seguridad), `Produces<ProblemDetails>(400)` en 23 y `(404)` en 10 donde el handler los devuelve, parámetros de ruta/query descritos (11/11) y **ejemplos de request** reales en los 19 POST/PUT con body (SQLite `:memory:`, carpetas de ejemplo) para que «Try it out» arranque solo.
+- `docs(api)`: descripciones de esquemas DTO por tipo/propiedad vía *schema transformer* (`OpenApiDocumentation.cs`: 52/53 tipos y 181/196 propiedades; el generador de Microsoft no lee comentarios XML ni `[Description]`, verificado empíricamente) y *operation transformer* central por `operationId` para ejemplos/parámetros (el `WithOpenApi` por endpoint está obsoleto en .NET 10 y no aplica). Documento con licencia **MIT License** y los 9 tags con su descripción.
+- Sin cambios de comportamiento ni de contratos (no se regenera `schema.d.ts`). Verificado contra el JSON crudo (35/35 con descripción) y en la UI `/swagger` (operación expandida). `dotnet test` **92 passed** (+3 skipped de integración) y build **0 advertencias**.
+
 ## 2026-12-09 — UC-50: pantalla «Acerca de RewindDB» con copyright y licencia MIT
 
 - **Issue [#163](https://github.com/DamianGuidone/RewindDB/issues/163)** + rama `feat/acerca-de`. Spec previa: `docs/use-cases/UC-50-acerca-de.md`.
