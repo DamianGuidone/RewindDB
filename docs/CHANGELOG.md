@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Fix: espaciado del editor compacto (el código protagonista)
+
+- **Issue [#138](https://github.com/DamianGuidone/RewindDB/issues/138)** + rama `fix/espaciado-editor`. Sólo CSS/Monaco.
+- Reporte del usuario con captura: entre tabs de documento, dos filas de botones, preferencias, ruta y radios de vista se comía el alto útil y Monaco quedaba con pocas líneas visibles.
+- `fix(web)`: Monaco pasa de altura fija 420px a **`height: 100%`** del shell flex (`automaticLayout` ya estaba activo; el wrap flexa al resto disponible, mín. 120px) y el chrome del editor se compacta: toolbar de acciones en **una sola fila** con scroll horizontal, paddings/gaps reducidos en `.editor-view`/`.editor-shell`/tabs, ruta del archivo como línea meta de una línea con ellipsis (`.editor-path`) y notas sin márgenes extra. Verificado por captura (`uc-espaciado-editor/`) y suite completa (**144/144**).
+
 ## 2026-12-08 — Fix: el contenido ya no se borra al alternar pestañas + cluster Idioma prolijo
 
 - **Issue [#136](https://github.com/DamianGuidone/RewindDB/issues/136)** + rama `fix/contenido-paneles-bug`.
