@@ -1461,7 +1461,7 @@ export default function App() {
                   </div>
                   {workspace.selectedScript ? (
                     <>
-                      <p role="status">
+                      <p role="status" className="editor-path">
                         <code>{workspace.selectedScript.path}</code>
                         {engine ? ` · ${t('WebEngineInline')} ${engine.displayName}` : ''}
                       </p>

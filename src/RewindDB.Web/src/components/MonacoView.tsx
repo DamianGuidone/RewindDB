@@ -74,7 +74,7 @@ export default function MonacoView({
     return (
       <div className="monaco-wrap" ref={wrapRef}>
       <DiffEditor
-        height={420}
+        height="100%"
         language="sql"
         original={original}
         modified={value}
@@ -88,7 +88,7 @@ export default function MonacoView({
   return (
     <div className="monaco-wrap" ref={wrapRef}>
     <Editor
-      height={420}
+      height="100%"
       language="sql"
       value={value}
       onChange={(next) => onChange?.(next ?? '')}
