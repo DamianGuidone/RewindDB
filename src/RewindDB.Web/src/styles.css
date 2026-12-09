@@ -2242,6 +2242,37 @@ textarea:focus {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+/* UC-45c: superficie del árbol v2 (flexlayout) */
+.dock-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.dock-area .flexlayout__layout {
+  height: 100%;
+}
+
+.dock-tab-panel {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+}
+
+.dock-tab-panel-editor {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dock-tab-panel .help-button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  z-index: 6;
+}
+
 .side-tabs .tab-move-button,
 .bottom-tabs .tab-move-button {
   padding: 0 0.35rem;

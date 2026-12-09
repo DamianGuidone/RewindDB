@@ -1,8 +1,93 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import { jsonResponse, problemResponse, stubApi } from './test/mockApi';
+
+// UC-45c: flexlayout no pinta contenidos en jsdom (mide geometría real con
+// ResizeObserver y rects 0). Se reemplaza sólo el componente Layout por un
+// doble mínimo que recorre el modelo real y pinta la pestaña seleccionada de
+// cada tabset vía la factory real; Model/Actions y los contenidos son reales.
+vi.mock('flexlayout-react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('flexlayout-react')>();
+  const React = await import('react');
+
+  function StubLayout(props: {
+    model: { toJson: () => never };
+    factory: (node: never) => React.ReactNode;
+  }) {
+    const [selectedByTabSet, setSelectedByTabSet] = React.useState<Record<string, string>>({});
+    // La selección programática (focusPanel) llega por el modelo: al cambiar
+    // de instancia se descarta la selección local del stub.
+    const [lastModel, setLastModel] = React.useState(props.model);
+    if (lastModel !== props.model) {
+      setLastModel(props.model);
+      setSelectedByTabSet({});
+    }
+    const json = props.model.toJson() as unknown as {
+      layout: never;
+      subLayouts?: Record<string, { layout: never }>;
+    };
+
+    const renderTabSet = (tabSet: {
+      id?: string;
+      selected?: number;
+      children?: Array<{ id?: string; name?: string }>;
+    }) => {
+      const tabs = tabSet.children ?? [];
+      const selectedId = selectedByTabSet[tabSet.id ?? '']
+        ?? tabs[tabSet.selected ?? 0]?.id;
+      return React.createElement(
+        'div',
+        { key: tabSet.id ?? tabs.map((tab) => tab.id).join(','), className: 'stub-tabset' },
+        React.createElement(
+          'div',
+          { role: 'tablist' },
+          tabs.map((tab) => React.createElement(
+            'button',
+            {
+              key: tab.id,
+              type: 'button',
+              role: 'tab',
+              'aria-selected': selectedId === tab.id,
+              onClick: () => setSelectedByTabSet((current) => ({ ...current, [tabSet.id ?? '']: tab.id ?? '' })),
+            },
+            tab.name ?? tab.id,
+          )),
+        ),
+        selectedId ? props.factory({ getComponent: () => selectedId } as never) : null,
+      );
+    };
+
+    const renderRow = (row: { children?: Array<never> }): React.ReactNode => (
+      React.createElement(
+        'div',
+        { className: 'stub-row' },
+        (row.children ?? []).map((child: never, index: number) => {
+          const node = child as unknown as { type?: string; id?: string; children?: never[] };
+          return node.type === 'tabset'
+            ? renderTabSet(node as never)
+            : React.createElement(
+              'div',
+              { key: `row-${index}` },
+              renderRow(node as never),
+            );
+        }),
+      )
+    );
+
+    return React.createElement(
+      'div',
+      { className: 'flexlayout__layout' },
+      renderRow(json.layout),
+      ...Object.values(json.subLayouts ?? {}).map((sub, index) => (
+        React.createElement('div', { key: `float-${index}`, className: 'stub-float' }, renderRow(sub.layout))
+      )),
+    );
+  }
+
+  return { ...actual, Layout: StubLayout };
+});
 
 function renderApp() {
   return render(<I18nProvider><App /></I18nProvider>);
@@ -31,7 +116,7 @@ async function useLocalFolder() {
   await showSideView('Archivos locales');
   const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
   fireEvent.change(within(files).getByLabelText('Carpeta local'), { target: { value: 'C:\\scripts' } });
-  fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
+  fireEvent.click(await within(files).findByRole('button', { name: 'Listar archivos' }));
   await within(files).findByText('C:\\scripts\\a.sql');
   await vi.waitFor(() =>
     expect(within(files).getByRole('button', { name: 'Usar selección' })).toBeEnabled());
@@ -70,18 +155,23 @@ function executionPanel() {
   return screen.getByRole('tabpanel', { name: 'Ejecución' });
 }
 
-/** UC-40b: abre la derecha-medio (Preview/IA) desde su tira si está cerrada. */
+/** UC-45c: abre la pestaña Preview (menú Ejecutar) si no está en el árbol. */
 async function openRightMiddle() {
-  if (!document.querySelector('.dock-panel-right-middle')) {
-    const strip = document.querySelector('.dock-strip-right-middle .dock-strip-button') as HTMLElement | null;
-    if (strip) fireEvent.click(strip);
+  if (!screen.queryByRole('tabpanel', { name: 'Vista previa e IA' })) {
+    const menubar = screen.getByRole('menubar');
+    fireEvent.click(menubar.querySelectorAll('.menu-bar-button')[3]);
+    const menu = screen.getByRole('menu', { name: 'Ejecutar' });
+    const item = within(menu).getAllByRole('menuitemcheckbox')
+      .find((el) => el.textContent?.includes('Analizar impacto'));
+    expect(item).toBeDefined();
+    fireEvent.click(item!);
   }
   await vi.waitFor(() =>
-    expect(document.querySelector('.dock-panel-right-middle')).not.toBeNull());
+    expect(screen.getByRole('tabpanel', { name: 'Vista previa e IA' })).toBeInTheDocument());
 }
 
 function previewZone(): HTMLElement {
-  return document.querySelector('.dock-panel-right-middle') as HTMLElement;
+  return screen.getByRole('tabpanel', { name: 'Vista previa e IA' });
 }
 
 it('muestra un shell por tabs sin pasos guiados', async () => {
@@ -134,7 +224,7 @@ it('lista la carpeta local y envia la seleccion al plan', async () => {
 
   const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
   fireEvent.change(within(files).getByLabelText('Carpeta local'), { target: { value: 'C:\\scripts' } });
-  fireEvent.click(within(files).getByRole('button', { name: 'Listar archivos' }));
+  fireEvent.click(await within(files).findByRole('button', { name: 'Listar archivos' }));
   expect(await within(files).findByText('C:\\scripts\\a.sql')).toBeInTheDocument();
 
   await vi.waitFor(() =>
@@ -183,7 +273,8 @@ it('inserta la sugerencia de IA como rollback y la guarda sin aplicarla', async 
   await buildAndSelect();
 
   await openRightMiddle();
-  const zone = previewZone();
+  fireEvent.click(screen.getByRole('tab', { name: /Sugerencia de rollback/ }));
+  const zone = screen.getByRole('tabpanel', { name: 'Sugerencia de rollback (IA)' });
   fireEvent.click(within(zone).getByRole('button', { name: 'Sugerir rollback' }));
   expect(await within(zone).findByLabelText('Rollback sugerido')).toHaveValue('delete from t;');
   expect(callsTo('/api/apply').length).toBe(0);
@@ -271,10 +362,8 @@ it('alterna tabs inferiores sin perder la consola de pruebas', async () => {
   stubApi();
   await loadApp();
 
-  fireEvent.click(screen.getByRole('tab', { name: /Consola SQL|Consola de pruebas/ }));
-  await vi.waitFor(() =>
-    expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull());
-  const zone = document.querySelector('.dock-panel-bottom-middle') as HTMLElement;
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Prueba' }));
+  const zone = await screen.findByRole('tabpanel', { name: 'Prueba' });
   expect(within(zone).getByRole('button', { name: 'Probar (abrir transacción)' })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Ejecución' }));
@@ -307,9 +396,7 @@ it('ejecuta una prueba desde el editor y muestra el resultado', async () => {
   const editor = screen.getByRole('region', { name: 'Editor' });
   fireEvent.click(within(editor).getByRole('button', { name: 'Ejecutar prueba' }));
 
-  await vi.waitFor(() =>
-    expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull());
-  const zone = document.querySelector('.dock-panel-bottom-middle') as HTMLElement;
+  const zone = await screen.findByRole('tabpanel', { name: 'Prueba' });
   expect(zone).toHaveTextContent('select 1');
   await vi.waitFor(() =>
     expect(callsTo('/api/trials', 'POST').length).toBeGreaterThanOrEqual(2));
@@ -801,7 +888,8 @@ it('sin proveedor IA configurado avisa y deshabilita Sugerir', async () => {
   await buildAndSelect();
 
   await openRightMiddle();
-  const zone = previewZone();
+  fireEvent.click(screen.getByRole('tab', { name: /Sugerencia de rollback/ }));
+  const zone = screen.getByRole('tabpanel', { name: 'Sugerencia de rollback (IA)' });
   expect(await within(zone).findByText(/Configurá un proveedor IA/)).toBeInTheDocument();
   expect(within(zone).getByRole('button', { name: 'Sugerir rollback' })).toBeDisabled();
 });
@@ -1060,161 +1148,26 @@ it('arrastra con el puntero desde el handle y persiste el orden', async () => {
       .toEqual(['C:\\scripts\\b.sql', 'C:\\scripts\\a.sql']));
 });
 
-it('el panel de trabajo de la secuencia colapsa y persiste', async () => {
-  stubApi();
-  await loadApp();
-
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
-  expect(within(plan).getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
-  fireEvent.click(within(plan).getByRole('button', { name: 'Contraer panel' }));
-  expect(screen.queryByRole('button', { name: 'Calcular plan' })).toBeNull();
-
-  const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-    panels?: { plan?: { open?: boolean } };
-  };
-  expect(layout.panels?.plan?.open).toBe(false);
-
-  const stripButton = [...document.querySelectorAll('.dock-strip-right .dock-strip-button')]
-    .find((el) => el.getAttribute('title') === 'Plan') as HTMLElement;
-  fireEvent.click(stripButton);
-  expect(within(screen.getByRole('tabpanel', { name: 'Plan' }))
-    .getByRole('button', { name: 'Calcular plan' })).toBeInTheDocument();
-});
-
-it('la barra de tareas muestra y oculta el Plan restaurandolo como estaba', async () => {
-  stubApi();
-  await loadApp();
-
-  const bar = screen.getByRole('navigation', { name: 'Barra de tareas' });
-  const planToggle = within(bar).getByRole('button', { name: /Plan/ });
-  expect(planToggle).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
-
-  fireEvent.click(planToggle);
-  expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
-  const hidden = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-    panels?: { plan?: { open?: boolean; width?: number } };
-    taskBar?: string[];
-  };
-  expect(hidden.panels?.plan?.open).toBe(false);
-  expect(hidden.taskBar).toContain('plan');
-
-  const strip = [...document.querySelectorAll('.dock-strip-right .dock-strip-button')]
-    .find((el) => el.getAttribute('title') === 'Plan') as HTMLElement;
-  fireEvent.click(strip);
-  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
-  const shown = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-    panels?: { plan?: { open?: boolean } };
-  };
-  expect(shown.panels?.plan?.open).toBe(true);
-});
-
-it('la columna izquierda y el panel inferior persisten en el layout', async () => {
-  stubApi();
-  await loadApp();
-
-  // Contraer la izquierda desde la barra de actividad.
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar barra lateral' }));
-  await vi.waitFor(() => {
-    const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-      panels?: { left?: { open?: boolean } };
-    };
-    expect(layout.panels?.left?.open).toBe(false);
-  });
-
-  // Reabrir: el explorador vuelve con la vista activa.
-  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar barra lateral' }));
-  const files = screen.getByRole('tabpanel', { name: 'Archivos locales' });
-  expect(within(files).getByLabelText('Carpeta local')).toBeInTheDocument();
-
-  // El inferior se contrae desde su header y persiste cerrado.
-  const bottomDock = document.querySelector('.dock-panel-bottom') as HTMLElement;
-  fireEvent.click(within(bottomDock).getByRole('button', { name: 'Contraer panel' }));
-  await vi.waitFor(() => {
-    const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-      panels?: { bottom?: { open?: boolean } };
-    };
-    expect(layout.panels?.bottom?.open).toBe(false);
-  });
-  expect(screen.queryByRole('tabpanel', { name: 'Prueba' })).toBeNull();
-});
-
-it('las zonas medio nacen cerradas y se abren desde la barra persistiendo', async () => {
-  stubApi();
-  await loadApp();
-
-  // Por defecto las tres zonas medio están cerradas (editor a ancho completo).
-  expect(document.querySelector('.dock-panel-right-middle')).toBeNull();
-
-  const bar = screen.getByRole('navigation', { name: 'Barra de tareas' });
-  fireEvent.click(within(bar).getByRole('button', { name: /Mostrar u ocultar: Prueba/ }));
-
-  const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-    panels?: Record<string, { open?: boolean }>;
-  };
-  expect(layout.panels?.['bottom-middle']?.open).toBe(true);
-  expect(document.querySelector('.dock-panel-bottom-middle')).not.toBeNull();
-});
-
-it('el menú de escritorio ejecuta los mismos comandos que la paleta', async () => {
-  stubApi();
-  await loadApp();
-  await chooseProfile();
-  await useLocalFolder();
-  await buildAndSelect();
-
-  const menubar = screen.getByRole('menubar');
-  fireEvent.click(menubar.querySelectorAll('.menu-bar-button')[3]);
-  const menu = screen.getByRole('menu', { name: 'Ejecutar' });
-  fireEvent.click(within(menu).getAllByRole('menuitemcheckbox')
-    .find((el) => el.textContent?.includes('Aplicar plan'))!);
-
-  const execution = screen.getByRole('tabpanel', { name: 'Ejecución' });
-  expect(await within(execution).findByRole('button', { name: 'Confirmar apply' })).toBeInTheDocument();
-  expect(callsTo('/api/apply', 'POST').length).toBe(0);
-});
-
-it('arrastra el header del Plan a otra zona y persiste la nueva zona', async () => {
-  stubApi();
-  await loadApp();
-
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
-  const header = within(plan).getByRole('heading', { name: /Plan/ });
-  fireEvent.pointerDown(header, { clientX: 10, clientY: 10 });
-  fireEvent.pointerMove(window, { clientX: 60, clientY: 60 });
-
-  // Overlay visible con las siete zonas (centro deshabilitada).
-  const overlay = screen.getByRole('dialog', { name: 'Soltar acá para anclar' });
-  expect(within(overlay).getAllByRole('button')).toHaveLength(7);
-  expect(within(overlay).getByRole('button', { name: 'Centro (editor)' })).toBeDisabled();
-
-  const target = within(overlay).getByRole('button', { name: 'Izquierda' });
-  Object.defineProperty(target, 'getBoundingClientRect', {
-    value: () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }),
-  });
-  Object.defineProperty(document, 'elementFromPoint', {
-    value: () => target,
-    configurable: true,
-  });
-  fireEvent.pointerMove(window, { clientX: 50, clientY: 50 });
-  fireEvent.pointerUp(window);
-
-  await vi.waitFor(() => {
-    const layout = JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-      panels?: { plan?: { zone?: string; open?: boolean } };
-    };
-    expect(layout.panels?.plan?.zone).toBe('left');
-    expect(layout.panels?.plan?.open).toBe(true);
-  });
-  expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull();
-});
-
 function layoutGuardado() {
-  return JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}') as {
-    panels?: Record<string, { zone?: string; open?: boolean; height?: number; floating?: { x: number; y: number; width: number; height: number } }>;
-    tabOrder?: string[];
-    tabGroup?: Record<string, string>;
-    floatingOrder?: string[];
+  const parsed = JSON.parse(localStorage.getItem('rewinddb.layout.v2') ?? '{}') as {
+    hiddenTabs?: string[];
+    taskBar?: string[];
+    model?: { layout?: unknown; subLayouts?: Record<string, { layout?: unknown }> };
+  };
+  const present: string[] = [];
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    const current = node as { type?: string; id?: string; children?: unknown[] };
+    if (current.type === 'tab' && current.id) present.push(current.id);
+    for (const child of current.children ?? []) walk(child);
+  };
+  walk(parsed.model?.layout);
+  for (const sub of Object.values(parsed.model?.subLayouts ?? {})) walk(sub.layout);
+  return {
+    hiddenTabs: parsed.hiddenTabs ?? [],
+    taskBar: parsed.taskBar ?? [],
+    present,
+    model: parsed.model,
   };
 }
 
@@ -1231,7 +1184,83 @@ function clickEnMenu(menu: HTMLElement, texto: string) {
   fireEvent.click(item!);
 }
 
-it('aplica el preset Escritura desde el menú Ver y persiste', async () => {
+it('cerrar el Plan desde la barra de tareas persiste en v2 y reabrir lo restaura', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Plan' }));
+  await vi.waitFor(() => expect(layoutGuardado().hiddenTabs).toContain('plan'));
+  expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Plan' }));
+  await vi.waitFor(() => expect(layoutGuardado().present).toContain('plan'));
+  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
+});
+
+it('la pestaña activa se recuerda al recargar la app', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Historial' }));
+  await vi.waitFor(() =>
+    expect(screen.getByRole('tabpanel', { name: 'Historial' })).toBeInTheDocument());
+
+  cleanup();
+  await loadApp();
+  expect(screen.getByRole('tabpanel', { name: 'Historial' })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Historial' })).toHaveAttribute('aria-selected', 'true');
+});
+
+it('las pestañas medio nacen cerradas y el Detalle se abre desde Ver persistiendo', async () => {
+  stubApi();
+  await loadApp();
+
+  expect(layoutGuardado().hiddenTabs).toEqual(
+    expect.arrayContaining(['detail', 'preview', 'ai', 'trial']),
+  );
+  expect(screen.queryByRole('tabpanel', { name: 'Detalle del script' })).toBeNull();
+
+  clickEnMenu(abrirMenuVer(), 'Detalle del script');
+  expect(await screen.findByRole('tabpanel', { name: 'Detalle del script' })).toBeInTheDocument();
+  await vi.waitFor(() => expect(layoutGuardado().hiddenTabs).not.toContain('detail'));
+});
+
+it('el check de Ver refleja la pestaña cerrada y el ítem la reabre', async () => {
+  stubApi();
+  await loadApp();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Historial' }));
+  await vi.waitFor(() => expect(layoutGuardado().hiddenTabs).toContain('history'));
+
+  let menu = abrirMenuVer();
+  const item = within(menu).getAllByRole('menuitemcheckbox')
+    .find((el) => el.textContent?.includes('Historial'));
+  expect(item).toHaveAttribute('aria-checked', 'false');
+
+  fireEvent.click(item!);
+  await vi.waitFor(() => expect(layoutGuardado().present).toContain('history'));
+  menu = abrirMenuVer();
+  const reopened = within(menu).getAllByRole('menuitemcheckbox')
+    .find((el) => el.textContent?.includes('Historial'));
+  expect(reopened).toHaveAttribute('aria-checked', 'true');
+});
+
+it('cerrar todas las pestañas del explorador elimina su tabset y reabrir lo recrea', async () => {
+  stubApi();
+  await loadApp();
+
+  for (const label of ['Archivos locales', 'Orígenes remotos', 'Snippets', 'Conexión', 'Historial']) {
+    fireEvent.click(screen.getByRole('button', { name: `Mostrar u ocultar: ${label}` }));
+  }
+  await vi.waitFor(() =>
+    expect(JSON.stringify(layoutGuardado().model ?? {})).not.toContain('"dock-left"'));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar: Archivos locales' }));
+  await vi.waitFor(() =>
+    expect(screen.getByRole('tabpanel', { name: 'Archivos locales' })).toBeInTheDocument());
+});
+
+it('aplica el preset Escritura desde el menú Ver y persiste en v2', async () => {
   stubApi();
   await loadApp();
 
@@ -1239,9 +1268,10 @@ it('aplica el preset Escritura desde el menú Ver y persiste', async () => {
 
   await vi.waitFor(() => {
     const layout = layoutGuardado();
-    expect(layout.panels?.plan?.open).toBe(false);
-    expect(layout.panels?.['left-middle']?.open).toBe(true);
-    expect(layout.panels?.bottom?.open).toBe(false);
+    expect(layout.hiddenTabs).toContain('plan');
+    expect(layout.hiddenTabs).toContain('execution');
+    expect(layout.present).toContain('detail');
+    expect(layout.present).toContain('editor');
   });
   expect(screen.queryByRole('tabpanel', { name: 'Plan' })).toBeNull();
 });
@@ -1251,153 +1281,32 @@ it('restablecer layout pide confirmación: cancelar conserva y aceptar vuelve a 
   await loadApp();
 
   clickEnMenu(abrirMenuVer(), 'Preset de layout: Ejecución');
-  await vi.waitFor(() => expect(layoutGuardado().panels?.bottom?.height).toBe(280));
+  await vi.waitFor(() => expect(layoutGuardado().present).toContain('trial'));
 
   vi.stubGlobal('confirm', vi.fn(() => false));
   clickEnMenu(abrirMenuVer(), 'Restablecer layout');
-  expect(layoutGuardado().panels?.bottom?.height).toBe(280);
+  expect(layoutGuardado().present).toContain('trial');
 
   vi.stubGlobal('confirm', vi.fn(() => true));
   clickEnMenu(abrirMenuVer(), 'Restablecer layout');
-  await vi.waitFor(() => expect(layoutGuardado().panels?.bottom?.height).toBe(220));
-});
-
-it('reordena las pestañas del explorador con Alt+flecha y persiste', async () => {
-  stubApi();
-  await loadApp();
-
-  fireEvent.keyDown(screen.getByRole('tab', { name: 'Archivos locales' }), { key: 'ArrowRight', altKey: true });
-
   await vi.waitFor(() => {
-    const layout = layoutGuardado();
-    expect(layout.tabOrder!.indexOf('sources')).toBeLessThan(layout.tabOrder!.indexOf('files'));
-  });
-  const sideTabs = document.querySelector('.side-tabs')!;
-  const labels = [...sideTabs.querySelectorAll('[role="tab"]')].map((el) => el.textContent?.trim());
-  expect(labels[0]).toContain('Orígenes');
-  expect(labels[1]).toContain('Archivos locales');
-});
-
-it('arrastra una pestaña sobre otra para reordenarla en su grupo', async () => {
-  stubApi();
-  await loadApp();
-
-  const historyTab = screen.getByRole('tab', { name: 'Historial' });
-  fireEvent.pointerDown(historyTab, { clientX: 10, clientY: 10 });
-  fireEvent.pointerMove(window, { clientX: 60, clientY: 10 });
-
-  const filesTab = screen.getByRole('tab', { name: 'Archivos locales' });
-  Object.defineProperty(document, 'elementFromPoint', {
-    value: () => filesTab.closest('[data-tab-id]') ?? filesTab,
-    configurable: true,
-  });
-  fireEvent.pointerMove(window, { clientX: 70, clientY: 10 });
-  fireEvent.pointerUp(window);
-
-  await vi.waitFor(() => {
-    const layout = layoutGuardado();
-    expect(layout.tabOrder!.indexOf('history')).toBeLessThan(layout.tabOrder!.indexOf('files'));
+    expect(layoutGuardado().present).toContain('plan');
+    expect(layoutGuardado().hiddenTabs).toContain('trial');
   });
 });
 
-it('mueve Historial al grupo inferior con el overlay de zonas y persiste', async () => {
+it('el botón de actividad alterna Archivos y persiste', async () => {
   stubApi();
   await loadApp();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Mover pestaña Historial a otra zona…' }));
-  const overlay = screen.getByRole('dialog', { name: 'Soltar acá para anclar' });
-  // Sólo las zonas de los dos grupos están habilitadas.
-  expect(within(overlay).getByRole('button', { name: 'Abajo' })).toBeEnabled();
-  expect(within(overlay).getByRole('button', { name: 'Izquierda' })).toBeEnabled();
-  expect(within(overlay).getByRole('button', { name: 'Derecha' })).toBeDisabled();
+  const toggle = screen.getByRole('button', { name: 'Mostrar u ocultar barra lateral' });
+  fireEvent.click(toggle);
+  await vi.waitFor(() => expect(layoutGuardado().hiddenTabs).toContain('files'));
+  expect(screen.queryByRole('tabpanel', { name: 'Archivos locales' })).toBeNull();
 
-  fireEvent.click(within(overlay).getByRole('button', { name: 'Abajo' }));
-
-  await vi.waitFor(() => {
-    expect(layoutGuardado().tabGroup?.history).toBe('bottom');
-  });
-  const sideTabs = document.querySelector('.side-tabs')! as HTMLElement;
-  expect(within(sideTabs).queryByRole('tab', { name: 'Historial' })).toBeNull();
-  const historyPanel = screen.getByRole('tabpanel', { name: 'Historial' });
-  expect(historyPanel).not.toHaveAttribute('hidden');
-  expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull();
-});
-
-it('Esc cancela el movimiento de pestaña sin cambiar el grupo', async () => {
-  stubApi();
-  await loadApp();
-
-  fireEvent.click(screen.getByRole('button', { name: 'Mover pestaña Historial a otra zona…' }));
-  expect(screen.getByRole('dialog', { name: 'Soltar acá para anclar' })).toBeInTheDocument();
-
-  fireEvent.keyDown(window, { key: 'Escape' });
-
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar u ocultar barra lateral' }));
   await vi.waitFor(() =>
-    expect(screen.queryByRole('dialog', { name: 'Soltar acá para anclar' })).toBeNull());
-  expect(layoutGuardado().tabGroup?.history).toBe('left');
-});
-
-it('desancla el Plan como flotante, persiste el rectángulo y ancla de nuevo', async () => {
-  stubApi();
-  await loadApp();
-
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
-  fireEvent.click(within(plan).getByRole('button', { name: 'Desanclar (flotante)' }));
-
-  await vi.waitFor(() => {
-    const layout = layoutGuardado();
-    expect(layout.panels?.plan?.floating?.width).toBe(460);
-  });
-  expect(document.querySelector('#panel-plan.dock-floating')).not.toBeNull();
-
-  fireEvent.click(within(plan).getByRole('button', { name: 'Anclar panel' }));
-  await vi.waitFor(() => {
-    expect(layoutGuardado().panels?.plan?.floating).toBeUndefined();
-  });
-  expect(document.querySelector('#panel-plan.dock-floating')).toBeNull();
-  expect(screen.getByRole('tabpanel', { name: 'Plan' })).toBeInTheDocument();
-});
-
-it('el z-order de flotantes persiste al tocar el de atrás y el doble clic ancla', async () => {
-  stubApi();
-  await loadApp();
-
-  const plan = screen.getByRole('tabpanel', { name: 'Plan' });
-  fireEvent.click(within(plan).getByRole('button', { name: 'Desanclar (flotante)' }));
-  const bottomSection = document.getElementById('panel-bottom')! as HTMLElement;
-  fireEvent.click(within(bottomSection).getByRole('button', { name: 'Desanclar (flotante)' }));
-
-  await vi.waitFor(() => expect(layoutGuardado().floatingOrder).toEqual(['plan', 'bottom']));
-
-  // Tocar el Plan (el de atrás) lo trae al frente y persiste.
-  fireEvent.pointerDown(within(plan).getByRole('heading', { name: /Plan/ }));
-  await vi.waitFor(() => expect(layoutGuardado().floatingOrder).toEqual(['bottom', 'plan']));
-
-  const planEl = document.getElementById('panel-plan')! as HTMLElement;
-  const bottomEl = document.getElementById('panel-bottom')! as HTMLElement;
-  expect(planEl).toHaveClass('dock-floating-active');
-  expect(Number(planEl.style.zIndex)).toBeGreaterThan(Number(bottomEl.style.zIndex));
-
-  // Doble clic en el título ancla el Plan.
-  fireEvent.doubleClick(within(plan).getByRole('heading', { name: /Plan/ }));
-  await vi.waitFor(() => expect(layoutGuardado().panels?.plan?.floating).toBeUndefined());
-  expect(layoutGuardado().floatingOrder).toEqual(['bottom']);
-  expect(document.querySelector('#panel-plan.dock-floating')).toBeNull();
-});
-
-it('permite plegar la barra lateral y redimensionar el separador', async () => {
-  stubApi();
-  await loadApp();
-
-  const separator = screen.getAllByRole('separator', { name: /Redimensionar panel/ })
-    .find((el) => el.getAttribute('aria-valuenow') === '280')!;
-  const before = Number(separator.getAttribute('aria-valuenow'));
-  fireEvent.keyDown(separator, { key: 'ArrowRight' });
-  expect(Number(separator.getAttribute('aria-valuenow'))).toBeGreaterThan(before);
-
-  const activity = screen.getByRole('navigation', { name: 'Barra de actividad' });
-  fireEvent.click(within(activity).getByRole('button', { name: 'Mostrar u ocultar barra lateral' }));
-  expect(within(activity).getByRole('button', { name: 'Mostrar u ocultar barra lateral' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('tabpanel', { name: 'Archivos locales' })).toBeInTheDocument());
 });
 
 it('muestra el error de la API y ofrece reintentar', async () => {

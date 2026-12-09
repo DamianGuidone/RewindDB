@@ -2,6 +2,12 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-45c: la app pinta el árbol v2 (grupos de pestañas y splits reales)
+
+- **UC-45c** (`docs/use-cases/UC-45c-render-arbol.md`) + Issue [#126](https://github.com/DamianGuidone/RewindDB/issues/126) + rama `feat/uc45c-render-arbol`.
+- `feat(layout)`: **fuera los contenedores fijos** —el área principal es ahora un `FlexLayout` (componente `DockView`) donde cada pestaña del registro se fabrica con su contenido actual, los splits se arrastran y todo gesto persiste en `rewinddb.layout.v2`—; fuera también el overlay de zonas UC-41a y el arrastre propio de pestañas UC-41b (los gestos los trae el motor). Barra de tareas, menú Ver (con comandos nuevos **Detalle** e **IA**), barra de actividad y `focusPanel`/`togglePanel` operan sobre el árbol (`withDockTabOpened/Closed`); presets y restablecer construyen modelos v2.
+- `test`: los tests de layout se reescribieron a v2 (toggle de pestañas, checks de Ver, recreación de tabsets, presets/reset) y se sumó un doble mínimo de `Layout` para jsdom (sin geometría no pinta contenidos; Modelo y contenidos reales). `npm test` **137/137**, build OK. Verificación en navegador real: arrastrar la pestaña Plan al centro del grupo Editor la apila como tab y persiste (capturas en `uc45c-render/`).
+
 ## 2026-12-08 — UC-46 registrada: sin cabecera después de UC-45
 
 - **Issue [#124](https://github.com/DamianGuidone/RewindDB/issues/124)** + rama `docs/uc46-cabecera`. Sólo documentación.

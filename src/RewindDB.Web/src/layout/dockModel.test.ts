@@ -4,11 +4,14 @@ import {
   DOCK_TAB_IDS,
   DOCK_TABS,
   dockModelTabIds,
+  dockTabPresent,
   layoutV1ToDockV2,
   loadDockLayoutV2,
   parseDockLayoutV2,
   presetDockLayoutV2,
   saveDockLayoutV2,
+  withDockTabClosed,
+  withDockTabOpened,
 } from './dockModel';
 import {
   defaultLayoutState,
@@ -105,6 +108,50 @@ it('loadDockLayoutV2 migra desde el v1 guardado y persiste v2 sin tocar v1', () 
   expect(loaded.hiddenTabs).toContain('plan');
   expect(JSON.parse(localStorage.getItem(DOCK_LAYOUT_STORAGE_KEY) ?? '{}').version).toBe(2);
   expect(JSON.parse(localStorage.getItem('rewinddb.layout.v1') ?? '{}').panels.plan.open).toBe(false);
+});
+
+it('UC-45c: abrir una pestaña oculta la crea seleccionada y sale de hiddenTabs', () => {
+  const base = layoutV1ToDockV2(defaultLayoutState());
+  expect(base.hiddenTabs).toContain('preview');
+
+  const opened = withDockTabOpened(base, 'preview');
+  expect(dockTabPresent(opened.model, 'preview')).toBe(true);
+  expect(opened.hiddenTabs).not.toContain('preview');
+  const json = JSON.stringify(opened.model);
+  expect(json).toContain('"dock-right-middle"');
+});
+
+it('UC-45c: cerrar pestañas vacía el tabset y lo elimina; el editor nunca cierra', () => {
+  let v2 = layoutV1ToDockV2(defaultLayoutState());
+  v2 = withDockTabClosed(v2, 'files');
+  expect(v2.hiddenTabs).toContain('files');
+  expect(dockModelTabIds(v2.model)).not.toContain('files');
+  expect(dockModelTabIds(v2.model)).toContain('sources');
+
+  for (const id of ['sources', 'snippets', 'connection', 'history']) {
+    v2 = withDockTabClosed(v2, id);
+  }
+  expect(JSON.stringify(v2.model)).not.toContain('"dock-left"');
+
+  const withEditor = withDockTabClosed(v2, 'editor');
+  expect(dockModelTabIds(withEditor.model)).toContain('editor');
+});
+
+it('UC-45c: reabrir tras cerrar todo el grupo recrea el tabset en su columna', () => {
+  let v2 = layoutV1ToDockV2(defaultLayoutState());
+  for (const id of ['files', 'sources', 'snippets', 'connection', 'history']) {
+    v2 = withDockTabClosed(v2, id);
+  }
+  const reopened = withDockTabOpened(v2, 'history');
+  expect(dockModelTabIds(reopened.model)).toContain('history');
+  expect(JSON.stringify(reopened.model)).toContain('"dock-left"');
+});
+
+it('UC-45c: la barra de tareas migra en v2 y sobrevive al roundtrip', () => {
+  const v2 = layoutV1ToDockV2(defaultLayoutState());
+  expect(v2.taskBar).toContain('plan');
+  saveDockLayoutV2(v2);
+  expect(loadDockLayoutV2().taskBar).toEqual(v2.taskBar);
 });
 
 it('roundtrip save/load conserva el modelo y limpia hiddenTabs desconocidas', () => {
