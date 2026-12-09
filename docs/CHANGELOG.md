@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — UC-45b: modelo de layout v2 (árbol flexlayout) con migración desde v1
+
+- **UC-45b** (`docs/use-cases/UC-45b-modelo-v2.md`) + Issue [#122](https://github.com/DamianGuidone/RewindDB/issues/122) + rama `feat/uc45b-modelo-v2`.
+- `feat(layout)`: **modelo v2 puro** —`dockModel.ts` con el registro `DOCK_TABS` (12 pestañas lógicas) y `layoutV1ToDockV2`: zonas v1→tabsets con pesos, columna central (editor + inferiores), pestañas UC-41b en su grupo/orden, cerrados→`hiddenTabs`, flotantes→`subLayouts` float con rectángulo—; persistencia `rewinddb.layout.v2` con migración automática y defaults seguros; presets v1 convertibles a v2 por la misma vía.
+- `deps`: **flexlayout-react@0.11.2** fijado (en este paso sólo se importan tipos: cero costo de bundle hasta el render de UC-45c).
+- `test`: 9 tests nuevos del modelo (estructura de 7 zonas, cerrados, grupo movido, flotante, presets, migración con persistencia y roundtrip); `npm test` **140/140**, build OK. La app no cambia visualmente todavía.
+
 ## 2026-12-08 — UC-45a: spike de docking cerrado — motor elegido flexlayout-react
 
 - **UC-45a** (`docs/use-cases/UC-45a-spike-docking.md`) + Issue [#120](https://github.com/DamianGuidone/RewindDB/issues/120) + rama `feat/uc45a-spike-docking`.

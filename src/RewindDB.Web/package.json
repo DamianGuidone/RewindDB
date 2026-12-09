@@ -14,6 +14,7 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@rewinddb/db-connection-panel": "file:../../packages/db-connection-panel",
+    "flexlayout-react": "0.11.2",
     "monaco-editor": "^0.53.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

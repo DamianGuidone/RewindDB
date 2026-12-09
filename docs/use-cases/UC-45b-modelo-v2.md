@@ -3,7 +3,7 @@
 - **ID:** UC-45b
 - **Issue:** [#122](https://github.com/DamianGuidone/RewindDB/issues/122) · Plan `docs/PLAN_DOCKING_VS.md` · Motor decidido en UC-45a (flexlayout-react)
 - **Rama:** `feat/uc45b-modelo-v2` (desde `main`; Etapa 54)
-- **Estado:** Especificado antes del código · En progreso
+- **Estado:** Implementado el 2026-12-08 · Modelo v2 y migración verificados por tests (render intacto)
 
 ## Objetivo
 
@@ -22,9 +22,9 @@ Crear la **capa de modelo** del docking real (sin cambiar el render todavía): u
 
 ## Criterios de aceptación
 
-- [ ] El modelo v2 por defecto contiene las 7 zonas como tabsets en el orden correcto, con el editor en el centro y Ejecución/Consola debajo.
-- [ ] Un layout v1 con el Plan cerrado migra con `plan` en `hiddenTabs` y fuera del árbol; con una pestaña movida de grupo (UC-41b) migra a su nuevo tabset respetando el orden.
-- [ ] Un panel flotante v1 migra a `subLayouts` float con su rectángulo intacto.
-- [ ] `loadDockLayoutV2` migra automáticamente desde un v1 guardado (y persiste v2); JSON inválido vuelve a defaults migrados sin romper.
-- [ ] Los tres presets v1 se convierten a v2 coherentes (p. ej. Escritura: Plan oculto, detalle visible).
-- [ ] `npm test` y build en verde; la app no cambia visualmente en este paso.
+- [x] El modelo v2 por defecto contiene las 7 zonas como tabsets en el orden correcto, con el editor en el centro y Ejecución/Consola debajo.
+- [x] Un layout v1 con el Plan cerrado migra con `plan` en `hiddenTabs` y fuera del árbol; con una pestaña movida de grupo (UC-41b) migra a su nuevo tabset respetando el orden.
+- [x] Un panel flotante v1 migra a `subLayouts` float con su rectángulo intacto.
+- [x] `loadDockLayoutV2` migra automáticamente desde un v1 guardado (y persiste v2); JSON inválido vuelve a defaults migrados sin romper.
+- [x] Los presets v1 se convierten a v2 coherentes (Escritura: Plan oculto y detalle visible; Ejecución: Preview y trial visibles).
+- [x] `npm test` **140/140** y build en verde; la app no cambia visualmente en este paso (sólo tipos importados de flexlayout, cero costo de bundle hasta UC-45c).
