@@ -13,6 +13,12 @@ import en from './messages.en.json';
 export type Culture = 'es' | 'en';
 /** UC-47: apariencia — oscuro (default), claro o alto contraste. */
 export type ThemeId = 'dark' | 'light' | 'high';
+
+/** Nombre del tema de Monaco por apariencia. El claro usa `rewinddb-light`
+ * (definido en `monacoSetup`, fondo papel suave) y no el `vs` blanco puro. */
+export function monacoThemeFor(theme: ThemeId): string {
+  return theme === 'high' ? 'hc-black' : theme === 'light' ? 'rewinddb-light' : 'vs-dark';
+}
 export type Messages = Record<string, string>;
 export type TranslateParams = Record<string, string | number> | Array<string | number>;
 

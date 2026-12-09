@@ -850,27 +850,39 @@ fieldset.stack legend {
 }
 
 /* UC-47: theme claro (misma variable system, valores claros) */
+/* Claro suave ("papel"): sin blanco puro en superficies grandes -el editor
+   usa su propio tema Monaco, ver monacoSetup- y con texto gris azulado:
+   contraste ~9.7:1 (AAA) en vez de ~16:1, sin perder legibilidad. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #eef1f6;
-  --bg-2: #e6ebf2;
-  --surface: #ffffff;
-  --surface-2: #f0f3f8;
-  --elevated: #ffffff;
-  --border: #c9d4e4;
-  --border-soft: #dde5ef;
-  --text: #17202e;
-  --muted: #5a6b80;
-  --accent: #2f6fed;
-  --accent-2: #7c5cd6;
-  --accent-soft: rgba(47, 111, 237, 0.12);
-  --accent-bg: rgba(47, 111, 237, 0.12);
-  --control: #ffffff;
-  --success: #178a4c;
-  --danger: #d92d20;
-  --danger-bg: #fdecea;
-  --warning: #b54708;
-  --warning-bg: #fef4e2;
+  --bg: #e9edf1;
+  --bg-2: #dde4ec;
+  --surface: #f4f6f8;
+  --surface-2: #e9eef3;
+  --elevated: #fbfcfd;
+  --border: #bfcbd9;
+  --border-soft: #d2dae3;
+  --text: #33404f;
+  --muted: #55677c;
+  --accent: #2b5fc7;
+  --accent-2: #6d4fc2;
+  --accent-soft: rgba(43, 95, 199, 0.12);
+  --accent-bg: rgba(43, 95, 199, 0.12);
+  --control: #edf1f5;
+  --success: #177245;
+  --danger: #bf2b1f;
+  --danger-bg: #f9e8e5;
+  --warning: #9a4a06;
+  --warning-bg: #f8ecd7;
+}
+
+/* La barra de actividad y la de estado traen fondos oscuros fijos
+   (rgba(15,22,34,…)) de la sección de pulido oscuro: en claro van en
+   superficie suave, sin blur. */
+:root[data-theme='light'] .activity-bar,
+:root[data-theme='light'] .status-bar {
+  background: var(--surface-2);
+  backdrop-filter: none;
 }
 
 body {
