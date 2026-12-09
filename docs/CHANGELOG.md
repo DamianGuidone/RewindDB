@@ -2,6 +2,11 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — Fix: colores del árbol armonizados con la paleta de la app
+
+- **Issue [#134](https://github.com/DamianGuidone/RewindDB/issues/134)** + rama `fix/tema-flexlayout`. Sólo CSS.
+- Reporte del usuario con captura: el área flexlayout quedaba **negro puro** contra el azul-gris de la app (splitters invisibles, tabs apagadas). Ahora las custom props públicas de flexlayout (`--flexlayout-color-*`) se remapean a la paleta de la app (`--surface`, `--surface-2`, `--border`, `--accent`, `--muted`, `--text`) en `.dock-area`, con overrides puntuales: fondo de tabsets/tabs en superficie, tab seleccionada con subrayado de acento y texto pleno, splitters con borde visible (hover en acento, handles visibles), bordes/border-buttons y ventanas flotantes con borde y sombra de la casa. Verificado por captura (`uc-tema-flexlayout/armonizado.png`); `npm test` 144/144.
+
 ## 2026-12-08 — UC-46: sin cabecera (marca al menú y herramientas a la derecha)
 
 - **UC-46** (`docs/use-cases/UC-46-sin-cabecera.md`) + Issues [#124](https://github.com/DamianGuidone/RewindDB/issues/124) (registro) / [#132](https://github.com/DamianGuidone/RewindDB/issues/132) (implementación) + rama `feat/uc46-sin-cabecera`.

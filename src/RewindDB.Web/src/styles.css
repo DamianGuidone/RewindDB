@@ -2290,6 +2290,87 @@ textarea:focus {
   z-index: 6;
 }
 
+/* Fix tema: el theme oscuro de flexlayout es negro puro y pelea con la
+   paleta azul-gris de la app (splitters invisibles, tabs apagadas).
+   Se remapea a las variables de la app vía las custom props públicas. */
+.dock-area {
+  --flexlayout-color-background: var(--bg);
+  --flexlayout-color-base: var(--surface);
+  --flexlayout-color-1: var(--surface);
+  --flexlayout-color-2: var(--bg-2);
+  --flexlayout-color-3: var(--surface-2);
+  --flexlayout-color-4: var(--border);
+  --flexlayout-color-5: var(--elevated);
+  --flexlayout-color-6: var(--muted);
+  --flexlayout-color-text: var(--text);
+  --flexlayout-color-icon: var(--muted);
+  --flexlayout-color-tabset-background: var(--surface);
+  --flexlayout-color-tabset-background-selected: var(--surface);
+  --flexlayout-color-tab-content: var(--surface);
+  --flexlayout-color-tab-selected: var(--text);
+  --flexlayout-color-tab-selected-background: var(--surface-2);
+  --flexlayout-color-tab-unselected: var(--muted);
+  --flexlayout-color-tab-unselected-background: transparent;
+  --flexlayout-color-border-background: var(--surface);
+  --flexlayout-color-border-tab-content: var(--surface);
+  --flexlayout-color-border-tab-selected: var(--text);
+  --flexlayout-color-border-tab-selected-background: var(--surface-2);
+  --flexlayout-color-border-tab-unselected: var(--muted);
+  --flexlayout-color-border-tab-unselected-background: transparent;
+  --flexlayout-color-border: var(--border);
+  --flexlayout-color-float-window-header-background: var(--surface-2);
+  --flexlayout-color-popup-selected: var(--text);
+  --flexlayout-color-popup-selected-background: var(--surface-2);
+  --flexlayout-color-popup-unselected: var(--muted);
+  --flexlayout-color-popup-unselected-background: transparent;
+  --flexlayout-color-popup-border: var(--border);
+  --flexlayout-color-splitter: var(--border-soft);
+  --flexlayout-color-splitter-hover: var(--accent);
+  --flexlayout-color-splitter-drag: var(--accent);
+  --flexlayout-color-focus: var(--accent);
+  --flexlayout-color-overflow: var(--muted);
+  --flexlayout-splitter-handle-visibility: visible;
+}
+
+.dock-area .flexlayout__tab {
+  background-color: var(--surface);
+}
+
+.dock-area .flexlayout__tabset {
+  border: 1px solid var(--border-soft);
+}
+
+.dock-area .flexlayout__tab_button--selected {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.dock-area .flexlayout__border_button--selected {
+  color: var(--text);
+}
+
+.dock-area .flexlayout__splitter_horz,
+.dock-area .flexlayout__splitter_vert {
+  background-color: var(--border-soft);
+}
+
+.dock-area .flexlayout__splitter_horz:hover,
+.dock-area .flexlayout__splitter_vert:hover {
+  background-color: var(--accent);
+}
+
+.dock-area .flexlayout__float_window {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.dock-area .flexlayout__popup_menu {
+  background-color: var(--surface-2);
+  border-color: var(--border);
+}
+
 .side-tabs .tab-move-button,
 .bottom-tabs .tab-move-button {
   padding: 0 0.35rem;
