@@ -2,6 +2,13 @@
 
 Documento maestro cronológico. Cada entrada enlaza caso de uso, issue, rama o commit cuando aplica.
 
+## 2026-12-08 — GitHub: épicas, milestones y Project Roadmap organizados
+
+- **Issue [#153](https://github.com/DamianGuidone/RewindDB/issues/153)** + rama `docs/github-estructura` (la organización en GitHub se aplicó vía API; este PR sólo la documenta).
+- **Milestones**: se reutilizaron/renombraron los existentes y se crearon tres nuevos — quedan **cerrados** `v0.1.0 - Publicacion` (21), `v0.2.0 - GUI completa (UC-17 a UC-34)` (20), `Layout de escritorio (UC-35 a UC-44)` (19), `Docking VS y pulido (UC-45 a UC-47)` (16) y el histórico `Backlog` (vacío, reclasificado); único abierto: `Escritorio nativo - Tauri (UC-44b, postergado)` (3).
+- **Épicas**: issues-épica #148 (Fundación), #149 (Completitud GUI), #150 (Publicación), #81 (Layout), #116 renombrada (Docking VS) y #151 (Nativo, abierta) con sus UCs enlazadas como **sub-issues** (72 en total; #114 quedó bajo Publicación por limitación de la API de baja de sub-issues, con milestone y etiqueta de Layout ya corregidos); labels `epic: …` por épica aplicados a las 79 issues. Se creó además la issue futura **#152 (UC-44b)** y se cerró el tracker histórico #83.
+- **Project**: [RewindDB - Roadmap](https://github.com/users/DamianGuidone/projects/9) (público) con las 79 issues como ítems y `Status` cargado (Done/In Progress/Todo). Estructura documentada en `docs/GITHUB_SETUP.md` §4/§6.
+
 ## 2026-12-08 — Docs: manual de usuario actualizado a UC-45/46/47 y fixes
 
 - **Issue [#146](https://github.com/DamianGuidone/RewindDB/issues/146)** + rama `docs/manual-usuario-actualizacion`. Sólo documentación.
