@@ -43,11 +43,20 @@ git push -u origin main
 | `release` | `0e8a16` | Publicación de versiones |
 | `buen-primer-issue` | `7057ff` | Tareas acotadas |
 
-## 4. Milestones
+## 4. Milestones y épicas
 
-- **v0.1.0 — Publicación**: issues 6 y 7 del borrador.
-- **v0.2.0 — GUI real**: issues 4 y 5.
-- **Backlog**: deuda técnica y tests de integración (issues 1 a 3).
+La historia completa del proyecto está organizada en milestones por época (cada uno cerrado salvo el nativo) y en **issues-épica** con sus UCs como **sub-issues**; cada issue lleva además el label `epic: …` de su épica.
+
+| Milestone | Estado | Épica (issue) | Alcance |
+| --- | --- | --- | --- |
+| `v0.1.0 - Publicacion` | Cerrado (21) | #148 Fundación | UC-01 a UC-16 + fundación (CLI/API, GUI inicial, i18n, 1ª publicación) |
+| `v0.2.0 - GUI completa (UC-17 a UC-34)` | Cerrado (20) | #149 Completitud GUI + #150 Publicación | UC-17 a UC-34 (shell IDE, rollback desde BD, publicación v0.2.0) |
+| `Layout de escritorio (UC-35 a UC-44)` | Cerrado (19) | #81 Layout | UC-35 a UC-44a (DockPanel, barra, menú, docking, flotantes, gate) |
+| `Docking VS y pulido (UC-45 a UC-47)` | Cerrado (16) | #116 Docking VS | UC-45 a UC-47 + fixes/docs (árbol flexlayout, gestos, sin cabecera, tema claro) |
+| `Escritorio nativo - Tauri (UC-44b, postergado)` | **Abierto** (3) | #151 Nativo | UC-44b (#152) + épicas #81/#151: el único trabajo futuro |
+| `Backlog` | Cerrado (0) | — | Histórico; sus issues se reclasificaron a Fundación/Docking |
+
+Labels de épica: `epic: fundación`, `epic: gui-completitud`, `epic: publicación`, `epic: layout-escritorio`, `epic: docking-vs`, `epic: escritorio-nativo`.
 
 ## 5. Issues
 
@@ -70,15 +79,9 @@ Para cambiar estados: `gh issue close 1`, `gh issue reopen 1`, `gh issue edit 1 
 
 ## 6. Projects (tablero)
 
-**Projects → New project → Board**. Columnas: `Todo`, `In progress`, `Review`, `Done`.
+**RewindDB - Roadmap** (público): https://github.com/users/DamianGuidone/projects/9 — las **79 issues** del repo como ítems con el campo `Status` (`Done` las cerradas, `In Progress` las épicas abiertas #81/#83 —#83 ya cerrada al organizar—, `Todo` el futuro UC-44b y su épica). Columnas: `Todo`, `In Progress`, `Done`.
 
-Automatizaciones:
-- Issue abierto o PR abierto → `Todo`.
-- Issue asignado → `In progress`.
-- PR aprobado → `Review`.
-- PR mergeado → `Done`.
-
-Agregar los issues del borrador arrastrándolos desde *Issues*.
+Al crear una issue nueva: agregarla al proyecto y asignarle milestone + label `epic: …` + sub-issue de su épica, para que el tablero siga reflejando el trabajo entero.
 
 ## 7. Templates incluidos
 
